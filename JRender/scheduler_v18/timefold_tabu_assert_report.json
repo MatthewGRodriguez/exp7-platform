@@ -1,0 +1,559 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "id": "joint-ranked-duration",
+      "phase": "oracle-score",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "dataset": "joint-ranked-duration",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:stay_harbor",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807167600000
+          }
+        },
+        "buildMs": 209.1235,
+        "solveMs": 23.901459,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 1.095791,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 31574120
+      }
+    },
+    {
+      "id": "joint-ranked-duration",
+      "phase": "actual-FULL_ASSERT-solve",
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "precedence:b->a"
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "response": {
+        "dataset": "joint-ranked-duration",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:stay_harbor",
+            "id": "a",
+            "end": 1807167600000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807164000000
+          }
+        },
+        "buildMs": 10.832667,
+        "solveMs": 514.391042,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.160625,
+        "score": "[-1]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          -1
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 75369080
+      }
+    },
+    {
+      "id": "conditional-gate",
+      "phase": "oracle-score",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "dataset": "conditional-gate",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:stay_harbor",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807167600000
+          }
+        },
+        "buildMs": 7.60475,
+        "solveMs": 0.434292,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.1355,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 76417656
+      }
+    },
+    {
+      "id": "conditional-gate",
+      "phase": "actual-FULL_ASSERT-solve",
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "response": {
+        "dataset": "conditional-gate",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:stay_harbor",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807167600000
+          }
+        },
+        "buildMs": 6.586708,
+        "solveMs": 501.031958,
+        "firstFeasibleMs": 490.981375,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.064958,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 34330408
+      }
+    },
+    {
+      "id": "capacity-two",
+      "phase": "oracle-score",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "dataset": "capacity-two",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807164000000
+          }
+        },
+        "buildMs": 5.55025,
+        "solveMs": 0.144042,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.059542,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 35483672
+      }
+    },
+    {
+      "id": "capacity-two",
+      "phase": "actual-FULL_ASSERT-solve",
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "response": {
+        "dataset": "capacity-two",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807164000000
+          }
+        },
+        "buildMs": 6.192458,
+        "solveMs": 501.155,
+        "firstFeasibleMs": 2.877458,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.071417,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 45095320
+      }
+    },
+    {
+      "id": "workshop-availability",
+      "phase": "oracle-score",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "dataset": "workshop-availability",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807164000000
+          }
+        },
+        "buildMs": 5.336,
+        "solveMs": 0.143959,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.053084,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 46211952
+      }
+    },
+    {
+      "id": "workshop-availability",
+      "phase": "actual-FULL_ASSERT-solve",
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "response": {
+        "dataset": "workshop-availability",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807164000000
+          }
+        },
+        "buildMs": 5.039,
+        "solveMs": 501.319084,
+        "firstFeasibleMs": 2.270667,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.058791,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 71333848
+      }
+    },
+    {
+      "id": "lex-preference-stability",
+      "phase": "oracle-score",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "dataset": "lex-preference-stability",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:harbor_equivalent",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807167600000
+          }
+        },
+        "buildMs": 5.893583,
+        "solveMs": 0.255208,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.104584,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 72382424
+      }
+    },
+    {
+      "id": "lex-preference-stability",
+      "phase": "actual-FULL_ASSERT-solve",
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "response": {
+        "dataset": "lex-preference-stability",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:harbor_equivalent",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807167600000
+          }
+        },
+        "buildMs": 4.182209,
+        "solveMs": 501.654333,
+        "firstFeasibleMs": 1.275625,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.0765,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 46613112
+      }
+    }
+  ]
+}

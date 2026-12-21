@@ -1,0 +1,722 @@
+Compiled from "AcceptorFactory.java"
+public class ai.timefold.solver.core.impl.localsearch.decider.acceptor.AcceptorFactory<Solution_> {
+  private static final double DEFAULT_WATER_LEVEL_INCREMENT_RATIO;
+
+  private final ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig acceptorConfig;
+
+  public static <Solution_> ai.timefold.solver.core.impl.localsearch.decider.acceptor.AcceptorFactory<Solution_> create(ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig);
+    Code:
+       0: new           #1                  // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/AcceptorFactory
+       3: dup
+       4: aload_0
+       5: invokespecial #3                  // Method "<init>":(Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;)V
+       8: areturn
+
+  public ai.timefold.solver.core.impl.localsearch.decider.acceptor.AcceptorFactory(ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig);
+    Code:
+       0: aload_0
+       1: invokespecial #7                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+       9: return
+
+  public ai.timefold.solver.core.impl.localsearch.decider.acceptor.Acceptor<Solution_> buildAcceptor(ai.timefold.solver.core.impl.heuristic.HeuristicConfigPolicy<Solution_>);
+    Code:
+       0: bipush        9
+       2: anewarray     #16                 // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/AbstractAcceptor
+       5: dup
+       6: iconst_0
+       7: aload_0
+       8: invokevirtual #18                 // Method buildHillClimbingAcceptor:()Lai/timefold/solver/core/impl/localsearch/decider/acceptor/hillclimbing/HillClimbingAcceptor;
+      11: aastore
+      12: dup
+      13: iconst_1
+      14: aload_0
+      15: invokevirtual #22                 // Method buildStepCountingHillClimbingAcceptor:()Lai/timefold/solver/core/impl/localsearch/decider/acceptor/stepcountinghillclimbing/StepCountingHillClimbingAcceptor;
+      18: aastore
+      19: dup
+      20: iconst_2
+      21: aload_0
+      22: aload_1
+      23: invokevirtual #26                 // Method buildEntityTabuAcceptor:(Lai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy;)Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/EntityTabuAcceptor;
+      26: aastore
+      27: dup
+      28: iconst_3
+      29: aload_0
+      30: aload_1
+      31: invokevirtual #30                 // Method buildValueTabuAcceptor:(Lai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy;)Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/ValueTabuAcceptor;
+      34: aastore
+      35: dup
+      36: iconst_4
+      37: aload_0
+      38: aload_1
+      39: invokevirtual #34                 // Method buildMoveTabuAcceptor:(Lai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy;)Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/MoveTabuAcceptor;
+      42: aastore
+      43: dup
+      44: iconst_5
+      45: aload_0
+      46: aload_1
+      47: invokevirtual #38                 // Method buildSimulatedAnnealingAcceptor:(Lai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy;)Lai/timefold/solver/core/impl/localsearch/decider/acceptor/simulatedannealing/SimulatedAnnealingAcceptor;
+      50: aastore
+      51: dup
+      52: bipush        6
+      54: aload_0
+      55: invokevirtual #42                 // Method buildLateAcceptanceAcceptor:()Lai/timefold/solver/core/impl/localsearch/decider/acceptor/lateacceptance/LateAcceptanceAcceptor;
+      58: aastore
+      59: dup
+      60: bipush        7
+      62: aload_0
+      63: aload_1
+      64: invokevirtual #46                 // Method buildDiversifiedLateAcceptanceAcceptor:(Lai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy;)Lai/timefold/solver/core/impl/localsearch/decider/acceptor/lateacceptance/DiversifiedLateAcceptanceAcceptor;
+      67: aastore
+      68: dup
+      69: bipush        8
+      71: aload_0
+      72: aload_1
+      73: invokevirtual #50                 // Method buildGreatDelugeAcceptor:(Lai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy;)Lai/timefold/solver/core/impl/localsearch/decider/acceptor/greatdeluge/GreatDelugeAcceptor;
+      76: aastore
+      77: invokestatic  #54                 // InterfaceMethod java/util/stream/Stream.of:([Ljava/lang/Object;)Ljava/util/stream/Stream;
+      80: invokedynamic #60,  0             // InvokeDynamic #0:test:()Ljava/util/function/Predicate;
+      85: invokeinterface #64,  2           // InterfaceMethod java/util/stream/Stream.filter:(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;
+      90: invokedynamic #68,  0             // InvokeDynamic #1:apply:()Ljava/util/function/Function;
+      95: invokeinterface #72,  2           // InterfaceMethod java/util/stream/Stream.map:(Ljava/util/function/Function;)Ljava/util/stream/Stream;
+     100: invokeinterface #76,  1           // InterfaceMethod java/util/stream/Stream.toList:()Ljava/util/List;
+     105: astore_2
+     106: aload_2
+     107: invokeinterface #80,  1           // InterfaceMethod java/util/List.size:()I
+     112: iconst_1
+     113: if_icmpne     126
+     116: aload_2
+     117: invokeinterface #86,  1           // InterfaceMethod java/util/List.getFirst:()Ljava/lang/Object;
+     122: checkcast     #90                 // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/Acceptor
+     125: areturn
+     126: aload_2
+     127: invokeinterface #80,  1           // InterfaceMethod java/util/List.size:()I
+     132: iconst_1
+     133: if_icmple     145
+     136: new           #92                 // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/CompositeAcceptor
+     139: dup
+     140: aload_2
+     141: invokespecial #94                 // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/CompositeAcceptor."<init>":(Ljava/util/List;)V
+     144: areturn
+     145: new           #97                 // class java/lang/IllegalArgumentException
+     148: dup
+     149: ldc           #99                 // String The acceptor does not specify any acceptorType (%s) or other acceptor property.\nFor good starting values, see the docs section \"Which optimization algorithms should I use?\".
+     151: iconst_1
+     152: anewarray     #8                  // class java/lang/Object
+     155: dup
+     156: iconst_0
+     157: aload_0
+     158: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+     161: invokevirtual #101                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getAcceptorTypeList:()Ljava/util/List;
+     164: aastore
+     165: invokevirtual #106                // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+     168: invokespecial #112                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     171: athrow
+
+  private ai.timefold.solver.core.impl.localsearch.decider.acceptor.hillclimbing.HillClimbingAcceptor<Solution_> buildHillClimbingAcceptor();
+    Code:
+       0: aload_0
+       1: getstatic     #115                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.HILL_CLIMBING:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+       4: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+       7: ifne          12
+      10: aconst_null
+      11: areturn
+      12: new           #125                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/hillclimbing/HillClimbingAcceptor
+      15: dup
+      16: invokespecial #127                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/hillclimbing/HillClimbingAcceptor."<init>":()V
+      19: areturn
+
+  private boolean acceptorTypeListsContainsAcceptorType(ai.timefold.solver.core.config.localsearch.decider.acceptor.AcceptorType);
+    Code:
+       0: aload_0
+       1: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+       4: invokevirtual #101                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getAcceptorTypeList:()Ljava/util/List;
+       7: astore_2
+       8: aload_2
+       9: ifnull        26
+      12: aload_2
+      13: aload_1
+      14: invokeinterface #128,  2          // InterfaceMethod java/util/List.contains:(Ljava/lang/Object;)Z
+      19: ifeq          26
+      22: iconst_1
+      23: goto          27
+      26: iconst_0
+      27: ireturn
+
+  private ai.timefold.solver.core.impl.localsearch.decider.acceptor.stepcountinghillclimbing.StepCountingHillClimbingAcceptor<Solution_> buildStepCountingHillClimbingAcceptor();
+    Code:
+       0: aload_0
+       1: getstatic     #132                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.STEP_COUNTING_HILL_CLIMBING:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+       4: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+       7: ifne          22
+      10: aload_0
+      11: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      14: invokevirtual #135                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getStepCountingHillClimbingSize:()Ljava/lang/Integer;
+      17: ifnonnull     22
+      20: aconst_null
+      21: areturn
+      22: aload_0
+      23: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      26: invokevirtual #135                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getStepCountingHillClimbingSize:()Ljava/lang/Integer;
+      29: sipush        400
+      32: invokestatic  #139                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      35: invokestatic  #145                // Method java/util/Objects.requireNonNullElse:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      38: checkcast     #140                // class java/lang/Integer
+      41: invokevirtual #151                // Method java/lang/Integer.intValue:()I
+      44: istore_1
+      45: aload_0
+      46: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      49: invokevirtual #154                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getStepCountingHillClimbingType:()Lai/timefold/solver/core/config/localsearch/decider/acceptor/stepcountinghillclimbing/StepCountingHillClimbingType;
+      52: getstatic     #158                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/stepcountinghillclimbing/StepCountingHillClimbingType.STEP:Lai/timefold/solver/core/config/localsearch/decider/acceptor/stepcountinghillclimbing/StepCountingHillClimbingType;
+      55: invokestatic  #145                // Method java/util/Objects.requireNonNullElse:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      58: checkcast     #159                // class ai/timefold/solver/core/config/localsearch/decider/acceptor/stepcountinghillclimbing/StepCountingHillClimbingType
+      61: astore_2
+      62: new           #164                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/stepcountinghillclimbing/StepCountingHillClimbingAcceptor
+      65: dup
+      66: iload_1
+      67: aload_2
+      68: invokespecial #166                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/stepcountinghillclimbing/StepCountingHillClimbingAcceptor."<init>":(ILai/timefold/solver/core/config/localsearch/decider/acceptor/stepcountinghillclimbing/StepCountingHillClimbingType;)V
+      71: areturn
+
+  private ai.timefold.solver.core.impl.localsearch.decider.acceptor.tabu.EntityTabuAcceptor<Solution_> buildEntityTabuAcceptor(ai.timefold.solver.core.impl.heuristic.HeuristicConfigPolicy<Solution_>);
+    Code:
+       0: aload_0
+       1: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+       4: invokevirtual #169                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getEntityTabuSize:()Ljava/lang/Integer;
+       7: astore_2
+       8: aload_0
+       9: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      12: invokevirtual #172                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getEntityTabuRatio:()Ljava/lang/Double;
+      15: astore_3
+      16: aload_0
+      17: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      20: invokevirtual #176                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getFadingEntityTabuSize:()Ljava/lang/Integer;
+      23: astore        4
+      25: aload_0
+      26: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      29: invokevirtual #179                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getFadingEntityTabuRatio:()Ljava/lang/Double;
+      32: astore        5
+      34: aload_0
+      35: getstatic     #182                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.ENTITY_TABU:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+      38: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+      41: ifne          64
+      44: aload_2
+      45: ifnonnull     64
+      48: aload_3
+      49: ifnonnull     64
+      52: aload         4
+      54: ifnonnull     64
+      57: aload         5
+      59: ifnonnull     64
+      62: aconst_null
+      63: areturn
+      64: new           #185                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/EntityTabuAcceptor
+      67: dup
+      68: aload_1
+      69: invokevirtual #187                // Method ai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy.getLogIndentation:()Ljava/lang/String;
+      72: invokespecial #193                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/EntityTabuAcceptor."<init>":(Ljava/lang/String;)V
+      75: astore        6
+      77: aload_2
+      78: ifnull        129
+      81: aload_3
+      82: ifnull        110
+      85: new           #97                 // class java/lang/IllegalArgumentException
+      88: dup
+      89: ldc           #194                // String The acceptor cannot have both entityTabuSize (%d) and entityTabuRatio (%f).
+      91: iconst_2
+      92: anewarray     #8                  // class java/lang/Object
+      95: dup
+      96: iconst_0
+      97: aload_2
+      98: aastore
+      99: dup
+     100: iconst_1
+     101: aload_3
+     102: aastore
+     103: invokevirtual #106                // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+     106: invokespecial #112                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     109: athrow
+     110: aload         6
+     112: new           #196                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/FixedTabuSizeStrategy
+     115: dup
+     116: aload_2
+     117: invokevirtual #151                // Method java/lang/Integer.intValue:()I
+     120: invokespecial #198                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/FixedTabuSizeStrategy."<init>":(I)V
+     123: invokevirtual #201                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/EntityTabuAcceptor.setTabuSizeStrategy:(Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/TabuSizeStrategy;)V
+     126: goto          177
+     129: aload_3
+     130: ifnull        152
+     133: aload         6
+     135: new           #205                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/EntityRatioTabuSizeStrategy
+     138: dup
+     139: aload_3
+     140: invokevirtual #207                // Method java/lang/Double.doubleValue:()D
+     143: invokespecial #213                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/EntityRatioTabuSizeStrategy."<init>":(D)V
+     146: invokevirtual #201                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/EntityTabuAcceptor.setTabuSizeStrategy:(Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/TabuSizeStrategy;)V
+     149: goto          177
+     152: aload         4
+     154: ifnonnull     177
+     157: aload         5
+     159: ifnonnull     177
+     162: aload         6
+     164: new           #205                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/EntityRatioTabuSizeStrategy
+     167: dup
+     168: ldc2_w        #216                // double 0.1d
+     171: invokespecial #213                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/EntityRatioTabuSizeStrategy."<init>":(D)V
+     174: invokevirtual #201                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/EntityTabuAcceptor.setTabuSizeStrategy:(Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/TabuSizeStrategy;)V
+     177: aload         4
+     179: ifnull        234
+     182: aload         5
+     184: ifnull        214
+     187: new           #97                 // class java/lang/IllegalArgumentException
+     190: dup
+     191: ldc           #218                // String The acceptor cannot have both fadingEntityTabuSize (%d) and fadingEntityTabuRatio (%f).
+     193: iconst_2
+     194: anewarray     #8                  // class java/lang/Object
+     197: dup
+     198: iconst_0
+     199: aload         4
+     201: aastore
+     202: dup
+     203: iconst_1
+     204: aload         5
+     206: aastore
+     207: invokevirtual #106                // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+     210: invokespecial #112                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     213: athrow
+     214: aload         6
+     216: new           #196                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/FixedTabuSizeStrategy
+     219: dup
+     220: aload         4
+     222: invokevirtual #151                // Method java/lang/Integer.intValue:()I
+     225: invokespecial #198                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/FixedTabuSizeStrategy."<init>":(I)V
+     228: invokevirtual #220                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/EntityTabuAcceptor.setFadingTabuSizeStrategy:(Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/TabuSizeStrategy;)V
+     231: goto          256
+     234: aload         5
+     236: ifnull        256
+     239: aload         6
+     241: new           #205                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/EntityRatioTabuSizeStrategy
+     244: dup
+     245: aload         5
+     247: invokevirtual #207                // Method java/lang/Double.doubleValue:()D
+     250: invokespecial #213                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/EntityRatioTabuSizeStrategy."<init>":(D)V
+     253: invokevirtual #220                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/EntityTabuAcceptor.setFadingTabuSizeStrategy:(Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/TabuSizeStrategy;)V
+     256: aload         6
+     258: aload_1
+     259: invokevirtual #223                // Method ai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy.getEnvironmentMode:()Lai/timefold/solver/core/config/solver/EnvironmentMode;
+     262: invokevirtual #227                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/EntityTabuAcceptor.enableAssertions:(Lai/timefold/solver/core/config/solver/EnvironmentMode;)V
+     265: aload         6
+     267: areturn
+
+  private ai.timefold.solver.core.impl.localsearch.decider.acceptor.tabu.ValueTabuAcceptor<Solution_> buildValueTabuAcceptor(ai.timefold.solver.core.impl.heuristic.HeuristicConfigPolicy<Solution_>);
+    Code:
+       0: aload_0
+       1: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+       4: invokevirtual #231                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getValueTabuSize:()Ljava/lang/Integer;
+       7: astore_2
+       8: aload_0
+       9: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      12: invokevirtual #234                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getFadingValueTabuSize:()Ljava/lang/Integer;
+      15: astore_3
+      16: aload_0
+      17: getstatic     #237                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.VALUE_TABU:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+      20: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+      23: ifne          36
+      26: aload_2
+      27: ifnonnull     36
+      30: aload_3
+      31: ifnonnull     36
+      34: aconst_null
+      35: areturn
+      36: aload_2
+      37: ifnonnull     67
+      40: aload_3
+      41: ifnonnull     67
+      44: new           #97                 // class java/lang/IllegalArgumentException
+      47: dup
+      48: ldc           #240                // String The acceptorType (%s) requires either valueTabuSize or fadingValueTabuSize to be configured.
+      50: iconst_1
+      51: anewarray     #8                  // class java/lang/Object
+      54: dup
+      55: iconst_0
+      56: getstatic     #237                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.VALUE_TABU:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+      59: aastore
+      60: invokevirtual #106                // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+      63: invokespecial #112                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      66: athrow
+      67: new           #242                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/ValueTabuAcceptor
+      70: dup
+      71: aload_1
+      72: invokevirtual #187                // Method ai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy.getLogIndentation:()Ljava/lang/String;
+      75: invokespecial #244                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/ValueTabuAcceptor."<init>":(Ljava/lang/String;)V
+      78: astore        4
+      80: aload         4
+      82: aload_1
+      83: invokevirtual #223                // Method ai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy.getEnvironmentMode:()Lai/timefold/solver/core/config/solver/EnvironmentMode;
+      86: aload_2
+      87: aload_3
+      88: invokestatic  #245                // Method configureFixedSizeTabuAcceptor:(Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/AbstractTabuAcceptor;Lai/timefold/solver/core/config/solver/EnvironmentMode;Ljava/lang/Integer;Ljava/lang/Integer;)V
+      91: aload         4
+      93: areturn
+
+  private static <Solution_> void configureFixedSizeTabuAcceptor(ai.timefold.solver.core.impl.localsearch.decider.acceptor.tabu.AbstractTabuAcceptor<Solution_>, ai.timefold.solver.core.config.solver.EnvironmentMode, java.lang.Integer, java.lang.Integer);
+    Code:
+       0: aload_2
+       1: ifnull        19
+       4: aload_0
+       5: new           #196                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/FixedTabuSizeStrategy
+       8: dup
+       9: aload_2
+      10: invokevirtual #151                // Method java/lang/Integer.intValue:()I
+      13: invokespecial #198                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/FixedTabuSizeStrategy."<init>":(I)V
+      16: invokevirtual #249                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/AbstractTabuAcceptor.setTabuSizeStrategy:(Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/TabuSizeStrategy;)V
+      19: aload_3
+      20: ifnull        38
+      23: aload_0
+      24: new           #196                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/FixedTabuSizeStrategy
+      27: dup
+      28: aload_3
+      29: invokevirtual #151                // Method java/lang/Integer.intValue:()I
+      32: invokespecial #198                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/FixedTabuSizeStrategy."<init>":(I)V
+      35: invokevirtual #252                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/AbstractTabuAcceptor.setFadingTabuSizeStrategy:(Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/size/TabuSizeStrategy;)V
+      38: aload_0
+      39: aload_1
+      40: invokevirtual #253                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/AbstractTabuAcceptor.enableAssertions:(Lai/timefold/solver/core/config/solver/EnvironmentMode;)V
+      43: return
+
+  private ai.timefold.solver.core.impl.localsearch.decider.acceptor.tabu.MoveTabuAcceptor<Solution_> buildMoveTabuAcceptor(ai.timefold.solver.core.impl.heuristic.HeuristicConfigPolicy<Solution_>);
+    Code:
+       0: aload_0
+       1: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+       4: invokevirtual #254                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getMoveTabuSize:()Ljava/lang/Integer;
+       7: astore_2
+       8: aload_0
+       9: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      12: invokevirtual #257                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getFadingMoveTabuSize:()Ljava/lang/Integer;
+      15: astore_3
+      16: aload_0
+      17: getstatic     #260                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.MOVE_TABU:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+      20: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+      23: ifne          36
+      26: aload_2
+      27: ifnonnull     36
+      30: aload_3
+      31: ifnonnull     36
+      34: aconst_null
+      35: areturn
+      36: aload_2
+      37: ifnonnull     68
+      40: aload_3
+      41: ifnonnull     68
+      44: new           #97                 // class java/lang/IllegalArgumentException
+      47: dup
+      48: ldc_w         #263                // String The acceptorType (%s) requires either moveTabuSize or fadingMoveTabuSize to be configured.
+      51: iconst_1
+      52: anewarray     #8                  // class java/lang/Object
+      55: dup
+      56: iconst_0
+      57: getstatic     #260                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.MOVE_TABU:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+      60: aastore
+      61: invokevirtual #106                // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+      64: invokespecial #112                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      67: athrow
+      68: new           #265                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/MoveTabuAcceptor
+      71: dup
+      72: aload_1
+      73: invokevirtual #187                // Method ai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy.getLogIndentation:()Ljava/lang/String;
+      76: invokespecial #267                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/MoveTabuAcceptor."<init>":(Ljava/lang/String;)V
+      79: astore        4
+      81: aload         4
+      83: aload_1
+      84: invokevirtual #223                // Method ai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy.getEnvironmentMode:()Lai/timefold/solver/core/config/solver/EnvironmentMode;
+      87: aload_2
+      88: aload_3
+      89: invokestatic  #245                // Method configureFixedSizeTabuAcceptor:(Lai/timefold/solver/core/impl/localsearch/decider/acceptor/tabu/AbstractTabuAcceptor;Lai/timefold/solver/core/config/solver/EnvironmentMode;Ljava/lang/Integer;Ljava/lang/Integer;)V
+      92: aload         4
+      94: areturn
+
+  private ai.timefold.solver.core.impl.localsearch.decider.acceptor.simulatedannealing.SimulatedAnnealingAcceptor<Solution_> buildSimulatedAnnealingAcceptor(ai.timefold.solver.core.impl.heuristic.HeuristicConfigPolicy<Solution_>);
+    Code:
+       0: aload_0
+       1: getstatic     #268                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.SIMULATED_ANNEALING:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+       4: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+       7: ifne          22
+      10: aload_0
+      11: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      14: invokevirtual #271                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getSimulatedAnnealingStartingTemperature:()Ljava/lang/String;
+      17: ifnonnull     22
+      20: aconst_null
+      21: areturn
+      22: new           #274                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/simulatedannealing/SimulatedAnnealingAcceptor
+      25: dup
+      26: invokespecial #276                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/simulatedannealing/SimulatedAnnealingAcceptor."<init>":()V
+      29: astore_2
+      30: aload_0
+      31: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      34: invokevirtual #271                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getSimulatedAnnealingStartingTemperature:()Ljava/lang/String;
+      37: ifnonnull     64
+      40: new           #97                 // class java/lang/IllegalArgumentException
+      43: dup
+      44: ldc_w         #277                // String The acceptorType (%s) requires non-null acceptorConfig.getSimulatedAnnealingStartingTemperature().
+      47: iconst_1
+      48: anewarray     #8                  // class java/lang/Object
+      51: dup
+      52: iconst_0
+      53: getstatic     #268                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.SIMULATED_ANNEALING:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+      56: aastore
+      57: invokevirtual #106                // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+      60: invokespecial #112                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      63: athrow
+      64: aload_2
+      65: aload_1
+      66: invokevirtual #279                // Method ai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy.getScoreDefinition:()Lai/timefold/solver/core/impl/score/definition/ScoreDefinition;
+      69: aload_0
+      70: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      73: invokevirtual #271                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getSimulatedAnnealingStartingTemperature:()Ljava/lang/String;
+      76: invokeinterface #283,  2          // InterfaceMethod ai/timefold/solver/core/impl/score/definition/ScoreDefinition.parseScore:(Ljava/lang/String;)Lai/timefold/solver/core/api/score/Score;
+      81: invokevirtual #289                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/simulatedannealing/SimulatedAnnealingAcceptor.setStartingTemperature:(Lai/timefold/solver/core/api/score/Score;)V
+      84: aload_2
+      85: areturn
+
+  private ai.timefold.solver.core.impl.localsearch.decider.acceptor.lateacceptance.LateAcceptanceAcceptor<Solution_> buildLateAcceptanceAcceptor();
+    Code:
+       0: aload_0
+       1: getstatic     #293                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.LATE_ACCEPTANCE:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+       4: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+       7: istore_1
+       8: aload_0
+       9: getstatic     #296                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.DIVERSIFIED_LATE_ACCEPTANCE:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+      12: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+      15: istore_2
+      16: aload_0
+      17: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      20: invokevirtual #299                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getLateAcceptanceSize:()Ljava/lang/Integer;
+      23: ifnull        30
+      26: iconst_1
+      27: goto          31
+      30: iconst_0
+      31: istore_3
+      32: iload_1
+      33: ifne          40
+      36: iload_3
+      37: ifeq          52
+      40: iload_3
+      41: ifeq          54
+      44: iload_1
+      45: ifne          54
+      48: iload_2
+      49: ifeq          54
+      52: aconst_null
+      53: areturn
+      54: new           #302                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/lateacceptance/LateAcceptanceAcceptor
+      57: dup
+      58: invokespecial #304                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/lateacceptance/LateAcceptanceAcceptor."<init>":()V
+      61: astore        4
+      63: aload         4
+      65: aload_0
+      66: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      69: invokevirtual #299                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getLateAcceptanceSize:()Ljava/lang/Integer;
+      72: sipush        400
+      75: invokestatic  #139                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      78: invokestatic  #145                // Method java/util/Objects.requireNonNullElse:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      81: checkcast     #140                // class java/lang/Integer
+      84: invokevirtual #151                // Method java/lang/Integer.intValue:()I
+      87: invokevirtual #305                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/lateacceptance/LateAcceptanceAcceptor.setLateAcceptanceSize:(I)V
+      90: aload         4
+      92: areturn
+
+  private ai.timefold.solver.core.impl.localsearch.decider.acceptor.lateacceptance.DiversifiedLateAcceptanceAcceptor<Solution_> buildDiversifiedLateAcceptanceAcceptor(ai.timefold.solver.core.impl.heuristic.HeuristicConfigPolicy<Solution_>);
+    Code:
+       0: aload_0
+       1: getstatic     #296                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.DIVERSIFIED_LATE_ACCEPTANCE:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+       4: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+       7: ifne          12
+      10: aconst_null
+      11: areturn
+      12: aload_1
+      13: getstatic     #308                // Field ai/timefold/solver/core/config/solver/PreviewFeature.DIVERSIFIED_LATE_ACCEPTANCE:Lai/timefold/solver/core/config/solver/PreviewFeature;
+      16: invokevirtual #313                // Method ai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy.ensurePreviewFeature:(Lai/timefold/solver/core/config/solver/PreviewFeature;)V
+      19: new           #317                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/lateacceptance/DiversifiedLateAcceptanceAcceptor
+      22: dup
+      23: invokespecial #319                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/lateacceptance/DiversifiedLateAcceptanceAcceptor."<init>":()V
+      26: astore_2
+      27: aload_2
+      28: aload_0
+      29: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      32: invokevirtual #299                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getLateAcceptanceSize:()Ljava/lang/Integer;
+      35: iconst_5
+      36: invokestatic  #139                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      39: invokestatic  #145                // Method java/util/Objects.requireNonNullElse:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      42: checkcast     #140                // class java/lang/Integer
+      45: invokevirtual #151                // Method java/lang/Integer.intValue:()I
+      48: invokevirtual #320                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/lateacceptance/DiversifiedLateAcceptanceAcceptor.setLateAcceptanceSize:(I)V
+      51: aload_2
+      52: areturn
+
+  private ai.timefold.solver.core.impl.localsearch.decider.acceptor.greatdeluge.GreatDelugeAcceptor<Solution_> buildGreatDelugeAcceptor(ai.timefold.solver.core.impl.heuristic.HeuristicConfigPolicy<Solution_>);
+    Code:
+       0: aload_0
+       1: getstatic     #321                // Field ai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType.GREAT_DELUGE:Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;
+       4: invokevirtual #121                // Method acceptorTypeListsContainsAcceptorType:(Lai/timefold/solver/core/config/localsearch/decider/acceptor/AcceptorType;)Z
+       7: ifne          32
+      10: aload_0
+      11: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      14: invokevirtual #324                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementScore:()Ljava/lang/String;
+      17: ifnonnull     32
+      20: aload_0
+      21: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      24: invokevirtual #327                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementRatio:()Ljava/lang/Double;
+      27: ifnonnull     32
+      30: aconst_null
+      31: areturn
+      32: new           #330                // class ai/timefold/solver/core/impl/localsearch/decider/acceptor/greatdeluge/GreatDelugeAcceptor
+      35: dup
+      36: invokespecial #332                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/greatdeluge/GreatDelugeAcceptor."<init>":()V
+      39: astore_2
+      40: aload_0
+      41: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      44: invokevirtual #324                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementScore:()Ljava/lang/String;
+      47: ifnull        121
+      50: aload_0
+      51: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      54: invokevirtual #327                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementRatio:()Ljava/lang/Double;
+      57: ifnull        98
+      60: new           #97                 // class java/lang/IllegalArgumentException
+      63: dup
+      64: ldc_w         #333                // String The acceptor cannot have both acceptorConfig.getGreatDelugeWaterLevelIncrementScore() (%s) and acceptorConfig.getGreatDelugeWaterLevelIncrementRatio() (%s).
+      67: iconst_2
+      68: anewarray     #8                  // class java/lang/Object
+      71: dup
+      72: iconst_0
+      73: aload_0
+      74: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      77: invokevirtual #324                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementScore:()Ljava/lang/String;
+      80: aastore
+      81: dup
+      82: iconst_1
+      83: aload_0
+      84: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+      87: invokevirtual #327                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementRatio:()Ljava/lang/Double;
+      90: aastore
+      91: invokevirtual #106                // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+      94: invokespecial #112                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      97: athrow
+      98: aload_2
+      99: aload_1
+     100: invokevirtual #279                // Method ai/timefold/solver/core/impl/heuristic/HeuristicConfigPolicy.getScoreDefinition:()Lai/timefold/solver/core/impl/score/definition/ScoreDefinition;
+     103: aload_0
+     104: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+     107: invokevirtual #324                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementScore:()Ljava/lang/String;
+     110: invokeinterface #283,  2          // InterfaceMethod ai/timefold/solver/core/impl/score/definition/ScoreDefinition.parseScore:(Ljava/lang/String;)Lai/timefold/solver/core/api/score/Score;
+     115: invokevirtual #335                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/greatdeluge/GreatDelugeAcceptor.setWaterLevelIncrementScore:(Lai/timefold/solver/core/api/score/Score;)V
+     118: goto          198
+     121: aload_0
+     122: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+     125: invokevirtual #327                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementRatio:()Ljava/lang/Double;
+     128: ifnull        188
+     131: aload_0
+     132: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+     135: invokevirtual #327                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementRatio:()Ljava/lang/Double;
+     138: invokevirtual #207                // Method java/lang/Double.doubleValue:()D
+     141: dconst_0
+     142: dcmpg
+     143: ifgt          174
+     146: new           #97                 // class java/lang/IllegalArgumentException
+     149: dup
+     150: ldc_w         #338                // String The acceptorConfig.getGreatDelugeWaterLevelIncrementRatio() (%s) must be positive because the water level should increase.
+     153: iconst_1
+     154: anewarray     #8                  // class java/lang/Object
+     157: dup
+     158: iconst_0
+     159: aload_0
+     160: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+     163: invokevirtual #327                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementRatio:()Ljava/lang/Double;
+     166: aastore
+     167: invokevirtual #106                // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+     170: invokespecial #112                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     173: athrow
+     174: aload_2
+     175: aload_0
+     176: getfield      #12                 // Field acceptorConfig:Lai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig;
+     179: invokevirtual #327                // Method ai/timefold/solver/core/config/localsearch/decider/acceptor/LocalSearchAcceptorConfig.getGreatDelugeWaterLevelIncrementRatio:()Ljava/lang/Double;
+     182: invokevirtual #340                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/greatdeluge/GreatDelugeAcceptor.setWaterLevelIncrementRatio:(Ljava/lang/Double;)V
+     185: goto          198
+     188: aload_2
+     189: ldc2_w        #344                // double 5.0E-8d
+     192: invokestatic  #346                // Method java/lang/Double.valueOf:(D)Ljava/lang/Double;
+     195: invokevirtual #340                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/greatdeluge/GreatDelugeAcceptor.setWaterLevelIncrementRatio:(Ljava/lang/Double;)V
+     198: aload_2
+     199: areturn
+
+  private static ai.timefold.solver.core.impl.localsearch.decider.acceptor.Acceptor lambda$buildAcceptor$0(ai.timefold.solver.core.impl.localsearch.decider.acceptor.AbstractAcceptor);
+    Code:
+       0: aload_0
+       1: areturn
+}
+Compiled from "LocalSearchForagerFactory.java"
+public class ai.timefold.solver.core.impl.localsearch.decider.forager.LocalSearchForagerFactory<Solution_> {
+  private final ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig foragerConfig;
+
+  public static <Solution_> ai.timefold.solver.core.impl.localsearch.decider.forager.LocalSearchForagerFactory<Solution_> create(ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig);
+    Code:
+       0: new           #1                  // class ai/timefold/solver/core/impl/localsearch/decider/forager/LocalSearchForagerFactory
+       3: dup
+       4: aload_0
+       5: invokespecial #3                  // Method "<init>":(Lai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig;)V
+       8: areturn
+
+  public ai.timefold.solver.core.impl.localsearch.decider.forager.LocalSearchForagerFactory(ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig);
+    Code:
+       0: aload_0
+       1: invokespecial #7                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #12                 // Field foragerConfig:Lai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig;
+       9: return
+
+  public ai.timefold.solver.core.impl.localsearch.decider.forager.LocalSearchForager<Solution_> buildForager();
+    Code:
+       0: aload_0
+       1: getfield      #12                 // Field foragerConfig:Lai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig;
+       4: invokevirtual #16                 // Method ai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig.getPickEarlyType:()Lai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchPickEarlyType;
+       7: getstatic     #22                 // Field ai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchPickEarlyType.NEVER:Lai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchPickEarlyType;
+      10: invokestatic  #28                 // Method java/util/Objects.requireNonNullElse:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      13: checkcast     #23                 // class ai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchPickEarlyType
+      16: astore_1
+      17: aload_0
+      18: getfield      #12                 // Field foragerConfig:Lai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig;
+      21: invokevirtual #34                 // Method ai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig.getAcceptedCountLimit:()Ljava/lang/Integer;
+      24: ldc           #40                 // int 2147483647
+      26: invokestatic  #41                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      29: invokestatic  #28                 // Method java/util/Objects.requireNonNullElse:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      32: checkcast     #38                 // class java/lang/Integer
+      35: astore_2
+      36: aload_0
+      37: getfield      #12                 // Field foragerConfig:Lai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig;
+      40: invokevirtual #45                 // Method ai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig.getFinalistPodiumType:()Lai/timefold/solver/core/config/localsearch/decider/forager/FinalistPodiumType;
+      43: getstatic     #49                 // Field ai/timefold/solver/core/config/localsearch/decider/forager/FinalistPodiumType.HIGHEST_SCORE:Lai/timefold/solver/core/config/localsearch/decider/forager/FinalistPodiumType;
+      46: invokestatic  #28                 // Method java/util/Objects.requireNonNullElse:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      49: checkcast     #50                 // class ai/timefold/solver/core/config/localsearch/decider/forager/FinalistPodiumType
+      52: astore_3
+      53: aload_0
+      54: getfield      #12                 // Field foragerConfig:Lai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig;
+      57: invokevirtual #55                 // Method ai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchForagerConfig.getBreakTieRandomly:()Ljava/lang/Boolean;
+      60: iconst_1
+      61: invokestatic  #59                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      64: invokestatic  #28                 // Method java/util/Objects.requireNonNullElse:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      67: checkcast     #60                 // class java/lang/Boolean
+      70: invokevirtual #64                 // Method java/lang/Boolean.booleanValue:()Z
+      73: istore        4
+      75: new           #68                 // class ai/timefold/solver/core/impl/localsearch/decider/forager/AcceptedLocalSearchForager
+      78: dup
+      79: aload_3
+      80: invokevirtual #70                 // Method ai/timefold/solver/core/config/localsearch/decider/forager/FinalistPodiumType.buildFinalistPodium:()Lai/timefold/solver/core/impl/localsearch/decider/forager/finalist/FinalistPodium;
+      83: aload_1
+      84: aload_2
+      85: invokevirtual #74                 // Method java/lang/Integer.intValue:()I
+      88: iload         4
+      90: invokespecial #78                 // Method ai/timefold/solver/core/impl/localsearch/decider/forager/AcceptedLocalSearchForager."<init>":(Lai/timefold/solver/core/impl/localsearch/decider/forager/finalist/FinalistPodium;Lai/timefold/solver/core/config/localsearch/decider/forager/LocalSearchPickEarlyType;IZ)V
+      93: areturn
+}

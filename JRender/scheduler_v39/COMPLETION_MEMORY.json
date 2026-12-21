@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "checks": 3000,
+  "samples": [
+    {
+      "query": 300,
+      "heapUsed": 5652000,
+      "cacheEntries": 4,
+      "rowCounts": 16,
+      "partitionCells": 8
+    },
+    {
+      "query": 1200,
+      "heapUsed": 5649024,
+      "cacheEntries": 4,
+      "rowCounts": 16,
+      "partitionCells": 8
+    },
+    {
+      "query": 3000,
+      "heapUsed": 5677544,
+      "cacheEntries": 4,
+      "rowCounts": 16,
+      "partitionCells": 8
+    }
+  ],
+  "stats": {
+    "compileStarted": 3000,
+    "compileCompleted": 3000,
+    "compileInterrupted": 0,
+    "compileErrors": 0,
+    "compileMs": 63.58244599999995,
+    "probeStarted": 3000,
+    "probeCompleted": 3000,
+    "probeInterrupted": 0,
+    "probeErrors": 0,
+    "probeMs": 87.90910299999985,
+    "buildCandidateAttempts": 60000,
+    "dependencyChecks": 0,
+    "resourceChecks": 84000,
+    "completedCounts": 3000,
+    "partialCalls": 0,
+    "cacheHits": 0,
+    "cacheEvictions": 2996,
+    "staleInvalidations": 0,
+    "abandonedPartial": 0,
+    "unrankStarted": 0,
+    "unrankCompleted": 0,
+    "unrankInterrupted": 0,
+    "unrankErrors": 0,
+    "unrankCandidateAttempts": 0,
+    "unrankMs": 0,
+    "actionsCreated": 0,
+    "actionValidateStarted": 0,
+    "actionValidateCompleted": 0,
+    "actionValidateInterrupted": 0,
+    "actionValidateErrors": 0,
+    "actionProbeCloneValidations": 0,
+    "actionScoreStarted": 0,
+    "actionScoreCompleted": 0,
+    "actionScoreInterrupted": 0,
+    "actionScoreErrors": 0,
+    "exactBoundaryBytes": 267000,
+    "maxResidentCells": 2,
+    "maxResidentCounts": 4
+  },
+  "scope": "3000dynamic querypasses beyond residentLRU4, model50/positiveunitresources; not global memory/RSS proof"
+}

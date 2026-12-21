@@ -1,0 +1,22 @@
+{
+  "timeChicago": "2026-11-07T07:12:40.434597-06:00",
+  "parent": "a51f24100b7ebb0d769974e3fa88535d34df7038",
+  "files": {
+    "jfactor-calendar.js": "47179c184d215723cc6d0c456819d92caa0bc4f01f71ab687b21e53d799d91f6",
+    "calendar-job.js": "547ff71faa699366a92b082e37a01007a02fcba609822dae54dfec106e3c0bf2",
+    "broader-search.js": "6b485a87313ee140ad5e9299aeffe3bd6aa770049cf569633b8b09972de6acf8",
+    "worker-host.js": "05bbb438af013ef99d8241885904f6fa945c3250ebf6c8fd3aa24f67cadef1eb",
+    "worker-body.js": "b6a1d5e6cd3b5eda50197f3f97a16d549189a84feec1e09a19c5c95c4e918954",
+    "scheduler-v18.js": "4017ddf488af5a9f2c6b2e4d7bdac9a74005d354c9a2a6f95c2fe3e2ad4bb5bc",
+    "scheduler-v17-frozen.js": "a611518436043193c39831cbc55a5ea73171e4b00c8a4fd07417369910a85210",
+    "datasets.json": "eea49792a85124b5aa4ee3022d7914f9ac05d684f8611bd6a629f2a08918fcb3",
+    "node_server.mjs": "448e4b2a6cf1ca9e94004c38ac4fee400850f3389ca9d63294c3a1f61a6d70df",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623",
+    "benchmark-guarded.mjs": "ce8a8d95e48d3deb1e8afe25c637e435a1e1407a236306b583187ce28f7a802e",
+    "exp7-demo-jfactor-calendar-v20-candidate.html": "f26730740137cc020ff545f8401375bb7aa86a97f89f597ab0bb1fa081235014"
+  },
+  "engineSHA256": "c65acb90525ad8f502d785d0dc3b90dc319be0d16dbbb56b194d9023e246b87a",
+  "node": "v24.13.0",
+  "hardware": "Apple M3\n8\n8589934592",
+  "budgetPolicy": "100/400/500/2000ms main6 +400ms heldout2; all5 methods incl solve-specific circuit/generator setup; shipping30k node cap frozen;10seeds;80 discarded warmups (2 per instance and method); sequential alternating5methods;512MiB heap caps; no CPU-heavy tests during matrix"
+}

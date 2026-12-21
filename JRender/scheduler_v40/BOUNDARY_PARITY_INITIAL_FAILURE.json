@@ -1,0 +1,223 @@
+{
+  "model": {
+    "id": "random-open-0",
+    "step": 30,
+    "horizon": [
+      0,
+      5400000
+    ],
+    "resources": {
+      "R": {
+        "capacity": 2,
+        "availability": [
+          [
+            0,
+            5400000
+          ]
+        ]
+      },
+      "S": {
+        "capacity": 2,
+        "availability": [
+          [
+            0,
+            5400000
+          ]
+        ]
+      }
+    },
+    "tasks": [
+      {
+        "id": "t0",
+        "windows": [
+          [
+            0,
+            5400000
+          ]
+        ],
+        "needs": [],
+        "options": [
+          {
+            "ref": "t0k0",
+            "key": "k0",
+            "rank": 2,
+            "duration": 30,
+            "resources": {},
+            "needs": []
+          },
+          {
+            "ref": "t0k1",
+            "key": "k1",
+            "rank": 0,
+            "duration": 30,
+            "resources": {
+              "R": 1
+            },
+            "needs": []
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "windows": [
+          [
+            0,
+            5400000
+          ]
+        ],
+        "needs": [],
+        "options": [
+          {
+            "ref": "t1k0",
+            "key": "k0",
+            "rank": 2,
+            "duration": 30,
+            "resources": {},
+            "needs": []
+          },
+          {
+            "ref": "t1k1",
+            "key": "k1",
+            "rank": 0,
+            "duration": 60,
+            "resources": {
+              "R": 1
+            },
+            "needs": []
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "windows": [
+          [
+            0,
+            5400000
+          ]
+        ],
+        "needs": [],
+        "options": [
+          {
+            "ref": "t2k0",
+            "key": "k0",
+            "rank": 2,
+            "duration": 30,
+            "resources": {},
+            "needs": []
+          },
+          {
+            "ref": "t2k1",
+            "key": "k1",
+            "rank": 0,
+            "duration": 30,
+            "resources": {
+              "S": 1
+            },
+            "needs": []
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "windows": [
+          [
+            0,
+            5400000
+          ]
+        ],
+        "needs": [],
+        "options": [
+          {
+            "ref": "t3k0",
+            "key": "k0",
+            "rank": 2,
+            "duration": 30,
+            "resources": {},
+            "needs": []
+          },
+          {
+            "ref": "t3k1",
+            "key": "k1",
+            "rank": 0,
+            "duration": 60,
+            "resources": {
+              "S": 1
+            },
+            "needs": []
+          }
+        ]
+      }
+    ]
+  },
+  "template": {
+    "version": 40,
+    "modelFingerprint": "c9dd83e38a30eae0cd3ff51091ff775c6004854112a6ca33ebbbb411d94b95a1",
+    "group": [
+      "t0",
+      "t1",
+      "t2"
+    ],
+    "condition": {},
+    "edits": [
+      {
+        "id": "t0",
+        "ref": "t0k0",
+        "start": 0
+      },
+      {
+        "id": "t1",
+        "ref": "t1k0",
+        "start": 0
+      },
+      {
+        "id": "t2",
+        "ref": "t2k1",
+        "start": 0
+      }
+    ],
+    "signature": "{\"supplies\":[],\"demands\":[],\"occupancy\":[[\"S\",[[0,1],[1800000,-1]]]]}",
+    "scope": "internally feasible only; all external obligations deferred; NOT globally feasible"
+  },
+  "frame": [
+    {
+      "id": "t3",
+      "ref": "t3k0",
+      "start": 0
+    }
+  ],
+  "indexed": {
+    "componentKey": "[[\"t0\",\"t1\",\"t2\"],{}]",
+    "signature": "{\"supplies\":[],\"demands\":[],\"occupancy\":[[\"S\",[[0,1],[1800000,-1]]]]}",
+    "incomingSchema": "{\"ids\":[\"t0\",\"t1\",\"t2\"],\"incoming\":[]}",
+    "baseVersion": 1,
+    "frame": [
+      {
+        "id": "t3",
+        "ref": "t3k0",
+        "start": 0
+      }
+    ],
+    "outside": [],
+    "occupancy": [
+      [
+        "S",
+        []
+      ]
+    ]
+  },
+  "scan": {
+    "componentKey": "[[\"t0\",\"t1\",\"t2\"],{}]",
+    "signature": "{\"supplies\":[],\"demands\":[],\"occupancy\":[[\"S\",[[0,1],[1800000,-1]]]]}",
+    "incomingSchema": "{\"ids\":[\"t0\",\"t1\",\"t2\"],\"incoming\":[]}",
+    "baseVersion": 1,
+    "frame": [
+      {
+        "id": "t3",
+        "ref": "t3k0",
+        "start": 0
+      }
+    ],
+    "outside": [],
+    "occupancy": []
+  }
+}

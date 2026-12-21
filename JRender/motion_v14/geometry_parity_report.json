@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "id": "rv-alice",
+      "ok": true,
+      "nodes": 86
+    },
+    {
+      "id": "rv-bob",
+      "ok": true,
+      "nodes": 86
+    },
+    {
+      "id": "vf-cal",
+      "ok": true,
+      "nodes": 4
+    },
+    {
+      "id": "vf-brd",
+      "ok": true,
+      "nodes": 72
+    },
+    {
+      "id": "vf-plan",
+      "ok": true,
+      "nodes": 60
+    }
+  ],
+  "candidateSHA256": "019f0dcdf84b28663aa4110387384fb9f9a7f0aac89ec5114e972da69fce9763",
+  "scope": "Exact original-controller event sequence, node IDs/hits and all layout geometry/text unchanged except root backdrop removed; color values normalized only"
+}

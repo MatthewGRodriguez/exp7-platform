@@ -1,0 +1,1436 @@
+{
+  "canvas": {
+    "w": 1350,
+    "h": 1072,
+    "title": "Budget phone day-item change path"
+  },
+  "swatches": [
+    {
+      "name": "Desk",
+      "color": "#F3F3F5"
+    },
+    {
+      "name": "Page",
+      "color": "#FFFFFF"
+    },
+    {
+      "name": "PageEdge",
+      "color": "#D6D6DC"
+    },
+    {
+      "name": "Ink",
+      "color": "#24232B"
+    },
+    {
+      "name": "Ink2",
+      "color": "#4D4C57"
+    },
+    {
+      "name": "Ink3",
+      "color": "#5C5B66"
+    },
+    {
+      "name": "Rule",
+      "color": "#DCDCE3"
+    },
+    {
+      "name": "RuleSoft",
+      "color": "#ECECF1"
+    },
+    {
+      "name": "Divider",
+      "color": "#E3E3EA"
+    },
+    {
+      "name": "Wash",
+      "color": "#ECEAF3"
+    },
+    {
+      "name": "Accent",
+      "color": "#7D74A8"
+    },
+    {
+      "name": "MintFill",
+      "color": "#DDF0E6"
+    },
+    {
+      "name": "MintInk",
+      "color": "#1E5640"
+    },
+    {
+      "name": "YellowFill",
+      "color": "#F3EFD8"
+    },
+    {
+      "name": "RedFill",
+      "color": "#F3E6E8"
+    }
+  ],
+  "layers": [
+    "Page",
+    "Header",
+    "State A Actions",
+    "State B Record",
+    "State C Comparison",
+    "Study annotations"
+  ],
+  "layer_ids": [
+    "page",
+    "header",
+    "actions",
+    "record",
+    "comparison",
+    "annotations"
+  ],
+  "objects": [
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        0,
+        0,
+        1350,
+        1072
+      ],
+      "fill": "#F3F3F5",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        24.45,
+        338.84375,
+        50.75
+      ],
+      "text": "Phone day-item change path",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        54.4,
+        817.640625,
+        72.5
+      ],
+      "text": "Three portrait journal pages: item actions, Record what happened, and a dismissible before-and-after sheet over Record.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        76.1,
+        360.125,
+        92.5
+      ],
+      "text": "Illustrative data - sample household, not real finances.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        94.1,
+        504.046875,
+        110.5
+      ],
+      "text": "Record what happened is one option on this path, not the automatic destination.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        66,
+        148,
+        456,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        480,
+        148,
+        870,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        894,
+        148,
+        1284,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        122.4,
+        209.296875,
+        140.5
+      ],
+      "text": "State A  -  Item actions",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        478,
+        122.4,
+        692.9375,
+        140.5
+      ],
+      "text": "State B  -  Record what happened",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        892,
+        122.4,
+        1061.328125,
+        140.5
+      ],
+      "text": "State C  -  Before and after",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        173.78,
+        143.015625,
+        194.33
+      ],
+      "text": "< Today",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        86,
+        208
+      ],
+      "b": [
+        436,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        220.45,
+        210.859375,
+        246.75
+      ],
+      "text": "Take an Uber",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        250.4,
+        286.625,
+        268.5
+      ],
+      "text": "Wednesday, November 11, 2026",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        270.4,
+        237.6875,
+        288.5
+      ],
+      "text": "8:00 AM  -  Every 14 days",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        394.34375,
+        268.7,
+        438.0,
+        289.25
+      ],
+      "text": "18.40",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        86,
+        300
+      ],
+      "b": [
+        436,
+        300
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        315.78,
+        141.59375,
+        336.33
+      ],
+      "text": "Change",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        432.25,
+        323.0
+      ],
+      "b": [
+        436.25,
+        328.0
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        436.25,
+        328.0
+      ],
+      "b": [
+        432.25,
+        333.0
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        86,
+        356
+      ],
+      "b": [
+        436,
+        356
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        371.78,
+        302.4375,
+        392.33
+      ],
+      "text": "Alternatives and requirements",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        432.25,
+        379.0
+      ],
+      "b": [
+        436.25,
+        384.0
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        436.25,
+        384.0
+      ],
+      "b": [
+        432.25,
+        389.0
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        86,
+        412
+      ],
+      "b": [
+        436,
+        412
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        427.78,
+        193.078125,
+        448.33
+      ],
+      "text": "Mark preferred",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        86,
+        468
+      ],
+      "b": [
+        436,
+        468
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        483.78,
+        209.234375,
+        504.33
+      ],
+      "text": "Mark unavailable",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        86,
+        524
+      ],
+      "b": [
+        436,
+        524
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        539.7800000000001,
+        252.40625,
+        560.33
+      ],
+      "text": "Record what happened",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        432.25,
+        547.0
+      ],
+      "b": [
+        436.25,
+        552.0
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        436.25,
+        552.0
+      ],
+      "b": [
+        432.25,
+        557.0
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "actions",
+      "a": [
+        86,
+        580
+      ],
+      "b": [
+        436,
+        580
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        590.4,
+        356.75,
+        608.5
+      ],
+      "text": "These change the scheduled item or record",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "actions",
+      "rect": [
+        84,
+        610.4,
+        355.671875,
+        628.5
+      ],
+      "text": "what happened. Record is one option here.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        498,
+        173.78,
+        606.28125,
+        194.33
+      ],
+      "text": "< Take an Uber",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        812.953125,
+        173.78,
+        852.0,
+        194.33
+      ],
+      "text": "Save",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "record",
+      "a": [
+        500,
+        208
+      ],
+      "b": [
+        850,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        498,
+        220.45,
+        720.390625,
+        246.75
+      ],
+      "text": "Record what happened",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        498,
+        250.4,
+        701.5625,
+        268.5
+      ],
+      "text": "Take an Uber  -  scheduled 18.40",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        498,
+        280.7,
+        617.078125,
+        301.25
+      ],
+      "text": "What happened",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "record",
+      "a": [
+        500,
+        306
+      ],
+      "b": [
+        850,
+        306
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "ellipse",
+      "layer": "record",
+      "rect": [
+        500,
+        330,
+        516,
+        346
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        526,
+        325.78,
+        608.96875,
+        346.33
+      ],
+      "text": "As planned",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "record",
+      "rect": [
+        500,
+        374,
+        516,
+        390
+      ],
+      "fill": "#7D74A8",
+      "stroke": null,
+      "sw": 0
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        526,
+        369.78,
+        627.984375,
+        390.33
+      ],
+      "text": "Different cost",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        526,
+        398.4,
+        660.9375,
+        416.5
+      ],
+      "text": "Actual amount (USD)",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "record",
+      "rect": [
+        528,
+        420,
+        688,
+        464
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        636.34375,
+        429.78,
+        680.0,
+        450.33
+      ],
+      "text": "22.00",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "record",
+      "rect": [
+        500,
+        486,
+        516,
+        502
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        526,
+        481.78,
+        639.34375,
+        502.33
+      ],
+      "text": "Did not happen",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        498,
+        528.7,
+        546.296875,
+        549.25
+      ],
+      "text": "Scope",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "record",
+      "a": [
+        500,
+        554
+      ],
+      "b": [
+        850,
+        554
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "ellipse",
+      "layer": "record",
+      "rect": [
+        500,
+        578,
+        516,
+        594
+      ],
+      "fill": "#7D74A8",
+      "stroke": null,
+      "sw": 0
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        526,
+        573.7800000000001,
+        680.328125,
+        594.33
+      ],
+      "text": "This occurrence only",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "record",
+      "rect": [
+        500,
+        622,
+        516,
+        638
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        526,
+        617.7800000000001,
+        637.21875,
+        638.33
+      ],
+      "text": "This and future",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "record",
+      "rect": [
+        498,
+        654.4,
+        710.0625,
+        672.5
+      ],
+      "text": "Past occurrences stay as they are.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        173.78,
+        1020.28125,
+        194.33
+      ],
+      "text": "< Take an Uber",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        1226.953125,
+        173.78,
+        1266.0,
+        194.33
+      ],
+      "text": "Save",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "comparison",
+      "rect": [
+        894,
+        208,
+        1284,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "comparison",
+      "a": [
+        914,
+        208
+      ],
+      "b": [
+        1264,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        224.45,
+        1067.9375,
+        250.75
+      ],
+      "text": "Before and after",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        252.4,
+        1143.328125,
+        270.5
+      ],
+      "text": "Shown while you record this update.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        272.4,
+        1048.125,
+        290.5
+      ],
+      "text": "This occurrence only.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        298.7,
+        948.828125,
+        319.25
+      ],
+      "text": "Plan",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "comparison",
+      "a": [
+        914,
+        324
+      ],
+      "b": [
+        1264,
+        324
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        330.7,
+        1029.90625,
+        351.25
+      ],
+      "text": "Get to the clinic",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        354.4,
+        957.09375,
+        372.5
+      ],
+      "text": "Before",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        982,
+        352.7,
+        1078.421875,
+        373.25
+      ],
+      "text": "Take an Uber",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        1223.9375,
+        352.7,
+        1266.0,
+        373.25
+      ],
+      "text": "18.40",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        376.4,
+        945.375,
+        394.5
+      ],
+      "text": "After",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        982,
+        374.7,
+        1078.421875,
+        395.25
+      ],
+      "text": "Take an Uber",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        1222.34375,
+        374.7,
+        1266.0,
+        395.25
+      ],
+      "text": "22.00",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        408.4,
+        1023.703125,
+        426.5
+      ],
+      "text": "Unchanged steps",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        430.4,
+        979.921875,
+        448.5
+      ],
+      "text": "Family car",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        1183.671875,
+        430.4,
+        1266.0,
+        448.5
+      ],
+      "text": "Used gas car",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        450.4,
+        1026.90625,
+        468.5
+      ],
+      "text": "Weeknight dinner",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        1175.171875,
+        450.4,
+        1266.0,
+        468.5
+      ],
+      "text": "Cook at home",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        480.7,
+        1081.375,
+        501.25
+      ],
+      "text": "This day, November 11",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "comparison",
+      "a": [
+        914,
+        506
+      ],
+      "b": [
+        1264,
+        506
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        512.7,
+        1008.421875,
+        533.25
+      ],
+      "text": "Take an Uber",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        1158.515625,
+        512.7,
+        1266.0,
+        533.25
+      ],
+      "text": "18.40  ->  22.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        536.4,
+        1132.09375,
+        554.5
+      ],
+      "text": "No other item on this day changes.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        556.4,
+        1126.015625,
+        574.5
+      ],
+      "text": "Later days on this item stay 18.40.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        607.7800000000001,
+        1036.796875,
+        628.33
+      ],
+      "text": "Hide comparison",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "comparison",
+      "rect": [
+        912,
+        636.4,
+        1155.0625,
+        654.5
+      ],
+      "text": "Hiding this does not cancel the record.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    }
+  ],
+  "output_stem": "budget-phone-day-item-path",
+  "native_font": {
+    "family": "Source Sans 3",
+    "regular": "Regular",
+    "semibold": "Semibold"
+  }
+}

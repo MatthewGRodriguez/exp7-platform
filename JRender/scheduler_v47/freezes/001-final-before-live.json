@@ -1,0 +1,121 @@
+{
+  "atCST": "2026-11-07T21:35:43.110475-06:00",
+  "deployment": "Always opt-in immutable independently FULL-validated eligible objective/frontier metadata. No proposal/policy/RNG changes. Frozen actual v46 certified/v45 incremental/fullinline controls. ALL changed public/final/service/caller schedules FULL oracle; no trusted scalar JSON.",
+  "native": "frozen v44GREEDY/v37rule4/v33; experimental DLA rejected and unchanged",
+  "opponent": "Actual frozen Timefold2.8 HighQuality dla PRIMARY, cohort-dla-2 secondary, no configuration changes/analogue move necessary for validation-only optimization.",
+  "holdoutsSHA256": "00055b09490dc9cf32825824003a8953229e73e0abfa1900c687b232984a3450",
+  "holdouts": "Observed families, validation engineering only, no training or new-generalization claim. No family/outcome dispatch.",
+  "plan": {
+    "warmup": [
+      {
+        "ix": 0,
+        "seed": 71,
+        "budgetMs": 500
+      },
+      {
+        "ix": 3,
+        "seed": 71,
+        "budgetMs": 1500
+      }
+    ],
+    "long": [
+      {
+        "ix": 3,
+        "seed": 41,
+        "budgetMs": 30000
+      },
+      {
+        "ix": 3,
+        "seed": 42,
+        "budgetMs": 30000
+      },
+      {
+        "ix": 3,
+        "seed": 43,
+        "budgetMs": 30000
+      }
+    ],
+    "secondary": [
+      {
+        "ix": 9,
+        "seed": 41,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 5,
+        "seed": 41,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 2,
+        "seed": 41,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 9,
+        "seed": 42,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 5,
+        "seed": 42,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 2,
+        "seed": 42,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 9,
+        "seed": 43,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 5,
+        "seed": 43,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 2,
+        "seed": 43,
+        "budgetMs": 1500
+      }
+    ],
+    "arms": [
+      "audit-full",
+      "audit-incremental",
+      "audit-certified",
+      "audit-frontier",
+      "timefold-dla",
+      "timefold-cohort-dla-2"
+    ],
+    "aggregation": "Longtight1000 primary stratum; eachsecondary family separate, no easy aggregatepadding. Allwarmups/losses/bootstrapfailures/lateoverruns explicit."
+  },
+  "runtimeSources": {
+    "scheduler_v47/profile-v46.mjs": "ac004a5a80860c4f0fe1f7b388ca65800a02ddb910eb6b6c20b8366b79bf1f33",
+    "scheduler_v47/runner.mjs": "e3e93c7a9f2bfcc8e21dca93a8381c8a7ff829c5de0edeacd916ba8993a5a6b7",
+    "scheduler_v47/jvm-gate.mjs": "d26237fc22dbaee82f0a913215baa7f488525cf7c908c34345624a02b24703fd",
+    "scheduler_v47/runner-tests.mjs": "73536b670b7e712302f0ddad3ce3f0808441b0366fdb3305eb75ad802b8a736c",
+    "scheduler_v47/strict-tests.mjs": "48e5466c812b184687a2adb0abf5ee34ad89bc5af1984e3a4fdb6da3a2cd5c92",
+    "scheduler_v47/strict-service.mjs": "43d1a5ce82ef507a687fda32ca6e1fdaa4e656d6a873281ce91a21961d66dca1",
+    "scheduler_v47/native-profile.mjs": "fdf9fa692c49ce946b5bccfbf20a70074ecfed37fe5dc727d8cad8dea7144f2e",
+    "scheduler_v47/matched-final-v46.mjs": "a942276f3fbccd8e090351d2aa24c470c4bbdb7ab2cdfe8cd2fc3dcd4248f652",
+    "scheduler_v47/live-bench.mjs": "a1be28ae241959a0a454f263bf589666bcc32326153e9140d50dba74d236ad68",
+    "scheduler_v47/live-repeat.mjs": "1447d8736c812cb4b388ddb766b8a1eba6eabd45d564ede4f0c457f6e50fa5d7",
+    "scheduler_v47/frontier-tests.mjs": "129a5f8c0de3fad7712be73f2a3a8a9f3a773e3254b4c19449ff37b1a4e1362d",
+    "scheduler_v47/matched-client.mjs": "0159e62271afc5cf44d29402bf049f79cbe153db66c935e4190f7c03fd72e281",
+    "scheduler_v47/eligible-frontier.mjs": "42e4b5e04e05171b19f13598d83c39cd5598892be0a5a3acdf7704a75e901f3e",
+    "scheduler_v47/final-v46-tape.mjs": "f25735d7ee31668744aff67c9e163dcecca2e6193028bba31cb561c902425252"
+  },
+  "note": "Before ANY LIVE outcomes: transaction reentry/counter-headroom/checkpoint-inflight guards added; no validation/proposal/score/acceptance policy changed. Replay final fixedcost/proofs before LIVE.",
+  "gate": {
+    "ok": true,
+    "matchedFinalV46Ratio": 1.9918747561311898,
+    "sameTape": "0cbe0f9cd2a361c24aa3d85bf38501458ac02013c7e0d5e0e3123005bc6cec6b",
+    "proof": "Final runtime frontier exhaustive/Nativeparity/cancel/JSON/strictIPC/actualJVM/FULL_ASSERT/retained private/public + exactfinal cost all completed BEFORE first outcome. Failfast sequential driver. No repeated physicalcoldpipeline."
+  },
+  "driverSources": {
+    "scheduler_v47/run-live.py": "3df0814750600ca65bb092767bbe698cfaefe4c4e2c6991a0538a785adcba28e"
+  }
+}

@@ -1,0 +1,1319 @@
+{
+  "ok": true,
+  "checks": 2091011,
+  "selectedFrames": 565113,
+  "publicTransactions": 4270,
+  "fullCheckpoints": 893,
+  "requests": [
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 567,
+      "txs": 8
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 721,
+      "txs": 8
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 764,
+      "txs": 8
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 236,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 511,
+      "txs": 2
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 456,
+      "txs": 2
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 504,
+      "txs": 5
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 396,
+      "txs": 2
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 52,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 50,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 40,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 50,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 1008,
+      "txs": 96
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 1065,
+      "txs": 96
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 816,
+      "txs": 91
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 948,
+      "txs": 96
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 571,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 568,
+      "txs": 2
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 534,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 666,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 182,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 205,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 265,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 214,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 194,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 266,
+      "txs": 5
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 199,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 202,
+      "txs": 5
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "heldout-tight-128",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 1434,
+      "txs": 9
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "heldout-tight-128",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 855,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "heldout-tight-128",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 1172,
+      "txs": 9
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "heldout-tight-128",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 1511,
+      "txs": 9
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 703,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 788,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 1157,
+      "txs": 4
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 864,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 495,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 619,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 736,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 388,
+      "txs": 1
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 2298,
+      "txs": 106
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 2636,
+      "txs": 111
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 2377,
+      "txs": 121
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 2030,
+      "txs": 104
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 1199,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 1230,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 940,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 1315,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 306,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 256,
+      "txs": 7
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 299,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 406,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 320,
+      "txs": 8
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 292,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 309,
+      "txs": 8
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 0,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 410,
+      "txs": 8
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 732,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 788,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 1166,
+      "txs": 4
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 897,
+      "txs": 3
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 468,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 619,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 695,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 460,
+      "txs": 1
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 2288,
+      "txs": 106
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 2533,
+      "txs": 110
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 2377,
+      "txs": 121
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 1981,
+      "txs": 102
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 1187,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 1247,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 974,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v28-dualgate-cohort-chain96",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 1343,
+      "txs": 0
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 306,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 256,
+      "txs": 7
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 299,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 400,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 319,
+      "txs": 8
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 294,
+      "txs": 6
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 310,
+      "txs": 8
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 403,
+      "txs": 8
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "heldout-tight-128",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v34",
+      "frames": 1069,
+      "txs": 12
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "heldout-tight-128",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-cells",
+      "frames": 1385,
+      "txs": 16
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "heldout-tight-128",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v36-branch",
+      "frames": 1661,
+      "txs": 16
+    },
+    {
+      "phase": "short",
+      "rowPhase": "measured",
+      "dataset": "heldout-tight-128",
+      "seed": 1,
+      "budgetMs": 1000,
+      "variant": "v33-burst",
+      "frames": 1645,
+      "txs": 16
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 311,
+      "txs": 2
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 483,
+      "txs": 2
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 409,
+      "txs": 2
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 462,
+      "txs": 5
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 877,
+      "txs": 93
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 1045,
+      "txs": 98
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 1002,
+      "txs": 96
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 838,
+      "txs": 93
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 211,
+      "txs": 3
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 184,
+      "txs": 6
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 206,
+      "txs": 3
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 271,
+      "txs": 6
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 197,
+      "txs": 3
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v34",
+      "frames": 199,
+      "txs": 4
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 194,
+      "txs": 3
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 265,
+      "txs": 5
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v33-burst",
+      "frames": 4392,
+      "txs": 6
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v34",
+      "frames": 3063,
+      "txs": 4
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v36-cells",
+      "frames": 4167,
+      "txs": 6
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v36-branch",
+      "frames": 5575,
+      "txs": 7
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v34",
+      "frames": 13192,
+      "txs": 175
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v36-cells",
+      "frames": 11396,
+      "txs": 177
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v36-branch",
+      "frames": 13128,
+      "txs": 179
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v33-burst",
+      "frames": 14677,
+      "txs": 179
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v36-cells",
+      "frames": 873,
+      "txs": 6
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v36-branch",
+      "frames": 1405,
+      "txs": 7
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v33-burst",
+      "frames": 928,
+      "txs": 7
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v34",
+      "frames": 858,
+      "txs": 10
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v36-branch",
+      "frames": 1398,
+      "txs": 8
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v33-burst",
+      "frames": 955,
+      "txs": 8
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v34",
+      "frames": 880,
+      "txs": 7
+    },
+    {
+      "phase": "medium",
+      "rowPhase": "measured",
+      "dataset": "v33-preregistered-conditional-expander96-730033",
+      "seed": 0,
+      "budgetMs": 5000,
+      "variant": "v36-cells",
+      "frames": 924,
+      "txs": 8
+    },
+    {
+      "phase": "long",
+      "rowPhase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-branch",
+      "frames": 0,
+      "txs": 0
+    },
+    {
+      "phase": "long",
+      "rowPhase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v33-burst",
+      "frames": 0,
+      "txs": 0
+    },
+    {
+      "phase": "long",
+      "rowPhase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 98,
+      "budgetMs": 500,
+      "variant": "v36-cells",
+      "frames": 0,
+      "txs": 0
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 0,
+      "budgetMs": 30000,
+      "variant": "v33-burst",
+      "frames": 45313,
+      "txs": 141
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 0,
+      "budgetMs": 30000,
+      "variant": "v36-cells",
+      "frames": 29080,
+      "txs": 124
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 0,
+      "budgetMs": 30000,
+      "variant": "v36-branch",
+      "frames": 36279,
+      "txs": 131
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 1,
+      "budgetMs": 30000,
+      "variant": "v36-cells",
+      "frames": 27603,
+      "txs": 104
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 1,
+      "budgetMs": 30000,
+      "variant": "v36-branch",
+      "frames": 33876,
+      "txs": 115
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 1,
+      "budgetMs": 30000,
+      "variant": "v33-burst",
+      "frames": 44977,
+      "txs": 128
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 2,
+      "budgetMs": 30000,
+      "variant": "v36-branch",
+      "frames": 37386,
+      "txs": 122
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 2,
+      "budgetMs": 30000,
+      "variant": "v33-burst",
+      "frames": 42993,
+      "txs": 132
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 2,
+      "budgetMs": 30000,
+      "variant": "v36-cells",
+      "frames": 28400,
+      "txs": 113
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 3,
+      "budgetMs": 30000,
+      "variant": "v33-burst",
+      "frames": 38462,
+      "txs": 132
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 3,
+      "budgetMs": 30000,
+      "variant": "v36-cells",
+      "frames": 22324,
+      "txs": 116
+    },
+    {
+      "phase": "long",
+      "rowPhase": "measured",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 3,
+      "budgetMs": 30000,
+      "variant": "v36-branch",
+      "frames": 25758,
+      "txs": 120
+    }
+  ]
+}

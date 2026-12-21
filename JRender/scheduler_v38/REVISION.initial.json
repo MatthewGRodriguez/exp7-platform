@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "1d8cdccedcec7435dc2398431969b4fbd113f52d",
+  "nativeContinuationSHA256": "bf8f6c25bc50ebd11e09dec181937b097198632f0612e9f4d1a6d23417236f55",
+  "hardenedDispatchSHA256": "e5c064d6270db57057d124ddb6820c55814cbe2c65d622da3cc5f11107b42ff4",
+  "nativeRunnerSHA256": "69a4cfe43c99667101e6764bc134a8d778532e58f7017744fec991a6a1a3977f",
+  "sourceManifestSHA256": "67d68aa640bd776290ee155f4625fe556bed14d6ceac2023f3594934ce6c106e",
+  "atCST": "2026-11-07T17:29:29.806523 CST",
+  "promotion": false,
+  "goalMet": false
+}

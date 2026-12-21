@@ -1,0 +1,297 @@
+Compiled from "DiversifiedLateAcceptanceAcceptor.java"
+public class ai.timefold.solver.core.impl.localsearch.decider.acceptor.lateacceptance.DiversifiedLateAcceptanceAcceptor<Solution_> extends ai.timefold.solver.core.impl.localsearch.decider.acceptor.AbstractAcceptor<Solution_> {
+  protected ai.timefold.solver.core.impl.score.director.InnerScore<?> lateWorseScore;
+
+  protected int lateWorseOccurrences;
+
+  protected int lateAcceptanceSize;
+
+  protected ai.timefold.solver.core.impl.score.director.InnerScore<?>[] previousScores;
+
+  protected int lateScoreIndex;
+
+  public ai.timefold.solver.core.impl.localsearch.decider.acceptor.lateacceptance.DiversifiedLateAcceptanceAcceptor();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/AbstractAcceptor."<init>":()V
+       4: aload_0
+       5: iconst_m1
+       6: putfield      #7                  // Field lateWorseOccurrences:I
+       9: aload_0
+      10: iconst_m1
+      11: putfield      #13                 // Field lateAcceptanceSize:I
+      14: aload_0
+      15: iconst_m1
+      16: putfield      #16                 // Field lateScoreIndex:I
+      19: return
+
+  public void setLateAcceptanceSize(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #13                 // Field lateAcceptanceSize:I
+       5: return
+
+  public void phaseStarted(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope<Solution_>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #19                 // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/AbstractAcceptor.phaseStarted:(Lai/timefold/solver/core/impl/localsearch/scope/LocalSearchPhaseScope;)V
+       5: aload_0
+       6: invokevirtual #23                 // Method validate:()V
+       9: aload_0
+      10: aload_0
+      11: getfield      #13                 // Field lateAcceptanceSize:I
+      14: anewarray     #26                 // class ai/timefold/solver/core/impl/score/director/InnerScore
+      17: putfield      #28                 // Field previousScores:[Lai/timefold/solver/core/impl/score/director/InnerScore;
+      20: aload_1
+      21: invokevirtual #32                 // Method ai/timefold/solver/core/impl/localsearch/scope/LocalSearchPhaseScope.getBestScore:()Lai/timefold/solver/core/impl/score/director/InnerScore;
+      24: astore_2
+      25: aload_0
+      26: getfield      #28                 // Field previousScores:[Lai/timefold/solver/core/impl/score/director/InnerScore;
+      29: aload_2
+      30: invokestatic  #38                 // Method java/util/Arrays.fill:([Ljava/lang/Object;Ljava/lang/Object;)V
+      33: aload_0
+      34: iconst_0
+      35: putfield      #16                 // Field lateScoreIndex:I
+      38: aload_0
+      39: aload_0
+      40: getfield      #13                 // Field lateAcceptanceSize:I
+      43: putfield      #7                  // Field lateWorseOccurrences:I
+      46: aload_0
+      47: aload_2
+      48: putfield      #44                 // Field lateWorseScore:Lai/timefold/solver/core/impl/score/director/InnerScore;
+      51: return
+
+  private void validate();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field lateAcceptanceSize:I
+       4: ifgt          34
+       7: new           #48                 // class java/lang/IllegalArgumentException
+      10: dup
+      11: ldc           #50                 // String The lateAcceptanceSize (%d) cannot be negative or zero.
+      13: iconst_1
+      14: anewarray     #52                 // class java/lang/Object
+      17: dup
+      18: iconst_0
+      19: aload_0
+      20: getfield      #13                 // Field lateAcceptanceSize:I
+      23: invokestatic  #54                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      26: aastore
+      27: invokevirtual #60                 // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+      30: invokespecial #66                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      33: athrow
+      34: return
+
+  public boolean isStructurallyValidSolutionAccepted(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchMoveScope<Solution_>);
+    Code:
+       0: aload_1
+       1: invokevirtual #69                 // Method ai/timefold/solver/core/impl/localsearch/scope/LocalSearchMoveScope.getScore:()Lai/timefold/solver/core/impl/score/director/InnerScore;
+       4: astore_2
+       5: aload_1
+       6: invokevirtual #74                 // Method ai/timefold/solver/core/impl/localsearch/scope/LocalSearchMoveScope.getStepScope:()Lai/timefold/solver/core/impl/localsearch/scope/LocalSearchStepScope;
+       9: invokevirtual #78                 // Method ai/timefold/solver/core/impl/localsearch/scope/LocalSearchStepScope.getPhaseScope:()Lai/timefold/solver/core/impl/localsearch/scope/LocalSearchPhaseScope;
+      12: invokevirtual #84                 // Method ai/timefold/solver/core/impl/localsearch/scope/LocalSearchPhaseScope.getLastCompletedStepScope:()Lai/timefold/solver/core/impl/localsearch/scope/LocalSearchStepScope;
+      15: invokevirtual #87                 // Method ai/timefold/solver/core/impl/localsearch/scope/LocalSearchStepScope.getScore:()Lai/timefold/solver/core/impl/score/director/InnerScore;
+      18: astore_3
+      19: aload_3
+      20: astore        4
+      22: aload_2
+      23: aload_3
+      24: invokevirtual #88                 // Method ai/timefold/solver/core/impl/score/director/InnerScore.compareTo:(Lai/timefold/solver/core/impl/score/director/InnerScore;)I
+      27: ifeq          41
+      30: aload_2
+      31: aload_0
+      32: invokevirtual #92                 // Method getLateWorseScore:()Lai/timefold/solver/core/impl/score/director/InnerScore;
+      35: invokevirtual #88                 // Method ai/timefold/solver/core/impl/score/director/InnerScore.compareTo:(Lai/timefold/solver/core/impl/score/director/InnerScore;)I
+      38: ifle          45
+      41: iconst_1
+      42: goto          46
+      45: iconst_0
+      46: istore        5
+      48: iload         5
+      50: ifeq          55
+      53: aload_2
+      54: astore_3
+      55: aload_0
+      56: aload_0
+      57: getfield      #16                 // Field lateScoreIndex:I
+      60: invokevirtual #95                 // Method getPreviousScore:(I)Lai/timefold/solver/core/impl/score/director/InnerScore;
+      63: astore        6
+      65: aload_3
+      66: aload         6
+      68: invokevirtual #88                 // Method ai/timefold/solver/core/impl/score/director/InnerScore.compareTo:(Lai/timefold/solver/core/impl/score/director/InnerScore;)I
+      71: istore        7
+      73: iload         7
+      75: ifge          82
+      78: iconst_1
+      79: goto          83
+      82: iconst_0
+      83: istore        8
+      85: iload         7
+      87: ifle          103
+      90: aload_3
+      91: aload         4
+      93: invokevirtual #88                 // Method ai/timefold/solver/core/impl/score/director/InnerScore.compareTo:(Lai/timefold/solver/core/impl/score/director/InnerScore;)I
+      96: ifle          103
+      99: iconst_1
+     100: goto          104
+     103: iconst_0
+     104: istore        9
+     106: iload         8
+     108: ifne          116
+     111: iload         9
+     113: ifeq          121
+     116: aload_0
+     117: aload_3
+     118: invokevirtual #99                 // Method updateLateScore:(Lai/timefold/solver/core/impl/score/director/InnerScore;)V
+     121: aload_0
+     122: aload_0
+     123: getfield      #16                 // Field lateScoreIndex:I
+     126: iconst_1
+     127: iadd
+     128: aload_0
+     129: getfield      #13                 // Field lateAcceptanceSize:I
+     132: irem
+     133: putfield      #16                 // Field lateScoreIndex:I
+     136: iload         5
+     138: ireturn
+
+  private <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> void updateLateScore(ai.timefold.solver.core.impl.score.director.InnerScore<Score_>);
+    Code:
+       0: aload_0
+       1: invokevirtual #92                 // Method getLateWorseScore:()Lai/timefold/solver/core/impl/score/director/InnerScore;
+       4: astore_2
+       5: aload_1
+       6: aload_2
+       7: invokevirtual #88                 // Method ai/timefold/solver/core/impl/score/director/InnerScore.compareTo:(Lai/timefold/solver/core/impl/score/director/InnerScore;)I
+      10: istore_3
+      11: aload_0
+      12: aload_0
+      13: getfield      #16                 // Field lateScoreIndex:I
+      16: invokevirtual #95                 // Method getPreviousScore:(I)Lai/timefold/solver/core/impl/score/director/InnerScore;
+      19: astore        4
+      21: aload         4
+      23: aload_2
+      24: invokevirtual #88                 // Method ai/timefold/solver/core/impl/score/director/InnerScore.compareTo:(Lai/timefold/solver/core/impl/score/director/InnerScore;)I
+      27: ifne          34
+      30: iconst_1
+      31: goto          35
+      34: iconst_0
+      35: istore        5
+      37: iload_3
+      38: ifge          51
+      41: aload_1
+      42: astore_2
+      43: aload_0
+      44: iconst_1
+      45: putfield      #7                  // Field lateWorseOccurrences:I
+      48: goto          92
+      51: iload         5
+      53: ifeq          73
+      56: iload_3
+      57: ifeq          73
+      60: aload_0
+      61: dup
+      62: getfield      #7                  // Field lateWorseOccurrences:I
+      65: iconst_1
+      66: isub
+      67: putfield      #7                  // Field lateWorseOccurrences:I
+      70: goto          92
+      73: iload         5
+      75: ifne          92
+      78: iload_3
+      79: ifne          92
+      82: aload_0
+      83: dup
+      84: getfield      #7                  // Field lateWorseOccurrences:I
+      87: iconst_1
+      88: iadd
+      89: putfield      #7                  // Field lateWorseOccurrences:I
+      92: aload_0
+      93: getfield      #28                 // Field previousScores:[Lai/timefold/solver/core/impl/score/director/InnerScore;
+      96: aload_0
+      97: getfield      #16                 // Field lateScoreIndex:I
+     100: aload_1
+     101: aastore
+     102: aload_0
+     103: getfield      #7                  // Field lateWorseOccurrences:I
+     106: ifne          185
+     109: aload_0
+     110: iconst_0
+     111: invokevirtual #95                 // Method getPreviousScore:(I)Lai/timefold/solver/core/impl/score/director/InnerScore;
+     114: astore_2
+     115: aload_0
+     116: iconst_1
+     117: putfield      #7                  // Field lateWorseOccurrences:I
+     120: iconst_1
+     121: istore        6
+     123: iload         6
+     125: aload_0
+     126: getfield      #13                 // Field lateAcceptanceSize:I
+     129: if_icmpge     185
+     132: aload_0
+     133: iload         6
+     135: invokevirtual #95                 // Method getPreviousScore:(I)Lai/timefold/solver/core/impl/score/director/InnerScore;
+     138: astore        7
+     140: aload         7
+     142: aload_2
+     143: invokevirtual #88                 // Method ai/timefold/solver/core/impl/score/director/InnerScore.compareTo:(Lai/timefold/solver/core/impl/score/director/InnerScore;)I
+     146: istore        8
+     148: iload         8
+     150: ifge          164
+     153: aload         7
+     155: astore_2
+     156: aload_0
+     157: iconst_1
+     158: putfield      #7                  // Field lateWorseOccurrences:I
+     161: goto          179
+     164: iload         8
+     166: ifne          179
+     169: aload_0
+     170: dup
+     171: getfield      #7                  // Field lateWorseOccurrences:I
+     174: iconst_1
+     175: iadd
+     176: putfield      #7                  // Field lateWorseOccurrences:I
+     179: iinc          6, 1
+     182: goto          123
+     185: aload_0
+     186: aload_2
+     187: putfield      #44                 // Field lateWorseScore:Lai/timefold/solver/core/impl/score/director/InnerScore;
+     190: return
+
+  private <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> getLateWorseScore();
+    Code:
+       0: aload_0
+       1: getfield      #44                 // Field lateWorseScore:Lai/timefold/solver/core/impl/score/director/InnerScore;
+       4: areturn
+
+  private <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> getPreviousScore(int);
+    Code:
+       0: aload_0
+       1: getfield      #28                 // Field previousScores:[Lai/timefold/solver/core/impl/score/director/InnerScore;
+       4: iload_1
+       5: aaload
+       6: areturn
+
+  public void phaseEnded(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope<Solution_>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #103                // Method ai/timefold/solver/core/impl/localsearch/decider/acceptor/AbstractAcceptor.phaseEnded:(Lai/timefold/solver/core/impl/localsearch/scope/LocalSearchPhaseScope;)V
+       5: aload_0
+       6: aconst_null
+       7: putfield      #28                 // Field previousScores:[Lai/timefold/solver/core/impl/score/director/InnerScore;
+      10: aload_0
+      11: iconst_m1
+      12: putfield      #16                 // Field lateScoreIndex:I
+      15: aload_0
+      16: aconst_null
+      17: putfield      #44                 // Field lateWorseScore:Lai/timefold/solver/core/impl/score/director/InnerScore;
+      20: aload_0
+      21: iconst_m1
+      22: putfield      #7                  // Field lateWorseOccurrences:I
+      25: return
+}

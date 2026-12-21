@@ -1,0 +1,930 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28">
+  <g id="none-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNonePlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+  </g>
+  <g id="none-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNonePlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+  </g>
+  <g id="none-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNonePlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="none-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNonePlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="none-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNonePlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+  </g>
+  <g id="none-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNonePlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+  </g>
+  <g id="none-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNonePlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="none-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNonePlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="none-span-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-span-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-span-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-span-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-span-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-span-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-span-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-span-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-sel-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="none-sel-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="none-sel-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="none-sel-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="none-sel-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-span-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-sel-span-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-sel-span-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-sel-span-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-sel-span-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-sel-span-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-sel-span-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="none-sel-span-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayNoneSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="C-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="C-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="C-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="C-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="C-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="C-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="C-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="C-span-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-span-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-span-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-span-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-span-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-span-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-span-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-span-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-sel-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="C-sel-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="C-sel-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="C-sel-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="C-sel-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-span-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-sel-span-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-sel-span-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-sel-span-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-sel-span-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-sel-span-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-sel-span-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="C-sel-span-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayCSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskC)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="M-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="M-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="M-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="M-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="M-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="M-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="M-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="M-span-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-span-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-span-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-span-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-span-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-span-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-span-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-span-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-sel-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="M-sel-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="M-sel-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="M-sel-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="M-sel-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-span-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-sel-span-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-sel-span-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-sel-span-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-sel-span-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-sel-span-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-sel-span-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="M-sel-span-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayMSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskM)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="L-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="L-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="L-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="L-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="L-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="L-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLPlainFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="L-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLPlainHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="L-span-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-span-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-span-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-span-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-span-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-span-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-span-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSpanFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-span-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSpanHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-sel-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="L-sel-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="L-sel-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="L-sel-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+  </g>
+  <g id="L-sel-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-span-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-sel-span-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-sel-span-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-sel-span-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-sel-span-today-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-sel-span-today-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-sel-span-today-anchor-idle">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelFill)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+  <g id="L-sel-span-today-anchor-hover">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--dayLSelHov)"/>
+    <rect x="8" y="1" width="12" height="1" fill="#ffffffb3"/>
+    <rect x="0.5" y="0.5" width="27" height="27" rx="7.5" fill="none" stroke="var(--dayLine)" stroke-width="1"/>
+    <rect x="3" y="5" width="3" height="18" rx="1.5" fill="var(--riskL)"/>
+    <rect x="2.5" y="2.5" width="23" height="23" rx="5.5" fill="none" stroke="var(--select)" stroke-width="2"/>
+    <rect x="4.75" y="4.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--anchor)" stroke-width="1.5"/>
+    <rect x="8" y="22" width="12" height="3" rx="1.5" fill="var(--daySpanBar)"/>
+  </g>
+</svg>

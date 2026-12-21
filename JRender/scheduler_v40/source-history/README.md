@@ -1,0 +1,1 @@
+Byte-exact earlier measured source paths reconstructed by exactinverseofdocumentedcorrectness-only edits; every SHA matches corresponding pre-fix MECHANISM_FREEZE. Backups only: relativeimports require an isolatedcopyofstage with chosenbackup atoriginalfilename, never overwritefrozenreferences. Finalsource/allsource unchangedsearchpolicy; all3qualitymatrices retained, no bestof.

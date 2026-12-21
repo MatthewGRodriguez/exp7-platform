@@ -1,0 +1,947 @@
+{
+  "scope": "fresh process startup through exit; includes serialization/IO/shutdown, not pure launcher-only timing",
+  "results": [
+    {
+      "variant": "java",
+      "repeat": 0,
+      "spawnThroughExitMs": 909.0662920000001,
+      "startupIOShutdownRemainderMs": 190.8013330000001,
+      "runtime": {
+        "dataset": "real13",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "packing": {
+            "end": 1807192800000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807189200000,
+            "ref": "item:packing",
+            "id": "packing"
+          },
+          "getthere": {
+            "end": 1807282800000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807275600000,
+            "ref": "item:fl_direct",
+            "id": "getthere"
+          },
+          "hotel": {
+            "end": 1807365600000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807362000000,
+            "ref": "item:hotel",
+            "id": "hotel"
+          },
+          "museum": {
+            "end": 1807455600000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807448400000,
+            "ref": "item:museum",
+            "id": "museum"
+          },
+          "stay": {
+            "end": 1807459200000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807455600000,
+            "ref": "item:stay_bunk",
+            "id": "stay"
+          },
+          "mobility": {
+            "end": 1807538400000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807534800000,
+            "ref": "item:mobility_tram",
+            "id": "mobility"
+          },
+          "discovery": {
+            "end": 1807628400000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807621200000,
+            "ref": "item:discovery_archive",
+            "id": "discovery"
+          },
+          "food": {
+            "end": 1807718400000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807707600000,
+            "ref": "item:food_market",
+            "id": "food"
+          },
+          "learning": {
+            "end": 1807552800000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            },
+            "start": 1807542000000,
+            "ref": "item:learning_pottery",
+            "id": "learning"
+          },
+          "coast": {
+            "end": 1807635600000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807628400000,
+            "ref": "item:coast_beach",
+            "id": "coast"
+          },
+          "evening": {
+            "end": 1807725600000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807718400000,
+            "ref": "item:evening_music",
+            "id": "evening"
+          },
+          "return_route": {
+            "end": 1807815600000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807794000000,
+            "ref": "item:return_route_scenic",
+            "id": "return_route"
+          },
+          "keepsakes": {
+            "end": 1807639200000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            },
+            "start": 1807635600000,
+            "ref": "item:keepsakes_ceramic",
+            "id": "keepsakes"
+          }
+        },
+        "buildMs": 181.846,
+        "solveMs": 536.418959,
+        "scoreCheckMs": 3.321417,
+        "score": "[0]hard/[-13/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 19515112
+      },
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "node",
+      "repeat": 0,
+      "spawnThroughExitMs": 498.75862500000005,
+      "startupIOShutdownRemainderMs": 41.408791000000065,
+      "runtime": {
+        "dataset": "real13",
+        "solver": "exp7-shipping-cap",
+        "assign": {
+          "packing": {
+            "id": "packing",
+            "ref": "item:packing",
+            "start": 1807189200000,
+            "end": 1807192800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "getthere": {
+            "id": "getthere",
+            "ref": "item:fl_direct",
+            "start": 1807275600000,
+            "end": 1807282800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "hotel": {
+            "id": "hotel",
+            "ref": "item:hotel",
+            "start": 1807362000000,
+            "end": 1807365600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "museum": {
+            "id": "museum",
+            "ref": "item:museum",
+            "start": 1807448400000,
+            "end": 1807455600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "stay": {
+            "id": "stay",
+            "ref": "item:stay_bunk",
+            "start": 1807455600000,
+            "end": 1807459200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "learning": {
+            "id": "learning",
+            "ref": "item:learning_pottery",
+            "start": 1807542000000,
+            "end": 1807552800000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "mobility": {
+            "id": "mobility",
+            "ref": "item:mobility_tram",
+            "start": 1807534800000,
+            "end": 1807538400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "coast": {
+            "id": "coast",
+            "ref": "item:coast_beach",
+            "start": 1807621200000,
+            "end": 1807628400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "discovery": {
+            "id": "discovery",
+            "ref": "item:discovery_archive",
+            "start": 1807628400000,
+            "end": 1807635600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "evening": {
+            "id": "evening",
+            "ref": "item:evening_music",
+            "start": 1807707600000,
+            "end": 1807714800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "keepsakes": {
+            "id": "keepsakes",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807635600000,
+            "end": 1807639200000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "food": {
+            "id": "food",
+            "ref": "item:food_market",
+            "start": 1807714800000,
+            "end": 1807725600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "return_route": {
+            "id": "return_route",
+            "ref": "item:return_route_scenic",
+            "start": 1807794000000,
+            "end": 1807815600000,
+            "resources": {
+              "person": 1
+            }
+          }
+        },
+        "complete": true,
+        "status": "feasible-budget",
+        "nodes": 30001,
+        "solveMs": 457.224417,
+        "buildMs": 0.12541699999999878,
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "heapUsed": 6930104
+      },
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "node",
+      "repeat": 1,
+      "spawnThroughExitMs": 504.7404999999999,
+      "startupIOShutdownRemainderMs": 46.8552499999999,
+      "runtime": {
+        "dataset": "real13",
+        "solver": "exp7-shipping-cap",
+        "assign": {
+          "packing": {
+            "id": "packing",
+            "ref": "item:packing",
+            "start": 1807189200000,
+            "end": 1807192800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "getthere": {
+            "id": "getthere",
+            "ref": "item:fl_direct",
+            "start": 1807275600000,
+            "end": 1807282800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "hotel": {
+            "id": "hotel",
+            "ref": "item:hotel",
+            "start": 1807362000000,
+            "end": 1807365600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "museum": {
+            "id": "museum",
+            "ref": "item:museum",
+            "start": 1807448400000,
+            "end": 1807455600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "stay": {
+            "id": "stay",
+            "ref": "item:stay_bunk",
+            "start": 1807455600000,
+            "end": 1807459200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "learning": {
+            "id": "learning",
+            "ref": "item:learning_pottery",
+            "start": 1807542000000,
+            "end": 1807552800000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "mobility": {
+            "id": "mobility",
+            "ref": "item:mobility_tram",
+            "start": 1807534800000,
+            "end": 1807538400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "coast": {
+            "id": "coast",
+            "ref": "item:coast_beach",
+            "start": 1807621200000,
+            "end": 1807628400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "discovery": {
+            "id": "discovery",
+            "ref": "item:discovery_archive",
+            "start": 1807628400000,
+            "end": 1807635600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "evening": {
+            "id": "evening",
+            "ref": "item:evening_music",
+            "start": 1807707600000,
+            "end": 1807714800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "keepsakes": {
+            "id": "keepsakes",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807635600000,
+            "end": 1807639200000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "food": {
+            "id": "food",
+            "ref": "item:food_market",
+            "start": 1807714800000,
+            "end": 1807725600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "return_route": {
+            "id": "return_route",
+            "ref": "item:return_route_scenic",
+            "start": 1807794000000,
+            "end": 1807815600000,
+            "resources": {
+              "person": 1
+            }
+          }
+        },
+        "complete": true,
+        "status": "feasible-budget",
+        "nodes": 30001,
+        "solveMs": 457.748,
+        "buildMs": 0.13725000000000165,
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "heapUsed": 6933248
+      },
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "java",
+      "repeat": 1,
+      "spawnThroughExitMs": 918.4702499999999,
+      "startupIOShutdownRemainderMs": 197.1150829999998,
+      "runtime": {
+        "dataset": "real13",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "packing": {
+            "id": "packing",
+            "ref": "item:packing",
+            "start": 1807189200000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807192800000
+          },
+          "getthere": {
+            "id": "getthere",
+            "ref": "item:fl_direct",
+            "start": 1807275600000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807282800000
+          },
+          "hotel": {
+            "id": "hotel",
+            "ref": "item:hotel",
+            "start": 1807362000000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807365600000
+          },
+          "museum": {
+            "id": "museum",
+            "ref": "item:museum",
+            "start": 1807448400000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807455600000
+          },
+          "stay": {
+            "id": "stay",
+            "ref": "item:stay_bunk",
+            "start": 1807455600000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807459200000
+          },
+          "mobility": {
+            "id": "mobility",
+            "ref": "item:mobility_tram",
+            "start": 1807534800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807538400000
+          },
+          "discovery": {
+            "id": "discovery",
+            "ref": "item:discovery_archive",
+            "start": 1807621200000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807628400000
+          },
+          "food": {
+            "id": "food",
+            "ref": "item:food_market",
+            "start": 1807707600000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807718400000
+          },
+          "learning": {
+            "id": "learning",
+            "ref": "item:learning_pottery",
+            "start": 1807542000000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            },
+            "end": 1807552800000
+          },
+          "coast": {
+            "id": "coast",
+            "ref": "item:coast_beach",
+            "start": 1807628400000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807635600000
+          },
+          "evening": {
+            "id": "evening",
+            "ref": "item:evening_music",
+            "start": 1807718400000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807725600000
+          },
+          "return_route": {
+            "id": "return_route",
+            "ref": "item:return_route_scenic",
+            "start": 1807794000000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807815600000
+          },
+          "keepsakes": {
+            "id": "keepsakes",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807635600000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            },
+            "end": 1807639200000
+          }
+        },
+        "buildMs": 184.540375,
+        "solveMs": 536.814792,
+        "scoreCheckMs": 3.201375,
+        "score": "[0]hard/[-13/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 81382680
+      },
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "java",
+      "repeat": 2,
+      "spawnThroughExitMs": 882.9439159999997,
+      "startupIOShutdownRemainderMs": 172.3522489999997,
+      "runtime": {
+        "dataset": "real13",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "packing": {
+            "ref": "item:packing",
+            "start": 1807189200000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807192800000,
+            "id": "packing"
+          },
+          "getthere": {
+            "ref": "item:fl_direct",
+            "start": 1807275600000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807282800000,
+            "id": "getthere"
+          },
+          "hotel": {
+            "ref": "item:hotel",
+            "start": 1807362000000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807365600000,
+            "id": "hotel"
+          },
+          "museum": {
+            "ref": "item:museum",
+            "start": 1807448400000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807455600000,
+            "id": "museum"
+          },
+          "stay": {
+            "ref": "item:stay_bunk",
+            "start": 1807455600000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807459200000,
+            "id": "stay"
+          },
+          "mobility": {
+            "ref": "item:mobility_tram",
+            "start": 1807534800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807538400000,
+            "id": "mobility"
+          },
+          "discovery": {
+            "ref": "item:discovery_archive",
+            "start": 1807621200000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807628400000,
+            "id": "discovery"
+          },
+          "food": {
+            "ref": "item:food_market",
+            "start": 1807707600000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807718400000,
+            "id": "food"
+          },
+          "learning": {
+            "ref": "item:learning_pottery",
+            "start": 1807542000000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            },
+            "end": 1807552800000,
+            "id": "learning"
+          },
+          "coast": {
+            "ref": "item:coast_beach",
+            "start": 1807628400000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807635600000,
+            "id": "coast"
+          },
+          "evening": {
+            "ref": "item:evening_music",
+            "start": 1807718400000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807725600000,
+            "id": "evening"
+          },
+          "return_route": {
+            "ref": "item:return_route_scenic",
+            "start": 1807794000000,
+            "resources": {
+              "person": 1
+            },
+            "end": 1807815600000,
+            "id": "return_route"
+          },
+          "keepsakes": {
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807635600000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            },
+            "end": 1807639200000,
+            "id": "keepsakes"
+          }
+        },
+        "buildMs": 173.54425,
+        "solveMs": 537.047417,
+        "scoreCheckMs": 2.701416,
+        "score": "[0]hard/[-13/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 18763432
+      },
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "node",
+      "repeat": 2,
+      "spawnThroughExitMs": 499.8705,
+      "startupIOShutdownRemainderMs": 39.10579199999995,
+      "runtime": {
+        "dataset": "real13",
+        "solver": "exp7-shipping-cap",
+        "assign": {
+          "packing": {
+            "id": "packing",
+            "ref": "item:packing",
+            "start": 1807189200000,
+            "end": 1807192800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "getthere": {
+            "id": "getthere",
+            "ref": "item:fl_direct",
+            "start": 1807275600000,
+            "end": 1807282800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "hotel": {
+            "id": "hotel",
+            "ref": "item:hotel",
+            "start": 1807362000000,
+            "end": 1807365600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "museum": {
+            "id": "museum",
+            "ref": "item:museum",
+            "start": 1807448400000,
+            "end": 1807455600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "stay": {
+            "id": "stay",
+            "ref": "item:stay_bunk",
+            "start": 1807455600000,
+            "end": 1807459200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "learning": {
+            "id": "learning",
+            "ref": "item:learning_pottery",
+            "start": 1807542000000,
+            "end": 1807552800000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "mobility": {
+            "id": "mobility",
+            "ref": "item:mobility_tram",
+            "start": 1807534800000,
+            "end": 1807538400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "coast": {
+            "id": "coast",
+            "ref": "item:coast_beach",
+            "start": 1807621200000,
+            "end": 1807628400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "discovery": {
+            "id": "discovery",
+            "ref": "item:discovery_archive",
+            "start": 1807628400000,
+            "end": 1807635600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "evening": {
+            "id": "evening",
+            "ref": "item:evening_music",
+            "start": 1807707600000,
+            "end": 1807714800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "keepsakes": {
+            "id": "keepsakes",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807635600000,
+            "end": 1807639200000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "food": {
+            "id": "food",
+            "ref": "item:food_market",
+            "start": 1807714800000,
+            "end": 1807725600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "return_route": {
+            "id": "return_route",
+            "ref": "item:return_route_scenic",
+            "start": 1807794000000,
+            "end": 1807815600000,
+            "resources": {
+              "person": 1
+            }
+          }
+        },
+        "complete": true,
+        "status": "feasible-budget",
+        "nodes": 30001,
+        "solveMs": 460.637083,
+        "buildMs": 0.12762499999999832,
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "heapUsed": 6931712
+      },
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

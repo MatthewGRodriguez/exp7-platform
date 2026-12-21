@@ -1,0 +1,17 @@
+{
+  "timeCST": "2026-11-07T14:45:37.479088 CST",
+  "inputSHA256": "76f32e24f565d7bc8b2d4797959b84ec552a7fdfad3e752bf315b246c6805c08",
+  "runtimeSHA256": {
+    "native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267",
+    "native-domains.mjs": "69d89edc015125ff93cc72f835cb1038755b0666f951ec756abd9b59b4ebbaca",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+    "server.mjs": "8dc9831bff805334160625c3de67fc4a7abb91233c432aa419d2bcb5a4aaa656",
+    "matched-client.mjs": "d5715cf18afb5094a9263c514714a55a66fbf9c539c1288cabb3ee3dd1a5aa3d",
+    "bench-temporal.mjs": "4e17c64f5a43dc0797fb9fce3b22a900d40715acc8f3a3c60cca00f07297b3ad",
+    "comparison-data.json": "8f6daa00055644ae332f967d511647ca5d98aae2c03e16338b79b708a889e2d3"
+  },
+  "driverSHA256": "be9336d51814afcb93d63064b05c6f5fae48ed8042f8d046c2d1d89533487107",
+  "classification": "FROZEN BEFORE any outcomes; new structural family: seeded sparse regular conditional alternative conflict graphs with resource quantity tradeoff and split availability. Two model seeds730021/730033; solverseeds0/1,5s,all6arms. No tuning on these outcomes. No previous/witness schedule; common live constructor only. Degree<=4 because duplicate random ring edges allowed. Conditional UNION graph cycles, active feasible graph old->new can be DAG; no claim arbitrary cycles solved. No known optimum used.",
+  "reason": "Different from transitive unconditional chains/cohort equal gates; tests root changes activating multiple alternative key prerequisites nonlaminarly. Existing disruption/connected observed regressions remain primary matrix."
+}

@@ -1,0 +1,5 @@
+{
+  "reproduced": true,
+  "error": "Completion boundary/cursor schema",
+  "reason": "snapshot after native commit exported old-base count caches; overlapping neighborhood boundary changed; ownJSON resume rejected. Need atomically invalidate stale tables before snapshot."
+}

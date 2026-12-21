@@ -1,0 +1,106 @@
+{
+  "ok": true,
+  "measured": 1700,
+  "headToHead": {
+    "all vs v18": {
+      "ties": 247,
+      "wins": 88,
+      "losses": 5
+    },
+    "all vs v20": {
+      "ties": 271,
+      "losses": 44,
+      "wins": 25
+    },
+    "all vs timefold-original-LA": {
+      "ties": 120,
+      "wins": 190,
+      "losses": 30
+    },
+    "all vs timefold-tabu-joint": {
+      "ties": 120,
+      "wins": 189,
+      "losses": 31
+    },
+    "existing vs v18": {
+      "ties": 187,
+      "wins": 68,
+      "losses": 5
+    },
+    "existing vs v20": {
+      "ties": 210,
+      "losses": 40,
+      "wins": 10
+    },
+    "existing vs timefold-original-LA": {
+      "ties": 80,
+      "wins": 176,
+      "losses": 4
+    },
+    "existing vs timefold-tabu-joint": {
+      "ties": 80,
+      "wins": 179,
+      "losses": 1
+    },
+    "unseen vs v18": {
+      "ties": 60,
+      "wins": 20
+    },
+    "unseen vs v20": {
+      "losses": 4,
+      "ties": 61,
+      "wins": 15
+    },
+    "unseen vs timefold-original-LA": {
+      "wins": 14,
+      "ties": 40,
+      "losses": 26
+    },
+    "unseen vs timefold-tabu-joint": {
+      "wins": 10,
+      "ties": 40,
+      "losses": 30
+    },
+    "100ms vs v18": {
+      "ties": 77,
+      "wins": 2,
+      "losses": 1
+    },
+    "100ms vs v20": {
+      "ties": 58,
+      "losses": 20,
+      "wins": 2
+    },
+    "100ms vs timefold-original-LA": {
+      "ties": 30,
+      "wins": 43,
+      "losses": 7
+    },
+    "100ms vs timefold-tabu-joint": {
+      "ties": 30,
+      "wins": 44,
+      "losses": 6
+    },
+    "400ms vs v18": {
+      "ties": 55,
+      "wins": 41,
+      "losses": 4
+    },
+    "400ms vs v20": {
+      "ties": 77,
+      "losses": 11,
+      "wins": 12
+    },
+    "400ms vs timefold-original-LA": {
+      "ties": 30,
+      "wins": 65,
+      "losses": 5
+    },
+    "400ms vs timefold-tabu-joint": {
+      "ties": 30,
+      "wins": 63,
+      "losses": 7
+    }
+  },
+  "contributions": 87
+}

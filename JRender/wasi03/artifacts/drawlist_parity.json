@@ -1,0 +1,321 @@
+{
+  "host": "jco async inline core + actual preview3 browser shim / JSPI",
+  "checks": 22,
+  "ok": true,
+  "results": [
+    {
+      "name": "font",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "load",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "load buffer 0",
+      "ok": true,
+      "component": {
+        "len": 43872,
+        "sha": "efe502045c67a19a4d9b219a7a29d5ef57c3ea5152524d3f37c5281baf03bf84"
+      },
+      "core": {
+        "len": 43872,
+        "sha": "efe502045c67a19a4d9b219a7a29d5ef57c3ea5152524d3f37c5281baf03bf84"
+      }
+    },
+    {
+      "name": "load buffer 1",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "9f4d0419abcc1105f187ec3679350d86eb1329c1f40ed99e467131f7afa342af"
+      },
+      "core": {
+        "len": 32,
+        "sha": "9f4d0419abcc1105f187ec3679350d86eb1329c1f40ed99e467131f7afa342af"
+      }
+    },
+    {
+      "name": "load buffer 2",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "380e1eb828f26ea78df1c1ec7e4d5d5e290397f0a76b61c2583b50325766361a"
+      },
+      "core": {
+        "len": 32,
+        "sha": "380e1eb828f26ea78df1c1ec7e4d5d5e290397f0a76b61c2583b50325766361a"
+      }
+    },
+    {
+      "name": "load buffer 3",
+      "ok": true,
+      "component": {
+        "len": 8,
+        "sha": "b4b34715eb697d43902f4497af710bc4339f56df824ea083f21eb2e3775c0a8b"
+      },
+      "core": {
+        "len": 8,
+        "sha": "b4b34715eb697d43902f4497af710bc4339f56df824ea083f21eb2e3775c0a8b"
+      }
+    },
+    {
+      "name": "load buffer 4",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "load buffer 5",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "load buffer 6",
+      "ok": true,
+      "component": {
+        "len": 608,
+        "sha": "27d669fec9a14ca54e102e606db7b3aa2282f2c84461f36b5da2ef5c099376f3"
+      },
+      "core": {
+        "len": 608,
+        "sha": "27d669fec9a14ca54e102e606db7b3aa2282f2c84461f36b5da2ef5c099376f3"
+      }
+    },
+    {
+      "name": "hit inside",
+      "ok": true,
+      "component": 1,
+      "core": 1
+    },
+    {
+      "name": "hit outside",
+      "ok": true,
+      "component": 4294967295,
+      "core": 4294967295
+    },
+    {
+      "name": "patch",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "patch buffer 0",
+      "ok": true,
+      "component": {
+        "len": 43872,
+        "sha": "f525af9b1d63b69c17abfb3ffa31ae5b3c921a98e12e30f5540e9f42608b241b"
+      },
+      "core": {
+        "len": 43872,
+        "sha": "f525af9b1d63b69c17abfb3ffa31ae5b3c921a98e12e30f5540e9f42608b241b"
+      }
+    },
+    {
+      "name": "patch buffer 1",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "9f4d0419abcc1105f187ec3679350d86eb1329c1f40ed99e467131f7afa342af"
+      },
+      "core": {
+        "len": 32,
+        "sha": "9f4d0419abcc1105f187ec3679350d86eb1329c1f40ed99e467131f7afa342af"
+      }
+    },
+    {
+      "name": "patch buffer 2",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "380e1eb828f26ea78df1c1ec7e4d5d5e290397f0a76b61c2583b50325766361a"
+      },
+      "core": {
+        "len": 32,
+        "sha": "380e1eb828f26ea78df1c1ec7e4d5d5e290397f0a76b61c2583b50325766361a"
+      }
+    },
+    {
+      "name": "patch buffer 3",
+      "ok": true,
+      "component": {
+        "len": 8,
+        "sha": "b4b34715eb697d43902f4497af710bc4339f56df824ea083f21eb2e3775c0a8b"
+      },
+      "core": {
+        "len": 8,
+        "sha": "b4b34715eb697d43902f4497af710bc4339f56df824ea083f21eb2e3775c0a8b"
+      }
+    },
+    {
+      "name": "patch buffer 4",
+      "ok": true,
+      "component": {
+        "len": 8,
+        "sha": "20aef0af2bb62267e2f5c157abdc51d1ce6506e42478ae204f1fab5494907df1"
+      },
+      "core": {
+        "len": 8,
+        "sha": "20aef0af2bb62267e2f5c157abdc51d1ce6506e42478ae204f1fab5494907df1"
+      }
+    },
+    {
+      "name": "patch buffer 5",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "patch buffer 6",
+      "ok": true,
+      "component": {
+        "len": 608,
+        "sha": "27d669fec9a14ca54e102e606db7b3aa2282f2c84461f36b5da2ef5c099376f3"
+      },
+      "core": {
+        "len": 608,
+        "sha": "27d669fec9a14ca54e102e606db7b3aa2282f2c84461f36b5da2ef5c099376f3"
+      }
+    },
+    {
+      "name": "hit patched",
+      "ok": true,
+      "component": 1,
+      "core": 1
+    },
+    {
+      "name": "measure",
+      "ok": true,
+      "component": 148.4765625,
+      "core": 148.4765625
+    },
+    {
+      "name": "wrap",
+      "ok": true,
+      "component": [
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        84,
+        115,
+        66,
+        6,
+        0,
+        0,
+        0,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        128,
+        116,
+        66,
+        10,
+        0,
+        0,
+        0,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        32,
+        151,
+        65
+      ],
+      "core": [
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        84,
+        115,
+        66,
+        6,
+        0,
+        0,
+        0,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        128,
+        116,
+        66,
+        10,
+        0,
+        0,
+        0,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        32,
+        151,
+        65
+      ]
+    }
+  ]
+}

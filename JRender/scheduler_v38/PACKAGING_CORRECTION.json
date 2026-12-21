@@ -1,0 +1,6 @@
+{
+  "atCST": "2026-11-07T17:29:57.098139 CST",
+  "initialSourceCommit": "1d8cdccedcec7435dc2398431969b4fbd113f52d",
+  "initialArchiveSHA256": "df39b4b252e4d800198098d898f0e5c53e5a66bcab831147b5e47059f286f7af",
+  "issue": "First packager stdout redirected into stage file and included in manifest while still live, creating stale hash for that log only. Native runtime/tests/results unchanged. Preserve firstmanifest/revision/archive; recompute a new manifest+ordinary local corrective commit and v2archive with stdout external to stage, all files stable. No historyrewrite/no previousartifactdeleted."
+}

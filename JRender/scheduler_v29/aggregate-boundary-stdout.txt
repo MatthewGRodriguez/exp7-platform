@@ -1,0 +1,1 @@
+AGGREGATEBOUNDARY [{"scoreOnly":true,"error":null,"hard":[-2500000000],"complete":true,"scoreRecomputeEqual":true,"neutralValid":false,"objective":[0,0,0,0]},{"scoreOnly":false,"error":null,"hard":[-2500000000],"complete":true,"scoreRecomputeEqual":true,"neutralValid":false,"objective":[0,0,0,0]}]

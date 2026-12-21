@@ -1,0 +1,3481 @@
+{
+ "format": "exp7-art-manifest/1",
+ "pack": "budget-journal",
+ "version": 1,
+ "app": "budget",
+ "note": "Budget's first pack: today's journal look as SVG, so moving to slots changes nothing on screen. Edit a piece's SVG, then compile with exp7-jrender tools/art/compile.mjs.",
+ "pieces": [
+  {
+   "component": "Page",
+   "slot": "page.background",
+   "file": "Page/page.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Page",
+   "slot": "page.edge",
+   "file": "Page/page.edge.svg",
+   "fit": "nine",
+   "insets": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "supports": {
+    "w": [
+     8,
+     65536
+    ],
+    "h": [
+     8,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "LinkRow",
+   "slot": "link.background",
+   "file": "LinkRow/link.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "LinkRow",
+   "slot": "link.chevron",
+   "file": "LinkRow/link.chevron.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "right": {
+     "idle": "#right-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "DateHeading",
+   "slot": "heading.background",
+   "file": "DateHeading/heading.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "DateHeading",
+   "slot": "heading.chevron",
+   "file": "DateHeading/heading.chevron.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "down": {
+     "idle": "#down-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "focus": "=idle"
+    },
+    "up": {
+     "idle": "#up-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "DateHeading",
+   "slot": "heading.rule",
+   "file": "DateHeading/heading.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "line": {
+     "idle": "#line-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "MiniMonth",
+   "slot": "day.background",
+   "file": "MiniMonth/day.background.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "selected": "=idle",
+     "disabled": "=idle"
+    },
+    "L": {
+     "idle": "#L-idle",
+     "hover": "#L-hover",
+     "pressed": "=hover",
+     "selected": "=idle",
+     "disabled": "=idle"
+    },
+    "M": {
+     "idle": "#M-idle",
+     "hover": "#M-hover",
+     "pressed": "=hover",
+     "selected": "=idle",
+     "disabled": "=idle"
+    },
+    "C": {
+     "idle": "#C-idle",
+     "hover": "#C-hover",
+     "pressed": "=hover",
+     "selected": "=idle",
+     "disabled": "=idle"
+    },
+    "outside": {
+     "idle": "#outside-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "MiniMonth",
+   "slot": "day.selected",
+   "file": "MiniMonth/day.selected.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "on": {
+     "idle": "#on-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "MiniMonth",
+   "slot": "day.today",
+   "file": "MiniMonth/day.today.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "on": {
+     "idle": "#on-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "MiniMonth",
+   "slot": "day.mark",
+   "file": "MiniMonth/day.mark.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "L": {
+     "idle": "#L-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle"
+    },
+    "M": {
+     "idle": "#M-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle"
+    },
+    "C": {
+     "idle": "#C-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Legend",
+   "slot": "legend.swatch",
+   "file": "Legend/legend.swatch.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "L": {
+     "idle": "#L-idle"
+    },
+    "M": {
+     "idle": "#M-idle"
+    },
+    "C": {
+     "idle": "#C-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Legend",
+   "slot": "legend.mark",
+   "file": "Legend/legend.mark.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "L": {
+     "idle": "#L-idle"
+    },
+    "M": {
+     "idle": "#M-idle"
+    },
+    "C": {
+     "idle": "#C-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Row",
+   "slot": "row.rule",
+   "file": "Row/row.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "lineSoft": {
+     "idle": "#lineSoft-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    },
+    "line": {
+     "idle": "#line-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Row",
+   "slot": "row.chevron",
+   "file": "Row/row.chevron.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "down": {
+     "idle": "#down-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "DatePicker",
+   "slot": "nav.background",
+   "file": "DatePicker/nav.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "DatePicker",
+   "slot": "nav.prev",
+   "file": "DatePicker/nav.prev.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "left": {
+     "idle": "#left-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "DatePicker",
+   "slot": "nav.next",
+   "file": "DatePicker/nav.next.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "right": {
+     "idle": "#right-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "DatePicker",
+   "slot": "pick.rule",
+   "file": "DatePicker/pick.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "line": {
+     "idle": "#line-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "BackBar",
+   "slot": "bar.back",
+   "file": "BackBar/bar.back.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "BackBar",
+   "slot": "bar.chevron",
+   "file": "BackBar/bar.chevron.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "left": {
+     "idle": "#left-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "BackBar",
+   "slot": "bar.action",
+   "file": "BackBar/bar.action.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Divider",
+   "slot": "divider.rule",
+   "file": "Divider/divider.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "divider": {
+     "idle": "#divider-idle"
+    },
+    "line": {
+     "idle": "#line-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Field",
+   "slot": "field.box",
+   "file": "Field/field.box.svg",
+   "fit": "nine",
+   "insets": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "supports": {
+    "w": [
+     8,
+     65536
+    ],
+    "h": [
+     8,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "focus": "=idle",
+     "disabled": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Field",
+   "slot": "field.rule",
+   "file": "Field/field.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "line": {
+     "idle": "#line-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "focus": "=idle",
+     "disabled": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Choice",
+   "slot": "choice.background",
+   "file": "Choice/choice.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Choice",
+   "slot": "choice.mark",
+   "file": "Choice/choice.mark.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     24
+    ],
+    "h": [
+     1,
+     24
+    ]
+   },
+   "variants": {
+    "radio-on": {
+     "idle": "#radio-on-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    },
+    "radio-off": {
+     "idle": "#radio-off-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    },
+    "check-on": {
+     "idle": "#check-on-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    },
+    "check-off": {
+     "idle": "#check-off-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    },
+    "star-on": {
+     "idle": "#star-on-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    },
+    "star-off": {
+     "idle": "#star-off-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Choice",
+   "slot": "choice.chevron",
+   "file": "Choice/choice.chevron.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "right": {
+     "idle": "#right-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Choice",
+   "slot": "choice.rule",
+   "file": "Choice/choice.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "lineSoft": {
+     "idle": "#lineSoft-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Every",
+   "slot": "every.box",
+   "file": "Every/every.box.svg",
+   "fit": "nine",
+   "insets": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "supports": {
+    "w": [
+     8,
+     65536
+    ],
+    "h": [
+     8,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "Toggle",
+   "slot": "toggle.segment",
+   "file": "Toggle/toggle.segment.svg",
+   "fit": "nine",
+   "insets": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "supports": {
+    "w": [
+     8,
+     65536
+    ],
+    "h": [
+     8,
+     65536
+    ]
+   },
+   "variants": {
+    "on": {
+     "idle": "#on-idle",
+     "pressed": "=idle",
+     "selected": "=idle"
+    },
+    "off": {
+     "idle": "#off-idle",
+     "pressed": "=idle",
+     "selected": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "PrimaryBand",
+   "slot": "primary.background",
+   "file": "PrimaryBand/primary.background.svg",
+   "fit": "nine",
+   "insets": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "supports": {
+    "w": [
+     8,
+     65536
+    ],
+    "h": [
+     8,
+     65536
+    ]
+   },
+   "variants": {
+    "enabled": {
+     "idle": "#enabled-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    },
+    "disabled": {
+     "idle": "#disabled-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "disabled": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "TimePicker",
+   "slot": "time.cell",
+   "file": "TimePicker/time.cell.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "on": {
+     "idle": "#on-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle"
+    },
+    "off": {
+     "idle": "#off-idle",
+     "hover": "#off-hover",
+     "pressed": "=hover",
+     "selected": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "FieldDatePicker",
+   "slot": "nav.background",
+   "file": "FieldDatePicker/nav.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "FieldDatePicker",
+   "slot": "nav.prev",
+   "file": "FieldDatePicker/nav.prev.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "left": {
+     "idle": "#left-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "FieldDatePicker",
+   "slot": "nav.next",
+   "file": "FieldDatePicker/nav.next.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "right": {
+     "idle": "#right-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "HourRow",
+   "slot": "row.background",
+   "file": "HourRow/row.background.svg",
+   "fit": "nine",
+   "insets": [
+    8,
+    2,
+    8,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     16,
+     65536
+    ]
+   },
+   "variants": {
+    "on": {
+     "idle": "#on-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle"
+    },
+    "off": {
+     "idle": "#off-idle",
+     "hover": "#off-hover",
+     "pressed": "=hover",
+     "selected": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "HourRow",
+   "slot": "row.rule",
+   "file": "HourRow/row.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "lineSoft": {
+     "idle": "#lineSoft-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "selected": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "AmountRow",
+   "slot": "row.background",
+   "file": "AmountRow/row.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "AmountRow",
+   "slot": "row.rule",
+   "file": "AmountRow/row.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "lineSoft": {
+     "idle": "#lineSoft-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "MonthHeading",
+   "slot": "heading.background",
+   "file": "MonthHeading/heading.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "MonthHeading",
+   "slot": "heading.chevron",
+   "file": "MonthHeading/heading.chevron.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     12
+    ],
+    "h": [
+     1,
+     12
+    ]
+   },
+   "variants": {
+    "down": {
+     "idle": "#down-idle",
+     "hover": "=idle",
+     "pressed": "=idle",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "BeforeAfter",
+   "slot": "step.changed",
+   "file": "BeforeAfter/step.changed.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "wash": {
+     "idle": "#wash-idle"
+    },
+    "mint": {
+     "idle": "#mint-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.79 as drawn in code before phase 3"
+   ]
+  },
+  {
+   "component": "ViewHead",
+   "slot": "head.rule",
+   "file": "ViewHead/head.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "line": {
+     "idle": "#line-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
+   "component": "DateBand",
+   "slot": "band.background",
+   "file": "DateBand/band.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
+   "component": "MoneyRow",
+   "slot": "row.rule",
+   "file": "MoneyRow/row.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "lineSoft": {
+     "idle": "#lineSoft-idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
+   "component": "TotalRow",
+   "slot": "total.rule",
+   "file": "TotalRow/total.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "divider": {
+     "idle": "#divider-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
+   "component": "FocusFrame",
+   "slot": "focus.ring",
+   "file": "FocusFrame/focus.ring.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
+   "component": "Panel",
+   "slot": "panel.face",
+   "file": "views/Panel/panel.face.svg",
+   "fit": "nine",
+   "insets": [
+    6,
+    4,
+    6,
+    4
+   ],
+   "supports": {
+    "w": [
+     8,
+     65536
+    ],
+    "h": [
+     12,
+     65536
+    ]
+   },
+   "variants": {
+    "view": {
+     "idle": "#view-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "view-C": {
+     "idle": "#view-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "view-M": {
+     "idle": "#view-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "view-L": {
+     "idle": "#view-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "pop": {
+     "idle": "#pop-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "pop-C": {
+     "idle": "#pop-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "pop-M": {
+     "idle": "#pop-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "pop-L": {
+     "idle": "#pop-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cell": {
+     "idle": "#cell-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cell-C": {
+     "idle": "#cell-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cell-M": {
+     "idle": "#cell-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cell-L": {
+     "idle": "#cell-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "section": {
+     "idle": "#section-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "section-C": {
+     "idle": "#section-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "section-M": {
+     "idle": "#section-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "section-L": {
+     "idle": "#section-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row": {
+     "idle": "#row-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row-C": {
+     "idle": "#row-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row-M": {
+     "idle": "#row-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row-L": {
+     "idle": "#row-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "detail": {
+     "idle": "#detail-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "detail-C": {
+     "idle": "#detail-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "detail-M": {
+     "idle": "#detail-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "detail-L": {
+     "idle": "#detail-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row-paying": {
+     "idle": "#row-paying-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "note": {
+     "idle": "#note-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "note-ok": {
+     "idle": "#note-ok-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "note-bad": {
+     "idle": "#note-bad-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "note-warn": {
+     "idle": "#note-warn-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "Panel",
+   "slot": "panel.shadow",
+   "file": "views/Panel/panel.shadow.svg",
+   "fit": "nine",
+   "insets": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "supports": {
+    "w": [
+     6,
+     65536
+    ],
+    "h": [
+     6,
+     65536
+    ]
+   },
+   "variants": {
+    "view": {
+     "idle": "#view-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "view-C": {
+     "idle": "#view-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "view-M": {
+     "idle": "#view-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "view-L": {
+     "idle": "#view-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "pop": {
+     "idle": "#pop-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "pop-C": {
+     "idle": "#pop-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "pop-M": {
+     "idle": "#pop-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "pop-L": {
+     "idle": "#pop-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cell": {
+     "idle": "#cell-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cell-C": {
+     "idle": "#cell-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cell-M": {
+     "idle": "#cell-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cell-L": {
+     "idle": "#cell-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "section": {
+     "idle": "#section-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "section-C": {
+     "idle": "#section-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "section-M": {
+     "idle": "#section-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "section-L": {
+     "idle": "#section-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row": {
+     "idle": "#row-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row-C": {
+     "idle": "#row-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row-M": {
+     "idle": "#row-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row-L": {
+     "idle": "#row-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "detail": {
+     "idle": "#detail-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "detail-C": {
+     "idle": "#detail-C-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "detail-M": {
+     "idle": "#detail-M-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "detail-L": {
+     "idle": "#detail-L-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "row-paying": {
+     "idle": "#row-paying-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "note": {
+     "idle": "#note-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "note-ok": {
+     "idle": "#note-ok-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "note-bad": {
+     "idle": "#note-bad-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "note-warn": {
+     "idle": "#note-warn-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "Button",
+   "slot": "button.face",
+   "file": "views/Button/button.face.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "ctl-plain": {
+     "idle": "#ctl-plain-idle",
+     "hover": "#ctl-plain-hover",
+     "pressed": "=hover"
+    },
+    "ctl-plain-dis": {
+     "idle": "#ctl-plain-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "ctl-plain-inv": {
+     "idle": "#ctl-plain-inv-idle",
+     "hover": "#ctl-plain-inv-hover",
+     "pressed": "=hover"
+    },
+    "ctl-plain-inv-dis": {
+     "idle": "#ctl-plain-inv-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "ctl-plain-on": {
+     "idle": "#ctl-plain-on-idle",
+     "hover": "#ctl-plain-on-hover",
+     "pressed": "=hover"
+    },
+    "ctl-plain-on-dis": {
+     "idle": "#ctl-plain-on-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "ctl-plain-on-inv": {
+     "idle": "#ctl-plain-on-inv-idle",
+     "hover": "#ctl-plain-on-inv-hover",
+     "pressed": "=hover"
+    },
+    "ctl-plain-on-inv-dis": {
+     "idle": "#ctl-plain-on-inv-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "ctl-primary": {
+     "idle": "#ctl-primary-idle",
+     "hover": "#ctl-primary-hover",
+     "pressed": "=hover"
+    },
+    "ctl-primary-dis": {
+     "idle": "#ctl-primary-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "ctl-primary-inv": {
+     "idle": "#ctl-primary-inv-idle",
+     "hover": "#ctl-primary-inv-hover",
+     "pressed": "=hover"
+    },
+    "ctl-primary-inv-dis": {
+     "idle": "#ctl-primary-inv-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "ctl-primary-on": {
+     "idle": "#ctl-primary-on-idle",
+     "hover": "#ctl-primary-on-hover",
+     "pressed": "=hover"
+    },
+    "ctl-primary-on-dis": {
+     "idle": "#ctl-primary-on-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "ctl-primary-on-inv": {
+     "idle": "#ctl-primary-on-inv-idle",
+     "hover": "#ctl-primary-on-inv-hover",
+     "pressed": "=hover"
+    },
+    "ctl-primary-on-inv-dis": {
+     "idle": "#ctl-primary-on-inv-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "round-plain": {
+     "idle": "#round-plain-idle",
+     "hover": "#round-plain-hover",
+     "pressed": "=hover"
+    },
+    "round-plain-dis": {
+     "idle": "#round-plain-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "round-plain-inv": {
+     "idle": "#round-plain-inv-idle",
+     "hover": "#round-plain-inv-hover",
+     "pressed": "=hover"
+    },
+    "round-plain-inv-dis": {
+     "idle": "#round-plain-inv-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "round-plain-on": {
+     "idle": "#round-plain-on-idle",
+     "hover": "#round-plain-on-hover",
+     "pressed": "=hover"
+    },
+    "round-plain-on-dis": {
+     "idle": "#round-plain-on-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "round-plain-on-inv": {
+     "idle": "#round-plain-on-inv-idle",
+     "hover": "#round-plain-on-inv-hover",
+     "pressed": "=hover"
+    },
+    "round-plain-on-inv-dis": {
+     "idle": "#round-plain-on-inv-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "round-primary": {
+     "idle": "#round-primary-idle",
+     "hover": "#round-primary-hover",
+     "pressed": "=hover"
+    },
+    "round-primary-dis": {
+     "idle": "#round-primary-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "round-primary-inv": {
+     "idle": "#round-primary-inv-idle",
+     "hover": "#round-primary-inv-hover",
+     "pressed": "=hover"
+    },
+    "round-primary-inv-dis": {
+     "idle": "#round-primary-inv-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "round-primary-on": {
+     "idle": "#round-primary-on-idle",
+     "hover": "#round-primary-on-hover",
+     "pressed": "=hover"
+    },
+    "round-primary-on-dis": {
+     "idle": "#round-primary-on-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "round-primary-on-inv": {
+     "idle": "#round-primary-on-inv-idle",
+     "hover": "#round-primary-on-inv-hover",
+     "pressed": "=hover"
+    },
+    "round-primary-on-inv-dis": {
+     "idle": "#round-primary-on-inv-dis-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "Button",
+   "slot": "button.shadow",
+   "file": "views/Button/button.shadow.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "ctl": {
+     "idle": "#ctl-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "round": {
+     "idle": "#round-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "none": {
+     "idle": "#none-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "Chip",
+   "slot": "chip.face",
+   "file": "views/Chip/chip.face.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover"
+    },
+    "plain-dim": {
+     "idle": "#plain-dim-idle",
+     "hover": "#plain-dim-hover",
+     "pressed": "=hover"
+    },
+    "plain-on": {
+     "idle": "#plain-on-idle",
+     "hover": "#plain-on-hover",
+     "pressed": "=hover"
+    },
+    "plain-on-dim": {
+     "idle": "#plain-on-dim-idle",
+     "hover": "#plain-on-dim-hover",
+     "pressed": "=hover"
+    },
+    "bad": {
+     "idle": "#bad-idle",
+     "hover": "#bad-hover",
+     "pressed": "=hover"
+    },
+    "bad-dim": {
+     "idle": "#bad-dim-idle",
+     "hover": "#bad-dim-hover",
+     "pressed": "=hover"
+    },
+    "bad-on": {
+     "idle": "#bad-on-idle",
+     "hover": "#bad-on-hover",
+     "pressed": "=hover"
+    },
+    "bad-on-dim": {
+     "idle": "#bad-on-dim-idle",
+     "hover": "#bad-on-dim-hover",
+     "pressed": "=hover"
+    },
+    "ok": {
+     "idle": "#ok-idle",
+     "hover": "#ok-hover",
+     "pressed": "=hover"
+    },
+    "ok-dim": {
+     "idle": "#ok-dim-idle",
+     "hover": "#ok-dim-hover",
+     "pressed": "=hover"
+    },
+    "ok-on": {
+     "idle": "#ok-on-idle",
+     "hover": "#ok-on-hover",
+     "pressed": "=hover"
+    },
+    "ok-on-dim": {
+     "idle": "#ok-on-dim-idle",
+     "hover": "#ok-on-dim-hover",
+     "pressed": "=hover"
+    },
+    "warn": {
+     "idle": "#warn-idle",
+     "hover": "#warn-hover",
+     "pressed": "=hover"
+    },
+    "warn-dim": {
+     "idle": "#warn-dim-idle",
+     "hover": "#warn-dim-hover",
+     "pressed": "=hover"
+    },
+    "warn-on": {
+     "idle": "#warn-on-idle",
+     "hover": "#warn-on-hover",
+     "pressed": "=hover"
+    },
+    "warn-on-dim": {
+     "idle": "#warn-on-dim-idle",
+     "hover": "#warn-on-dim-hover",
+     "pressed": "=hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "InputBox",
+   "slot": "input.box",
+   "file": "views/InputBox/input.box.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "DayCell",
+   "slot": "day.face",
+   "file": "views/DayCell/day.face.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "none": {
+     "idle": "#none-idle",
+     "hover": "#none-hover",
+     "pressed": "=hover"
+    },
+    "none-anchor": {
+     "idle": "#none-anchor-idle",
+     "hover": "#none-anchor-hover",
+     "pressed": "=hover"
+    },
+    "none-today": {
+     "idle": "#none-today-idle",
+     "hover": "#none-today-hover",
+     "pressed": "=hover"
+    },
+    "none-today-anchor": {
+     "idle": "#none-today-anchor-idle",
+     "hover": "#none-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "none-span": {
+     "idle": "#none-span-idle",
+     "hover": "#none-span-hover",
+     "pressed": "=hover"
+    },
+    "none-span-anchor": {
+     "idle": "#none-span-anchor-idle",
+     "hover": "#none-span-anchor-hover",
+     "pressed": "=hover"
+    },
+    "none-span-today": {
+     "idle": "#none-span-today-idle",
+     "hover": "#none-span-today-hover",
+     "pressed": "=hover"
+    },
+    "none-span-today-anchor": {
+     "idle": "#none-span-today-anchor-idle",
+     "hover": "#none-span-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "none-sel": {
+     "idle": "#none-sel-idle",
+     "hover": "#none-sel-hover",
+     "pressed": "=hover"
+    },
+    "none-sel-anchor": {
+     "idle": "#none-sel-anchor-idle",
+     "hover": "#none-sel-anchor-hover",
+     "pressed": "=hover"
+    },
+    "none-sel-today": {
+     "idle": "#none-sel-today-idle",
+     "hover": "#none-sel-today-hover",
+     "pressed": "=hover"
+    },
+    "none-sel-today-anchor": {
+     "idle": "#none-sel-today-anchor-idle",
+     "hover": "#none-sel-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "none-sel-span": {
+     "idle": "#none-sel-span-idle",
+     "hover": "#none-sel-span-hover",
+     "pressed": "=hover"
+    },
+    "none-sel-span-anchor": {
+     "idle": "#none-sel-span-anchor-idle",
+     "hover": "#none-sel-span-anchor-hover",
+     "pressed": "=hover"
+    },
+    "none-sel-span-today": {
+     "idle": "#none-sel-span-today-idle",
+     "hover": "#none-sel-span-today-hover",
+     "pressed": "=hover"
+    },
+    "none-sel-span-today-anchor": {
+     "idle": "#none-sel-span-today-anchor-idle",
+     "hover": "#none-sel-span-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "C": {
+     "idle": "#C-idle",
+     "hover": "#C-hover",
+     "pressed": "=hover"
+    },
+    "C-anchor": {
+     "idle": "#C-anchor-idle",
+     "hover": "#C-anchor-hover",
+     "pressed": "=hover"
+    },
+    "C-today": {
+     "idle": "#C-today-idle",
+     "hover": "#C-today-hover",
+     "pressed": "=hover"
+    },
+    "C-today-anchor": {
+     "idle": "#C-today-anchor-idle",
+     "hover": "#C-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "C-span": {
+     "idle": "#C-span-idle",
+     "hover": "#C-span-hover",
+     "pressed": "=hover"
+    },
+    "C-span-anchor": {
+     "idle": "#C-span-anchor-idle",
+     "hover": "#C-span-anchor-hover",
+     "pressed": "=hover"
+    },
+    "C-span-today": {
+     "idle": "#C-span-today-idle",
+     "hover": "#C-span-today-hover",
+     "pressed": "=hover"
+    },
+    "C-span-today-anchor": {
+     "idle": "#C-span-today-anchor-idle",
+     "hover": "#C-span-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "C-sel": {
+     "idle": "#C-sel-idle",
+     "hover": "#C-sel-hover",
+     "pressed": "=hover"
+    },
+    "C-sel-anchor": {
+     "idle": "#C-sel-anchor-idle",
+     "hover": "#C-sel-anchor-hover",
+     "pressed": "=hover"
+    },
+    "C-sel-today": {
+     "idle": "#C-sel-today-idle",
+     "hover": "#C-sel-today-hover",
+     "pressed": "=hover"
+    },
+    "C-sel-today-anchor": {
+     "idle": "#C-sel-today-anchor-idle",
+     "hover": "#C-sel-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "C-sel-span": {
+     "idle": "#C-sel-span-idle",
+     "hover": "#C-sel-span-hover",
+     "pressed": "=hover"
+    },
+    "C-sel-span-anchor": {
+     "idle": "#C-sel-span-anchor-idle",
+     "hover": "#C-sel-span-anchor-hover",
+     "pressed": "=hover"
+    },
+    "C-sel-span-today": {
+     "idle": "#C-sel-span-today-idle",
+     "hover": "#C-sel-span-today-hover",
+     "pressed": "=hover"
+    },
+    "C-sel-span-today-anchor": {
+     "idle": "#C-sel-span-today-anchor-idle",
+     "hover": "#C-sel-span-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "M": {
+     "idle": "#M-idle",
+     "hover": "#M-hover",
+     "pressed": "=hover"
+    },
+    "M-anchor": {
+     "idle": "#M-anchor-idle",
+     "hover": "#M-anchor-hover",
+     "pressed": "=hover"
+    },
+    "M-today": {
+     "idle": "#M-today-idle",
+     "hover": "#M-today-hover",
+     "pressed": "=hover"
+    },
+    "M-today-anchor": {
+     "idle": "#M-today-anchor-idle",
+     "hover": "#M-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "M-span": {
+     "idle": "#M-span-idle",
+     "hover": "#M-span-hover",
+     "pressed": "=hover"
+    },
+    "M-span-anchor": {
+     "idle": "#M-span-anchor-idle",
+     "hover": "#M-span-anchor-hover",
+     "pressed": "=hover"
+    },
+    "M-span-today": {
+     "idle": "#M-span-today-idle",
+     "hover": "#M-span-today-hover",
+     "pressed": "=hover"
+    },
+    "M-span-today-anchor": {
+     "idle": "#M-span-today-anchor-idle",
+     "hover": "#M-span-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "M-sel": {
+     "idle": "#M-sel-idle",
+     "hover": "#M-sel-hover",
+     "pressed": "=hover"
+    },
+    "M-sel-anchor": {
+     "idle": "#M-sel-anchor-idle",
+     "hover": "#M-sel-anchor-hover",
+     "pressed": "=hover"
+    },
+    "M-sel-today": {
+     "idle": "#M-sel-today-idle",
+     "hover": "#M-sel-today-hover",
+     "pressed": "=hover"
+    },
+    "M-sel-today-anchor": {
+     "idle": "#M-sel-today-anchor-idle",
+     "hover": "#M-sel-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "M-sel-span": {
+     "idle": "#M-sel-span-idle",
+     "hover": "#M-sel-span-hover",
+     "pressed": "=hover"
+    },
+    "M-sel-span-anchor": {
+     "idle": "#M-sel-span-anchor-idle",
+     "hover": "#M-sel-span-anchor-hover",
+     "pressed": "=hover"
+    },
+    "M-sel-span-today": {
+     "idle": "#M-sel-span-today-idle",
+     "hover": "#M-sel-span-today-hover",
+     "pressed": "=hover"
+    },
+    "M-sel-span-today-anchor": {
+     "idle": "#M-sel-span-today-anchor-idle",
+     "hover": "#M-sel-span-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "L": {
+     "idle": "#L-idle",
+     "hover": "#L-hover",
+     "pressed": "=hover"
+    },
+    "L-anchor": {
+     "idle": "#L-anchor-idle",
+     "hover": "#L-anchor-hover",
+     "pressed": "=hover"
+    },
+    "L-today": {
+     "idle": "#L-today-idle",
+     "hover": "#L-today-hover",
+     "pressed": "=hover"
+    },
+    "L-today-anchor": {
+     "idle": "#L-today-anchor-idle",
+     "hover": "#L-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "L-span": {
+     "idle": "#L-span-idle",
+     "hover": "#L-span-hover",
+     "pressed": "=hover"
+    },
+    "L-span-anchor": {
+     "idle": "#L-span-anchor-idle",
+     "hover": "#L-span-anchor-hover",
+     "pressed": "=hover"
+    },
+    "L-span-today": {
+     "idle": "#L-span-today-idle",
+     "hover": "#L-span-today-hover",
+     "pressed": "=hover"
+    },
+    "L-span-today-anchor": {
+     "idle": "#L-span-today-anchor-idle",
+     "hover": "#L-span-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "L-sel": {
+     "idle": "#L-sel-idle",
+     "hover": "#L-sel-hover",
+     "pressed": "=hover"
+    },
+    "L-sel-anchor": {
+     "idle": "#L-sel-anchor-idle",
+     "hover": "#L-sel-anchor-hover",
+     "pressed": "=hover"
+    },
+    "L-sel-today": {
+     "idle": "#L-sel-today-idle",
+     "hover": "#L-sel-today-hover",
+     "pressed": "=hover"
+    },
+    "L-sel-today-anchor": {
+     "idle": "#L-sel-today-anchor-idle",
+     "hover": "#L-sel-today-anchor-hover",
+     "pressed": "=hover"
+    },
+    "L-sel-span": {
+     "idle": "#L-sel-span-idle",
+     "hover": "#L-sel-span-hover",
+     "pressed": "=hover"
+    },
+    "L-sel-span-anchor": {
+     "idle": "#L-sel-span-anchor-idle",
+     "hover": "#L-sel-span-anchor-hover",
+     "pressed": "=hover"
+    },
+    "L-sel-span-today": {
+     "idle": "#L-sel-span-today-idle",
+     "hover": "#L-sel-span-today-hover",
+     "pressed": "=hover"
+    },
+    "L-sel-span-today-anchor": {
+     "idle": "#L-sel-span-today-anchor-idle",
+     "hover": "#L-sel-span-today-anchor-hover",
+     "pressed": "=hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "DayCell",
+   "slot": "day.shadow",
+   "file": "views/DayCell/day.shadow.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "DayStep",
+   "slot": "step.box",
+   "file": "views/DayStep/step.box.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "out": {
+     "idle": "#out-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "in": {
+     "idle": "#in-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "debt": {
+     "idle": "#debt-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "routine": {
+     "idle": "#routine-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "TableRow",
+   "slot": "row.face",
+   "file": "views/TableRow/row.face.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "header": {
+     "idle": "#header-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover"
+    },
+    "sel": {
+     "idle": "#sel-idle",
+     "hover": "#sel-hover",
+     "pressed": "=hover"
+    },
+    "C": {
+     "idle": "#C-idle",
+     "hover": "#C-hover",
+     "pressed": "=hover"
+    },
+    "C-sel": {
+     "idle": "#C-sel-idle",
+     "hover": "#C-sel-hover",
+     "pressed": "=hover"
+    },
+    "M": {
+     "idle": "#M-idle",
+     "hover": "#M-hover",
+     "pressed": "=hover"
+    },
+    "M-sel": {
+     "idle": "#M-sel-idle",
+     "hover": "#M-sel-hover",
+     "pressed": "=hover"
+    },
+    "L": {
+     "idle": "#L-idle",
+     "hover": "#L-hover",
+     "pressed": "=hover"
+    },
+    "L-sel": {
+     "idle": "#L-sel-idle",
+     "hover": "#L-sel-hover",
+     "pressed": "=hover"
+    },
+    "ok": {
+     "idle": "#ok-idle",
+     "hover": "#ok-hover",
+     "pressed": "=hover"
+    },
+    "bad": {
+     "idle": "#bad-idle",
+     "hover": "#bad-hover",
+     "pressed": "=hover"
+    },
+    "warn": {
+     "idle": "#warn-idle",
+     "hover": "#warn-hover",
+     "pressed": "=hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "DateChevron",
+   "slot": "chevron.mark",
+   "file": "views/DateChevron/chevron.mark.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     8
+    ],
+    "h": [
+     1,
+     6
+    ]
+   },
+   "variants": {
+    "down": {
+     "idle": "#down-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "FocusRing",
+   "slot": "focus.ring",
+   "file": "views/FocusRing/focus.ring.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
+    "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
+   ]
+  },
+  {
+   "component": "Mark",
+   "slot": "mark.glyph",
+   "file": "views/Mark/mark.glyph.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     64
+    ],
+    "h": [
+     1,
+     64
+    ]
+   },
+   "variants": {
+    "back-ink": {
+     "idle": "#back-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "back-muted": {
+     "idle": "#back-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "back-onAccent": {
+     "idle": "#back-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "back-accent": {
+     "idle": "#back-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "back-danger": {
+     "idle": "#back-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "back-select": {
+     "idle": "#back-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "to-ink": {
+     "idle": "#to-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "to-muted": {
+     "idle": "#to-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "to-onAccent": {
+     "idle": "#to-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "to-accent": {
+     "idle": "#to-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "to-danger": {
+     "idle": "#to-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "to-select": {
+     "idle": "#to-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "closed-ink": {
+     "idle": "#closed-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "closed-muted": {
+     "idle": "#closed-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "closed-onAccent": {
+     "idle": "#closed-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "closed-accent": {
+     "idle": "#closed-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "closed-danger": {
+     "idle": "#closed-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "closed-select": {
+     "idle": "#closed-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "open-ink": {
+     "idle": "#open-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "open-muted": {
+     "idle": "#open-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "open-onAccent": {
+     "idle": "#open-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "open-accent": {
+     "idle": "#open-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "open-danger": {
+     "idle": "#open-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "open-select": {
+     "idle": "#open-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "check-ink": {
+     "idle": "#check-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "check-muted": {
+     "idle": "#check-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "check-onAccent": {
+     "idle": "#check-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "check-accent": {
+     "idle": "#check-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "check-danger": {
+     "idle": "#check-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "check-select": {
+     "idle": "#check-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cross-ink": {
+     "idle": "#cross-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cross-muted": {
+     "idle": "#cross-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cross-onAccent": {
+     "idle": "#cross-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cross-accent": {
+     "idle": "#cross-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cross-danger": {
+     "idle": "#cross-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cross-select": {
+     "idle": "#cross-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "star-ink": {
+     "idle": "#star-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "star-muted": {
+     "idle": "#star-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "star-onAccent": {
+     "idle": "#star-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "star-accent": {
+     "idle": "#star-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "star-danger": {
+     "idle": "#star-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "star-select": {
+     "idle": "#star-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "starEmpty-ink": {
+     "idle": "#starEmpty-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "starEmpty-muted": {
+     "idle": "#starEmpty-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "starEmpty-onAccent": {
+     "idle": "#starEmpty-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "starEmpty-accent": {
+     "idle": "#starEmpty-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "starEmpty-danger": {
+     "idle": "#starEmpty-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "starEmpty-select": {
+     "idle": "#starEmpty-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "warn-ink": {
+     "idle": "#warn-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "warn-muted": {
+     "idle": "#warn-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "warn-onAccent": {
+     "idle": "#warn-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "warn-accent": {
+     "idle": "#warn-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "warn-danger": {
+     "idle": "#warn-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "warn-select": {
+     "idle": "#warn-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cycle-ink": {
+     "idle": "#cycle-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cycle-muted": {
+     "idle": "#cycle-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cycle-onAccent": {
+     "idle": "#cycle-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cycle-accent": {
+     "idle": "#cycle-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cycle-danger": {
+     "idle": "#cycle-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "cycle-select": {
+     "idle": "#cycle-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "current-ink": {
+     "idle": "#current-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "current-muted": {
+     "idle": "#current-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "current-onAccent": {
+     "idle": "#current-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "current-accent": {
+     "idle": "#current-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "current-danger": {
+     "idle": "#current-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "current-select": {
+     "idle": "#current-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "other-ink": {
+     "idle": "#other-ink-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "other-muted": {
+     "idle": "#other-muted-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "other-onAccent": {
+     "idle": "#other-onAccent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "other-accent": {
+     "idle": "#other-accent-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "other-danger": {
+     "idle": "#other-danger-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "other-select": {
+     "idle": "#other-select-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "docs/design-system.md 1.8.87: marks are art, not glyphs",
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)"
+   ]
+  },
+  {
+   "component": "LiveField",
+   "slot": "live.box",
+   "file": "LiveField/live.box.svg",
+   "fit": "nine",
+   "insets": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "supports": {
+    "w": [
+     8,
+     65536
+    ],
+    "h": [
+     8,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.88's typing box, a page input with a 1.5 ink edge, radius 4, on white, before phase 5"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+  "jrb": "/Users/user-rodri/Home/Dev/JRender/web/room.jrb",
+  "component": "/Users/user-rodri/Home/Dev/JRender/wasi03/artifacts/jrender_runtime_wasip3.wasm",
+  "core": "/Users/user-rodri/Home/Dev/JRender/wasi03/artifacts/jrender_core_twin.wasm",
+  "wasi": "0.3 (wasm32-wasip3; wasi:clocks@0.3.0 + wasi:cli@0.3.0)",
+  "export": "jrender:runtime/runtime@0.1.0",
+  "equal": true,
+  "mismatches": [],
+  "component_side": {
+    "kind": "wasip3-component",
+    "aspect": 1.7948718,
+    "flags_frame": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "buf": {
+      "0": {
+        "len": 758248,
+        "sha256": "b57dba6194e8eab9baa9d2816a6bf92469118e38953a1362044edc9a6a0e21cc"
+      },
+      "1": {
+        "len": 1824,
+        "sha256": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      },
+      "2": {
+        "len": 6400,
+        "sha256": "6bcd55fdca1e3c4e4767db12fdf1a322312c729d356ff175b9588ceffce3e6d7"
+      },
+      "3": {
+        "len": 16,
+        "sha256": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      },
+      "5": {
+        "len": 80,
+        "sha256": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "6": {
+        "len": 64,
+        "sha256": "887f143e01eb83c45d7aec790dc94f3b705a02b74856c11137cee74a7b7f5097"
+      }
+    }
+  },
+  "core_side": {
+    "kind": "core-wasm-twin",
+    "aspect": 1.7948718,
+    "flags_frame": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "buf": {
+      "0": {
+        "len": 758248,
+        "sha256": "b57dba6194e8eab9baa9d2816a6bf92469118e38953a1362044edc9a6a0e21cc"
+      },
+      "1": {
+        "len": 1824,
+        "sha256": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      },
+      "2": {
+        "len": 6400,
+        "sha256": "6bcd55fdca1e3c4e4767db12fdf1a322312c729d356ff175b9588ceffce3e6d7"
+      },
+      "3": {
+        "len": 16,
+        "sha256": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      },
+      "5": {
+        "len": 80,
+        "sha256": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "6": {
+        "len": 64,
+        "sha256": "887f143e01eb83c45d7aec790dc94f3b705a02b74856c11137cee74a7b7f5097"
+      }
+    }
+  }
+}

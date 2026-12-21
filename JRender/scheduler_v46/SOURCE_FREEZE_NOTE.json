@@ -1,0 +1,23 @@
+{
+  "allPreLIVEMapEntriesMatched": true,
+  "preLiveMap": {
+    "scheduler_v46/fixed-parity-cost.mjs": "cb73204ff0cb905aeee9c90830a7f3f081b238957cf48b6c17556e33184ce32a",
+    "scheduler_v46/instrument.mjs": "1d526a59911009aceb3e986a534af6c78b75b0ffbb7a4aba36509a6c295cdd94",
+    "scheduler_v46/runner.mjs": "503ee693da04e67423deb2189375ab257188284c2c9e22672f0edd47004e1c46",
+    "scheduler_v46/jvm-gate.mjs": "1d8224c6673a31590087f0437c1b679fe2692722743dedca90c9ef7df91f4966",
+    "scheduler_v46/runner-tests.mjs": "6fb603bf9084a95077d71bebc814ea357d1edc515915a5f8b4873d77b0cb3c41",
+    "scheduler_v46/strict-tests.mjs": "0d3a1e032a71f8dc9f3dce7665a6d298983eb0d098b5a3cfcfc53627b35222ee",
+    "scheduler_v46/strict-service.mjs": "36c4840b1cba9454e159a265c370af51798ce7ac194c0b7b6de8ac0afad9743c",
+    "scheduler_v46/public-certificate.mjs": "7f2cf17ce1ad40c3d9f6471ef6cd0e0ccc03d1fb4ab71f3fb3ecfe01c5c0f04e",
+    "scheduler_v46/live-bench.mjs": "52bd0f4903193eb9b1de17fe0d7ec40ddf31a80706f5c4eb107ed876732163c0",
+    "scheduler_v46/matched-modern.mjs": "36185439b89802041a6018aeea1b49609ffe1a73c0c09bc9b86727f0b00a159b",
+    "scheduler_v46/owned-replay-cost.mjs": "636a29460c7f2f476516f479e4784e9565156d82c678c270350fcb136257b983",
+    "scheduler_v46/certificate-tests.mjs": "96d316598dc56939f2bdf4a8b583c4ae07d5fd4a9b12d53b047dabdbcbcf2faa",
+    "scheduler_v46/matched-client.mjs": "6b35275211056ad322b27efe46bb514a8f4017997d9bc4a016c3a7ff65e11e5f"
+  },
+  "note": "live-repeat.mjs and run-live.py mechanically generated in the SAME launch command after map creation and BEFORE any LIVE process/outcome; creation order preserved in LAUNCH_RECEIPT. Not listed in the initial map; final manifest hashes them. No runtime/config tuning after outcomes. All correctness/final-cost gates passed before launch.",
+  "generatedSources": {
+    "live-repeat.mjs": "8af16d6c5fbfac10d570c9392d5b504b1c1e7bddec80b27c5799cf85067d31c5",
+    "run-live.py": "3df0814750600ca65bb092767bbe698cfaefe4c4e2c6991a0538a785adcba28e"
+  }
+}

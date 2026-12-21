@@ -1,0 +1,27 @@
+java ACTUAL_TIMEFOLD 2.8.0 JVM 22.0.2 initialized_ms=17.743334
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (5), best score ([0]hard/[0/0/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 0).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (13), genuine variable count (26), approximate value count (339), approximate problem scale (1.865108 × 10^20).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (60), environment mode (NO_ASSERT), best score ([0]hard/[-13/0/0/0]soft), move evaluation speed (14905/sec), step total (13).
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (500), environment mode (NO_ASSERT), best score ([0]hard/[-13/0/0/0]soft), move evaluation speed (75788/sec), step total (16663).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (500), best score ([0]hard/[-13/0/0/0]soft), move evaluation speed (67364/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+
+node ACTUAL_EXP7 frozen a611518436043193c39831cbc55a5ea73171e4b00c8a4fd07417369910a85210 v24.13.0
+
+node ACTUAL_EXP7 frozen a611518436043193c39831cbc55a5ea73171e4b00c8a4fd07417369910a85210 v24.13.0
+
+java ACTUAL_TIMEFOLD 2.8.0 JVM 22.0.2 initialized_ms=19.251291
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (5), best score ([0]hard/[0/0/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 1).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (13), genuine variable count (26), approximate value count (339), approximate problem scale (1.865108 × 10^20).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (60), environment mode (NO_ASSERT), best score ([0]hard/[-13/0/0/0]soft), move evaluation speed (14629/sec), step total (13).
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (500), environment mode (NO_ASSERT), best score ([0]hard/[-13/0/0/0]soft), move evaluation speed (71094/sec), step total (15369).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (500), best score ([0]hard/[-13/0/0/0]soft), move evaluation speed (63290/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+
+java ACTUAL_TIMEFOLD 2.8.0 JVM 22.0.2 initialized_ms=17.87325
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (6), best score ([0]hard/[0/0/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 2).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (13), genuine variable count (26), approximate value count (339), approximate problem scale (1.865108 × 10^20).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (61), environment mode (NO_ASSERT), best score ([0]hard/[-13/0/0/0]soft), move evaluation speed (14629/sec), step total (13).
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (500), environment mode (NO_ASSERT), best score ([0]hard/[-13/0/0/0]soft), move evaluation speed (75501/sec), step total (16592).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (500), best score ([0]hard/[-13/0/0/0]soft), move evaluation speed (67266/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+
+node ACTUAL_EXP7 frozen a611518436043193c39831cbc55a5ea73171e4b00c8a4fd07417369910a85210 v24.13.0
+

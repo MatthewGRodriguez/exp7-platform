@@ -1,0 +1,1313 @@
+{
+  "canvas": {
+    "w": 1350,
+    "h": 1072,
+    "title": "Budget phone Plan and alternatives"
+  },
+  "swatches": [
+    {
+      "name": "Desk",
+      "color": "#F3F3F5"
+    },
+    {
+      "name": "Page",
+      "color": "#FFFFFF"
+    },
+    {
+      "name": "PageEdge",
+      "color": "#D6D6DC"
+    },
+    {
+      "name": "Ink",
+      "color": "#24232B"
+    },
+    {
+      "name": "Ink2",
+      "color": "#4D4C57"
+    },
+    {
+      "name": "Ink3",
+      "color": "#5C5B66"
+    },
+    {
+      "name": "Rule",
+      "color": "#DCDCE3"
+    },
+    {
+      "name": "RuleSoft",
+      "color": "#ECECF1"
+    },
+    {
+      "name": "Divider",
+      "color": "#E3E3EA"
+    },
+    {
+      "name": "Wash",
+      "color": "#ECEAF3"
+    },
+    {
+      "name": "Accent",
+      "color": "#7D74A8"
+    },
+    {
+      "name": "MintFill",
+      "color": "#DDF0E6"
+    },
+    {
+      "name": "MintInk",
+      "color": "#1E5640"
+    },
+    {
+      "name": "YellowFill",
+      "color": "#F3EFD8"
+    },
+    {
+      "name": "RedFill",
+      "color": "#F3E6E8"
+    }
+  ],
+  "layers": [
+    "Page",
+    "Header",
+    "State A Plan",
+    "State B Alternatives",
+    "State C Review",
+    "Study annotations"
+  ],
+  "layer_ids": [
+    "page",
+    "header",
+    "state_a",
+    "state_b",
+    "state_c",
+    "annotations"
+  ],
+  "objects": [
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        0,
+        0,
+        1350,
+        1072
+      ],
+      "fill": "#F3F3F5",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        24.45,
+        333.609375,
+        50.75
+      ],
+      "text": "Phone Plan and alternatives",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        54.4,
+        638.96875,
+        72.5
+      ],
+      "text": "Three portrait journal pages: the Plan, alternatives for Family car, and a requirement review.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        76.1,
+        360.125,
+        92.5
+      ],
+      "text": "Illustrative data - sample household, not real finances.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        94.1,
+        451.125,
+        110.5
+      ],
+      "text": "Preferred is a mark, not a selection. The current plan stays until Accept.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        66,
+        148,
+        456,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        480,
+        148,
+        870,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        894,
+        148,
+        1284,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        122.4,
+        158.484375,
+        140.5
+      ],
+      "text": "State A  -  Plan",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        478,
+        122.4,
+        621.796875,
+        140.5
+      ],
+      "text": "State B  -  Alternatives",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        892,
+        122.4,
+        1088.53125,
+        140.5
+      ],
+      "text": "State C  -  Requirement review",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        84,
+        173.78,
+        142.6875,
+        194.33
+      ],
+      "text": "< Home",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        86,
+        208
+      ],
+      "b": [
+        436,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        84,
+        220.45,
+        130.515625,
+        246.75
+      ],
+      "text": "Plan",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        84,
+        250.4,
+        310.71875,
+        268.5
+      ],
+      "text": "Step name and the item now in use.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        86,
+        280
+      ],
+      "b": [
+        436,
+        280
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        84,
+        295.78,
+        198.46875,
+        316.33
+      ],
+      "text": "Get to the clinic",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        429,
+        306.25
+      ],
+      "b": [
+        434,
+        310.25
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        434,
+        310.25
+      ],
+      "b": [
+        439,
+        306.25
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        325.578125,
+        295.78,
+        422.0,
+        316.33
+      ],
+      "text": "Take an Uber",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        86,
+        336
+      ],
+      "b": [
+        436,
+        336
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        84,
+        351.78,
+        160.453125,
+        372.33
+      ],
+      "text": "Family car",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        429,
+        362.25
+      ],
+      "b": [
+        434,
+        366.25
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        434,
+        366.25
+      ],
+      "b": [
+        439,
+        362.25
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        329.203125,
+        351.78,
+        422.0,
+        372.33
+      ],
+      "text": "Used gas car",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        86,
+        392
+      ],
+      "b": [
+        436,
+        392
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        84,
+        407.78,
+        213.75,
+        428.33
+      ],
+      "text": "Weeknight dinner",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        429,
+        418.25
+      ],
+      "b": [
+        434,
+        422.25
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        434,
+        422.25
+      ],
+      "b": [
+        439,
+        418.25
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        319.53125,
+        407.78,
+        422.0,
+        428.33
+      ],
+      "text": "Cook at home",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_a",
+      "a": [
+        86,
+        448
+      ],
+      "b": [
+        436,
+        448
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "state_a",
+      "rect": [
+        84,
+        458.4,
+        329.015625,
+        476.5
+      ],
+      "text": "Tap a selected item to see alternatives.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        498,
+        173.78,
+        545.6875,
+        194.33
+      ],
+      "text": "< Plan",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_b",
+      "a": [
+        500,
+        208
+      ],
+      "b": [
+        850,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        498,
+        220.45,
+        599.0625,
+        246.75
+      ],
+      "text": "Family car",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        498,
+        250.4,
+        636.84375,
+        268.5
+      ],
+      "text": "Used gas car is in use.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        498,
+        270.4,
+        722.078125,
+        288.5
+      ],
+      "text": "Preferred is a mark, not a selection.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_b",
+      "a": [
+        500,
+        300
+      ],
+      "b": [
+        850,
+        300
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "rect",
+      "layer": "state_b",
+      "rect": [
+        501.0,
+        321.0,
+        515.0,
+        335.0
+      ],
+      "fill": "#7D74A8",
+      "stroke": null,
+      "sw": 1,
+      "rx": 2
+    },
+    {
+      "kind": "line",
+      "layer": "state_b",
+      "a": [
+        504,
+        328.5
+      ],
+      "b": [
+        507,
+        332.0
+      ],
+      "color": "#FFFFFF",
+      "weight": 1.6
+    },
+    {
+      "kind": "line",
+      "layer": "state_b",
+      "a": [
+        507,
+        332.0
+      ],
+      "b": [
+        513,
+        324.5
+      ],
+      "color": "#FFFFFF",
+      "weight": 1.6
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        526,
+        315.78,
+        620.953125,
+        336.33
+      ],
+      "text": "Used gas car",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        811.21875,
+        317.47999999999996,
+        852.0,
+        335.58
+      ],
+      "text": "in use",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_b",
+      "a": [
+        500,
+        356
+      ],
+      "b": [
+        850,
+        356
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "rect",
+      "layer": "state_b",
+      "rect": [
+        501.0,
+        377.0,
+        515.0,
+        391.0
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25,
+      "rx": 2
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        526,
+        371.78,
+        566.4375,
+        392.33
+      ],
+      "text": "Tesla",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        789.296875,
+        373.47999999999996,
+        852.0,
+        391.58
+      ],
+      "text": "Preferred",
+      "size": 15,
+      "weight": 400,
+      "fill": "#1E5640",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_b",
+      "a": [
+        500,
+        412
+      ],
+      "b": [
+        850,
+        412
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "rect",
+      "layer": "state_b",
+      "rect": [
+        501.0,
+        433.0,
+        515.0,
+        447.0
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25,
+      "rx": 2
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        526,
+        427.78,
+        633.734375,
+        448.33
+      ],
+      "text": "City bike share",
+      "size": 17,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        773.59375,
+        429.47999999999996,
+        852.0,
+        447.58
+      ],
+      "text": "Unavailable",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_b",
+      "a": [
+        500,
+        468
+      ],
+      "b": [
+        850,
+        468
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "state_b",
+      "rect": [
+        498,
+        478.4,
+        831.46875,
+        496.5
+      ],
+      "text": "Unavailable choices stay visible and are not selected.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        912,
+        173.78,
+        959.6875,
+        194.33
+      ],
+      "text": "< Plan",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_c",
+      "a": [
+        914,
+        208
+      ],
+      "b": [
+        1264,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        912,
+        220.45,
+        1133.53125,
+        246.75
+      ],
+      "text": "Requirements for Tesla",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        912,
+        250.4,
+        1110.703125,
+        268.5
+      ],
+      "text": "Seeded from the gas car JReqs.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        912,
+        270.4,
+        1160.4375,
+        288.5
+      ],
+      "text": "The current plan stays until you accept.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        912,
+        304.7,
+        942.796875,
+        325.25
+      ],
+      "text": "Gas",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        1185.953125,
+        306.4,
+        1266.0,
+        324.5
+      ],
+      "text": "Not decided",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_c",
+      "a": [
+        914,
+        330
+      ],
+      "b": [
+        1264,
+        330
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "ellipse",
+      "layer": "state_c",
+      "rect": [
+        914,
+        344,
+        930,
+        360
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        940,
+        339.78,
+        1042.8125,
+        360.33
+      ],
+      "text": "Needs its own",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "state_c",
+      "rect": [
+        914,
+        388,
+        930,
+        404
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        940,
+        383.78,
+        1036.078125,
+        404.33
+      ],
+      "text": "Reuse a copy",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "state_c",
+      "rect": [
+        914,
+        432,
+        930,
+        448
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        940,
+        427.78,
+        1026.578125,
+        448.33
+      ],
+      "text": "Not needed",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        912,
+        474.7,
+        1009.90625,
+        495.25
+      ],
+      "text": "Maintenance",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        1185.953125,
+        476.4,
+        1266.0,
+        494.5
+      ],
+      "text": "Not decided",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "state_c",
+      "a": [
+        914,
+        500
+      ],
+      "b": [
+        1264,
+        500
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "ellipse",
+      "layer": "state_c",
+      "rect": [
+        914,
+        514,
+        930,
+        530
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        940,
+        509.78000000000003,
+        1042.8125,
+        530.33
+      ],
+      "text": "Needs its own",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "state_c",
+      "rect": [
+        914,
+        558,
+        930,
+        574
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        940,
+        553.7800000000001,
+        1036.078125,
+        574.33
+      ],
+      "text": "Reuse a copy",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "state_c",
+      "rect": [
+        914,
+        602,
+        930,
+        618
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        940,
+        597.7800000000001,
+        1026.578125,
+        618.33
+      ],
+      "text": "Not needed",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        912,
+        649.7800000000001,
+        1048.25,
+        670.33
+      ],
+      "text": "+ Add requirement",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "state_c",
+      "rect": [
+        902,
+        692,
+        1276,
+        736
+      ],
+      "fill": "#ECECF1",
+      "stroke": null,
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        1062.78125,
+        701.7800000000001,
+        1115.21875,
+        722.33
+      ],
+      "text": "Accept",
+      "size": 17,
+      "weight": 600,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        912,
+        734.4,
+        1116.15625,
+        752.5
+      ],
+      "text": "Accept is unavailable until every",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "state_c",
+      "rect": [
+        912,
+        754.4,
+        1067.53125,
+        772.5
+      ],
+      "text": "requirement is resolved.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    }
+  ],
+  "output_stem": "budget-phone-plan-alternatives",
+  "native_font": {
+    "family": "Source Sans 3",
+    "regular": "Regular",
+    "semibold": "Semibold"
+  }
+}

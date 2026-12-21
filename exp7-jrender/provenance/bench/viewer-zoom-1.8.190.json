@@ -1,0 +1,154 @@
+{
+ "label": "headless Chrome (SwiftShader) on the box; [MEAS] timings, [MOCK] touch and Safari gestures; not Safari",
+ "checks": [
+  {
+   "name": "opted out: no controls and no zoom state",
+   "ok": true
+  },
+  {
+   "name": "opted in: the controls show after the first draw",
+   "ok": true
+  },
+  {
+   "name": "zoom 1 is pixel-identical to the same platform with zoom off",
+   "ok": true
+  },
+  {
+   "name": "five plus presses reach the 8x limit (1.6^5 is 10.5, clamped) and plus is then disabled",
+   "ok": true
+  },
+  {
+   "name": "1.8.190: at 8x the picture is the level baked at 8x, drawn live, and that level is the scene W1 + 7 w1 wide",
+   "ok": true
+  },
+  {
+   "name": "1.8.190: the levels 2, 4 and 8 were baked once after the first draw, off the gesture path",
+   "ok": true
+  },
+  {
+   "name": "reset goes back to 100%, centred",
+   "ok": true
+  },
+  {
+   "name": "after reset the drawing is pixel-identical to zoom 1 again",
+   "ok": true
+  },
+  {
+   "name": "the sharp picture lands where the preview was (a shift of 8 px would show as a clearly bigger difference than none: no jump)",
+   "ok": true
+  },
+  {
+   "name": "a two-finger pinch zooms (CDP touch [MOCK])",
+   "ok": true
+  },
+  {
+   "name": "a one-finger drag pans (the scene follows the finger)",
+   "ok": true
+  },
+  {
+   "name": "cmd + wheel zooms in",
+   "ok": true
+  },
+  {
+   "name": "a plain wheel pans when zoomed (the zoom stays)",
+   "ok": true
+  },
+  {
+   "name": "Safari gesturestart/gesturechange zoom (synthetic events [MOCK])",
+   "ok": true
+  },
+  {
+   "name": "keys: + zooms in, - out, 0 resets",
+   "ok": true
+  },
+  {
+   "name": "a double click zooms to 250% at the point",
+   "ok": true
+  },
+  {
+   "name": "1.8.190: at 2x the picture is the level baked at 2x, drawn live, with no layout and no scene load",
+   "ok": true
+  },
+  {
+   "name": "1.8.190: at 4x the picture is the level baked at 4x, drawn live, with no layout and no scene load",
+   "ok": true
+  },
+  {
+   "name": "1.8.190: at 8x the picture is the level baked at 8x, drawn live, with no layout and no scene load",
+   "ok": true
+  },
+  {
+   "name": "1.8.190: a pan of 20 px moves the baked picture with the finger while the finger is down (a GPU draw per move, no layout, no scene load, no CSS transform)",
+   "ok": true
+  },
+  {
+   "name": "1.8.190: a 40-event wheel stream (0.7 s) from 4x is drawn sharp as it runs (a GPU draw of a baked level per event), with no layout and no scene load, and ends at the zoom asked",
+   "ok": true
+  },
+  {
+   "name": "1.8.190: a level of detail that cannot be drawn is recorded (CONTEXT_FAILED viewer:zoom), said on screen, and the whole plan shows again",
+   "ok": true
+  },
+  {
+   "name": "zoom works again after a failed draw",
+   "ok": true
+  },
+  {
+   "name": "a live edit (mocked pack, new tip) redraws at the same zoom and place",
+   "ok": true
+  },
+  {
+   "name": "null origin: zoom works and the refused storage is recorded as info, not hidden",
+   "ok": true
+  },
+  {
+   "name": "file: origin: zoom works",
+   "ok": true
+  },
+  {
+   "name": "phone (390 x 844 at 3x): a pinch zooms the plan, the page does not zoom (visual viewport scale 1), the controls are inside the screen",
+   "ok": true
+  }
+ ],
+ "draw_ms": [],
+ "lod_bake": {
+  "2": {
+   "layoutMs": 9.5,
+   "loadMs": 100,
+   "dlBytes": 1048576,
+   "vertexBytes": 3228048
+  },
+  "4": {
+   "layoutMs": 34.4,
+   "loadMs": 144,
+   "dlBytes": 1048576,
+   "vertexBytes": 4057344
+  },
+  "8": {
+   "layoutMs": 12.2,
+   "loadMs": 184.4,
+   "dlBytes": 1048576,
+   "vertexBytes": 5277936
+  },
+  "totalMs": 489.4
+ },
+ "preview_vs_commit": {
+  "pre": "82495612b3f92aea2f6ef909f87fd2eece62de229dc0b6d9b5d2fe6082e1e27c",
+  "post": "82495612b3f92aea2f6ef909f87fd2eece62de229dc0b6d9b5d2fe6082e1e27c",
+  "mean_abs_diff_downscaled_8x": {
+   "aligned": 0,
+   "jump8": 2.9411708619374526,
+   "jump16": 3.955949656750572
+  }
+ },
+ "commit_ms": {
+  "2x": [],
+  "4x": [],
+  "8x": []
+ },
+ "long_tasks_during_wheel_stream": [],
+ "wheel_commit_ms": [],
+ "draw_note": "draw times in ms for the 5 button presses (time past the 750 ms wait): 3, 3, 3, 4, 3",
+ "errs": [],
+ "failed": 0
+}

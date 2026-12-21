@@ -1,0 +1,14 @@
+[
+  {
+    id: 'generated24',
+    valid: true,
+    missing: [],
+    objective: [ 22, 3, 0, 0 ]
+  },
+  {
+    id: 'generated48',
+    valid: true,
+    missing: [],
+    objective: [ 42, 4, 0, 0 ]
+  }
+]

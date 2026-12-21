@@ -1,0 +1,4 @@
+EXACT CLOSED-BOUNDARY TRAP 25 [
+  [ 'v33-burst', [ 0, 0, 0, 0 ], true, 4.971709000000004 ],
+  [ 'v37-dispatch', [ 0, 0, 0, 0 ], true, 2.2138339999999914 ]
+]

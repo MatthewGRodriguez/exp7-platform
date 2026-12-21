@@ -1,0 +1,19 @@
+BASELINE CPU PASS 20 [
+  { action: 'initial full app', ms: 277.12191600000006 },
+  { action: 'tab atlas', ms: 46.62270799999999 },
+  { action: 'tab console', ms: 58.683208000000036 },
+  { action: 'tab sync', ms: 56.594082999999955 },
+  { action: 'tab storage', ms: 56.36762500000003 },
+  { action: 'tab circuit', ms: 91.75470799999994 },
+  { action: 'tab paths', ms: 41.80975000000001 },
+  { action: 'tab cal', ms: 44.77429099999995 },
+  { action: 'tab brd', ms: 43.78358400000002 },
+  { action: 'tab plan', ms: 60.59358400000008 },
+  { action: 'tab about', ms: 40.06774999999993 },
+  { action: 'real circuit fire', ms: 71.08133299999997 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 6.222166000000016
+  },
+  { action: 'native pointer open day', ms: 42.58241700000008 }
+]

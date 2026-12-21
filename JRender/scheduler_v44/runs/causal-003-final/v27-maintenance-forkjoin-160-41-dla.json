@@ -1,0 +1,952 @@
+{
+  "dataset": "v27-maintenance-forkjoin-160",
+  "seed": 41,
+  "policy": "dla",
+  "objective": [
+    210,
+    95,
+    128,
+    3390
+  ],
+  "privateObjective": [
+    212,
+    92,
+    127,
+    3660
+  ],
+  "nativeBestObjective": [
+    210,
+    95,
+    128,
+    3390
+  ],
+  "actualCallerMs": 2200.3300839999865,
+  "chargedPrefixMs": 21.954625000002125,
+  "chargedFullMs": 2222.2847089999887,
+  "moduleMs": 2193.9117499999993,
+  "auditMs": 1026.040239999391,
+  "stats": {
+    "scheduler": {
+      "workspaceBestStarted": 2048,
+      "workspaceBestCompleted": 2048,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 67636,
+      "selectedWorkspaceFactors": 2048,
+      "agendaTurns": 2048,
+      "rootInjections": 812,
+      "generatedWorkspaceFactors": 21994,
+      "discardedFrontier": 7824,
+      "staleFrontierDiscarded": 12058,
+      "rootSeeds": 812,
+      "rootTasksVisited": 828,
+      "completedValidGoals": 919,
+      "nonImprovingValidGoals": 827,
+      "calendarAttempts": 919,
+      "nativeImprovedGoals": 92,
+      "maxResidentNodes": 65,
+      "domainValuesOffered": 31308,
+      "truncatedTaskChoices": 0,
+      "closureBranches": 52,
+      "closureSelected": 28,
+      "temporalLineageSelected": 28,
+      "temporalNativeGains": 20,
+      "maxResidentSeen": 1021,
+      "propagationCalls": 1386,
+      "reliefValuesOffered": 6933
+    },
+    "boundary": {
+      "nextStarted": 2048,
+      "nextCompleted": 2048,
+      "nextInterrupted": 0,
+      "nextErrors": 0,
+      "offers": 919,
+      "admissionStarted": 919,
+      "admissionCompleted": 919,
+      "admissionInterrupted": 0,
+      "admissionErrors": 0,
+      "probes": 0,
+      "aborted": 0,
+      "continuationStarted": 919,
+      "continuationCompleted": 919,
+      "continuationInterrupted": 0,
+      "continuationErrors": 0,
+      "publicGains": 92,
+      "privateChanges": 412
+    },
+    "calendar": {
+      "validateCalls": 919,
+      "deltaEvaluations": 919,
+      "invalidDeltas": 0,
+      "staleRejected": 0,
+      "unaryChecks": 1478,
+      "dependencyChecks": 5946,
+      "slotUpdates": 6129,
+      "chunksCopied": 2832,
+      "objectiveDeltaTasks": 1478,
+      "outerStarted": 919,
+      "outerCompleted": 919,
+      "outerInterrupted": 0,
+      "nestedStarted": 0,
+      "nestedCompleted": 0,
+      "nestedInterrupted": 0,
+      "versionsCreated": 920,
+      "maxResidentVersions": 3,
+      "committedTransactions": 412,
+      "resumeBuilds": 0
+    },
+    "dispatch": {
+      "started": 27181,
+      "completed": 27181,
+      "interrupted": 0,
+      "errors": 0,
+      "overlayStarted": 26774,
+      "overlayCompleted": 26774,
+      "branchStarted": 407,
+      "branchCompleted": 407,
+      "featureReads": 27181
+    },
+    "runner": {
+      "segments": 1,
+      "stepsStarted": 2048,
+      "stepsCompleted": 2048,
+      "stepsInterrupted": 0,
+      "stepsErrors": 0,
+      "selectedAudits": 2048,
+      "admissionAudits": 919,
+      "publications": 92,
+      "yields": 387
+    }
+  },
+  "curve": [
+    {
+      "ms": 3.89266700000735,
+      "objective": [
+        318,
+        107,
+        1,
+        30
+      ]
+    },
+    {
+      "ms": 5.5268749999813735,
+      "objective": [
+        317,
+        108,
+        2,
+        60
+      ]
+    },
+    {
+      "ms": 9.21112500000163,
+      "objective": [
+        316,
+        108,
+        6,
+        330
+      ]
+    },
+    {
+      "ms": 11.034833999990951,
+      "objective": [
+        315,
+        108,
+        6,
+        270
+      ]
+    },
+    {
+      "ms": 12.473750000004657,
+      "objective": [
+        314,
+        109,
+        7,
+        300
+      ]
+    },
+    {
+      "ms": 20.34295900000143,
+      "objective": [
+        313,
+        110,
+        8,
+        300
+      ]
+    },
+    {
+      "ms": 21.813458999997238,
+      "objective": [
+        311,
+        109,
+        9,
+        330
+      ]
+    },
+    {
+      "ms": 24.083542000007583,
+      "objective": [
+        310,
+        108,
+        13,
+        630
+      ]
+    },
+    {
+      "ms": 27.255291999987094,
+      "objective": [
+        308,
+        108,
+        15,
+        750
+      ]
+    },
+    {
+      "ms": 42.13887500000419,
+      "objective": [
+        308,
+        108,
+        15,
+        630
+      ]
+    },
+    {
+      "ms": 43.5046250000014,
+      "objective": [
+        306,
+        109,
+        16,
+        660
+      ]
+    },
+    {
+      "ms": 51.037458999984665,
+      "objective": [
+        305,
+        108,
+        20,
+        930
+      ]
+    },
+    {
+      "ms": 55.52970899999491,
+      "objective": [
+        304,
+        110,
+        20,
+        840
+      ]
+    },
+    {
+      "ms": 62.506334000005154,
+      "objective": [
+        303,
+        108,
+        21,
+        840
+      ]
+    },
+    {
+      "ms": 64.82620899999165,
+      "objective": [
+        302,
+        109,
+        22,
+        870
+      ]
+    },
+    {
+      "ms": 67.11537499999395,
+      "objective": [
+        301,
+        109,
+        26,
+        1140
+      ]
+    },
+    {
+      "ms": 68.44537499998114,
+      "objective": [
+        300,
+        110,
+        27,
+        1170
+      ]
+    },
+    {
+      "ms": 76.38912499998696,
+      "objective": [
+        299,
+        111,
+        28,
+        1170
+      ]
+    },
+    {
+      "ms": 77.70024999999441,
+      "objective": [
+        297,
+        110,
+        29,
+        1200
+      ]
+    },
+    {
+      "ms": 79.67949999999837,
+      "objective": [
+        296,
+        109,
+        33,
+        1500
+      ]
+    },
+    {
+      "ms": 83.02374999999302,
+      "objective": [
+        294,
+        109,
+        35,
+        1620
+      ]
+    },
+    {
+      "ms": 95.83016700000735,
+      "objective": [
+        294,
+        109,
+        35,
+        1500
+      ]
+    },
+    {
+      "ms": 98.11766699998407,
+      "objective": [
+        292,
+        110,
+        36,
+        1530
+      ]
+    },
+    {
+      "ms": 100.21074999999837,
+      "objective": [
+        291,
+        110,
+        40,
+        1830
+      ]
+    },
+    {
+      "ms": 103.34816699998919,
+      "objective": [
+        289,
+        109,
+        42,
+        1950
+      ]
+    },
+    {
+      "ms": 115.91933400000562,
+      "objective": [
+        289,
+        109,
+        42,
+        1800
+      ]
+    },
+    {
+      "ms": 117.23837499998626,
+      "objective": [
+        287,
+        109,
+        43,
+        1830
+      ]
+    },
+    {
+      "ms": 121.3763340000005,
+      "objective": [
+        286,
+        110,
+        47,
+        2130
+      ]
+    },
+    {
+      "ms": 124.80591699999059,
+      "objective": [
+        285,
+        111,
+        48,
+        2160
+      ]
+    },
+    {
+      "ms": 132.35579199998756,
+      "objective": [
+        283,
+        110,
+        49,
+        2190
+      ]
+    },
+    {
+      "ms": 133.77041699999245,
+      "objective": [
+        282,
+        109,
+        50,
+        2220
+      ]
+    },
+    {
+      "ms": 137.010666999995,
+      "objective": [
+        281,
+        110,
+        54,
+        2490
+      ]
+    },
+    {
+      "ms": 139.68658399998094,
+      "objective": [
+        280,
+        109,
+        55,
+        2490
+      ]
+    },
+    {
+      "ms": 145.8435419999878,
+      "objective": [
+        279,
+        108,
+        56,
+        2490
+      ]
+    },
+    {
+      "ms": 148.43912500000442,
+      "objective": [
+        277,
+        109,
+        57,
+        2520
+      ]
+    },
+    {
+      "ms": 150.47145899999305,
+      "objective": [
+        276,
+        109,
+        61,
+        2820
+      ]
+    },
+    {
+      "ms": 153.66191699999035,
+      "objective": [
+        274,
+        108,
+        63,
+        2940
+      ]
+    },
+    {
+      "ms": 166.02799999999115,
+      "objective": [
+        274,
+        108,
+        63,
+        2790
+      ]
+    },
+    {
+      "ms": 167.41079199998057,
+      "objective": [
+        272,
+        108,
+        64,
+        2820
+      ]
+    },
+    {
+      "ms": 172.0463339999842,
+      "objective": [
+        271,
+        108,
+        68,
+        3090
+      ]
+    },
+    {
+      "ms": 173.7469169999822,
+      "objective": [
+        270,
+        108,
+        68,
+        3000
+      ]
+    },
+    {
+      "ms": 176.3291249999893,
+      "objective": [
+        269,
+        109,
+        69,
+        3060
+      ]
+    },
+    {
+      "ms": 181.96004199999152,
+      "objective": [
+        267,
+        109,
+        71,
+        3060
+      ]
+    },
+    {
+      "ms": 184.20608400000492,
+      "objective": [
+        266,
+        108,
+        75,
+        3360
+      ]
+    },
+    {
+      "ms": 188.5523749999993,
+      "objective": [
+        265,
+        107,
+        76,
+        3360
+      ]
+    },
+    {
+      "ms": 194.74479199998314,
+      "objective": [
+        264,
+        106,
+        77,
+        3360
+      ]
+    },
+    {
+      "ms": 196.12049999999,
+      "objective": [
+        262,
+        107,
+        78,
+        3390
+      ]
+    },
+    {
+      "ms": 199.27341699998942,
+      "objective": [
+        261,
+        107,
+        82,
+        3690
+      ]
+    },
+    {
+      "ms": 204.11458399999538,
+      "objective": [
+        259,
+        106,
+        84,
+        3810
+      ]
+    },
+    {
+      "ms": 210.47379200000432,
+      "objective": [
+        259,
+        106,
+        84,
+        3660
+      ]
+    },
+    {
+      "ms": 211.86820900000748,
+      "objective": [
+        257,
+        106,
+        85,
+        3690
+      ]
+    },
+    {
+      "ms": 216.95100000000093,
+      "objective": [
+        256,
+        106,
+        89,
+        3960
+      ]
+    },
+    {
+      "ms": 221.49799999999232,
+      "objective": [
+        255,
+        106,
+        89,
+        3870
+      ]
+    },
+    {
+      "ms": 225.78470899999957,
+      "objective": [
+        254,
+        106,
+        89,
+        3780
+      ]
+    },
+    {
+      "ms": 227.22112499998184,
+      "objective": [
+        253,
+        107,
+        90,
+        3780
+      ]
+    },
+    {
+      "ms": 228.63354199999594,
+      "objective": [
+        251,
+        106,
+        91,
+        3810
+      ]
+    },
+    {
+      "ms": 231.7192919999943,
+      "objective": [
+        250,
+        105,
+        95,
+        4110
+      ]
+    },
+    {
+      "ms": 236.083209000004,
+      "objective": [
+        248,
+        105,
+        97,
+        4230
+      ]
+    },
+    {
+      "ms": 249.3813749999972,
+      "objective": [
+        247,
+        107,
+        97,
+        4140
+      ]
+    },
+    {
+      "ms": 252.05275000000256,
+      "objective": [
+        246,
+        107,
+        98,
+        4170
+      ]
+    },
+    {
+      "ms": 258.6304999999993,
+      "objective": [
+        244,
+        108,
+        101,
+        4320
+      ]
+    },
+    {
+      "ms": 260.08049999998184,
+      "objective": [
+        243,
+        108,
+        102,
+        4380
+      ]
+    },
+    {
+      "ms": 265.573166999995,
+      "objective": [
+        242,
+        107,
+        101,
+        4200
+      ]
+    },
+    {
+      "ms": 268.5270840000012,
+      "objective": [
+        241,
+        107,
+        102,
+        4200
+      ]
+    },
+    {
+      "ms": 270.61495899999863,
+      "objective": [
+        239,
+        107,
+        103,
+        4230
+      ]
+    },
+    {
+      "ms": 274.2370419999934,
+      "objective": [
+        238,
+        108,
+        107,
+        4530
+      ]
+    },
+    {
+      "ms": 278.96341699999175,
+      "objective": [
+        236,
+        109,
+        109,
+        4650
+      ]
+    },
+    {
+      "ms": 292.5410839999968,
+      "objective": [
+        234,
+        108,
+        111,
+        4680
+      ]
+    },
+    {
+      "ms": 295.9827499999956,
+      "objective": [
+        233,
+        107,
+        115,
+        4980
+      ]
+    },
+    {
+      "ms": 298.40137499998673,
+      "objective": [
+        231,
+        107,
+        117,
+        5100
+      ]
+    },
+    {
+      "ms": 312.2830419999955,
+      "objective": [
+        231,
+        107,
+        117,
+        4980
+      ]
+    },
+    {
+      "ms": 313.82895900000585,
+      "objective": [
+        229,
+        108,
+        118,
+        5010
+      ]
+    },
+    {
+      "ms": 318.06649999998626,
+      "objective": [
+        228,
+        108,
+        122,
+        5310
+      ]
+    },
+    {
+      "ms": 320.2963339999842,
+      "objective": [
+        226,
+        107,
+        124,
+        5430
+      ]
+    },
+    {
+      "ms": 329.1722089999821,
+      "objective": [
+        226,
+        107,
+        124,
+        5280
+      ]
+    },
+    {
+      "ms": 330.664958999987,
+      "objective": [
+        224,
+        107,
+        125,
+        5310
+      ]
+    },
+    {
+      "ms": 334.3026249999821,
+      "objective": [
+        223,
+        108,
+        129,
+        5610
+      ]
+    },
+    {
+      "ms": 336.1937920000055,
+      "objective": [
+        222,
+        107,
+        128,
+        5460
+      ]
+    },
+    {
+      "ms": 337.78737499998533,
+      "objective": [
+        221,
+        108,
+        129,
+        5490
+      ]
+    },
+    {
+      "ms": 346.9525839999842,
+      "objective": [
+        220,
+        109,
+        130,
+        5490
+      ]
+    },
+    {
+      "ms": 348.6659170000057,
+      "objective": [
+        218,
+        108,
+        131,
+        5520
+      ]
+    },
+    {
+      "ms": 352.25433399999747,
+      "objective": [
+        217,
+        107,
+        135,
+        5820
+      ]
+    },
+    {
+      "ms": 354.4733750000014,
+      "objective": [
+        215,
+        107,
+        137,
+        5940
+      ]
+    },
+    {
+      "ms": 982.509166999982,
+      "objective": [
+        215,
+        100,
+        110,
+        3780
+      ]
+    },
+    {
+      "ms": 990.4354590000003,
+      "objective": [
+        214,
+        101,
+        111,
+        3780
+      ]
+    },
+    {
+      "ms": 1362.2879169999796,
+      "objective": [
+        213,
+        101,
+        118,
+        3630
+      ]
+    },
+    {
+      "ms": 1417.8104590000003,
+      "objective": [
+        213,
+        95,
+        118,
+        3450
+      ]
+    },
+    {
+      "ms": 1419.2817090000026,
+      "objective": [
+        212,
+        96,
+        118,
+        3450
+      ]
+    },
+    {
+      "ms": 1423.859083999996,
+      "objective": [
+        212,
+        95,
+        118,
+        3420
+      ]
+    },
+    {
+      "ms": 1435.4934589999903,
+      "objective": [
+        211,
+        95,
+        119,
+        3480
+      ]
+    },
+    {
+      "ms": 2058.014334000007,
+      "objective": [
+        210,
+        95,
+        129,
+        3420
+      ]
+    },
+    {
+      "ms": 2062.728624999989,
+      "objective": [
+        210,
+        95,
+        128,
+        3390
+      ]
+    }
+  ],
+  "peakHeap": 145279704,
+  "scope": "Fixed2048 completed strong native workspace steps (not identicalpolicydecisiontape); observed priorvalidLIVEseed receipt reused, NOT new LIVE IPC/wallquality/Timefoldcomparison; allnative/private/public transitions fully inline independently audited, allcosts charged."
+}

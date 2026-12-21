@@ -1,0 +1,610 @@
+{
+  "ok": false,
+  "checks": 24,
+  "rows": [
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-0",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "precedence:b->a"
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "optimal": false,
+      "solveMs": 232.599708
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-1",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 201.475375
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-2",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 201.819667
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-4",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 201.445291
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-5",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 2.984
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-6",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 2.151792
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-7",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 2.973292
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-8",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1099511627775,
+          0,
+          1,
+          34359738338
+        ]
+      },
+      "oracle": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "optimal": true,
+      "solveMs": 200.861084
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-0",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 201.108375
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-1",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 200.275917
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-2",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 200.195
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-4",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 200.292
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-5",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 1.634166
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-6",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 1.559292
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-7",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 2.354875
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-8",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1099511627775,
+          0,
+          1,
+          34359738338
+        ]
+      },
+      "oracle": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "optimal": true,
+      "solveMs": 201.008459
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-0",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "precedence:b->a"
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "optimal": false,
+      "solveMs": 200.853084
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-1",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 201.377791
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-2",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 200.40325
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-4",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 200.166166
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-5",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 1.486375
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-6",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 1.847667
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-7",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "optimal": true,
+      "solveMs": 1.835583
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-8",
+      "scoreRecomputeEqual": true,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1099511627775,
+          0,
+          1,
+          34359738338
+        ]
+      },
+      "oracle": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "optimal": true,
+      "solveMs": 201.05225
+    }
+  ]
+}

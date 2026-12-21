@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "checks": 2005,
+  "probeCalls": 1000,
+  "elapsedMs": 12.565791999999998,
+  "scope": "Matched successful probe validity/objective vs corrected frozen facade (different cachecost scopes), calendar exactpurity. Newgoal reuses schedulerbackend so fullphysicalassessment/dispatch/history survives JSONrestart; no hidden WeakMap counterreset. Elapsed includes BOTH implementations and assertions, NOT isolated speedclaim.",
+  "before": 7,
+  "after": 1007,
+  "restartReconstruction": 7,
+  "restartAfter": 1015
+}

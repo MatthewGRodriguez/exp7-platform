@@ -1,0 +1,142 @@
+{
+  "dataset": "v25-observed-tight-family-scaled-1000",
+  "seed": 41,
+  "policy": "dla",
+  "objective": [
+    472,
+    662,
+    0,
+    0
+  ],
+  "privateObjective": [
+    472,
+    662,
+    0,
+    0
+  ],
+  "nativeBestObjective": [
+    472,
+    662,
+    0,
+    0
+  ],
+  "actualCallerMs": 18864.390416000002,
+  "chargedPrefixMs": 560.9470409999994,
+  "chargedFullMs": 19425.337457,
+  "moduleMs": 18860.20425,
+  "auditMs": 14919.232006999802,
+  "stats": {
+    "scheduler": {
+      "workspaceBestStarted": 2048,
+      "workspaceBestCompleted": 2048,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 48398,
+      "selectedWorkspaceFactors": 2048,
+      "agendaTurns": 2048,
+      "rootInjections": 513,
+      "generatedWorkspaceFactors": 36211,
+      "discardedFrontier": 33910,
+      "staleFrontierDiscarded": 189,
+      "rootSeeds": 513,
+      "rootTasksVisited": 514,
+      "completedValidGoals": 13,
+      "nonImprovingValidGoals": 11,
+      "calendarAttempts": 13,
+      "nativeImprovedGoals": 2,
+      "maxResidentNodes": 65,
+      "domainValuesOffered": 46452,
+      "truncatedTaskChoices": 0,
+      "closureBranches": 546,
+      "closureSelected": 60,
+      "temporalLineageSelected": 544,
+      "temporalNativeGains": 2,
+      "maxResidentSeen": 2048,
+      "propagationCalls": 3341,
+      "reliefValuesOffered": 19495
+    },
+    "boundary": {
+      "nextStarted": 2048,
+      "nextCompleted": 2048,
+      "nextInterrupted": 0,
+      "nextErrors": 0,
+      "offers": 13,
+      "admissionStarted": 13,
+      "admissionCompleted": 13,
+      "admissionInterrupted": 0,
+      "admissionErrors": 0,
+      "probes": 0,
+      "aborted": 0,
+      "continuationStarted": 13,
+      "continuationCompleted": 13,
+      "continuationInterrupted": 0,
+      "continuationErrors": 0,
+      "publicGains": 2,
+      "privateChanges": 3
+    },
+    "calendar": {
+      "validateCalls": 13,
+      "deltaEvaluations": 13,
+      "invalidDeltas": 0,
+      "staleRejected": 0,
+      "unaryChecks": 84,
+      "dependencyChecks": 92,
+      "slotUpdates": 156,
+      "chunksCopied": 103,
+      "objectiveDeltaTasks": 84,
+      "outerStarted": 13,
+      "outerCompleted": 13,
+      "outerInterrupted": 0,
+      "nestedStarted": 0,
+      "nestedCompleted": 0,
+      "nestedInterrupted": 0,
+      "versionsCreated": 14,
+      "maxResidentVersions": 3,
+      "committedTransactions": 3,
+      "resumeBuilds": 0
+    },
+    "dispatch": {
+      "started": 43098,
+      "completed": 43098,
+      "interrupted": 0,
+      "errors": 0,
+      "overlayStarted": 29491,
+      "overlayCompleted": 29491,
+      "branchStarted": 13607,
+      "branchCompleted": 13607,
+      "featureReads": 43098
+    },
+    "runner": {
+      "segments": 1,
+      "stepsStarted": 2048,
+      "stepsCompleted": 2048,
+      "stepsInterrupted": 0,
+      "stepsErrors": 0,
+      "selectedAudits": 2048,
+      "admissionAudits": 13,
+      "publications": 2,
+      "yields": 2048
+    }
+  },
+  "curve": [
+    {
+      "ms": 2391.4818750000013,
+      "objective": [
+        472,
+        663,
+        0,
+        0
+      ]
+    },
+    {
+      "ms": 17933.672666,
+      "objective": [
+        472,
+        662,
+        0,
+        0
+      ]
+    }
+  ],
+  "peakHeap": 177769760,
+  "scope": "Fixed2048 completed strong native workspace steps (not identicalpolicydecisiontape); observed priorvalidLIVEseed receipt reused, NOT new LIVE IPC/wallquality/Timefoldcomparison; allnative/private/public transitions fully inline independently audited, allcosts charged."
+}

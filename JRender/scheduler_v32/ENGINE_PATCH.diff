@@ -1,0 +1,118 @@
+--- original
++++ experimental
+@@ -1,3 +1,13 @@
++class JFLexScore {
++ constructor(values,denominator=1n){this.values=Object.freeze(values.map(BigInt));this.denominator=BigInt(denominator);if(this.values.length!==4||this.denominator<=0n)throw Error('lex shape');Object.freeze(this)}
++ compare(b){if(typeof b==='number'){if(b===-Number.MAX_VALUE)return 1;throw Error('Unsupported mixed scalar/lex')}for(let i=0;i<4;i++){const d=this.values[i]*b.denominator-b.values[i]*this.denominator;if(d!==0n)return d>0n?1:-1}return 0}
++ plus(b){if(b===0)return this;if(!(b instanceof JFLexScore))throw Error('Mixed score sum');return new JFLexScore(this.values.map((v,i)=>v*b.denominator+b.values[i]*this.denominator),this.denominator*b.denominator)}
++ divide(n){return new JFLexScore(this.values,this.denominator*BigInt(n))}
++}
++function jfScoreGreater(a,b){if(a instanceof JFLexScore)return a.compare(b)>0;if(b instanceof JFLexScore){if(a===-Number.MAX_VALUE)return false;throw Error('Mixed score compare')}return a>b}
++function jfScoreAdd(a,b){if(a instanceof JFLexScore)return a.plus(b);if(b instanceof JFLexScore)return b.plus(a);return a+b}
++function jfScoreDivide(a,b){return a instanceof JFLexScore?a.divide(b):a/b}
++
+ /**
+  * JFactor Exp6 (bundled) — Blueprint + PlanIR + FastBest + Frame/SLP monoid + SIMD + GPU.
+  *
+@@ -1622,7 +1632,7 @@
+       let jAwait = temp.Validate(option);
+       if (jAwait == null) continue;
+       let jV = jAwait.jmethod(jAwait.x, jAwait.y, jAwait.jX, jAwait.jY, parentGroup);
+-      if (jV > bestJ) {
++      if (jfScoreGreater(jV, bestJ)) {
+         bestJ = jV;
+         bestIdx = i;
+       }
+@@ -2073,7 +2083,7 @@
+               break
+             default:
+               let jV = jAwait.jmethod(jAwait.x, jAwait.y, jAwait.jX, jAwait.jY, this)
+-              if (jV > highestJFind) {
++              if (jfScoreGreater(jV, highestJFind)) {
+                 highestJFind = jV
+                 jIndex = findIndex
+               }
+@@ -2089,14 +2099,14 @@
+             unrealizable.add(executedAction)
+             changed = 1
+           } else {
+-            j += highestJFind
++            j = jfScoreAdd(j, highestJFind)
+             markRealized(executedAction)
+             option.push(executedAction)
+             changed = 1
+           }
+         }
+         else if (executedAction.SimulatedBest != null) {
+-          j += highestJFind
++          j = jfScoreAdd(j, highestJFind)
+           let stack = executedAction.jgroup.slice().reverse()
+           while (stack.length > 0) {
+             let item = stack.pop()
+@@ -2116,7 +2126,7 @@
+         else {
+           let ok = commitLeafWithRelationGate(executedAction, find, option, this, x => x, 0)
+           if (ok) {
+-            j += highestJFind
++            j = jfScoreAdd(j, highestJFind)
+             changed = 1
+           } else {
+             // Reject buyer; do not re-queue (filter drops unrealizable next pass)
+@@ -2126,7 +2136,7 @@
+         }
+       }
+     }
+-    j = option.length > 0 ? j / option.length : 0
++    j = option.length > 0 ? jfScoreDivide(j, option.length) : 0
+     this.j = j
+     this.preRegroupOption = option.slice() //see test_regroup_order.js
+     let totalHashes = 0
+@@ -2288,7 +2298,7 @@
+               break
+             default:
+               let jV = jAwait.jmethod(jAwait.x, jAwait.y, jAwait.jX, jAwait.jY, this)
+-              if (jV > highestJFind) {
++              if (jfScoreGreater(jV, highestJFind)) {
+                 highestJFind = jV
+                 jIndex = findIndex
+               }
+@@ -2300,7 +2310,7 @@
+       if (jIndex > -1) {
+         let executedAction = find.splice(jIndex, 1)[0]
+         if (executedAction.SimulatedBest != null && executedAction.jatomic) {
+-          j += highestJFind
++          j = jfScoreAdd(j, highestJFind)
+           executedAction.jatomicFail = false
+           let nestedOrdered = executedAction.SimulatedBest(forkJoyMap(joyMap))
+           if (!(executedAction.jatomic && executedAction.jatomicFail)) {
+@@ -2311,7 +2321,7 @@
+           changed = 1
+         }
+         else if (executedAction.SimulatedBest != null) {
+-          j += highestJFind
++          j = jfScoreAdd(j, highestJFind)
+           let stack = executedAction.jgroup.slice().reverse()
+           while (stack.length > 0) {
+             let item = stack.pop()
+@@ -2353,13 +2363,13 @@
+           }
+           markRealized(executedAction)
+           option.push(executedAction)
+-          j += highestJFind
++          j = jfScoreAdd(j, highestJFind)
+           changed = 1
+         }
+       }
+     }
+ 
+-    this.j = option.length > 0 ? j / option.length : 0
++    this.j = option.length > 0 ? jfScoreDivide(j, option.length) : 0
+     if (this.jatomic && find.length > 0) {
+       this.jatomicFail = true
+     }
+@@ -4892,3 +4902,5 @@
+   return JWorld.fromBlueprint(this)
+ }
+ 
++
++module.exports.JFLexScore=JFLexScore;module.exports.jfScoreGreater=jfScoreGreater;module.exports.jfScoreAdd=jfScoreAdd;module.exports.jfScoreDivide=jfScoreDivide;

@@ -1,0 +1,14 @@
+{
+  "frozenChicago": "2026-11-07T09:51:14.893346-06:00",
+  "families": [
+    "v25-unseen-maintenance-cross-128",
+    "v25-unseen-cross-window-160",
+    "v25-unseen-disrupted-cross-128"
+  ],
+  "note": "First four old named heldout-* are OBSERVED; only new three unobserved. No tuning on new outcomes.",
+  "hashes": {
+    "make-holdouts.py": "b12639ce25f8a5b25a3c715037efc2d7d176e2844f9af9b90e6cb18ab5b94e1b",
+    "holdout-data.json": "aa180ebd31e8f546decfaf9e543fcb9bf9b96765e15d39dbcd2af4f983adc0ee",
+    "bench-data.json": "e8fbb17f3a8d241b72baee25daa49538186c397e0937bb13e068ab771ce48342"
+  }
+}

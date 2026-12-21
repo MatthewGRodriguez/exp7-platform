@@ -1,0 +1,20 @@
+{
+  "updatedAt": "2026-11-07T07:20:47.654Z",
+  "elapsedMs": 303772.071459,
+  "runs": 360,
+  "warmups": 51,
+  "children": [
+    {
+      "pid": 85641,
+      "exitCode": null
+    },
+    {
+      "pid": 85646,
+      "exitCode": null
+    }
+  ],
+  "complete": true,
+  "runningProcesses": [],
+  "allMeasuredRuns": 560,
+  "finalizedAtCST": "2026-11-07T01:32:04.048283-06:00"
+}

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="12" height="12">
+  <g id="header-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ffffff"/>
+    <rect x="0" y="11" width="12" height="1" fill="#dcdce3"/>
+  </g>
+  <g id="plain-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ffffff"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="plain-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="C-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ffffff"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="C-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="C-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="C-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="M-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ffffff"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="M-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="M-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="M-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="L-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ffffff"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="L-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="L-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="L-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="ok-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="ok-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="bad-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="bad-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="warn-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="warn-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+</svg>

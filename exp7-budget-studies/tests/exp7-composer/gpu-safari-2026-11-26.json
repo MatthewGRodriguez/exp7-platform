@@ -1,0 +1,62 @@
+{
+ "format": "exp7-jrender-gpu/1",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Safari/605.1.15",
+ "at": "2026-11-26T22:03:29.993Z",
+ "pages": {
+  "xform": {
+   "result": "PASS",
+   "lines": [
+    "PASS adapter",
+    "PASS identity: red at (30, 30)",
+    "PASS identity: white at (70, 70)",
+    "PASS identity: blue at (80, 135)",
+    "PASS scale 2: red at (90, 90)",
+    "PASS scale 2: white at (15, 15)",
+    "PASS scale 2: white at (105, 105)",
+    "PASS scale 4 is clipped by the group rect: red at (115, 115)",
+    "PASS scale 4 is clipped: white at (125, 100)",
+    "PASS rotate 90: blue at (80, 150)",
+    "PASS rotate 90: white at (65, 135)",
+    "PASS rotate 90: clipped above the group (y < 120): white at (80, 117)",
+    "PASS hit test follows the drawing: the rotated bar is hit at (80, 150) and not at (65, 135)",
+    "PASS back to identity: red at (30, 30), white at (70, 70), blue at (80, 135)",
+    "PASS rotated parent: red at the centre (80, 80) and at (80, 30)",
+    "PASS rotated parent: the child clip is exact: white at (45, 45) (inside its bounds, outside the diamond)",
+    "PASS rotated parent: hits agree with the pixels",
+    "PASS rotated parent: hit() agrees with the GPU pixels at 2809 pixel centres",
+    "PASS skew: red at (100, 110), white at (30, 110) (inside the bounds, outside the parallelogram)",
+    "PASS skew: hits agree",
+    "PASS skew: hit() agrees with the GPU pixels at 2809 pixel centres",
+    "PASS perspective: red where content (80, 80) and (110, 110) land, white where (30, 80) (outside the child clip) lands",
+    "PASS perspective: hits agree",
+    "PASS perspective: hit() agrees with the GPU pixels at 2809 pixel centres",
+    "PASS identity matrix: the child clip is the plain rect again (red at (45, 45), white at (35, 80))",
+    "PASS adapter: apple apple apple"
+   ]
+  },
+  "paints": {
+   "result": "PASS",
+   "lines": [
+    "PASS loaded: red at (25, 25), blue at (120, 20)",
+    "PASS opacity 0.5 on white: (255, 128, 128) at (25, 25)",
+    "PASS opacity 0: white at (25, 25)",
+    "PASS opacity 1: exactly red again",
+    "PASS pose: blue at (160, 90) and (142, 72), white at (120, 20)",
+    "PASS pose clips at the group rect: white at (175, 104)",
+    "PASS pose back to identity: blue at (120, 20)",
+    "PASS ellipse: centre dark",
+    "PASS ellipse: x at 0.8 rx and y at 0.8 ry give the same grey (about 204)",
+    "PASS ellipse: y at 2 ry is white (a circle of radius 45 would be grey there)",
+    "PASS tile: 25 black squares and 25 white gaps",
+    "PASS idle for 500 ms: no requestAnimationFrame call",
+    "PASS 10 draw() calls in one task: 1 present and no frame asked for by the renderer",
+    "PASS a 30-frame pose loop: 30 requestAnimationFrame calls and 30 presents",
+    "INFO 30-frame pose loop: 30 rAF, 30 presents, 580 ms",
+    "PASS idle after the loop",
+    "PASS adapter: apple apple apple"
+   ]
+  }
+ },
+ "passed": true,
+ "failed": 0
+}

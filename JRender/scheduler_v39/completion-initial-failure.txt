@@ -1,0 +1,12 @@
+file:///Users/user-rodri/Home/Dev/JRender/scheduler_v39/completion-tests.mjs:1
+import fs from'node:fs';import{CalendarContext,NativeStop}from'./native-edit.mjs';import{LocalCompletionFactor}from'./native-completion.mjs';import{validate,oracle,lex}from'./neutral.mjs';const M=60000,rows=[],check=(name,b)=>{rows.push({name,ok:!!b});if(!b)throw Error(name)},canon=a=>JSON.stringify(a.map(e=>[e.id,e.ref,e.start]).sort((a,b)=>a[0].localeCompare(b[0]))),models=JSON.parse(fs.readFileSync('oracle-fixtures.json'));let rng=3951;const rand=n=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng%n};for(let z=0;z<25;z++){const n=3,H=120*M;models.push({id:'random-completion-'+z,step:30,horizon:[0,H],diagnostics:[],resources:{R:{capacity:2,availability:[[0,H]]},S:{capacity:1,availability:[[0,H]]}},tasks:Array.from({length:n},(_,i)=>({id:'n'+i,needs:[],windows:[[0,H]],options:Array.from({length:3},(_,k)=>({ref:'n'+i+'-'+k,key:['A','B','C'][k],rank:k,duration:[15,30,45][rand(3)],resources:rand(2)?{R:1}:{S:1},needs:i&&k<2&&rand(2)?['item:n'+(i-1)+'#'+['A','B'][rand(2)]]:[]}))}))})}
+                                                                                                                                                                                                                                                                        ^
+
+Error: native action simulation genuinely invoked
+    at check (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v39/completion-tests.mjs:1:265)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v39/completion-tests.mjs:7:982
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.13.0

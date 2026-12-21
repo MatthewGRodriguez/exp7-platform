@@ -1,0 +1,679 @@
+{
+ "fits": {
+  "offsetPerMm": [
+   0.25347695083644783,
+   -0.6067324943702752
+  ],
+  "predicted": {
+   "offsetPerMm": [
+    0.21378794479798557,
+    -0.43203321863944666
+   ],
+   "penumbraPerMmPx": 0.6042745831140093
+  },
+  "cos": 0.9979668637528389,
+  "ratio": 1.3641163879825255,
+  "r2": 0.9997374819191895,
+  "sigma0": 2.2583246223501363,
+  "sigmaPerMm": 0.26440894690919936,
+  "peak0": 1.0042653501033783,
+  "peakPerMm": -0.005079332419804164
+ },
+ "shadows": {
+  "idle": {
+   "rings": 36,
+   "distinctAlphas": 35,
+   "meanAbsGrey": 0.4346846021003773,
+   "p99": 3.314406777234609,
+   "p999": 41.512743477683955,
+   "darkPx": 46903,
+   "partialShare": 0.2653702694773899,
+   "centroid": [
+    154.31325237996475,
+    220.64512083574755
+   ],
+   "peakDarkness": 215.86686058835278
+  },
+  "hover": {
+   "rings": 36,
+   "distinctAlphas": 36,
+   "meanAbsGrey": 0.3408560492311749,
+   "p99": 4.376425967007705,
+   "p999": 13.147113424395627,
+   "darkPx": 47848,
+   "partialShare": 0.3977079011686418,
+   "centroid": [
+    155.01101711841395,
+    218.78480858599235
+   ],
+   "peakDarkness": 215.42989104236054
+  },
+  "play-3": {
+   "rings": 40,
+   "distinctAlphas": 35,
+   "meanAbsGrey": 0.2208791104706224,
+   "p99": 2.9295556514483962,
+   "p999": 5.94058217592098,
+   "darkPx": 57395,
+   "partialShare": 0.6389596887785901,
+   "centroid": [
+    160.5376018755518,
+    213.67468832260215
+   ],
+   "peakDarkness": 199.2175153756599
+  },
+  "end": {
+   "rings": 38,
+   "distinctAlphas": 36,
+   "meanAbsGrey": 0.18409867200614194,
+   "p99": 2.8519572832733218,
+   "p999": 5.896734902681544,
+   "darkPx": 49587,
+   "partialShare": 0.5921024211125729,
+   "centroid": [
+    156.25174281381433,
+    215.66959460630602
+   ],
+   "peakDarkness": 199.0182203311408
+  }
+ },
+ "frames": [
+  {
+   "name": "idle",
+   "fadedWorstDarkerPx": 0,
+   "bare": 391524,
+   "stray": 27,
+   "strayMax": 215.8,
+   "fadedOnlyPx": 0,
+   "fadedMeanErr": null,
+   "fadedWorstDarker": 0
+  },
+  {
+   "name": "hover",
+   "fadedWorstDarkerPx": 0,
+   "bare": 391409,
+   "stray": 25,
+   "strayMax": 227.6,
+   "fadedOnlyPx": 0,
+   "fadedMeanErr": null,
+   "fadedWorstDarker": 0
+  },
+  {
+   "name": "play-0",
+   "fadedWorstDarkerPx": 0,
+   "bare": 391418,
+   "stray": 26,
+   "strayMax": 184.2,
+   "fadedOnlyPx": 0,
+   "fadedMeanErr": null,
+   "fadedWorstDarker": 0
+  },
+  {
+   "name": "play-1",
+   "fadedWorstDarkerPx": 27.3,
+   "bare": 390214,
+   "stray": 25,
+   "strayMax": 224.6,
+   "fadedOnlyPx": 1111,
+   "fadedMeanErr": 4.28,
+   "fadedWorstDarker": 15.7
+  },
+  {
+   "name": "play-2",
+   "fadedWorstDarkerPx": 21.3,
+   "bare": 389899,
+   "stray": 23,
+   "strayMax": 215.4,
+   "fadedOnlyPx": 200,
+   "fadedMeanErr": 6.49,
+   "fadedWorstDarker": 15.1
+  },
+  {
+   "name": "play-3",
+   "fadedWorstDarkerPx": 39.4,
+   "bare": 388062,
+   "stray": 22,
+   "strayMax": 224.4,
+   "fadedOnlyPx": 809,
+   "fadedMeanErr": 5.75,
+   "fadedWorstDarker": 20.6
+  },
+  {
+   "name": "play-4",
+   "fadedWorstDarkerPx": 25.1,
+   "bare": 387617,
+   "stray": 24,
+   "strayMax": 223.6,
+   "fadedOnlyPx": 1165,
+   "fadedMeanErr": 4.16,
+   "fadedWorstDarker": 11.1
+  },
+  {
+   "name": "play-5",
+   "fadedWorstDarkerPx": 25.8,
+   "bare": 387574,
+   "stray": 26,
+   "strayMax": 223.8,
+   "fadedOnlyPx": 2932,
+   "fadedMeanErr": 3.37,
+   "fadedWorstDarker": 9.2
+  },
+  {
+   "name": "play-6",
+   "fadedWorstDarkerPx": 29.6,
+   "bare": 387580,
+   "stray": 25,
+   "strayMax": 223.8,
+   "fadedOnlyPx": 3785,
+   "fadedMeanErr": 2.45,
+   "fadedWorstDarker": 8.8
+  },
+  {
+   "name": "play-7",
+   "fadedWorstDarkerPx": 21.7,
+   "bare": 387570,
+   "stray": 24,
+   "strayMax": 223.7,
+   "fadedOnlyPx": 3795,
+   "fadedMeanErr": 0.84,
+   "fadedWorstDarker": 6
+  },
+  {
+   "name": "end",
+   "fadedWorstDarkerPx": 0,
+   "bare": 387573,
+   "stray": 24,
+   "strayMax": 223.7,
+   "fadedOnlyPx": 3792,
+   "fadedMeanErr": 0,
+   "fadedWorstDarker": 0
+  },
+  {
+   "name": "back-0",
+   "fadedWorstDarkerPx": 11.7,
+   "bare": 388474,
+   "stray": 26,
+   "strayMax": 228.4,
+   "fadedOnlyPx": 2801,
+   "fadedMeanErr": 1.1,
+   "fadedWorstDarker": 4.7
+  },
+  {
+   "name": "back-1",
+   "fadedWorstDarkerPx": 12.6,
+   "bare": 389954,
+   "stray": 25,
+   "strayMax": 226.3,
+   "fadedOnlyPx": 1306,
+   "fadedMeanErr": 1.23,
+   "fadedWorstDarker": 3.6
+  },
+  {
+   "name": "back-2",
+   "fadedWorstDarkerPx": 4.9,
+   "bare": 391308,
+   "stray": 15,
+   "strayMax": 213.5,
+   "fadedOnlyPx": 36,
+   "fadedMeanErr": 1.1,
+   "fadedWorstDarker": 4.9
+  },
+  {
+   "name": "back-3",
+   "fadedWorstDarkerPx": 0,
+   "bare": 391500,
+   "stray": 22,
+   "strayMax": 213.9,
+   "fadedOnlyPx": 0,
+   "fadedMeanErr": null,
+   "fadedWorstDarker": 0
+  },
+  {
+   "name": "back-4",
+   "fadedWorstDarkerPx": 0,
+   "bare": 391522,
+   "stray": 25,
+   "strayMax": 214.5,
+   "fadedOnlyPx": 0,
+   "fadedMeanErr": null,
+   "fadedWorstDarker": 0
+  },
+  {
+   "name": "back-5",
+   "fadedWorstDarkerPx": 0,
+   "bare": 391520,
+   "stray": 28,
+   "strayMax": 214.3,
+   "fadedOnlyPx": 0,
+   "fadedMeanErr": null,
+   "fadedWorstDarker": 0
+  },
+  {
+   "name": "back-6",
+   "fadedWorstDarkerPx": 0,
+   "bare": 391522,
+   "stray": 27,
+   "strayMax": 215.8,
+   "fadedOnlyPx": 0,
+   "fadedMeanErr": null,
+   "fadedWorstDarker": 0
+  },
+  {
+   "name": "back-7",
+   "fadedWorstDarkerPx": 0,
+   "bare": 391524,
+   "stray": 27,
+   "strayMax": 215.8,
+   "fadedOnlyPx": 0,
+   "fadedMeanErr": null,
+   "fadedWorstDarker": 0
+  }
+ ],
+ "hoverIdleShift": [
+  0.6977647384491945,
+  -1.8603122497551965
+ ],
+ "cos": 0.9949368514449487,
+ "puffs": [
+  {
+   "pid": "Puff1",
+   "series": [
+    {
+     "name": "idle",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-0",
+     "a": 0.529492,
+     "drawn": false
+    },
+    {
+     "name": "play-1",
+     "a": 0.977376,
+     "drawn": true,
+     "px": 389,
+     "meanErr": 4.614822511185228,
+     "darkness": 31.034740306860726
+    },
+    {
+     "name": "play-2",
+     "a": 1,
+     "drawn": true,
+     "px": 390,
+     "meanErr": 4.132960518991677,
+     "darkness": 31.396385622782876
+    },
+    {
+     "name": "play-3",
+     "a": 1,
+     "drawn": true,
+     "px": 390,
+     "meanErr": 4.419757558180151,
+     "darkness": 31.44797180283775
+    },
+    {
+     "name": "play-4",
+     "a": 0.971012,
+     "drawn": true,
+     "px": 390,
+     "meanErr": 3.9331976173727083,
+     "darkness": 29.720551839336533
+    },
+    {
+     "name": "play-5",
+     "a": 0.752976,
+     "drawn": true,
+     "px": 388,
+     "meanErr": 2.9648960369403548,
+     "darkness": 22.95380762624874
+    },
+    {
+     "name": "play-6",
+     "a": 0.148804,
+     "drawn": true,
+     "px": 387,
+     "meanErr": 0.6215825387969551,
+     "darkness": 4.423153231738819
+    },
+    {
+     "name": "play-7",
+     "a": 0,
+     "drawn": true,
+     "shapes": 0
+    },
+    {
+     "name": "end",
+     "a": 0,
+     "drawn": true,
+     "shapes": 0
+    },
+    {
+     "name": "back-0",
+     "a": 0.209062,
+     "drawn": true,
+     "px": 387,
+     "meanErr": 1.1021012316403715,
+     "darkness": 6.5823145868066355
+    },
+    {
+     "name": "back-1",
+     "a": 0.24913,
+     "drawn": true,
+     "px": 348,
+     "meanErr": 1.3097236907844694,
+     "darkness": 7.500300643896646
+    },
+    {
+     "name": "back-2",
+     "a": 0.208505,
+     "drawn": true,
+     "px": 173,
+     "meanErr": 1.1229787449293642,
+     "darkness": 7.375624487654516
+    },
+    {
+     "name": "back-3",
+     "a": 0.142067,
+     "drawn": false
+    },
+    {
+     "name": "back-4",
+     "a": 0.080084,
+     "drawn": false
+    },
+    {
+     "name": "back-5",
+     "a": 0.035665,
+     "drawn": false
+    },
+    {
+     "name": "back-6",
+     "a": 0.010854,
+     "drawn": false
+    },
+    {
+     "name": "back-7",
+     "a": 0.00137,
+     "drawn": false
+    }
+   ]
+  },
+  {
+   "pid": "Puff2",
+   "series": [
+    {
+     "name": "idle",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-0",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-1",
+     "a": 0.599075,
+     "drawn": true,
+     "px": 183,
+     "meanErr": 3.279152212967691,
+     "darkness": 22.71821863334929
+    },
+    {
+     "name": "play-2",
+     "a": 0.985753,
+     "drawn": true,
+     "px": 577,
+     "meanErr": 4.117935383540804,
+     "darkness": 22.919970254446763
+    },
+    {
+     "name": "play-3",
+     "a": 1,
+     "drawn": true,
+     "px": 582,
+     "meanErr": 3.9395796944118806,
+     "darkness": 22.22585707737454
+    },
+    {
+     "name": "play-4",
+     "a": 0.999998,
+     "drawn": true,
+     "px": 589,
+     "meanErr": 3.637700949464213,
+     "darkness": 22.039197843220947
+    },
+    {
+     "name": "play-5",
+     "a": 0.962963,
+     "drawn": true,
+     "px": 588,
+     "meanErr": 3.5672036788381485,
+     "darkness": 20.419038804899483
+    },
+    {
+     "name": "play-6",
+     "a": 0.720793,
+     "drawn": true,
+     "px": 590,
+     "meanErr": 2.7558286531459824,
+     "darkness": 15.330638149623793
+    },
+    {
+     "name": "play-7",
+     "a": 0.076399,
+     "drawn": true,
+     "px": 592,
+     "meanErr": 0.29887299802528966,
+     "darkness": 1.665173505772797
+    },
+    {
+     "name": "end",
+     "a": 0,
+     "drawn": true,
+     "shapes": 0
+    },
+    {
+     "name": "back-0",
+     "a": 0.209062,
+     "drawn": true,
+     "px": 578,
+     "meanErr": 0.8478725496054685,
+     "darkness": 4.835244961957032
+    },
+    {
+     "name": "back-1",
+     "a": 0.24913,
+     "drawn": true,
+     "px": 560,
+     "meanErr": 1.128986345663734,
+     "darkness": 5.954013572873975
+    },
+    {
+     "name": "back-2",
+     "a": 0.208505,
+     "drawn": true,
+     "px": 378,
+     "meanErr": 1.1694401964132932,
+     "darkness": 5.48318589941475
+    },
+    {
+     "name": "back-3",
+     "a": 0.142067,
+     "drawn": true,
+     "px": 66,
+     "meanErr": 1.0825304241282536,
+     "darkness": 7.462249878982732
+    },
+    {
+     "name": "back-4",
+     "a": 0.080084,
+     "drawn": false
+    },
+    {
+     "name": "back-5",
+     "a": 0.035665,
+     "drawn": false
+    },
+    {
+     "name": "back-6",
+     "a": 0.010854,
+     "drawn": false
+    },
+    {
+     "name": "back-7",
+     "a": 0.00137,
+     "drawn": false
+    }
+   ]
+  },
+  {
+   "pid": "Puff3",
+   "series": [
+    {
+     "name": "idle",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-0",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-1",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-2",
+     "a": 0.661435,
+     "drawn": true,
+     "px": 72,
+     "meanErr": 4.246659014314149,
+     "darkness": 9.59000155561943
+    },
+    {
+     "name": "play-3",
+     "a": 0.991755,
+     "drawn": true,
+     "px": 283,
+     "meanErr": 6.6710190244379906,
+     "darkness": 38.43245710470874
+    },
+    {
+     "name": "play-4",
+     "a": 1,
+     "drawn": true,
+     "px": 286,
+     "meanErr": 4.288243317488405,
+     "darkness": 35.52551763521371
+    },
+    {
+     "name": "play-5",
+     "a": 0.99994,
+     "drawn": true,
+     "px": 286,
+     "meanErr": 4.669221229760271,
+     "darkness": 34.53683633474258
+    },
+    {
+     "name": "play-6",
+     "a": 0.953547,
+     "drawn": true,
+     "px": 288,
+     "meanErr": 4.367778786934081,
+     "darkness": 32.02815302982581
+    },
+    {
+     "name": "play-7",
+     "a": 0.685931,
+     "drawn": true,
+     "px": 284,
+     "meanErr": 2.814554180718474,
+     "darkness": 22.90204397067055
+    },
+    {
+     "name": "end",
+     "a": 0,
+     "drawn": true,
+     "shapes": 0
+    },
+    {
+     "name": "back-0",
+     "a": 0.209062,
+     "drawn": true,
+     "px": 287,
+     "meanErr": 1.1138264079454985,
+     "darkness": 7.7470711072779865
+    },
+    {
+     "name": "back-1",
+     "a": 0.24913,
+     "drawn": true,
+     "px": 266,
+     "meanErr": 1.4604298554327484,
+     "darkness": 8.954278497982848
+    },
+    {
+     "name": "back-2",
+     "a": 0.208505,
+     "drawn": true,
+     "px": 117,
+     "meanErr": 1.1821314102607934,
+     "darkness": 3.174091938625207
+    },
+    {
+     "name": "back-3",
+     "a": 0.142067,
+     "drawn": false
+    },
+    {
+     "name": "back-4",
+     "a": 0.080084,
+     "drawn": false
+    },
+    {
+     "name": "back-5",
+     "a": 0.035665,
+     "drawn": false
+    },
+    {
+     "name": "back-6",
+     "a": 0.010854,
+     "drawn": false
+    },
+    {
+     "name": "back-7",
+     "a": 0.00137,
+     "drawn": false
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "idle: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px",
+  "hover: the background shows through 1 hole(s), drawn as cut-outs: Handle 192 px",
+  "play-0: the background shows through 1 hole(s), drawn as cut-outs: Handle 208 px",
+  "play-1: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-2: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-3: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-4: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-5: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-6: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-7: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "end: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "back-0: the background shows through 1 hole(s), drawn as cut-outs: Handle 201 px",
+  "back-1: the background shows through 1 hole(s), drawn as cut-outs: Handle 193 px",
+  "back-2: the background shows through 1 hole(s), drawn as cut-outs: Handle 186 px",
+  "back-3: the background shows through 1 hole(s), drawn as cut-outs: Handle 182 px",
+  "back-4: the background shows through 1 hole(s), drawn as cut-outs: Handle 178 px",
+  "back-5: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px",
+  "back-6: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px",
+  "back-7: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px",
+  "lift-4.67: the background shows through 1 hole(s), drawn as cut-outs: Handle 202 px",
+  "lift-7: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "lift fit from the shadow-catcher renders: drift 0.253,-0.607 px/mm (light geometry 0.214,-0.432), linearity R^2 0.9997, penumbra sigma 2.26 px + 0.264 px/mm, peak 1.004 - 0.0051/mm"
+ ]
+}

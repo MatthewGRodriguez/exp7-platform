@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "checks": 8,
+  "originalMissingExhaustionCheckReproduced": true,
+  "originalUnsafeProducedSegments": 9007199254740992,
+  "checkedSafeProducerLastSegment": 9007199254740991,
+  "scope": "NEWchecked optin: safe runner increments, group-call lowerbounds, safe JSONinteger encoding, explicit numericalexhaustion rejection. Native frozenledgers not a proof of arbitrary counterfeit history authentication; no claim unbounded integerprecision. No extra searchpolicy."
+}

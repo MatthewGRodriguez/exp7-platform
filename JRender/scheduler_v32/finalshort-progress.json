@@ -1,0 +1,15 @@
+{
+  "label": "COMPLETE",
+  "rows": 72,
+  "prefixes": 18,
+  "pids": [
+    8326,
+    8336
+  ],
+  "elapsedMs": 50372.167708,
+  "sampledPeakRssKiB": {
+    "8326": 246064,
+    "8336": 295424,
+    "controller": 134256
+  }
+}

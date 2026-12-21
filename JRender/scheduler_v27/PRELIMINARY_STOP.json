@@ -1,0 +1,9 @@
+{
+  "ownedPids": [
+    67772,
+    67828,
+    67833,
+    67843
+  ],
+  "reason": "Logical cutoff correct, but pipeline() awaited cleanup before exposing response. Need independently accessible publication/checkpoint API; no generator tuning or quality outcomes inspected. Preserve incomplete prototype evidence; rerun exact final source."
+}

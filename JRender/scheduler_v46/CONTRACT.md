@@ -1,0 +1,1 @@
+See OWNERSHIP_PROOF.md. Explicit service audit-certified only; default and full/incremental controls retained. No trusted proof JSON, positive native scope unchanged. cache.inspectLease validates ownership/generation, not authentication. Native JFactor calendar commits/realrollback and GoalOffer unadmitted abort remain separate. No stale proof conjunction or acceptance change.

@@ -1,0 +1,12 @@
+WARM 35
+heldout-tight-128 1000 0 42
+v25-observed-tight-family-scaled-1000 1000 0 49
+v27-maintenance-forkjoin-160 1000 0 56
+v33-preregistered-conditional-expander96-730021 1000 0 63
+v37-frozen-layered96-371003 1000 0 70
+v25-observed-tight-family-scaled-1000 1000 1 77
+v27-maintenance-forkjoin-160 1000 1 84
+v33-preregistered-conditional-expander96-730021 1000 1 91
+v37-frozen-layered96-371003 1000 1 98
+heldout-tight-128 1000 1 105
+COMPLETE 105

@@ -1,0 +1,96 @@
+{
+  "ok": true,
+  "checks": 13,
+  "rows": [
+    {
+      "name": "dynamic generated work exceeds old96total pool",
+      "ok": true
+    },
+    {
+      "name": "native provenance is real and incumbent neutral-valid",
+      "ok": true
+    },
+    {
+      "name": "global incumbent retained under nonmonotone walk",
+      "ok": true
+    },
+    {
+      "name": "explicit valid worse exploratory state cannot replace best",
+      "ok": true
+    },
+    {
+      "name": "resume progresses beyond prior cursor without ceiling",
+      "ok": true
+    },
+    {
+      "name": "input snapshot and model unchanged",
+      "ok": true
+    },
+    {
+      "name": "resume never loses better incumbent",
+      "ok": true
+    },
+    {
+      "name": "model/revision SHA256 prevents stale resume",
+      "ok": true
+    },
+    {
+      "name": "recompute snapshot objective prevents forged score",
+      "ok": true
+    },
+    {
+      "name": "cancel retains only independently valid incumbent",
+      "ok": true
+    },
+    {
+      "name": "unsupported input UNKNOWN not false infeasible",
+      "ok": true
+    },
+    {
+      "name": "small exact oracle and original full-space Best agree",
+      "ok": true
+    },
+    {
+      "name": "frozen comparator byte-exact acceptedv20",
+      "ok": true
+    }
+  ],
+  "stats": {
+    "generated": 112,
+    "constructionAttempts": 25,
+    "outerBestCalls": 90,
+    "nestedSimulatedBestCalls": 360,
+    "actionValidateCalls": 1890,
+    "globalObjectiveCalls": 180,
+    "nativeImprovements": 0,
+    "seedImprovements": 0,
+    "adaptiveAttempts": 12,
+    "adaptiveComplete": 12,
+    "evaluatedScenarios": 180,
+    "identityLeavesEliminated": 0,
+    "maxResidentCandidates": 2,
+    "completedBestCalls": 90,
+    "interruptedBestCalls": 0,
+    "interruptedBeforeBest": 0,
+    "connectedTwinLeavesEliminated": 0
+  },
+  "continuation": {
+    "generated": 125,
+    "constructionAttempts": 27,
+    "outerBestCalls": 100,
+    "nestedSimulatedBestCalls": 400,
+    "actionValidateCalls": 2100,
+    "globalObjectiveCalls": 200,
+    "nativeImprovements": 0,
+    "seedImprovements": 0,
+    "adaptiveAttempts": 13,
+    "adaptiveComplete": 13,
+    "evaluatedScenarios": 200,
+    "identityLeavesEliminated": 0,
+    "maxResidentCandidates": 2,
+    "completedBestCalls": 100,
+    "interruptedBestCalls": 0,
+    "interruptedBeforeBest": 0,
+    "connectedTwinLeavesEliminated": 0
+  }
+}

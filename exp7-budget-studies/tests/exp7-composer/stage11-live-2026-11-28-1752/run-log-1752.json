@@ -1,0 +1,1798 @@
+{
+  "started": "2026-11-28 17:51:26 CT",
+  "briefId": "bmwy1jyjnxx",
+  "stages": [
+    {
+      "n": 0,
+      "status": "PASS",
+      "detail": "5 references shown with their source pages and licences (docs.krita.org, inkscape-manuals.readthedocs.io): krita-free-transform.png 1112x715, krita-transform-options.png 307x317, krita-layers-docker.png 504x422, inkscape-selector-scale.png 671x299, inkscape-selector-rotate.png 671x299",
+      "ms": 44,
+      "at": "2026-11-28 17:51:26 CT"
+    },
+    {
+      "n": 1,
+      "status": "PASS",
+      "detail": "params.json: one AREA light 0.25 m at az -50 / el 60 deg, 0.5 m, 2.279 W; camera 135 mm (0.85% bend; shortest lens under 3%: 50 mm); parts model, 5 parts (HandleEdge, HandleFace, Pivot, RotateArc, Chip), free path (authored solid authored/solidcraft.json, look authored/look.py); motions press: press translate HandleFace 0->0.3 mm about/along [0, 0, -1] over 80 ms, easeOut, released: back over 120 ms easeOut; 14 poses (4 frames over 80 ms, press and hold; release 120 ms back); object 320x320, card 400x320",
+      "ms": 13,
+      "at": "2026-11-28 17:51:26 CT"
+    },
+    {
+      "n": 2,
+      "status": "PASS",
+      "detail": "SolidCraft free path: 19 authored steps (authored/solidcraft.json); HandleEdge closed, 1 piece, 14 faces (plane 14), 22 mm3, inside its bounds (0.00 mm over), fills >= 100%; HandleFace closed, 1 piece, 10 faces (cylinder 4, plane 6), 48 mm3, inside its bounds (0.00 mm over), fills >= 100%; Pivot closed, 1 piece, 33 faces (cylinder 5, other 1, plane 27), 51 mm3, inside its bounds (0.00 mm over), fills >= 100%; RotateArc closed, 1 piece, 7 faces (cone 2, other 1, plane 4), 30 mm3, inside its bounds (0.00 mm over), fills >= 100%; Chip closed, 1 piece, 18 faces (cylinder 8, other 4, plane 6), 720 mm3, inside its bounds (0.00 mm over), fills >= 100%; geometry.json 2698 B, object.glb 308508 B, object.obj 5699803 B, object.sc 105148 B, object.sc.bak 105178 B, solidplan.json 104 B",
+      "ms": 1995,
+      "at": "2026-11-28 17:51:28 CT"
+    },
+    {
+      "n": 3,
+      "status": "PASS",
+      "detail": "Blender 5.3.0 on GPU METAL Apple M3 (GPU - 10 cores) under sandbox-exec: 14 poses of the authored SolidCraft parts with look.py (2372 B; modifiers Chip [BEVEL, WEIGHTED_NORMAL], HandleEdge [BEVEL, WEIGHTED_NORMAL], HandleFace [BEVEL, WEIGHTED_NORMAL], Pivot [BEVEL, WEIGHTED_NORMAL], RotateArc [BEVEL, WEIGHTED_NORMAL]; materials Chip chip-white, HandleEdge accent-enamel, HandleFace tile-warm-white, Pivot ink-satin, RotateArc ink-satin-arrow); the wrapper's one AREA light, no world light; a flat per-part id pass per pose; 69.3 s rendering; exit 0",
+      "ms": 92312,
+      "at": "2026-11-28 17:53:01 CT"
+    },
+    {
+      "n": 4,
+      "status": "PASS",
+      "detail": "fits.json (mask trace): 14 renders + part-id passes; exposure k 1.359; idle HandleEdge 3 band(s), Pivot 3 band(s), HandleFace 3 band(s), RotateArc 3 band(s), Chip 2 band(s), 64 shapes (22 with a >= 3% ramp); end 63 shapes (21 with a >= 3% ramp), order HandleEdge < HandleFace < Pivot < RotateArc < Chip; lift fit offset -17.29,2.65 px/mm; perspective 0.000 px on the bounds corners (negative 24 mm test 20.9 px); notes: idle: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; hover: the background shows through 4 hole(s), drawn as cut-outs: Pivot 490 px, Pivot 493 px, Pivot 479 px, Pivot 481 px; play-0: paint order moved 1 time(s) so no part covers an earlier one; play-0: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; play-1: paint order moved 1 time(s) so no part covers an earlier one; play-1: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; play-2: paint order moved 1 time(s) so no part covers an earlier one; play-2: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; play-3: paint order moved 1 time(s) so no part covers an earlier one; play-3: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; end: paint order moved 1 time(s) so no part covers an earlier one; end: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; back-0: paint order moved 1 time(s) so no part covers an earlier one; back-0: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; back-1: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; back-2: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; back-3: the background shows through 4 hole(s), drawn as cut-outs: Pivot 468 px, Pivot 478 px, Pivot 465 px, Pivot 466 px; lift-1: the background shows through 4 hole(s), drawn as cut-outs: Pivot 484 px, Pivot 489 px, Pivot 461 px, Pivot 462 px; lift-1.5: the background shows through 4 hole(s), drawn as cut-outs: Pivot 478 px, Pivot 481 px, Pivot 472 px, Pivot 473 px; button shadow per mm from the ground-plane model; measured base sigma 0.38 px and peak 0.51 kept",
+      "ms": 18258,
+      "at": "2026-11-28 17:53:19 CT"
+    },
+    {
+      "n": 5,
+      "status": "PASS",
+      "detail": "DesignCraft authored object.designcraft (11 pages: idle, hover, play-0, play-1, play-2, play-3, end, back-0, back-1, back-2, back-3; 752 vector paths: shadow rings, then per part its silhouette and nested tone bands from the mask trace, flat or two-stop gradient) and card.designcraft (3 pages, 15 paths); read back to the art SVG subset with every shape accounted for; exp7-jrender b02c3a6 compiled exp7-pipeline-bmwy1jyjnxx v1: 2 pieces, sources 35ba36f0a8af; text stays live (title, status, label)",
+      "ms": 1423,
+      "at": "2026-11-28 17:53:20 CT"
+    },
+    {
+      "n": 6,
+      "status": "PASS",
+      "detail": "states.json (+ .md, mermaid .mmd): idle, hover, pressing, held, releasing; click path hover->pressing 0 ms, pressing->releasing 0 ms, held->releasing 0 ms, releasing->pressing 0 ms, hover->held 0 ms, held->hover 0 ms (max 120 ms); press and hold plays the press frames and holds; release (up, leave, cancel, key up) plays the release frames from the current pose; the traced frames play after the click",
+      "ms": 2,
+      "at": "2026-11-28 17:53:20 CT"
+    },
+    {
+      "n": 7,
+      "status": "SKIPPED",
+      "detail": "Moho is optional finishing (skill). Its official command line only renders an existing project (-r); this pipeline cannot write a .moho scene from the state table honestly, and no Moho file is invented, so no Moho finishing was made.",
+      "ms": 2,
+      "at": "2026-11-28 17:53:20 CT"
+    },
+    {
+      "n": 8,
+      "status": "PASS",
+      "detail": "views.json in the store: object.card (2289 B draw list, hit capture, pointer cursor on the button) and object.art (486828 B, 11 traced drawings, hit regions handle=scale-nwse, pivot=pivot (holes are move), rotate=rotate-ne, object box=move, image-set cursors), loaded back into JRender on WebGPU in slot layout; click the object (or the button): press and hold plays 4 frames at 16.0 ms and holds; release plays 4 at 24.0 ms from the current pose (press); presents 5",
+      "ms": 732,
+      "at": "2026-11-28 17:53:21 CT"
+    },
+    {
+      "n": 9,
+      "status": "PASS",
+      "detail": "slot: card 400x320 + object 320x320 side by side; overlay: object over the card in one layout pass, the object takes the pointer over its art, empty space falls through (button reachable through empty overlay space); removing either view leaves the other intact; click the object or the card button",
+      "ms": 49,
+      "at": "2026-11-28 17:53:21 CT"
+    },
+    {
+      "n": 10,
+      "status": "PASS",
+      "detail": "12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack)",
+      "ms": 1052,
+      "at": "2026-11-28 17:53:22 CT"
+    },
+    {
+      "n": 11,
+      "status": "PASS",
+      "detail": "90 pass, 0 fail, 1 blocked (live-interactions). The page's embedded JRender is exp7-jrender main 8be9160 and has no JRender.quadMatrix / setGroupMatrix (PR #53, branch ash/projective-groups, is not merged). The composer iframe loads that branch's renderer from the composer pack and uses it for the live views; this is not a fake and does not replace the page's main JRender used by stages 8-10.",
+      "ms": 79994,
+      "at": "2026-11-28 17:54:42 CT"
+    }
+  ],
+  "pageConnected": true,
+  "set_spec": {
+    "ok": true,
+    "at": "2026-11-28 17:51:26 CT",
+    "result": {
+      "ok": true,
+      "dir": "pipeline/bmwy1jyjnxx",
+      "warnings": []
+    }
+  },
+  "gates": {
+    "0": {
+      "state": null,
+      "seq": null,
+      "note": null,
+      "decidedAt": null
+    },
+    "1": {
+      "state": "approved",
+      "seq": 1,
+      "note": "",
+      "decidedAt": "2026-11-26T21:19:39.630Z"
+    },
+    "2": {
+      "state": "approved",
+      "seq": 3,
+      "note": "",
+      "decidedAt": "2026-11-27T02:49:14.345Z"
+    },
+    "3": {
+      "state": "approved",
+      "seq": 4,
+      "note": "",
+      "decidedAt": "2026-11-27T02:53:05.496Z"
+    },
+    "4": {
+      "state": "approved",
+      "seq": 5,
+      "note": "",
+      "decidedAt": "2026-11-27T02:58:10.597Z"
+    },
+    "5": {
+      "state": "approved",
+      "seq": 7,
+      "note": "",
+      "decidedAt": "2026-11-28T14:03:49.582Z"
+    },
+    "6": {
+      "state": "approved",
+      "seq": 8,
+      "note": "",
+      "decidedAt": "2026-11-28T14:06:58.281Z"
+    },
+    "7": {
+      "state": "approved",
+      "seq": 9,
+      "note": "",
+      "decidedAt": "2026-11-28T14:14:38.895Z"
+    },
+    "8": {
+      "state": "approved",
+      "seq": 10,
+      "note": "",
+      "decidedAt": "2026-11-28T14:20:45.317Z"
+    },
+    "9": {
+      "state": "approved",
+      "seq": 11,
+      "note": "",
+      "decidedAt": "2026-11-28T14:56:42.245Z"
+    },
+    "10": {
+      "state": "approved",
+      "seq": 12,
+      "note": "",
+      "decidedAt": "2026-11-28T14:58:35.503Z"
+    },
+    "11": {
+      "state": "approved",
+      "seq": 13,
+      "note": "",
+      "decidedAt": "2026-11-28T15:28:03.052Z"
+    },
+    "1_after_set_spec": {
+      "state": "approved",
+      "seq": 1
+    },
+    "2_after_set_spec": {
+      "state": "approved",
+      "seq": 3
+    },
+    "3_after_set_spec": {
+      "state": "approved",
+      "seq": 4
+    },
+    "4_after_set_spec": {
+      "state": "approved",
+      "seq": 5
+    },
+    "5_after_set_spec": {
+      "state": "approved",
+      "seq": 7
+    },
+    "6_after_set_spec": {
+      "state": "approved",
+      "seq": 8
+    },
+    "7_after_set_spec": {
+      "state": "approved",
+      "seq": 9
+    },
+    "8_after_set_spec": {
+      "state": "approved",
+      "seq": 10
+    },
+    "9_after_set_spec": {
+      "state": "approved",
+      "seq": 11
+    },
+    "10_after_set_spec": {
+      "state": "approved",
+      "seq": 12
+    },
+    "11_after_set_spec": {
+      "state": "approved",
+      "seq": 13
+    }
+  },
+  "bridge": {
+    "version": "0.9.4",
+    "port": 8978
+  },
+  "stage11": {
+    "n": 11,
+    "status": "PASS",
+    "detail": "90 pass, 0 fail, 1 blocked (live-interactions). The page's embedded JRender is exp7-jrender main 8be9160 and has no JRender.quadMatrix / setGroupMatrix (PR #53, branch ash/projective-groups, is not merged). The composer iframe loads that branch's renderer from the composer pack and uses it for the live views; this is not a fake and does not replace the page's main JRender used by stages 8-10.",
+    "ms": 79994,
+    "at": "2026-11-28 17:54:42 CT"
+  },
+  "liveWindowEnded": "2026-11-28 17:54:43 CT",
+  "dir": "pipeline/bmwy1jyjnxx",
+  "qa": {
+    "format": "exp7-pipeline-composer-qa/1",
+    "briefId": "bmwy1jyjnxx",
+    "at": "2026-11-28T23:54:42.656Z",
+    "capability": {
+      "hasQuadMatrix": true,
+      "hasSetGroupMatrix": true,
+      "pageMainSha": "8be91609cee0fcb8f06cb70eb5dec3dba8f08f76",
+      "pr53Branch": "ash/projective-groups",
+      "detail": "JRender.quadMatrix is present (PR #53 projective groups)."
+    },
+    "checks": [
+      {
+        "id": "embed-mode",
+        "status": "PASS",
+        "detail": "embedMode=in-document (official path is in-document for Shortcuts WKWebView; srcdoc is Safari-supporting only)"
+      },
+      {
+        "id": "projective-groups",
+        "status": "PASS",
+        "detail": "JRender.quadMatrix is present (PR #53 projective groups)."
+      },
+      {
+        "id": "proof:rotate30: hit() on the live Calendar matches the untransformed view through the inverse map at 7095 points (3405 on hit nodes)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:rotate30: GPU clip: 31649 sampled pixels outside the turned / projected view are untouched desk",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:rotate30: the view paints inside its quad (13719 of 13723 samples not desk)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:scale2: hit() on the live Calendar matches the untransformed view through the inverse map at 13104 points (4982 on hit nodes)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:scale2: GPU clip: 20095 sampled pixels outside the turned / projected view are untouched desk",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:scale2: the view paints inside its quad (25362 of 25550 samples not desk)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:skew: hit() on the live Calendar matches the untransformed view through the inverse map at 6003 points (2740 on hit nodes)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:skew: GPU clip: 33722 sampled pixels outside the turned / projected view are untouched desk",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:skew: the view paints inside its quad (11653 of 11657 samples not desk)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:perspective: hit() on the live Calendar matches the untransformed view through the inverse map at 7498 points (3736 on hit nodes)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:perspective: GPU clip: 30810 sampled pixels outside the turned / projected view are untouched desk",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:perspective: the view paints inside its quad (14580 of 14582 samples not desk)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:rotate135: hit() on the live Calendar matches the untransformed view through the inverse map at 5725 points (2713 on hit nodes)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:rotate135: GPU clip: 34199 sampled pixels outside the turned / projected view are untouched desk",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:rotate135: the view paints inside its quad (11247 of 11250 samples not desk)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:corner drag is proportional by default (aspect kept)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:commit retessellates at the new scale (groupScale 1.00, 127 nodes, vertex bytes 2301456 -> 2490384)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Shift + corner resizes bounds without stretching content",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:rotate zone just outside a corner; Shift snaps to 15 deg (got 15.000)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Esc puts back the last committed pose",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Cmd+Shift + top edge skews (top moves, bottom stays)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Cmd + corner distorts (only that corner moves)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Cmd+Opt+Shift + corner: perspective (its side mate moves the other way)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:the perspective pose is projective (h6 or h7 not 0)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:save -> move everything -> reload gives the same pixels byte for byte (23462400 bytes; 5557934 differed while moved)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:a tap on the live Expense board (act:new) reaches its handler and relayouts (H 1228 -> 2370, taps 1)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:empty gizmo space (view interior, away from handles/pivot/border) is see-through",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:the box border still moves the layer",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:layer reorder moves the bottom view to the top of the paint list",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:authored gizmo placements are in use (handles instanced from stage 5 art)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Calendar ink AABB at the mild pose matches L.q within 2 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:gizmo placements are 8 handles + 1 pivot, with 4 rotate zones hit-only (not drawn)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline mild: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.35 px, found 8 marks, skipped off-artboard 0)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline mild: corner handles at painted corners (\u22642 CSS px)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline mild: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline move: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.35 px, found 8 marks, skipped off-artboard 0)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline move: corner handles at painted corners (\u22642 CSS px)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline move: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline scale: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.35 px, found 8 marks, skipped off-artboard 0)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline scale: corner handles at painted corners (\u22642 CSS px)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline scale: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline rotate: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.43 px, found 7 marks, skipped off-artboard 1)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline rotate: corner handles at painted corners (\u22642 CSS px)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline rotate: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline skew: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.39 px, found 8 marks, skipped off-artboard 0)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline skew: corner handles at painted corners (\u22642 CSS px)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline skew: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline distort: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.37 px, found 8 marks, skipped off-artboard 0)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline distort: corner handles at painted corners (\u22642 CSS px)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline distort: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline perspective: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.49 px, found 8 marks, skipped off-artboard 0)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline perspective: corner handles at painted corners (\u22642 CSS px)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted outline perspective: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:after selecting A then B, exactly 8+1 handle draws exist and all belong to B",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:after selecting B, GPU accent handle marks sit only on B (no leftover A draws)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Calendar handle box matches GPU ink AABB within 2 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Board handle box matches GPU ink AABB within 2 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Plan handle box matches GPU ink AABB within 2 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Resources handle box matches GPU ink AABB within 2 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Expense board handle box matches GPU ink AABB within 2 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Income board handle box matches GPU ink AABB within 2 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Debt board handle box matches GPU ink AABB within 2 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Asset board handle box matches GPU ink AABB within 2 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:handle art is no more than 12 CSS px (authored art scaled to a fixed screen size)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:composer canvas dpr matches the real devicePixelRatio (harness Retina is 2)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:backing store is CSS size times dpr",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:readback buffer is at the same dpr (view scenes/offscreen follow the renderer dpr)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:corner/edge scale does not stretch content (uniform shrink-to-fit, ratio <= 1.02)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:move: hit testing and the inverse map still work",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:rotate: hit testing and the inverse map still work",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:skew: hit testing and the inverse map still work",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:perspective: hit testing and the inverse map still work",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:a pointer at a handle center hits that handle within 1 CSS px",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:a fixture layer exposes a text field or New item action",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:tapping the field or New item opens the form or attaches a TextField",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:a pointerdown on a field focuses the TextField with the gizmo left on (no programmatic focus)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:typing reaches the TextField after a real field pointerdown",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Income board layout includes Paycheck text before TextFields are attached",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Income Paycheck field rects are known before TextFields attach (two Paycheck records with crop stats)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:after attaching TextFields, Income Paycheck fields keep their existing value",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted Income Paycheck fields still show text ink after TextFields attach (not empty white boxes)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:painted Expense Board item fields still show text ink after TextFields attach (not empty white boxes)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Board keeps field values after TextFields attach",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Debt board keeps field values after TextFields attach",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:Asset board keeps field values after TextFields attach",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:a Board layer is present for the New item bounds test",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:New item form stays inside the Board gizmo box (bounds follow the view layout, no spill)",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "proof:no page errors",
+        "status": "PASS",
+        "detail": "ok"
+      },
+      {
+        "id": "live-interactions",
+        "status": "BLOCKED",
+        "detail": "no live pointer begin+end pairs (source=pointer) yet: drag a handle or rotate around the pivot; live records POST to /composer-result as they happen. Proof gestures are tagged source=proof and do not count. Leave this blocked if there is no user pointer pair."
+      }
+    ]
+  },
+  "composition": {
+    "format": "exp7-composition/1",
+    "artboard": {
+      "w": 1280,
+      "h": 900
+    },
+    "data": "made-up fixtures",
+    "layers": [
+      {
+        "view": "budget",
+        "name": "Calendar",
+        "visible": true,
+        "locked": false,
+        "rect": [
+          0,
+          0,
+          365.25238077981135,
+          807.3999996185305
+        ],
+        "quad": [
+          [
+            24,
+            24
+          ],
+          [
+            214,
+            24
+          ],
+          [
+            214,
+            444
+          ],
+          [
+            24,
+            444
+          ]
+        ],
+        "pivot": [
+          119,
+          234
+        ],
+        "matrix": [
+          0.5201882588536488,
+          0,
+          17.237552634902574,
+          0,
+          0.5201882588536486,
+          16.71736437604892,
+          0,
+          0,
+          1
+        ],
+        "version": {
+          "n": 0,
+          "hash": null,
+          "kind": "original"
+        },
+        "taps": 0
+      },
+      {
+        "view": "budget_board",
+        "name": "Board",
+        "visible": true,
+        "locked": false,
+        "rect": [
+          0,
+          0,
+          338,
+          361.20000076293945
+        ],
+        "quad": [
+          [
+            338,
+            24
+          ],
+          [
+            702,
+            24
+          ],
+          [
+            702,
+            385.20000076293945
+          ],
+          [
+            338,
+            385.20000076293945
+          ]
+        ],
+        "pivot": [
+          520,
+          204.60000038146973
+        ],
+        "matrix": [
+          1.0769230769230769,
+          0,
+          324,
+          0,
+          1,
+          10.000000000000002,
+          0,
+          0,
+          1
+        ],
+        "version": {
+          "n": 0,
+          "hash": null,
+          "kind": "original"
+        },
+        "taps": 2
+      },
+      {
+        "view": "reqs",
+        "name": "Plan",
+        "visible": true,
+        "locked": false,
+        "rect": [
+          0,
+          0,
+          364,
+          366
+        ],
+        "quad": [
+          [
+            652,
+            24
+          ],
+          [
+            1016,
+            24
+          ],
+          [
+            1016,
+            390
+          ],
+          [
+            652,
+            390
+          ]
+        ],
+        "pivot": [
+          834,
+          207
+        ],
+        "matrix": [
+          1,
+          0,
+          639,
+          0,
+          1,
+          10,
+          0,
+          0,
+          1
+        ],
+        "version": {
+          "n": 0,
+          "hash": null,
+          "kind": "original"
+        },
+        "taps": 0
+      },
+      {
+        "view": "resources",
+        "name": "Resources",
+        "visible": true,
+        "locked": false,
+        "rect": [
+          0,
+          0,
+          314,
+          184
+        ],
+        "quad": [
+          [
+            966,
+            24
+          ],
+          [
+            1280,
+            24
+          ],
+          [
+            1280,
+            208
+          ],
+          [
+            966,
+            208
+          ]
+        ],
+        "pivot": [
+          1123,
+          116
+        ],
+        "matrix": [
+          1,
+          0,
+          953,
+          0,
+          1,
+          10,
+          0,
+          0,
+          1
+        ],
+        "version": {
+          "n": 0,
+          "hash": null,
+          "kind": "original"
+        },
+        "taps": 0
+      },
+      {
+        "view": "board_expense",
+        "name": "Expense board",
+        "visible": true,
+        "locked": false,
+        "rect": [
+          0,
+          0,
+          364.0666666666666,
+          1203.9999999999995
+        ],
+        "quad": [
+          [
+            24,
+            464
+          ],
+          [
+            151,
+            464
+          ],
+          [
+            151,
+            884
+          ],
+          [
+            24,
+            884
+          ]
+        ],
+        "pivot": [
+          87.5,
+          674
+        ],
+        "matrix": [
+          0.34883720930232565,
+          0,
+          19.465116279069775,
+          0,
+          0.3488372093023257,
+          459.11627906976736,
+          0,
+          0,
+          1
+        ],
+        "version": {
+          "n": 0,
+          "hash": null,
+          "kind": "original"
+        },
+        "taps": 1
+      },
+      {
+        "view": "board_income",
+        "name": "Income board",
+        "visible": true,
+        "locked": false,
+        "rect": [
+          0,
+          0,
+          364.30476190476185,
+          523.9999999999998
+        ],
+        "quad": [
+          [
+            338,
+            464
+          ],
+          [
+            630,
+            464
+          ],
+          [
+            630,
+            884
+          ],
+          [
+            338,
+            884
+          ]
+        ],
+        "pivot": [
+          484,
+          674
+        ],
+        "matrix": [
+          0.801526717557252,
+          0,
+          327.58015267175574,
+          0,
+          0.8015267175572522,
+          452.7786259541984,
+          0,
+          0,
+          1
+        ],
+        "version": {
+          "n": 0,
+          "hash": null,
+          "kind": "original"
+        },
+        "taps": 0
+      },
+      {
+        "view": "board_debt",
+        "name": "Debt board",
+        "visible": true,
+        "locked": false,
+        "rect": [
+          0,
+          0,
+          364,
+          184
+        ],
+        "quad": [
+          [
+            652,
+            464
+          ],
+          [
+            1016,
+            464
+          ],
+          [
+            1016,
+            648
+          ],
+          [
+            652,
+            648
+          ]
+        ],
+        "pivot": [
+          834,
+          556
+        ],
+        "matrix": [
+          1,
+          0,
+          639,
+          0,
+          1,
+          450,
+          0,
+          0,
+          1
+        ],
+        "version": {
+          "n": 0,
+          "hash": null,
+          "kind": "original"
+        },
+        "taps": 0
+      },
+      {
+        "view": "board_asset",
+        "name": "Asset board",
+        "visible": true,
+        "locked": false,
+        "rect": [
+          0,
+          0,
+          314,
+          184
+        ],
+        "quad": [
+          [
+            966,
+            464
+          ],
+          [
+            1280,
+            464
+          ],
+          [
+            1280,
+            648
+          ],
+          [
+            966,
+            648
+          ]
+        ],
+        "pivot": [
+          1123,
+          556
+        ],
+        "matrix": [
+          1,
+          0,
+          953,
+          0,
+          1,
+          450,
+          0,
+          0,
+          1
+        ],
+        "version": {
+          "n": 0,
+          "hash": null,
+          "kind": "original"
+        },
+        "taps": 0
+      }
+    ],
+    "interactions": [
+      {
+        "at": "2026-11-28T23:53:48.974Z",
+        "type": "begin",
+        "mode": "scale",
+        "view": "budget",
+        "h": 4,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.033Z",
+        "type": "end",
+        "mode": "scale",
+        "view": "budget",
+        "readout": "913 x 2018",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.095Z",
+        "type": "begin",
+        "mode": "scale",
+        "view": "budget",
+        "h": 4,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.151Z",
+        "type": "end",
+        "mode": "scale",
+        "view": "budget",
+        "readout": "544 x 348",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.153Z",
+        "type": "begin",
+        "mode": "rotate",
+        "view": "budget",
+        "h": 2,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.155Z",
+        "type": "end",
+        "mode": "rotate",
+        "view": "budget",
+        "readout": "15.0 deg",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.178Z",
+        "type": "begin",
+        "mode": "skew",
+        "view": "budget",
+        "h": 1,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.180Z",
+        "type": "end",
+        "mode": "skew",
+        "view": "budget",
+        "readout": "skew -7.9 deg",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.201Z",
+        "type": "begin",
+        "mode": "distort",
+        "view": "budget",
+        "h": 4,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.203Z",
+        "type": "end",
+        "mode": "distort",
+        "view": "budget",
+        "readout": "distort",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.223Z",
+        "type": "begin",
+        "mode": "perspective",
+        "view": "budget",
+        "h": 2,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.225Z",
+        "type": "end",
+        "mode": "perspective",
+        "view": "budget",
+        "readout": "perspective",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:53.342Z",
+        "type": "reorder",
+        "from": 0,
+        "to": 7,
+        "order": [
+          "budget_board",
+          "reqs",
+          "resources",
+          "board_expense",
+          "board_income",
+          "board_debt",
+          "board_asset",
+          "budget"
+        ],
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:53.427Z",
+        "type": "reorder",
+        "from": 7,
+        "to": 0,
+        "order": [
+          "budget",
+          "budget_board",
+          "reqs",
+          "resources",
+          "board_expense",
+          "board_income",
+          "board_debt",
+          "board_asset"
+        ],
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:54:28.584Z",
+        "type": "begin",
+        "mode": "scale",
+        "view": "budget",
+        "h": 5,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:54:28.727Z",
+        "type": "end",
+        "mode": "scale",
+        "view": "budget",
+        "readout": "190 x 231",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:54:35.058Z",
+        "type": "field-focus",
+        "view": "budget_board",
+        "tf": "Item category name",
+        "source": "pointer"
+      }
+    ]
+  },
+  "compositionQa": {
+    "type": "composer-proof-result",
+    "format": "exp7-composer-proof/1",
+    "passed": 88,
+    "failed": 0,
+    "ms": 66164,
+    "results": [
+      {
+        "name": "rotate30: hit() on the live Calendar matches the untransformed view through the inverse map at 7095 points (3405 on hit nodes)",
+        "pass": true
+      },
+      {
+        "name": "rotate30: GPU clip: 31649 sampled pixels outside the turned / projected view are untouched desk",
+        "pass": true
+      },
+      {
+        "name": "rotate30: the view paints inside its quad (13719 of 13723 samples not desk)",
+        "pass": true
+      },
+      {
+        "name": "scale2: hit() on the live Calendar matches the untransformed view through the inverse map at 13104 points (4982 on hit nodes)",
+        "pass": true
+      },
+      {
+        "name": "scale2: GPU clip: 20095 sampled pixels outside the turned / projected view are untouched desk",
+        "pass": true
+      },
+      {
+        "name": "scale2: the view paints inside its quad (25362 of 25550 samples not desk)",
+        "pass": true
+      },
+      {
+        "name": "skew: hit() on the live Calendar matches the untransformed view through the inverse map at 6003 points (2740 on hit nodes)",
+        "pass": true
+      },
+      {
+        "name": "skew: GPU clip: 33722 sampled pixels outside the turned / projected view are untouched desk",
+        "pass": true
+      },
+      {
+        "name": "skew: the view paints inside its quad (11653 of 11657 samples not desk)",
+        "pass": true
+      },
+      {
+        "name": "perspective: hit() on the live Calendar matches the untransformed view through the inverse map at 7498 points (3736 on hit nodes)",
+        "pass": true
+      },
+      {
+        "name": "perspective: GPU clip: 30810 sampled pixels outside the turned / projected view are untouched desk",
+        "pass": true
+      },
+      {
+        "name": "perspective: the view paints inside its quad (14580 of 14582 samples not desk)",
+        "pass": true
+      },
+      {
+        "name": "rotate135: hit() on the live Calendar matches the untransformed view through the inverse map at 5725 points (2713 on hit nodes)",
+        "pass": true
+      },
+      {
+        "name": "rotate135: GPU clip: 34199 sampled pixels outside the turned / projected view are untouched desk",
+        "pass": true
+      },
+      {
+        "name": "rotate135: the view paints inside its quad (11247 of 11250 samples not desk)",
+        "pass": true
+      },
+      {
+        "name": "corner drag is proportional by default (aspect kept)",
+        "pass": true
+      },
+      {
+        "name": "commit retessellates at the new scale (groupScale 1.00, 127 nodes, vertex bytes 2301456 -> 2490384)",
+        "pass": true
+      },
+      {
+        "name": "Shift + corner resizes bounds without stretching content",
+        "pass": true
+      },
+      {
+        "name": "rotate zone just outside a corner; Shift snaps to 15 deg (got 15.000)",
+        "pass": true
+      },
+      {
+        "name": "Esc puts back the last committed pose",
+        "pass": true
+      },
+      {
+        "name": "Cmd+Shift + top edge skews (top moves, bottom stays)",
+        "pass": true
+      },
+      {
+        "name": "Cmd + corner distorts (only that corner moves)",
+        "pass": true
+      },
+      {
+        "name": "Cmd+Opt+Shift + corner: perspective (its side mate moves the other way)",
+        "pass": true
+      },
+      {
+        "name": "the perspective pose is projective (h6 or h7 not 0)",
+        "pass": true
+      },
+      {
+        "name": "save -> move everything -> reload gives the same pixels byte for byte (23462400 bytes; 5557934 differed while moved)",
+        "pass": true
+      },
+      {
+        "name": "a tap on the live Expense board (act:new) reaches its handler and relayouts (H 1228 -> 2370, taps 1)",
+        "pass": true
+      },
+      {
+        "name": "empty gizmo space (view interior, away from handles/pivot/border) is see-through",
+        "pass": true
+      },
+      {
+        "name": "the box border still moves the layer",
+        "pass": true
+      },
+      {
+        "name": "layer reorder moves the bottom view to the top of the paint list",
+        "pass": true
+      },
+      {
+        "name": "authored gizmo placements are in use (handles instanced from stage 5 art)",
+        "pass": true
+      },
+      {
+        "name": "Calendar ink AABB at the mild pose matches L.q within 2 CSS px",
+        "pass": true
+      },
+      {
+        "name": "gizmo placements are 8 handles + 1 pivot, with 4 rotate zones hit-only (not drawn)",
+        "pass": true
+      },
+      {
+        "name": "painted outline mild: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.35 px, found 8 marks, skipped off-artboard 0)",
+        "pass": true
+      },
+      {
+        "name": "painted outline mild: corner handles at painted corners (\u22642 CSS px)",
+        "pass": true
+      },
+      {
+        "name": "painted outline mild: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "pass": true
+      },
+      {
+        "name": "painted outline move: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.35 px, found 8 marks, skipped off-artboard 0)",
+        "pass": true
+      },
+      {
+        "name": "painted outline move: corner handles at painted corners (\u22642 CSS px)",
+        "pass": true
+      },
+      {
+        "name": "painted outline move: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "pass": true
+      },
+      {
+        "name": "painted outline scale: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.35 px, found 8 marks, skipped off-artboard 0)",
+        "pass": true
+      },
+      {
+        "name": "painted outline scale: corner handles at painted corners (\u22642 CSS px)",
+        "pass": true
+      },
+      {
+        "name": "painted outline scale: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "pass": true
+      },
+      {
+        "name": "painted outline rotate: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.43 px, found 7 marks, skipped off-artboard 1)",
+        "pass": true
+      },
+      {
+        "name": "painted outline rotate: corner handles at painted corners (\u22642 CSS px)",
+        "pass": true
+      },
+      {
+        "name": "painted outline rotate: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "pass": true
+      },
+      {
+        "name": "painted outline skew: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.39 px, found 8 marks, skipped off-artboard 0)",
+        "pass": true
+      },
+      {
+        "name": "painted outline skew: corner handles at painted corners (\u22642 CSS px)",
+        "pass": true
+      },
+      {
+        "name": "painted outline skew: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "pass": true
+      },
+      {
+        "name": "painted outline distort: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.37 px, found 8 marks, skipped off-artboard 0)",
+        "pass": true
+      },
+      {
+        "name": "painted outline distort: corner handles at painted corners (\u22642 CSS px)",
+        "pass": true
+      },
+      {
+        "name": "painted outline distort: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "pass": true
+      },
+      {
+        "name": "painted outline perspective: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.49 px, found 8 marks, skipped off-artboard 0)",
+        "pass": true
+      },
+      {
+        "name": "painted outline perspective: corner handles at painted corners (\u22642 CSS px)",
+        "pass": true
+      },
+      {
+        "name": "painted outline perspective: edge handles on painted edges (\u22642 CSS px of painted edge midpoints)",
+        "pass": true
+      },
+      {
+        "name": "after selecting A then B, exactly 8+1 handle draws exist and all belong to B",
+        "pass": true
+      },
+      {
+        "name": "after selecting B, GPU accent handle marks sit only on B (no leftover A draws)",
+        "pass": true
+      },
+      {
+        "name": "Calendar handle box matches GPU ink AABB within 2 CSS px",
+        "pass": true
+      },
+      {
+        "name": "Board handle box matches GPU ink AABB within 2 CSS px",
+        "pass": true
+      },
+      {
+        "name": "Plan handle box matches GPU ink AABB within 2 CSS px",
+        "pass": true
+      },
+      {
+        "name": "Resources handle box matches GPU ink AABB within 2 CSS px",
+        "pass": true
+      },
+      {
+        "name": "Expense board handle box matches GPU ink AABB within 2 CSS px",
+        "pass": true
+      },
+      {
+        "name": "Income board handle box matches GPU ink AABB within 2 CSS px",
+        "pass": true
+      },
+      {
+        "name": "Debt board handle box matches GPU ink AABB within 2 CSS px",
+        "pass": true
+      },
+      {
+        "name": "Asset board handle box matches GPU ink AABB within 2 CSS px",
+        "pass": true
+      },
+      {
+        "name": "handle art is no more than 12 CSS px (authored art scaled to a fixed screen size)",
+        "pass": true
+      },
+      {
+        "name": "composer canvas dpr matches the real devicePixelRatio (harness Retina is 2)",
+        "pass": true
+      },
+      {
+        "name": "backing store is CSS size times dpr",
+        "pass": true
+      },
+      {
+        "name": "readback buffer is at the same dpr (view scenes/offscreen follow the renderer dpr)",
+        "pass": true
+      },
+      {
+        "name": "corner/edge scale does not stretch content (uniform shrink-to-fit, ratio <= 1.02)",
+        "pass": true
+      },
+      {
+        "name": "move: hit testing and the inverse map still work",
+        "pass": true
+      },
+      {
+        "name": "rotate: hit testing and the inverse map still work",
+        "pass": true
+      },
+      {
+        "name": "skew: hit testing and the inverse map still work",
+        "pass": true
+      },
+      {
+        "name": "perspective: hit testing and the inverse map still work",
+        "pass": true
+      },
+      {
+        "name": "a pointer at a handle center hits that handle within 1 CSS px",
+        "pass": true
+      },
+      {
+        "name": "a fixture layer exposes a text field or New item action",
+        "pass": true
+      },
+      {
+        "name": "tapping the field or New item opens the form or attaches a TextField",
+        "pass": true
+      },
+      {
+        "name": "a pointerdown on a field focuses the TextField with the gizmo left on (no programmatic focus)",
+        "pass": true
+      },
+      {
+        "name": "typing reaches the TextField after a real field pointerdown",
+        "pass": true
+      },
+      {
+        "name": "Income board layout includes Paycheck text before TextFields are attached",
+        "pass": true
+      },
+      {
+        "name": "Income Paycheck field rects are known before TextFields attach (two Paycheck records with crop stats)",
+        "pass": true
+      },
+      {
+        "name": "after attaching TextFields, Income Paycheck fields keep their existing value",
+        "pass": true
+      },
+      {
+        "name": "painted Income Paycheck fields still show text ink after TextFields attach (not empty white boxes)",
+        "pass": true
+      },
+      {
+        "name": "painted Expense Board item fields still show text ink after TextFields attach (not empty white boxes)",
+        "pass": true
+      },
+      {
+        "name": "Board keeps field values after TextFields attach",
+        "pass": true
+      },
+      {
+        "name": "Debt board keeps field values after TextFields attach",
+        "pass": true
+      },
+      {
+        "name": "Asset board keeps field values after TextFields attach",
+        "pass": true
+      },
+      {
+        "name": "a Board layer is present for the New item bounds test",
+        "pass": true
+      },
+      {
+        "name": "New item form stays inside the Board gizmo box (bounds follow the view layout, no spill)",
+        "pass": true
+      },
+      {
+        "name": "no page errors",
+        "pass": true
+      }
+    ],
+    "capability": {
+      "hasQuadMatrix": true,
+      "hasSetGroupMatrix": true,
+      "pageMainSha": "8be91609cee0fcb8f06cb70eb5dec3dba8f08f76",
+      "pr53Branch": "ash/projective-groups",
+      "detail": "JRender.quadMatrix is present (PR #53 projective groups)."
+    },
+    "interactions": [
+      {
+        "at": "2026-11-28T23:53:48.974Z",
+        "type": "begin",
+        "mode": "scale",
+        "view": "budget",
+        "h": 4,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.033Z",
+        "type": "end",
+        "mode": "scale",
+        "view": "budget",
+        "readout": "913 x 2018",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.095Z",
+        "type": "begin",
+        "mode": "scale",
+        "view": "budget",
+        "h": 4,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.151Z",
+        "type": "end",
+        "mode": "scale",
+        "view": "budget",
+        "readout": "544 x 348",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.153Z",
+        "type": "begin",
+        "mode": "rotate",
+        "view": "budget",
+        "h": 2,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.155Z",
+        "type": "end",
+        "mode": "rotate",
+        "view": "budget",
+        "readout": "15.0 deg",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.178Z",
+        "type": "begin",
+        "mode": "skew",
+        "view": "budget",
+        "h": 1,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.180Z",
+        "type": "end",
+        "mode": "skew",
+        "view": "budget",
+        "readout": "skew -7.9 deg",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.201Z",
+        "type": "begin",
+        "mode": "distort",
+        "view": "budget",
+        "h": 4,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.203Z",
+        "type": "end",
+        "mode": "distort",
+        "view": "budget",
+        "readout": "distort",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.223Z",
+        "type": "begin",
+        "mode": "perspective",
+        "view": "budget",
+        "h": 2,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:49.225Z",
+        "type": "end",
+        "mode": "perspective",
+        "view": "budget",
+        "readout": "perspective",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:53.342Z",
+        "type": "reorder",
+        "from": 0,
+        "to": 7,
+        "order": [
+          "budget_board",
+          "reqs",
+          "resources",
+          "board_expense",
+          "board_income",
+          "board_debt",
+          "board_asset",
+          "budget"
+        ],
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:53:53.427Z",
+        "type": "reorder",
+        "from": 7,
+        "to": 0,
+        "order": [
+          "budget",
+          "budget_board",
+          "reqs",
+          "resources",
+          "board_expense",
+          "board_income",
+          "board_debt",
+          "board_asset"
+        ],
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:54:28.584Z",
+        "type": "begin",
+        "mode": "scale",
+        "view": "budget",
+        "h": 5,
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:54:28.727Z",
+        "type": "end",
+        "mode": "scale",
+        "view": "budget",
+        "readout": "190 x 231",
+        "source": "proof"
+      },
+      {
+        "at": "2026-11-28T23:54:35.058Z",
+        "type": "field-focus",
+        "view": "budget_board",
+        "tf": "Item category name",
+        "source": "pointer"
+      }
+    ],
+    "livePairs": 0
+  },
+  "ended": "2026-11-28 17:54:44 CT"
+}

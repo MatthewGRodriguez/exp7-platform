@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "checks": 11,
+  "rows": [
+    {
+      "variant": "audit-range",
+      "firstActualCallerMs": 195.07041699999996,
+      "firstProducerMs": 144.297708,
+      "firstServiceCallerMs": 182.68800000000002,
+      "combinedServiceTransportTailMs": 50.77270899999996,
+      "deepProducerJSONPrepMs": 6.280958999999996,
+      "checkpointBytes": 896188,
+      "restartActualCallerMs": 164.42775000000006,
+      "restartProducerMs": 123.71362499999998,
+      "previousCallerCharge": 195.07041699999996,
+      "newAccounting": {
+        "moduleMs": 268.011333,
+        "chargedMs": 325.06500099999994,
+        "auditMs": 153.48029200000008,
+        "totalBudgetMs": 10000
+      },
+      "nativeDecisions": 0,
+      "scope": "ActualMac warmstdio1000task zero-search producer roundtrip and fullownedresume. Callerpreparationcharged as actualprefix onresume; allmodule/servicetail/encoding/IOelapsed inactualcaller. Shared historicalvalidseed—not newLIVEconstructor/qualitytrial. Residual caller-minus-producer is combined queue/service/transport/tail, NOT isolatedIPC. Nocleanhostclaim."
+    },
+    {
+      "variant": "audit-owned-probe",
+      "firstActualCallerMs": 130.58183400000007,
+      "firstProducerMs": 97.08566699999994,
+      "firstServiceCallerMs": 118.86395800000003,
+      "combinedServiceTransportTailMs": 33.49616700000013,
+      "deepProducerJSONPrepMs": 6.298416999999972,
+      "checkpointBytes": 896840,
+      "restartActualCallerMs": 159.015042,
+      "restartProducerMs": 117.18329199999994,
+      "previousCallerCharge": 130.58183400000007,
+      "newAccounting": {
+        "moduleMs": 214.26895899999988,
+        "chargedMs": 254.06354299999998,
+        "auditMs": 134.233042,
+        "totalBudgetMs": 10000
+      },
+      "nativeDecisions": 0,
+      "scope": "ActualMac warmstdio1000task zero-search producer roundtrip and fullownedresume. Callerpreparationcharged as actualprefix onresume; allmodule/servicetail/encoding/IOelapsed inactualcaller. Shared historicalvalidseed—not newLIVEconstructor/qualitytrial. Residual caller-minus-producer is combined queue/service/transport/tail, NOT isolatedIPC. Nocleanhostclaim."
+    }
+  ],
+  "warmProcessStartupMs": 59.690833000000026,
+  "closedPid": 69283
+}

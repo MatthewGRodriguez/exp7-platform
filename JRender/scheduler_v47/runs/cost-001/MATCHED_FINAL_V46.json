@@ -1,0 +1,134 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "mode": "certified",
+      "selected": 18015,
+      "admissions": 1193,
+      "commits": 94,
+      "objective": [
+        352,
+        644,
+        0,
+        0
+      ],
+      "decisionProvenanceSHA256": "0cbe0f9cd2a361c24aa3d85bf38501458ac02013c7e0d5e0e3123005bc6cec6b",
+      "fullCallerMs": 13577.712375,
+      "frontier": null,
+      "certificate": {
+        "stats": {
+          "modelBuilds": 1,
+          "verificationStarted": 1194,
+          "verificationCompleted": 1194,
+          "verificationInterrupted": 0,
+          "verificationErrors": 0,
+          "hits": 1098,
+          "misses": 96,
+          "oracleCalls": 96,
+          "invalidResults": 0,
+          "assignmentMismatch": 0,
+          "versionMismatch": 1,
+          "modelMismatch": 0,
+          "invalidations": 95,
+          "explicitInvalidations": 94,
+          "resumes": 0,
+          "clones": 0,
+          "snapshots": 1,
+          "leaseChecks": 0
+        },
+        "costs": {
+          "modelCloneFreezeMs": 14.578584,
+          "modelCompareMs": 1.0145110000239583,
+          "assignmentCompareMs": 0.3635999999920614,
+          "assignmentCloneFreezeMs": 196.7579660000003,
+          "fullOracleMs": 639.3441360000008,
+          "historyValidationMs": 0,
+          "snapshotCopyMs": 0.003582999999707681,
+          "verifyTotalMs": 841.9641379999864
+        }
+      },
+      "scope": "Same frozen modernLIVE full selected/admission tape; identical replay/private/fullchangedpublic/eligible/final/checkpoint work. No speculative comparator/clone timing in baseline. Common native generation and IPC not rerun, not quality proof."
+    },
+    {
+      "mode": "frontier",
+      "selected": 18015,
+      "admissions": 1193,
+      "commits": 94,
+      "objective": [
+        352,
+        644,
+        0,
+        0
+      ],
+      "decisionProvenanceSHA256": "0cbe0f9cd2a361c24aa3d85bf38501458ac02013c7e0d5e0e3123005bc6cec6b",
+      "fullCallerMs": 6816.549250000002,
+      "frontier": {
+        "stats": {
+          "builds": 1,
+          "oracleCalls": 95,
+          "initialOracleCalls": 1,
+          "stageStarted": 94,
+          "stageCompleted": 94,
+          "stageInterrupted": 0,
+          "stageErrors": 0,
+          "commitStarted": 94,
+          "commitCompleted": 94,
+          "commitInterrupted": 0,
+          "commitErrors": 0,
+          "abortedStages": 0,
+          "invalidations": 94,
+          "resumes": 0,
+          "clones": 0,
+          "snapshots": 1,
+          "compares": 1193,
+          "modelChecks": 94
+        },
+        "costs": {
+          "modelOwnershipMs": 13.188833000000159,
+          "initialOwnershipMs": 2.6792920000007143,
+          "initialFullOracleMs": 6.289709000000585,
+          "modelEqualityMs": 223.0715409999957,
+          "stageOwnershipMs": 193.7116690000057,
+          "stageFullOracleMs": 632.7422520000218,
+          "stageTotalMs": 1051.3516660000041,
+          "commitTotalMs": 0.36966499999653024,
+          "snapshotCopyMs": 0.004333000000769971,
+          "resumeAdminMs": 0
+        }
+      },
+      "certificate": {
+        "stats": {
+          "modelBuilds": 1,
+          "verificationStarted": 1194,
+          "verificationCompleted": 1194,
+          "verificationInterrupted": 0,
+          "verificationErrors": 0,
+          "hits": 1098,
+          "misses": 96,
+          "oracleCalls": 96,
+          "invalidResults": 0,
+          "assignmentMismatch": 0,
+          "versionMismatch": 1,
+          "modelMismatch": 0,
+          "invalidations": 95,
+          "explicitInvalidations": 94,
+          "resumes": 0,
+          "clones": 0,
+          "snapshots": 1,
+          "leaseChecks": 0
+        },
+        "costs": {
+          "modelCloneFreezeMs": 12.196915999998964,
+          "modelCompareMs": 0.28559000003224355,
+          "assignmentCompareMs": 0.1380509999962669,
+          "assignmentCloneFreezeMs": 195.09225399998832,
+          "fullOracleMs": 640.7665410000045,
+          "historyValidationMs": 0,
+          "snapshotCopyMs": 0.0034999999988940544,
+          "verifyTotalMs": 838.2832099999996
+        }
+      },
+      "scope": "Same frozen modernLIVE full selected/admission tape; identical replay/private/fullchangedpublic/eligible/final/checkpoint work. No speculative comparator/clone timing in baseline. Common native generation and IPC not rerun, not quality proof."
+    }
+  ]
+}

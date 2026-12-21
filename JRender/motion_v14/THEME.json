@@ -1,0 +1,28 @@
+{
+  "version": 14,
+  "tokens": {
+    "surface": "#ffffff",
+    "subtle": "#f4f6fa",
+    "text": "#1c2333",
+    "muted": "#49556a",
+    "accent": "#75510f",
+    "border": "#8a96aa",
+    "selection": "#2458a6",
+    "anchor": "#6841a6",
+    "critical": "#fff0e7",
+    "moderate": "#fff6dc",
+    "low": "#e8f5ef",
+    "criticalText": "#8c3600",
+    "moderateText": "#6b4300",
+    "lowText": "#00664b",
+    "clear": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "backdrop": "no root fill; GPU clear alpha0; premultiplied canvas",
+  "content": "opaque light content panels retained",
+  "motion": "v13 geometry, light direction/orientation, alpha coverage and timing unchanged; side material neutral mapped to light theme"
+}

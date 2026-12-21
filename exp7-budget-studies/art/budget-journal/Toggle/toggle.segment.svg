@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 28" width="58" height="28" data-piece="Toggle/toggle.segment">
+  <!-- the segment in effect is washed -->
+  <g id="on-idle">
+    <rect x="0" y="0" width="58" height="28" fill="var(--wash)"/>
+    <rect x="0.5" y="0.5" width="57" height="27" rx="3.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+  </g>
+  <g id="off-idle">
+    <rect x="0" y="0" width="58" height="28" fill="var(--page)"/>
+    <rect x="0.5" y="0.5" width="57" height="27" rx="3.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+[package]
+name = "sm-pose"
+version = "0.1.0"
+edition = "2021"
+description = "WASI 0.3 component: ViewStates pose mixer with WIT-exported async mixer"
+
+[dependencies]
+wit-bindgen-rt = { version = "0.44.0", features = ["bitflags"] }
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[package.metadata.component]
+package = "jrender:sm-pose"
+
+[package.metadata.component.dependencies]

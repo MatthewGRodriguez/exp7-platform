@@ -1,0 +1,184 @@
+{
+ "format": "exp7-pipeline-composer-qa/1",
+ "briefId": "bmwy1jyjnxx",
+ "at": "2026-11-28T17:50:39.708Z",
+ "capability": {
+  "hasQuadMatrix": true,
+  "hasSetGroupMatrix": true,
+  "pageMainSha": "8be91609cee0fcb8f06cb70eb5dec3dba8f08f76",
+  "pr53Branch": "ash/projective-groups",
+  "detail": "JRender.quadMatrix is present (PR #53 projective groups)."
+ },
+ "checks": [
+  {
+   "id": "embed-mode",
+   "status": "PASS",
+   "detail": "embedMode=in-document (official path is in-document for Shortcuts WKWebView; srcdoc is Safari-supporting only)"
+  },
+  {
+   "id": "projective-groups",
+   "status": "PASS",
+   "detail": "JRender.quadMatrix is present (PR #53 projective groups)."
+  },
+  {
+   "id": "proof:rotate30: hit() on the live Calendar matches the untransformed view through the inverse map at 7640 points (3411 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate30: GPU clip: 30603 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate30: the view paints inside its quad (13647 of 14769 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:scale2: hit() on the live Calendar matches the untransformed view through the inverse map at 13986 points (4691 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:scale2: GPU clip: 18345 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:scale2: the view paints inside its quad (24796 of 27300 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:skew: hit() on the live Calendar matches the untransformed view through the inverse map at 6616 points (2726 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:skew: GPU clip: 32519 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:skew: the view paints inside its quad (11747 of 12849 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:perspective: hit() on the live Calendar matches the untransformed view through the inverse map at 7981 points (3845 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:perspective: GPU clip: 29798 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:perspective: the view paints inside its quad (14504 of 15590 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate135: hit() on the live Calendar matches the untransformed view through the inverse map at 6246 points (2776 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate135: GPU clip: 33172 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate135: the view paints inside its quad (11275 of 12270 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:corner drag is proportional by default (aspect kept)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:commit retessellates at the new scale (groupScale 2.50, 127 nodes, vertex bytes 1935888 -> 3521088)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Shift + corner scales freely",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate zone just outside a corner; Shift snaps to 15 deg (got 15.000)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Esc puts back the last committed pose",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Cmd+Shift + top edge skews (top moves, bottom stays)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Cmd + corner distorts (only that corner moves)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Cmd+Opt+Shift + corner: perspective (its side mate moves the other way)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:the perspective pose is projective (h6 or h7 not 0)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:save -> move everything -> reload gives the same pixels byte for byte (5865600 bytes; 1349059 differed while moved)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:a tap on the live Expense board (act:new) reaches its handler and relayouts (H 1228 -> 1440, taps 1)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:empty gizmo space (view interior, away from handles/pivot/border) is see-through",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:the box border still moves the layer",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:layer reorder moves the bottom view to the top of the paint list",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:authored gizmo placements are in use (handles instanced from stage 5 art)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:no page errors",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "live-interactions",
+   "status": "PASS",
+   "detail": "6 recorded interaction(s)"
+  }
+ ]
+}

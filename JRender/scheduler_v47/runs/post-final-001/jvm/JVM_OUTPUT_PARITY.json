@@ -1,0 +1,1010 @@
+{
+  "ok": true,
+  "checks": 284,
+  "rows": [
+    {
+      "id": "heldout-tight-128",
+      "seed": 71,
+      "variant": "audit-full",
+      "objective": [
+        58,
+        85,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "heldout-tight-128",
+      "seed": 71,
+      "variant": "audit-incremental",
+      "objective": [
+        58,
+        83,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "heldout-tight-128",
+      "seed": 71,
+      "variant": "audit-certified",
+      "objective": [
+        58,
+        83,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "heldout-tight-128",
+      "seed": 71,
+      "variant": "audit-frontier",
+      "objective": [
+        58,
+        83,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "audit-incremental",
+      "objective": [
+        482,
+        687,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "audit-certified",
+      "objective": [
+        482,
+        686,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "audit-frontier",
+      "objective": [
+        482,
+        686,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "audit-full",
+      "objective": [
+        482,
+        687,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "variant": "audit-certified",
+      "objective": [
+        356,
+        643,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "variant": "audit-frontier",
+      "objective": [
+        342,
+        645,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "variant": "audit-full",
+      "objective": [
+        465,
+        659,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "variant": "audit-incremental",
+      "objective": [
+        364,
+        641,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "variant": "audit-frontier",
+      "objective": [
+        320,
+        636,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "variant": "audit-full",
+      "objective": [
+        466,
+        660,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "variant": "audit-incremental",
+      "objective": [
+        358,
+        630,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "variant": "audit-certified",
+      "objective": [
+        343,
+        632,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "variant": "audit-full",
+      "objective": [
+        466,
+        668,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "variant": "audit-incremental",
+      "objective": [
+        356,
+        648,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "variant": "audit-certified",
+      "objective": [
+        347,
+        640,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "variant": "audit-frontier",
+      "objective": [
+        329,
+        639,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "variant": "audit-full",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "variant": "audit-incremental",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "variant": "audit-certified",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "variant": "audit-frontier",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "variant": "audit-full",
+      "objective": [
+        197,
+        100,
+        138,
+        5550
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "variant": "audit-incremental",
+      "objective": [
+        194,
+        94,
+        131,
+        4860
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "variant": "audit-certified",
+      "objective": [
+        194,
+        92,
+        130,
+        4620
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "variant": "audit-frontier",
+      "objective": [
+        193,
+        93,
+        128,
+        4500
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 41,
+      "variant": "audit-incremental",
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 41,
+      "variant": "audit-certified",
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 41,
+      "variant": "audit-frontier",
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 41,
+      "variant": "audit-full",
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "variant": "audit-certified",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "variant": "audit-frontier",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "variant": "audit-full",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "variant": "audit-incremental",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "variant": "audit-frontier",
+      "objective": [
+        195,
+        88,
+        137,
+        5730
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "variant": "audit-full",
+      "objective": [
+        197,
+        98,
+        136,
+        5940
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "variant": "audit-incremental",
+      "objective": [
+        197,
+        89,
+        137,
+        5940
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "variant": "audit-certified",
+      "objective": [
+        197,
+        87,
+        137,
+        5880
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 42,
+      "variant": "audit-full",
+      "objective": [
+        0,
+        86,
+        120,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 42,
+      "variant": "audit-incremental",
+      "objective": [
+        0,
+        86,
+        120,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 42,
+      "variant": "audit-certified",
+      "objective": [
+        0,
+        86,
+        120,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 42,
+      "variant": "audit-frontier",
+      "objective": [
+        0,
+        86,
+        120,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "variant": "audit-full",
+      "objective": [
+        68,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "variant": "audit-incremental",
+      "objective": [
+        68,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "variant": "audit-certified",
+      "objective": [
+        68,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "variant": "audit-frontier",
+      "objective": [
+        68,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "variant": "audit-full",
+      "objective": [
+        197,
+        99,
+        135,
+        5730
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "variant": "audit-incremental",
+      "objective": [
+        193,
+        95,
+        132,
+        5220
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "variant": "audit-certified",
+      "objective": [
+        193,
+        95,
+        132,
+        5220
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "variant": "audit-frontier",
+      "objective": [
+        192,
+        91,
+        128,
+        4890
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 43,
+      "variant": "audit-incremental",
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 43,
+      "variant": "audit-certified",
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 43,
+      "variant": "audit-frontier",
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 43,
+      "variant": "audit-full",
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "heldout-tight-128",
+      "seed": 71,
+      "variant": "audit-incremental",
+      "objective": [
+        58,
+        83,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "heldout-tight-128",
+      "seed": 71,
+      "variant": "audit-certified",
+      "objective": [
+        58,
+        83,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "heldout-tight-128",
+      "seed": 71,
+      "variant": "audit-frontier",
+      "objective": [
+        58,
+        83,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "audit-certified",
+      "objective": [
+        482,
+        686,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "audit-frontier",
+      "objective": [
+        482,
+        686,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "audit-incremental",
+      "objective": [
+        482,
+        686,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "variant": "audit-frontier",
+      "objective": [
+        340,
+        643,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "variant": "audit-incremental",
+      "objective": [
+        360,
+        643,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "variant": "audit-certified",
+      "objective": [
+        353,
+        644,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "variant": "audit-incremental",
+      "objective": [
+        358,
+        630,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "variant": "audit-certified",
+      "objective": [
+        342,
+        632,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "variant": "audit-frontier",
+      "objective": [
+        316,
+        634,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "variant": "audit-incremental",
+      "objective": [
+        358,
+        647,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "variant": "audit-certified",
+      "objective": [
+        352,
+        643,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "variant": "audit-frontier",
+      "objective": [
+        329,
+        640,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ]
+    },
+    {
+      "id": "v45-frozen-crossgate-availability120-451021",
+      "fullAssert": "No seed, not a pass"
+    },
+    {
+      "id": "v45-frozen-forkmerge-multiresource96-451037",
+      "fullAssert": "No seed, not a pass"
+    }
+  ],
+  "closedPid": 66183,
+  "scope": "Actual frozen JVM score parity of EVERY published native final schedule, including frozenfreshholdouts; additional FULL_ASSERT short actualDLA/cohort solves from samevalidprefix, no newqualitycredit. Not independent audit of every internal JVM candidate."
+}

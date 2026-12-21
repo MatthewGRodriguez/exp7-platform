@@ -1,0 +1,275 @@
+{
+  "ok": true,
+  "checks": 34,
+  "pendingCases": 5,
+  "privateRun": {
+    "working": [
+      19,
+      0,
+      0,
+      0
+    ],
+    "public": [
+      10,
+      0,
+      0,
+      0
+    ],
+    "counters": {
+      "counters": {
+        "proposalsStarted": 4,
+        "proposalsCompleted": 4,
+        "proposalsInterrupted": 0,
+        "bestStarted": 4,
+        "bestCompleted": 4,
+        "bestInterrupted": 0,
+        "bestErrors": 0,
+        "nativePublicGains": 1,
+        "yields": 0,
+        "segments": 1
+      },
+      "moduleCumulativeMs": 3.915625000000002,
+      "chargedCumulativeMs": 3.915625000000002,
+      "totalBudgetMs": 1000
+    }
+  },
+  "restarted": {
+    "working": [
+      19,
+      0,
+      0,
+      0
+    ],
+    "public": [
+      10,
+      0,
+      0,
+      0
+    ]
+  },
+  "rows": [
+    {
+      "cutoff": 2,
+      "noPending": true,
+      "counters": {
+        "proposalsStarted": 1,
+        "proposalsCompleted": 0,
+        "proposalsInterrupted": 1,
+        "bestStarted": 0,
+        "bestCompleted": 0,
+        "bestInterrupted": 0,
+        "bestErrors": 0,
+        "nativePublicGains": 0,
+        "yields": 0,
+        "segments": 1
+      }
+    },
+    {
+      "cutoff": 3,
+      "before": {
+        "counters": {
+          "proposalsStarted": 1,
+          "proposalsCompleted": 1,
+          "proposalsInterrupted": 0,
+          "bestStarted": 1,
+          "bestCompleted": 0,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 0,
+          "yields": 0,
+          "segments": 1
+        },
+        "moduleCumulativeMs": 0.19270799999999966,
+        "chargedCumulativeMs": 0.19270799999999966,
+        "totalBudgetMs": 1000
+      },
+      "after": {
+        "counters": {
+          "proposalsStarted": 1,
+          "proposalsCompleted": 1,
+          "proposalsInterrupted": 0,
+          "bestStarted": 2,
+          "bestCompleted": 1,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 0,
+          "yields": 0,
+          "segments": 2
+        },
+        "moduleCumulativeMs": 0.6241659999999989,
+        "chargedCumulativeMs": 0.6241659999999989,
+        "totalBudgetMs": 1000
+      },
+      "retryActualMs": 0.4902079999999991
+    },
+    {
+      "cutoff": 5,
+      "before": {
+        "counters": {
+          "proposalsStarted": 1,
+          "proposalsCompleted": 1,
+          "proposalsInterrupted": 0,
+          "bestStarted": 1,
+          "bestCompleted": 0,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 0,
+          "yields": 0,
+          "segments": 1
+        },
+        "moduleCumulativeMs": 0.1670000000000016,
+        "chargedCumulativeMs": 0.1670000000000016,
+        "totalBudgetMs": 1000
+      },
+      "after": {
+        "counters": {
+          "proposalsStarted": 1,
+          "proposalsCompleted": 1,
+          "proposalsInterrupted": 0,
+          "bestStarted": 2,
+          "bestCompleted": 1,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 0,
+          "yields": 0,
+          "segments": 2
+        },
+        "moduleCumulativeMs": 0.4889170000000007,
+        "chargedCumulativeMs": 0.4889170000000007,
+        "totalBudgetMs": 1000
+      },
+      "retryActualMs": 0.3596250000000012
+    },
+    {
+      "cutoff": 8,
+      "before": {
+        "counters": {
+          "proposalsStarted": 1,
+          "proposalsCompleted": 1,
+          "proposalsInterrupted": 0,
+          "bestStarted": 1,
+          "bestCompleted": 0,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 0,
+          "yields": 0,
+          "segments": 1
+        },
+        "moduleCumulativeMs": 0.15379199999999926,
+        "chargedCumulativeMs": 0.15379199999999926,
+        "totalBudgetMs": 1000
+      },
+      "after": {
+        "counters": {
+          "proposalsStarted": 1,
+          "proposalsCompleted": 1,
+          "proposalsInterrupted": 0,
+          "bestStarted": 2,
+          "bestCompleted": 1,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 0,
+          "yields": 0,
+          "segments": 2
+        },
+        "moduleCumulativeMs": 0.49741699999999867,
+        "chargedCumulativeMs": 0.49741699999999867,
+        "totalBudgetMs": 1000
+      },
+      "retryActualMs": 0.37408299999999883
+    },
+    {
+      "cutoff": 13,
+      "before": {
+        "counters": {
+          "proposalsStarted": 1,
+          "proposalsCompleted": 1,
+          "proposalsInterrupted": 0,
+          "bestStarted": 1,
+          "bestCompleted": 0,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 0,
+          "yields": 0,
+          "segments": 1
+        },
+        "moduleCumulativeMs": 0.19295800000000085,
+        "chargedCumulativeMs": 0.19295800000000085,
+        "totalBudgetMs": 1000
+      },
+      "after": {
+        "counters": {
+          "proposalsStarted": 1,
+          "proposalsCompleted": 1,
+          "proposalsInterrupted": 0,
+          "bestStarted": 2,
+          "bestCompleted": 1,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 0,
+          "yields": 0,
+          "segments": 2
+        },
+        "moduleCumulativeMs": 0.41699900000000056,
+        "chargedCumulativeMs": 0.41699900000000056,
+        "totalBudgetMs": 1000
+      },
+      "retryActualMs": 0.2548749999999984
+    },
+    {
+      "cutoff": 21,
+      "noPending": true,
+      "counters": {
+        "proposalsStarted": 2,
+        "proposalsCompleted": 1,
+        "proposalsInterrupted": 1,
+        "bestStarted": 1,
+        "bestCompleted": 1,
+        "bestInterrupted": 0,
+        "bestErrors": 0,
+        "nativePublicGains": 0,
+        "yields": 0,
+        "segments": 1
+      }
+    },
+    {
+      "cutoff": 34,
+      "before": {
+        "counters": {
+          "proposalsStarted": 2,
+          "proposalsCompleted": 2,
+          "proposalsInterrupted": 0,
+          "bestStarted": 2,
+          "bestCompleted": 1,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 0,
+          "yields": 0,
+          "segments": 1
+        },
+        "moduleCumulativeMs": 0.31558399999999764,
+        "chargedCumulativeMs": 0.31558399999999764,
+        "totalBudgetMs": 1000
+      },
+      "after": {
+        "counters": {
+          "proposalsStarted": 2,
+          "proposalsCompleted": 2,
+          "proposalsInterrupted": 0,
+          "bestStarted": 3,
+          "bestCompleted": 2,
+          "bestInterrupted": 1,
+          "bestErrors": 0,
+          "nativePublicGains": 1,
+          "yields": 0,
+          "segments": 2
+        },
+        "moduleCumulativeMs": 0.6905419999999935,
+        "chargedCumulativeMs": 0.6905419999999935,
+        "totalBudgetMs": 1000
+      },
+      "retryActualMs": 0.4198750000000011
+    }
+  ],
+  "scope": "Ownproducer JSON restart after realprivateworse commit; midBest cancellation pendingproposal exactcursor retry; actualnativeSimulate/Clone live noalias; missingpending/budget/config/zero segment rejection. Calleractualelapsed remainsauthoritative; lastretry test passes modulelowerbound solely to teststructural API, not strict IPCtiming."
+}

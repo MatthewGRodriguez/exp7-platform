@@ -1,0 +1,150 @@
+{
+  "ok": true,
+  "checks": 36,
+  "rows": [
+    {
+      "name": "actual cancellation publicvalid v38-root",
+      "ok": true
+    },
+    {
+      "name": "cumulative accounting survives JSON v38-root",
+      "ok": true
+    },
+    {
+      "name": "cumulative dispatchneverreset v38-root",
+      "ok": true
+    },
+    {
+      "name": "full positive valid oracle v38-root",
+      "ok": true
+    },
+    {
+      "name": "exhausted budgetnever search v38-root",
+      "ok": true
+    },
+    {
+      "name": "actual cancellation publicvalid v38-agenda",
+      "ok": true
+    },
+    {
+      "name": "cumulative accounting survives JSON v38-agenda",
+      "ok": true
+    },
+    {
+      "name": "cumulative dispatchneverreset v38-agenda",
+      "ok": true
+    },
+    {
+      "name": "full positive valid oracle v38-agenda",
+      "ok": true
+    },
+    {
+      "name": "exhausted budgetnever search v38-agenda",
+      "ok": true
+    },
+    {
+      "name": "actual cancellation publicvalid v38-joint",
+      "ok": true
+    },
+    {
+      "name": "cumulative accounting survives JSON v38-joint",
+      "ok": true
+    },
+    {
+      "name": "cumulative dispatchneverreset v38-joint",
+      "ok": true
+    },
+    {
+      "name": "full positive valid oracle v38-joint",
+      "ok": true
+    },
+    {
+      "name": "exhausted budgetnever search v38-joint",
+      "ok": true
+    },
+    {
+      "name": "found actual invalid privateframe for cancellation",
+      "ok": true
+    },
+    {
+      "name": "actual Probe deadline/cancel interrupts",
+      "ok": true
+    },
+    {
+      "name": "failed Probe cursorrollback",
+      "ok": true
+    },
+    {
+      "name": "failed Probeattempt ledger",
+      "ok": true
+    },
+    {
+      "name": "failed Probe no publicmutation",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected started",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected completed",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected interrupted",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected errors",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected sourceVisits",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected eligibleSources",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected offeredSources",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected valuesIndexed",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected valueChecks",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected proposals",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected noops",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected rootProposals",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected laterProposals",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected empty",
+      "ok": true
+    },
+    {
+      "name": "negative newfactorhistory rejected elapsedMs",
+      "ok": true
+    },
+    {
+      "name": "producerfactorJSON accepted",
+      "ok": true
+    }
+  ]
+}

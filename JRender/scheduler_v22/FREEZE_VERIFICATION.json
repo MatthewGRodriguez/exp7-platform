@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "timeChicago": "2026-11-07T08:28:38.647484-06:00",
+  "files": {
+    "anytime.js": true,
+    "jfactor-calendar.js": true,
+    "scheduler-v18.js": true,
+    "scheduler-v17-frozen.js": true,
+    "src/bench/HighQuality.java": true,
+    "experiment.mjs": true,
+    "node-server.mjs": true,
+    "neutral.mjs": true,
+    "SELECTION.json": true,
+    "generate-scale.py": true,
+    "heldout.json": true,
+    "HELDOUT_FREEZE.json": true,
+    "extended:long-run.mjs": true,
+    "extended:SELECTION.json": true,
+    "extended:heldout.json": true
+  }
+}

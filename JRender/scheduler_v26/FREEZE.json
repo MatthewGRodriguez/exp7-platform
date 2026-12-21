@@ -1,0 +1,16 @@
+{
+  "timeChicago": "2026-11-07T10:24:17.851117-06:00",
+  "files": {
+    "anytime.js": "1e42774793eb0685b3c0ac87faa9069c870f7b44c8b53c5fa6e50464b54076a8",
+    "jfactor-calendar.js": "f6c09251b8aa58514c3ac38915a5613606a68c59d4d126e7074e658294a83302",
+    "server.mjs": "eb2d008037cb9ebc9835dd6f541d396511158e1cff8eed7269d9fe6d41b5929a",
+    "matched-run.mjs": "3a1615dfa726bc2f16e74738e1e6a23785bff4084980cd9d6c5c5444154a41d7",
+    "comparison-data.json": "146100417adb666a4b119907412ab619f2bf75e58d2c29d7e9f2ca2a9b6daaac",
+    "new-heldout.json": "c31e21455b1fba2e360d9fd33c3e5564dbfd9fd51cc8e4e8a92a604e2ad4207b",
+    "HOLDOUT_FREEZE.json": "00e30b9a79eb09e2b62a1af42de7d9ac254a343a0c38792e5689ed6c299913a4",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623",
+    "src/bench/HighQuality.java": "e0b7afee2b77a183fe15b9ba69c2d668717d579dcfa20a85b1adb0bbe5d83e87"
+  },
+  "configuration": "Originalv25constructor onEVERYarm, fixedDLA/rareRRfrompriortraining. v26 trainedonlyobservedtight128, no holdouttuning. indexed-readiness framecache originalValidate witness equivalence; originalBestunchanged.",
+  "plan": "5families 1/5s 2seeds 6arms; longtight128+1000 30s2seeds4arms; reliabilitytight128 1s10seeds5arms. Actual commonseedcost chargedwithinbudget; no resume splitting forlong\u2014continuous tocompareequalTimefold. Knownzeroquantityboundary excluded/reproduced explicitly."
+}

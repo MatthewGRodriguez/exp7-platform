@@ -1,0 +1,895 @@
+{
+  "ok": true,
+  "checks": 56,
+  "skippedModels": 0,
+  "rows": [
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 0,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 1,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        188,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 2,
+      "valid": false,
+      "hard": [
+        -7
+      ],
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 3,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 4,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        184,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 5,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 6,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 7,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        186,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 8,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 9,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 10,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        184,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "scoreOnly": true,
+      "k": 11,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "FULL_ASSERT": true,
+      "profile": "dla",
+      "valid": true,
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 0,
+        "failed": 0,
+        "complete": 0,
+        "executeInvocations": 0,
+        "attempted": 0,
+        "changedEntitiesGenerated": 0,
+        "choiceRounds": 0
+      }
+    },
+    {
+      "model": "v38-frozen-bipartite4key96-381007",
+      "FULL_ASSERT": true,
+      "profile": "cohort-dla-2",
+      "valid": true,
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 2.565083,
+        "failed": 1,
+        "complete": 0,
+        "executeInvocations": 2,
+        "attempted": 1,
+        "changedEntitiesGenerated": 0,
+        "choiceRounds": 1
+      }
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 0,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        200,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 1,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        201,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 2,
+      "valid": false,
+      "hard": [
+        -4
+      ],
+      "objective": [
+        197,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 3,
+      "valid": false,
+      "hard": [
+        -4
+      ],
+      "objective": [
+        199,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 4,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        200,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 5,
+      "valid": false,
+      "hard": [
+        -4
+      ],
+      "objective": [
+        198,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 6,
+      "valid": false,
+      "hard": [
+        -8
+      ],
+      "objective": [
+        198,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 7,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        201,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 8,
+      "valid": false,
+      "hard": [
+        -6
+      ],
+      "objective": [
+        197,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 9,
+      "valid": false,
+      "hard": [
+        -4
+      ],
+      "objective": [
+        198,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 10,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        198,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "scoreOnly": true,
+      "k": 11,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        201,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "FULL_ASSERT": true,
+      "profile": "dla",
+      "valid": true,
+      "objective": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 0,
+        "failed": 0,
+        "complete": 0,
+        "executeInvocations": 0,
+        "attempted": 0,
+        "changedEntitiesGenerated": 0,
+        "choiceRounds": 0
+      }
+    },
+    {
+      "model": "v38-frozen-forkjoinquant128-381019",
+      "FULL_ASSERT": true,
+      "profile": "cohort-dla-2",
+      "valid": true,
+      "objective": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 2.341209,
+        "failed": 2,
+        "complete": 0,
+        "executeInvocations": 4,
+        "attempted": 2,
+        "changedEntitiesGenerated": 0,
+        "choiceRounds": 11
+      }
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 0,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        186,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 1,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 2,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        183,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 3,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 4,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        184,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 5,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 6,
+      "valid": false,
+      "hard": [
+        -4
+      ],
+      "objective": [
+        183,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 7,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 8,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        184,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 9,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        184,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 10,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        183,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "scoreOnly": true,
+      "k": 11,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        184,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "FULL_ASSERT": true,
+      "profile": "dla",
+      "valid": true,
+      "objective": [
+        186,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 0,
+        "failed": 0,
+        "complete": 0,
+        "executeInvocations": 0,
+        "attempted": 0,
+        "changedEntitiesGenerated": 0,
+        "choiceRounds": 0
+      }
+    },
+    {
+      "model": "v38-frozen-multistagewindow96-381031",
+      "FULL_ASSERT": true,
+      "profile": "cohort-dla-2",
+      "valid": true,
+      "objective": [
+        186,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 0.416708,
+        "failed": 1,
+        "complete": 0,
+        "executeInvocations": 2,
+        "attempted": 1,
+        "changedEntitiesGenerated": 0,
+        "choiceRounds": 1
+      }
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 0,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        384,
+        128,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 1,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        382,
+        127,
+        1,
+        30
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 2,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        381,
+        128,
+        1,
+        30
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 3,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        382,
+        127,
+        1,
+        30
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 4,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        381,
+        128,
+        1,
+        60
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 5,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        382,
+        127,
+        1,
+        60
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 6,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        381,
+        128,
+        1,
+        60
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 7,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        382,
+        127,
+        1,
+        90
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 8,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        381,
+        128,
+        1,
+        90
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 9,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        382,
+        127,
+        1,
+        90
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 10,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        381,
+        128,
+        1,
+        90
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "scoreOnly": true,
+      "k": 11,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        382,
+        127,
+        1,
+        120
+      ]
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "FULL_ASSERT": true,
+      "profile": "dla",
+      "valid": true,
+      "objective": [
+        372,
+        123,
+        25,
+        15000
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 0,
+        "failed": 0,
+        "complete": 0,
+        "executeInvocations": 0,
+        "attempted": 0,
+        "changedEntitiesGenerated": 0,
+        "choiceRounds": 0
+      }
+    },
+    {
+      "model": "v38-frozen-chainchange128-381047",
+      "FULL_ASSERT": true,
+      "profile": "cohort-dla-2",
+      "valid": true,
+      "objective": [
+        364,
+        117,
+        31,
+        22440
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 4.273333,
+        "failed": 0,
+        "complete": 1,
+        "executeInvocations": 2,
+        "attempted": 1,
+        "changedEntitiesGenerated": 10,
+        "choiceRounds": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,2095 @@
+{
+  "ok": true,
+  "checks": 4928,
+  "rows": [
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 12,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 114,
+      "candidateAttempts": 508,
+      "pairHits": 1230
+    },
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-0",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-1",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 8,
+      "pairHits": 4
+    },
+    {
+      "model": "relational-random-1",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 105,
+      "candidateAttempts": 349,
+      "pairHits": 762
+    },
+    {
+      "model": "relational-random-1",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 3,
+      "candidateAttempts": 23,
+      "pairHits": 15
+    },
+    {
+      "model": "relational-random-1",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 3,
+      "candidateAttempts": 23,
+      "pairHits": 15
+    },
+    {
+      "model": "relational-random-2",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-2",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-3",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 0,
+      "pairHits": 0
+    },
+    {
+      "model": "relational-random-3",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 150,
+      "candidateAttempts": 427,
+      "pairHits": 1026
+    },
+    {
+      "model": "relational-random-3",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 2,
+      "candidateAttempts": 19,
+      "pairHits": 11
+    },
+    {
+      "model": "relational-random-3",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 2,
+      "candidateAttempts": 19,
+      "pairHits": 11
+    },
+    {
+      "model": "relational-random-4",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 14,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-4",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 6,
+      "candidateAttempts": 41,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-4",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 36,
+      "candidateAttempts": 215,
+      "pairHits": 988
+    },
+    {
+      "model": "relational-random-4",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 105,
+      "candidateAttempts": 486,
+      "pairHits": 1044
+    },
+    {
+      "model": "relational-random-4",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-4",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-4",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 0,
+      "pairHits": 0
+    },
+    {
+      "model": "relational-random-4",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 81,
+      "candidateAttempts": 596,
+      "pairHits": 1283
+    },
+    {
+      "model": "relational-random-5",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 72,
+      "candidateAttempts": 246,
+      "pairHits": 1225
+    },
+    {
+      "model": "relational-random-5",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 108,
+      "candidateAttempts": 342,
+      "pairHits": 768
+    },
+    {
+      "model": "relational-random-5",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 36,
+      "candidateAttempts": 140,
+      "pairHits": 743
+    },
+    {
+      "model": "relational-random-5",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 114,
+      "candidateAttempts": 352,
+      "pairHits": 804
+    },
+    {
+      "model": "relational-random-6",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 14,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-6",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 41,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-7",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 10,
+      "pairHits": 5
+    },
+    {
+      "model": "relational-random-7",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 66,
+      "candidateAttempts": 358,
+      "pairHits": 820
+    },
+    {
+      "model": "relational-random-7",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 3,
+      "candidateAttempts": 32,
+      "pairHits": 14
+    },
+    {
+      "model": "relational-random-7",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 3,
+      "candidateAttempts": 32,
+      "pairHits": 14
+    },
+    {
+      "model": "relational-random-7",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 20,
+      "pairHits": 5
+    },
+    {
+      "model": "relational-random-7",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 5,
+      "candidateAttempts": 50,
+      "pairHits": 25
+    },
+    {
+      "model": "relational-random-7",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 20,
+      "pairHits": 5
+    },
+    {
+      "model": "relational-random-7",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 5,
+      "candidateAttempts": 50,
+      "pairHits": 25
+    },
+    {
+      "model": "relational-random-8",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-8",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-8",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-8",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-9",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 3,
+      "candidateAttempts": 23,
+      "pairHits": 15
+    },
+    {
+      "model": "relational-random-9",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 3,
+      "candidateAttempts": 23,
+      "pairHits": 15
+    },
+    {
+      "model": "relational-random-11",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 3,
+      "candidateAttempts": 21,
+      "pairHits": 14
+    },
+    {
+      "model": "relational-random-11",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 3,
+      "candidateAttempts": 21,
+      "pairHits": 14
+    },
+    {
+      "model": "relational-random-11",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 108,
+      "candidateAttempts": 312,
+      "pairHits": 1657
+    },
+    {
+      "model": "relational-random-11",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 176,
+      "candidateAttempts": 484,
+      "pairHits": 1194
+    },
+    {
+      "model": "relational-random-11",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-11",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-11",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 108,
+      "candidateAttempts": 312,
+      "pairHits": 1657
+    },
+    {
+      "model": "relational-random-11",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 176,
+      "candidateAttempts": 484,
+      "pairHits": 1194
+    },
+    {
+      "model": "relational-random-12",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 54,
+      "candidateAttempts": 344,
+      "pairHits": 1678
+    },
+    {
+      "model": "relational-random-12",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 96,
+      "candidateAttempts": 512,
+      "pairHits": 1262
+    },
+    {
+      "model": "relational-random-12",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 14,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-12",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 41,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-12",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 14,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-12",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 41,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-13",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 75,
+      "candidateAttempts": 241,
+      "pairHits": 1265
+    },
+    {
+      "model": "relational-random-13",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 125,
+      "candidateAttempts": 365,
+      "pairHits": 876
+    },
+    {
+      "model": "relational-random-13",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 3,
+      "candidateAttempts": 21,
+      "pairHits": 14
+    },
+    {
+      "model": "relational-random-13",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 3,
+      "candidateAttempts": 21,
+      "pairHits": 14
+    },
+    {
+      "model": "relational-random-13",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 75,
+      "candidateAttempts": 241,
+      "pairHits": 1265
+    },
+    {
+      "model": "relational-random-13",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 125,
+      "candidateAttempts": 365,
+      "pairHits": 876
+    },
+    {
+      "model": "relational-random-14",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "capacity",
+      "count": 0,
+      "candidateAttempts": 20,
+      "pairHits": 5
+    },
+    {
+      "model": "relational-random-14",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "capacity",
+      "count": 5,
+      "candidateAttempts": 50,
+      "pairHits": 25
+    },
+    {
+      "model": "relational-random-15",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-15",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-15",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-15",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-15",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 18,
+      "candidateAttempts": 285,
+      "pairHits": 1150
+    },
+    {
+      "model": "relational-random-15",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 126,
+      "candidateAttempts": 570,
+      "pairHits": 1410
+    },
+    {
+      "model": "relational-random-15",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-15",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-16",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-16",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-16",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 0,
+      "pairHits": 0
+    },
+    {
+      "model": "relational-random-16",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 54,
+      "candidateAttempts": 596,
+      "pairHits": 1151
+    },
+    {
+      "model": "relational-random-16",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-16",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-17",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 14,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-17",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 41,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-17",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 89,
+      "candidateAttempts": 420,
+      "pairHits": 1944
+    },
+    {
+      "model": "relational-random-17",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 126,
+      "candidateAttempts": 570,
+      "pairHits": 1230
+    },
+    {
+      "model": "relational-random-17",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-17",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-18",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 60,
+      "pairHits": 122
+    },
+    {
+      "model": "relational-random-18",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 176,
+      "candidateAttempts": 486,
+      "pairHits": 1194
+    },
+    {
+      "model": "relational-random-18",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-18",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-18",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-18",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 27,
+      "candidateAttempts": 338,
+      "pairHits": 1507
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 64,
+      "candidateAttempts": 596,
+      "pairHits": 1283
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 126,
+      "pairHits": 350
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 64,
+      "candidateAttempts": 416,
+      "pairHits": 944
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 54,
+      "candidateAttempts": 359,
+      "pairHits": 1678
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 126,
+      "candidateAttempts": 570,
+      "pairHits": 1410
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-19",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-21",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 36,
+      "candidateAttempts": 169,
+      "pairHits": 820
+    },
+    {
+      "model": "relational-random-21",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 213,
+      "candidateAttempts": 570,
+      "pairHits": 1410
+    },
+    {
+      "model": "relational-random-21",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 14,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-21",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 6,
+      "candidateAttempts": 41,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-22",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "capacity",
+      "count": 0,
+      "candidateAttempts": 20,
+      "pairHits": 5
+    },
+    {
+      "model": "relational-random-22",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "capacity",
+      "count": 5,
+      "candidateAttempts": 50,
+      "pairHits": 25
+    },
+    {
+      "model": "relational-random-22",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 0,
+      "pairHits": 0
+    },
+    {
+      "model": "relational-random-22",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 80,
+      "candidateAttempts": 440,
+      "pairHits": 932
+    },
+    {
+      "model": "relational-random-22",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "capacity",
+      "count": 0,
+      "candidateAttempts": 20,
+      "pairHits": 5
+    },
+    {
+      "model": "relational-random-22",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "capacity",
+      "count": 5,
+      "candidateAttempts": 50,
+      "pairHits": 25
+    },
+    {
+      "model": "relational-random-23",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 45,
+      "candidateAttempts": 185,
+      "pairHits": 935
+    },
+    {
+      "model": "relational-random-23",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 150,
+      "candidateAttempts": 427,
+      "pairHits": 1026
+    },
+    {
+      "model": "relational-random-24",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 48,
+      "candidateAttempts": 215,
+      "pairHits": 1002
+    },
+    {
+      "model": "relational-random-24",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 96,
+      "candidateAttempts": 306,
+      "pairHits": 697
+    },
+    {
+      "model": "relational-random-24",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 10,
+      "pairHits": 5
+    },
+    {
+      "model": "relational-random-24",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 96,
+      "candidateAttempts": 425,
+      "pairHits": 918
+    },
+    {
+      "model": "relational-random-24",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 64,
+      "candidateAttempts": 244,
+      "pairHits": 1175
+    },
+    {
+      "model": "relational-random-24",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 96,
+      "candidateAttempts": 306,
+      "pairHits": 697
+    },
+    {
+      "model": "relational-random-24",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 14,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-24",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 41,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-25",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 2,
+      "candidateAttempts": 19,
+      "pairHits": 11
+    },
+    {
+      "model": "relational-random-25",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 2,
+      "candidateAttempts": 19,
+      "pairHits": 11
+    },
+    {
+      "model": "relational-random-26",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 54,
+      "candidateAttempts": 209,
+      "pairHits": 1054
+    },
+    {
+      "model": "relational-random-26",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 213,
+      "candidateAttempts": 570,
+      "pairHits": 1410
+    },
+    {
+      "model": "relational-random-26",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 54,
+      "candidateAttempts": 209,
+      "pairHits": 1054
+    },
+    {
+      "model": "relational-random-26",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 213,
+      "candidateAttempts": 570,
+      "pairHits": 1410
+    },
+    {
+      "model": "relational-random-26",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 0,
+      "pairHits": 0
+    },
+    {
+      "model": "relational-random-26",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 126,
+      "candidateAttempts": 576,
+      "pairHits": 1247
+    },
+    {
+      "model": "relational-random-28",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 60,
+      "candidateAttempts": 311,
+      "pairHits": 1424
+    },
+    {
+      "model": "relational-random-28",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 90,
+      "candidateAttempts": 427,
+      "pairHits": 906
+    },
+    {
+      "model": "relational-random-28",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-28",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-28",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 60,
+      "candidateAttempts": 311,
+      "pairHits": 1424
+    },
+    {
+      "model": "relational-random-28",
+      "group": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 90,
+      "candidateAttempts": 427,
+      "pairHits": 906
+    },
+    {
+      "model": "relational-random-29",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 72,
+      "candidateAttempts": 228,
+      "pairHits": 1209
+    },
+    {
+      "model": "relational-random-29",
+      "group": [
+        "t0",
+        "t1",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 176,
+      "candidateAttempts": 486,
+      "pairHits": 1194
+    },
+    {
+      "model": "relational-random-29",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 3,
+      "candidateAttempts": 36,
+      "pairHits": 15
+    },
+    {
+      "model": "relational-random-29",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 3,
+      "candidateAttempts": 36,
+      "pairHits": 15
+    },
+    {
+      "model": "relational-random-30",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "capacity",
+      "count": 108,
+      "candidateAttempts": 397,
+      "pairHits": 2048
+    },
+    {
+      "model": "relational-random-30",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "capacity",
+      "count": 144,
+      "candidateAttempts": 427,
+      "pairHits": 1026
+    },
+    {
+      "model": "relational-random-30",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "capacity",
+      "count": 0,
+      "candidateAttempts": 12,
+      "pairHits": 5
+    },
+    {
+      "model": "relational-random-30",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "capacity",
+      "count": 5,
+      "candidateAttempts": 32,
+      "pairHits": 25
+    },
+    {
+      "model": "relational-random-30",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "capacity",
+      "count": 108,
+      "candidateAttempts": 397,
+      "pairHits": 2048
+    },
+    {
+      "model": "relational-random-30",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "capacity",
+      "count": 144,
+      "candidateAttempts": 427,
+      "pairHits": 1026
+    },
+    {
+      "model": "relational-random-30",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "capacity",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-30",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "capacity",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-31",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-31",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-31",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-31",
+      "group": [
+        "t0",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-31",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-31",
+      "group": [
+        "t0",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-32",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "conditioned": true,
+      "certificate": "precedence",
+      "count": 0,
+      "candidateAttempts": 12,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-32",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "conditioned": false,
+      "certificate": "precedence",
+      "count": 144,
+      "candidateAttempts": 427,
+      "pairHits": 1026
+    },
+    {
+      "model": "relational-random-34",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-34",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-34",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 63,
+      "candidateAttempts": 318,
+      "pairHits": 1483
+    },
+    {
+      "model": "relational-random-34",
+      "group": [
+        "t0",
+        "t2",
+        "t3"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 126,
+      "candidateAttempts": 570,
+      "pairHits": 1230
+    },
+    {
+      "model": "relational-random-34",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 24,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-34",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 66,
+      "pairHits": 33
+    },
+    {
+      "model": "relational-random-34",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": true,
+      "certificate": "gate",
+      "count": 0,
+      "candidateAttempts": 14,
+      "pairHits": 6
+    },
+    {
+      "model": "relational-random-34",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "conditioned": false,
+      "certificate": "gate",
+      "count": 6,
+      "candidateAttempts": 41,
+      "pairHits": 33
+    }
+  ],
+  "scope": "Exact local selectedprivate support+activeobligation predicate, notglobalcompletion; resource/conditional/temporal randomoracles, malformed/reentry/clone/cancel/ownproducer/deep/JSON budget."
+}

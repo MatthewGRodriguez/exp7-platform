@@ -1,0 +1,122 @@
+{
+  "ok": true,
+  "checks": 16,
+  "results": [
+    {
+      "name": "outer front independently derived source pinhole coefficient",
+      "ok": true,
+      "compiled": 0.9676,
+      "independent": 0.9676457740022538
+    },
+    {
+      "name": "outer ring independently derived source pinhole coefficient",
+      "ok": true,
+      "compiled": 0.6421,
+      "independent": 0.6420582178974873
+    },
+    {
+      "name": "outer pinhole view (-1, -1)",
+      "ok": true
+    },
+    {
+      "name": "outer pinhole view (-1, 1)",
+      "ok": true
+    },
+    {
+      "name": "outer pinhole view (0, 0)",
+      "ok": true
+    },
+    {
+      "name": "outer pinhole view (1, -1)",
+      "ok": true
+    },
+    {
+      "name": "outer pinhole view (1, 1)",
+      "ok": true
+    },
+    {
+      "name": "outer wrong camera distance rejected",
+      "ok": true
+    },
+    {
+      "name": "inner front independently derived source pinhole coefficient",
+      "ok": true,
+      "compiled": -0.7697,
+      "independent": -0.7697325757341819
+    },
+    {
+      "name": "inner ring independently derived source pinhole coefficient",
+      "ok": true,
+      "compiled": 0.9035,
+      "independent": 0.9035480860127645
+    },
+    {
+      "name": "inner pinhole view (-1, -1)",
+      "ok": true
+    },
+    {
+      "name": "inner pinhole view (-1, 1)",
+      "ok": true
+    },
+    {
+      "name": "inner pinhole view (0, 0)",
+      "ok": true
+    },
+    {
+      "name": "inner pinhole view (1, -1)",
+      "ok": true
+    },
+    {
+      "name": "inner pinhole view (1, 1)",
+      "ok": true
+    },
+    {
+      "name": "inner wrong camera distance rejected",
+      "ok": true
+    }
+  ],
+  "sourceParts": {
+    "panel": {
+      "height": 1.5,
+      "thick": 1.5
+    },
+    "header": {
+      "height": 2.5,
+      "thick": 1.0
+    },
+    "belt": {
+      "height": 2.1,
+      "thick": 0.6
+    },
+    "card1": {
+      "height": 5.4,
+      "thick": 2.0
+    },
+    "card2": {
+      "height": 5.4,
+      "thick": 2.0
+    },
+    "btn1": {
+      "height": 5.9,
+      "thick": 2.5
+    },
+    "btn2": {
+      "height": 5.9,
+      "thick": 2.5
+    },
+    "ag1": {
+      "height": 5.4,
+      "thick": 2.0
+    },
+    "ag2": {
+      "height": 5.4,
+      "thick": 2.0
+    },
+    "ag3": {
+      "height": 5.4,
+      "thick": 2.0
+    }
+  },
+  "candidateSHA256": "429a745d77f78fbdf1bedddc372dde0effb49baac3fe15c62dae33851f175ec7",
+  "limits": "Independent CPU pinhole coefficient and negative-distance test; NOT a candidate GPU perspective/VP/art-gate pass"
+}

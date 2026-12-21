@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 48" width="390" height="48" data-piece="AmountRow/row.background">
+  <!-- AmountRow row.background -->
+  <g id="plain-idle">
+    <rect x="0" y="0" width="390" height="48" fill="var(--page)"/>
+  </g>
+  <g id="plain-hover" display="none">
+    <rect x="0" y="0" width="390" height="48" fill="var(--wash)"/>
+  </g>
+</svg>

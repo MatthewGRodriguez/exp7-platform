@@ -1,0 +1,53 @@
+MOTION CPU APP PASS 20 [
+  { action: 'initial full app', ms: 512.7559160000001 },
+  { action: 'tab atlas', ms: 34.032542000000035 },
+  { action: 'tab console', ms: 79.35258399999998 },
+  { action: 'tab sync', ms: 291.63420899999994 },
+  { action: 'tab storage', ms: 55.32087499999989 },
+  { action: 'tab circuit', ms: 44.7231670000001 },
+  { action: 'tab paths', ms: 116.781792 },
+  { action: 'tab cal', ms: 61.18029200000001 },
+  { action: 'tab brd', ms: 60.52200000000016 },
+  { action: 'tab plan', ms: 61.39820899999995 },
+  { action: 'tab xmatrix', ms: 73.66441699999996 },
+  { action: 'tab xdelta', ms: 65.09012499999994 },
+  { action: 'tab xgraph', ms: 80.77774999999997 },
+  { action: 'tab xaudit', ms: 116.73583299999996 },
+  { action: 'tab planner', ms: 63.897083000000066 },
+  { action: 'tab about', ms: 64.62412500000005 },
+  { action: 'real circuit fire', ms: 269.4443749999998 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 6.1045829999998205
+  },
+  { action: 'native pointer open day', ms: 94.20545799999991 }
+]
+PLANNER/CRDT PASS 54 [
+  {
+    action: 'real13-task joint solve preview',
+    ms: 663.469083,
+    status: 'feasible-budget',
+    nodes: 36255,
+    objective: [ 13, 0, 0, 0 ]
+  },
+  {
+    action: 'validated explicit schedule delta apply',
+    ms: 363.23279100000036,
+    ops: 52
+  },
+  {
+    action: 'real constraint-change incremental replan',
+    ms: 672.1867499999998,
+    status: 'feasible-budget',
+    impact: [
+      'learning',
+      'mobility',
+      'discovery',
+      'food',
+      'coast',
+      'evening',
+      'return_route',
+      'keepsakes'
+    ]
+  }
+]

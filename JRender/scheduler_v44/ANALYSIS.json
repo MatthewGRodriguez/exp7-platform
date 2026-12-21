@@ -1,0 +1,499 @@
+{
+  "atCST": "2026-11-07T20:23:05.552825-06:00",
+  "adaptivePairs": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "greedy": [
+        472,
+        663,
+        0,
+        0
+      ],
+      "dla": [
+        472,
+        662,
+        0,
+        0
+      ],
+      "comparison": -1,
+      "greedyMs": 18778.469,
+      "dlaMs": 18862.908874999997,
+      "greedyAuditMs": 14883.07691199993,
+      "dlaAuditMs": 14972.885274999975
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "greedy": [
+        470,
+        663,
+        0,
+        0
+      ],
+      "dla": [
+        474,
+        661,
+        0,
+        0
+      ],
+      "comparison": 1,
+      "greedyMs": 18953.787875,
+      "dlaMs": 18756.745458000005,
+      "greedyAuditMs": 14945.6111439999,
+      "dlaAuditMs": 14898.342865000071
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "greedy": [
+        472,
+        673,
+        0,
+        0
+      ],
+      "dla": [
+        472,
+        678,
+        0,
+        0
+      ],
+      "comparison": 1,
+      "greedyMs": 18930.04783299999,
+      "dlaMs": 18814.577999999994,
+      "greedyAuditMs": 15043.702711999853,
+      "dlaAuditMs": 15079.725642000412
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "greedy": [
+        65,
+        0,
+        0,
+        0
+      ],
+      "dla": [
+        68,
+        0,
+        0,
+        0
+      ],
+      "comparison": 1,
+      "greedyMs": 8294.877083,
+      "dlaMs": 6024.775083,
+      "greedyAuditMs": 950.5709970001626,
+      "dlaAuditMs": 905.8728270002757
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "greedy": [
+        67,
+        0,
+        0,
+        0
+      ],
+      "dla": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "comparison": 1,
+      "greedyMs": 8091.651165999996,
+      "dlaMs": 5430.0378749999945,
+      "greedyAuditMs": 901.182729999884,
+      "dlaAuditMs": 845.915659000093
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "greedy": [
+        67,
+        0,
+        0,
+        0
+      ],
+      "dla": [
+        70,
+        0,
+        0,
+        0
+      ],
+      "comparison": 1,
+      "greedyMs": 8195.059125,
+      "dlaMs": 3461.5187499999884,
+      "greedyAuditMs": 891.761400000396,
+      "dlaAuditMs": 753.6743560008472
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "greedy": [
+        194,
+        94,
+        131,
+        4950
+      ],
+      "dla": [
+        210,
+        95,
+        128,
+        3390
+      ],
+      "comparison": 1,
+      "greedyMs": 1976.5763750000042,
+      "dlaMs": 2200.3300839999865,
+      "greedyAuditMs": 842.6629510004132,
+      "dlaAuditMs": 1026.040239999391
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "greedy": [
+        197,
+        93,
+        137,
+        5880
+      ],
+      "dla": [
+        204,
+        104,
+        109,
+        3150
+      ],
+      "comparison": 1,
+      "greedyMs": 1884.5484590000124,
+      "dlaMs": 2109.394042,
+      "greedyAuditMs": 785.8068249997159,
+      "dlaAuditMs": 995.9593129997666
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "greedy": [
+        194,
+        96,
+        130,
+        5100
+      ],
+      "dla": [
+        207,
+        94,
+        117,
+        2970
+      ],
+      "comparison": 1,
+      "greedyMs": 1903.9602089999826,
+      "dlaMs": 2217.9543330000015,
+      "greedyAuditMs": 807.6204829990747,
+      "dlaAuditMs": 1062.1995629997982
+    }
+  ],
+  "adaptiveDLA": {
+    "wins": 1,
+    "ties": 0,
+    "losses": 8
+  },
+  "sameGoalTapeDLA": {
+    "wins": 0,
+    "ties": 3,
+    "losses": 6
+  },
+  "tapePairs": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "comparison": 0,
+      "dlaValid": 13,
+      "dlaInvalid": 0,
+      "dlaWorseTransitions": 0
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "comparison": 0,
+      "dlaValid": 13,
+      "dlaInvalid": 0,
+      "dlaWorseTransitions": 1
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "comparison": 0,
+      "dlaValid": 16,
+      "dlaInvalid": 0,
+      "dlaWorseTransitions": 0
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "comparison": 1,
+      "dlaValid": 71,
+      "dlaInvalid": 1524,
+      "dlaWorseTransitions": 4
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "comparison": 1,
+      "dlaValid": 78,
+      "dlaInvalid": 1528,
+      "dlaWorseTransitions": 4
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "comparison": 1,
+      "dlaValid": 80,
+      "dlaInvalid": 1555,
+      "dlaWorseTransitions": 4
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "comparison": 1,
+      "dlaValid": 594,
+      "dlaInvalid": 101,
+      "dlaWorseTransitions": 111
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "comparison": 1,
+      "dlaValid": 578,
+      "dlaInvalid": 137,
+      "dlaWorseTransitions": 85
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "comparison": 1,
+      "dlaValid": 621,
+      "dlaInvalid": 135,
+      "dlaWorseTransitions": 100
+    }
+  ],
+  "missingPriorSeedReceipts": [
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 41,
+      "failure": "No modern identical priorLIVEseed receipt; NOT constructor/nativequalitywin"
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 42,
+      "failure": "No modern identical priorLIVEseed receipt; NOT constructor/nativequalitywin"
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "seed": 43,
+      "failure": "No modern identical priorLIVEseed receipt; NOT constructor/nativequalitywin"
+    }
+  ],
+  "finalSemanticParityWithCausal002": true,
+  "adaptiveAudits": [
+    {
+      "file": "v25-observed-tight-family-scaled-1000-41-greedy.jsonl",
+      "semanticSHA256": "e97d6a3caba389012a9731f6b423c03d625e7b569b3e1e835cdc67a1daf88950",
+      "selected": 2048,
+      "admission": 13,
+      "calendarTransactions": 1,
+      "historyTransitions": 0,
+      "publicGains": 1
+    },
+    {
+      "file": "v25-observed-tight-family-scaled-1000-41-dla.jsonl",
+      "semanticSHA256": "d47fb475a258110ec0d965c3064684bd1c11432980243926b6e68cce8e1e8d9a",
+      "selected": 2048,
+      "admission": 13,
+      "calendarTransactions": 3,
+      "historyTransitions": 13,
+      "publicGains": 2
+    },
+    {
+      "file": "v25-observed-tight-family-scaled-1000-42-dla.jsonl",
+      "semanticSHA256": "4ac4f26c9babee10b5681c60d81b66029711361854be3264f944550e103359ea",
+      "selected": 2048,
+      "admission": 9,
+      "calendarTransactions": 3,
+      "historyTransitions": 9,
+      "publicGains": 1
+    },
+    {
+      "file": "v25-observed-tight-family-scaled-1000-42-greedy.jsonl",
+      "semanticSHA256": "4d02ec54af17d4d56705bb996aef536d95b4649e1ca0dc677e97af08c5e7b7a5",
+      "selected": 2048,
+      "admission": 13,
+      "calendarTransactions": 3,
+      "historyTransitions": 0,
+      "publicGains": 3
+    },
+    {
+      "file": "v25-observed-tight-family-scaled-1000-43-greedy.jsonl",
+      "semanticSHA256": "a5e4fa11b98926b41deee8110748fdbdf89b5cbaa310f96092b875f5cd4a71a8",
+      "selected": 2048,
+      "admission": 16,
+      "calendarTransactions": 5,
+      "historyTransitions": 0,
+      "publicGains": 5
+    },
+    {
+      "file": "v25-observed-tight-family-scaled-1000-43-dla.jsonl",
+      "semanticSHA256": "dc93e8cf3c28736b348e14fc00dc9bac6a1ae51cec41285b5f20712538ffac90",
+      "selected": 2048,
+      "admission": 18,
+      "calendarTransactions": 5,
+      "historyTransitions": 18,
+      "publicGains": 1
+    },
+    {
+      "file": "v33-preregistered-conditional-expander96-730021-41-greedy.jsonl",
+      "semanticSHA256": "d3e8463909dc5450450eac2415ff4ddb6140d7655b1224313ce741111ec226ff",
+      "selected": 2048,
+      "admission": 1595,
+      "calendarTransactions": 10,
+      "historyTransitions": 0,
+      "publicGains": 10
+    },
+    {
+      "file": "v33-preregistered-conditional-expander96-730021-41-dla.jsonl",
+      "semanticSHA256": "99dd80dc71d268c55cf955ecb218fa166e6b0dcb61f087426fb7badde1e75f30",
+      "selected": 2048,
+      "admission": 1204,
+      "calendarTransactions": 111,
+      "historyTransitions": 1204,
+      "publicGains": 7
+    },
+    {
+      "file": "v33-preregistered-conditional-expander96-730021-42-dla.jsonl",
+      "semanticSHA256": "9e4ebfc0e8da655b85a9a996e53d363cafc3821671e692def349b4a45cfd3c25",
+      "selected": 2048,
+      "admission": 1128,
+      "calendarTransactions": 152,
+      "historyTransitions": 1128,
+      "publicGains": 6
+    },
+    {
+      "file": "v33-preregistered-conditional-expander96-730021-42-greedy.jsonl",
+      "semanticSHA256": "a1db9cebef254134e73d544fa2389888f3b68f63a9d926b812b4b250556ba78f",
+      "selected": 2048,
+      "admission": 1606,
+      "calendarTransactions": 8,
+      "historyTransitions": 0,
+      "publicGains": 8
+    },
+    {
+      "file": "v33-preregistered-conditional-expander96-730021-43-greedy.jsonl",
+      "semanticSHA256": "a1bf05846706dcebdbeea6f4d6856896b9e1d8664545d53c1aaec1137346f3be",
+      "selected": 2048,
+      "admission": 1635,
+      "calendarTransactions": 8,
+      "historyTransitions": 0,
+      "publicGains": 8
+    },
+    {
+      "file": "v33-preregistered-conditional-expander96-730021-43-dla.jsonl",
+      "semanticSHA256": "dce6b99035f3d75022a0f936011e99a4b893ba2651e062a77d2176dfb00bdadf",
+      "selected": 2048,
+      "admission": 804,
+      "calendarTransactions": 258,
+      "historyTransitions": 804,
+      "publicGains": 5
+    },
+    {
+      "file": "v27-maintenance-forkjoin-160-41-greedy.jsonl",
+      "semanticSHA256": "55e10007b44d9aff1ff449bda000311ff6c12859cd737d7ce4fd7598907a1f86",
+      "selected": 2048,
+      "admission": 695,
+      "calendarTransactions": 121,
+      "historyTransitions": 0,
+      "publicGains": 121
+    },
+    {
+      "file": "v27-maintenance-forkjoin-160-41-dla.jsonl",
+      "semanticSHA256": "652984a58d0b830f12e92d8c56d62c102b07999bd13183896493f1b79a1d39cb",
+      "selected": 2048,
+      "admission": 919,
+      "calendarTransactions": 412,
+      "historyTransitions": 919,
+      "publicGains": 92
+    },
+    {
+      "file": "v27-maintenance-forkjoin-160-42-dla.jsonl",
+      "semanticSHA256": "1d9c82daf0db449e04fea512b568174ed8c9117334ca1d29436957fd43537534",
+      "selected": 2048,
+      "admission": 909,
+      "calendarTransactions": 398,
+      "historyTransitions": 909,
+      "publicGains": 98
+    },
+    {
+      "file": "v27-maintenance-forkjoin-160-42-greedy.jsonl",
+      "semanticSHA256": "bbf6d1d942c323931d695b460e5b60035e23503527157530aec0308670d33724",
+      "selected": 2048,
+      "admission": 715,
+      "calendarTransactions": 111,
+      "historyTransitions": 0,
+      "publicGains": 111
+    },
+    {
+      "file": "v27-maintenance-forkjoin-160-43-greedy.jsonl",
+      "semanticSHA256": "397749fb6dc708c1ea1c22b019d5261bd436c54a6e31cdd85461f615843c567d",
+      "selected": 2048,
+      "admission": 756,
+      "calendarTransactions": 128,
+      "historyTransitions": 0,
+      "publicGains": 128
+    },
+    {
+      "file": "v27-maintenance-forkjoin-160-43-dla.jsonl",
+      "semanticSHA256": "c348e07d0e8faa147dcc42631807a67ff6740afac70aede5783ed5b59da91b8e",
+      "selected": 2048,
+      "admission": 956,
+      "calendarTransactions": 439,
+      "historyTransitions": 956,
+      "publicGains": 100
+    }
+  ],
+  "allAdaptiveTotals": {
+    "selected": 36864,
+    "admission": 13004,
+    "calendarTransactions": 2176,
+    "historyTransitions": 5960,
+    "publicGains": 707
+  },
+  "tests": {
+    "runs/final-tests-001/LIVE_PARITY.json": 3072,
+    "runs/final-tests-001/PROBE_LEDGER.json": 2005,
+    "runs/final-tests-001/PARITY.json": 5128,
+    "runs/final-tests-001/STRICT_TESTS.json": 37,
+    "runs/final-tests-001/EDGE_TESTS.json": 4172,
+    "runs/actual-frame-001/ACTUAL_FRAME_PARITY.json": 17898,
+    "retained/jvm-parity-report.json": 45,
+    "retained/native-test-report.json": 6961,
+    "retained/large-parity-report.json": 1349,
+    "retained/jvm-v39-observed-fullassert-report.json": 56,
+    "runs/retained-v43-001/SEARCH_EDGE_TESTS.json": 34,
+    "runs/retained-v43-001/CALENDAR_TESTS.json": 31,
+    "runs/retained-v43-001/HISTORY_TESTS.json": 19833,
+    "runs/retained-v43-001/FULL_TESTS.json": 9623,
+    "runs/retained-v43-001/EXTRA_NATIVE_TESTS.json": 20,
+    "runs/work-cancel-001/WORK_AND_CANCEL.json": 72
+  },
+  "functionalSmoke": {
+    "rows": 16,
+    "warmups": 4,
+    "errors": [],
+    "bootstrapFailures": 0,
+    "scope": "Shortfunctional strictLIVE only; NOT long/freshholdout qualityselection. Audit asymmetry nativeALLprivate vs JVM internal candidates remains explicit."
+  },
+  "runtimeHashes": {
+    "frame-goals.mjs": "409d70b9d7cbfb90cca51a2d29d55393a8768507e19da38aee6e4d39306247c2",
+    "group-history.mjs": "e338bee19d89787a0c09dd7529eeaeed3370bbc4530a4d44a3d7ed8b87c04234",
+    "runner.mjs": "7eabde957b70a9de195582a2dea680b3ce817e7eb1fbc5f43143a14127dc3d63",
+    "strict-service.mjs": "ef669b4e8c08aeada1fd4a0d145acb43fed4bb65e0eef53f569d5297dbbb37e2",
+    "matched-client.mjs": "b0bafca7ee239957084332e0a0edcd6326a372a4de451fbab835db80e5f2933c"
+  }
+}

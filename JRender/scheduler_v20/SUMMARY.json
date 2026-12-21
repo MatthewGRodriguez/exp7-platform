@@ -1,0 +1,7885 @@
+{
+  "ok": true,
+  "measured": 1300,
+  "warmups": 80,
+  "groups": [
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 101.480209,
+      "p95Ms": 109.635958,
+      "medianBuildMs": 4.124979,
+      "medianRpcMs": 107.5977914999985,
+      "p95RpcMs": 151.59399999999732,
+      "maxOverrunMs": 9.635958000000002,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 86028944,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 101.51249949999999,
+      "p95Ms": 104.449792,
+      "medianBuildMs": 3.3283955,
+      "medianRpcMs": 106.7456874999989,
+      "p95RpcMs": 123.45266699999775,
+      "maxOverrunMs": 4.449792000000002,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 98889400,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 100.0790414999974,
+      "p95Ms": 104.71566699999676,
+      "medianBuildMs": 0.1653955000001588,
+      "medianRpcMs": 100.6215209999973,
+      "p95RpcMs": 107.61429099999805,
+      "maxOverrunMs": 4.715666999996756,
+      "medianFirstRecordedMs": 2.788437500001237,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 80402384,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        16,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        11,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 101.74539600000207,
+      "p95Ms": 106.20995799999946,
+      "medianBuildMs": 0.19783349999852362,
+      "medianRpcMs": 102.33285450000403,
+      "p95RpcMs": 110.47437499999796,
+      "maxOverrunMs": 6.20995799999946,
+      "medianFirstRecordedMs": 50.43422900000223,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 94223544,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        5,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        5,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 96.21533300000374,
+      "p95Ms": 98.6659159999981,
+      "medianBuildMs": 0.17574949999834644,
+      "medianRpcMs": 96.63314600000012,
+      "p95RpcMs": 99.21433400000024,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 86.11339550000048,
+      "v20SeedInternalFirstMedianMs": 2.6332499999989523,
+      "maxHeapBytes": 77257312,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 401.25625049999996,
+      "p95Ms": 402.511208,
+      "medianBuildMs": 2.7034785,
+      "medianRpcMs": 405.5950630000043,
+      "p95RpcMs": 408.18908300000476,
+      "maxOverrunMs": 2.5112080000000105,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 91076632,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 401.056771,
+      "p95Ms": 401.579584,
+      "medianBuildMs": 2.4309585,
+      "medianRpcMs": 405.4733749999941,
+      "p95RpcMs": 406.74179100000765,
+      "maxOverrunMs": 1.5795840000000112,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 67276304,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 400.08262500000274,
+      "p95Ms": 400.1347919999971,
+      "medianBuildMs": 0.19237449999491218,
+      "medianRpcMs": 400.67435399999886,
+      "p95RpcMs": 402.37024999999267,
+      "maxOverrunMs": 0.13479199999710545,
+      "medianFirstRecordedMs": 2.774271000002045,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 80155184,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 226.40458349999972,
+      "p95Ms": 238.14087499999732,
+      "medianBuildMs": 0.19974999999976717,
+      "medianRpcMs": 226.90510400000494,
+      "p95RpcMs": 238.68979200000467,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 117.76777100000618,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 77427664,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        5,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        5,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 394.75472949999676,
+      "p95Ms": 396.3697500000126,
+      "medianBuildMs": 0.16993749999528518,
+      "medianRpcMs": 395.1700625000012,
+      "p95RpcMs": 396.82229100000404,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 355.1422704999932,
+      "v20SeedInternalFirstMedianMs": 2.384437500004424,
+      "maxHeapBytes": 79194344,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 501.1080415,
+      "p95Ms": 501.851042,
+      "medianBuildMs": 2.2266255,
+      "medianRpcMs": 505.1283960000146,
+      "p95RpcMs": 508.81166599999415,
+      "maxOverrunMs": 1.8510420000000067,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 86896008,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 500.973875,
+      "p95Ms": 501.778625,
+      "medianBuildMs": 2.2277705,
+      "medianRpcMs": 504.9039374999993,
+      "p95RpcMs": 506.78712500000256,
+      "maxOverrunMs": 1.7786249999999768,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 89682680,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 500.16056249999383,
+      "p95Ms": 500.3319579999952,
+      "medianBuildMs": 0.21404199999233242,
+      "medianRpcMs": 500.7746870000119,
+      "p95RpcMs": 501.63275000001886,
+      "maxOverrunMs": 0.33195799999521114,
+      "medianFirstRecordedMs": 2.781790999986697,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 72103792,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 225.23418749999837,
+      "p95Ms": 250.56133299999055,
+      "medianBuildMs": 0.22079200000735,
+      "medianRpcMs": 225.75002099999983,
+      "p95RpcMs": 252.6665000000212,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 118.02437450000434,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 77383400,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        5,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        5,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 495.3294165000116,
+      "p95Ms": 497.12945800001035,
+      "medianBuildMs": 0.18024949998653028,
+      "medianRpcMs": 495.7740835000004,
+      "p95RpcMs": 497.5570829999924,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 455.10860449999745,
+      "v20SeedInternalFirstMedianMs": 2.4627295000245795,
+      "maxHeapBytes": 77275048,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 2001.266771,
+      "p95Ms": 2004.572417,
+      "medianBuildMs": 3.1951045000000002,
+      "medianRpcMs": 2006.5796459999983,
+      "p95RpcMs": 2019.373290999909,
+      "maxOverrunMs": 4.572417000000087,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 110569648,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 2001.405833,
+      "p95Ms": 2001.904208,
+      "medianBuildMs": 3.607938,
+      "medianRpcMs": 2006.980645499978,
+      "p95RpcMs": 2009.951207999955,
+      "maxOverrunMs": 1.904207999999926,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 119414248,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 1282.2430420000164,
+      "p95Ms": 1622.17104200006,
+      "medianBuildMs": 0.2655830000003334,
+      "medianRpcMs": 1283.244312499999,
+      "p95RpcMs": 1664.7070829999866,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 3.597250000020722,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 78828152,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 227.09131250000792,
+      "p95Ms": 254.52504099998623,
+      "medianBuildMs": 0.27877150001586415,
+      "medianRpcMs": 227.816791499994,
+      "p95RpcMs": 257.68258300004527,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 117.86518699998851,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 80131128,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        5,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        5,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 1318.9145414999803,
+      "p95Ms": 1489.5179169999901,
+      "medianBuildMs": 0.1832080000312999,
+      "medianRpcMs": 1319.392854500009,
+      "p95RpcMs": 1490.7119589999784,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 1247.5588335000211,
+      "v20SeedInternalFirstMedianMs": 2.606916499993531,
+      "maxHeapBytes": 76211112,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 7,
+      "invalidFull": 3,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        14,
+        3,
+        20,
+        15090
+      ],
+      "bestObjective": [
+        11,
+        3,
+        20,
+        17340
+      ],
+      "medianMs": 102.475437,
+      "p95Ms": 123.638042,
+      "medianBuildMs": 5.399334,
+      "medianRpcMs": 109.86068700000214,
+      "p95RpcMs": 157.76270799999475,
+      "maxOverrunMs": 23.638042,
+      "medianFirstRecordedMs": 28.583417,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 78486608,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        4,
+        7,
+        5940
+      ],
+      "bestObjective": [
+        12,
+        3,
+        8,
+        6060
+      ],
+      "medianMs": 101.56114600000001,
+      "p95Ms": 111.2235,
+      "medianBuildMs": 4.5,
+      "medianRpcMs": 107.66350000000239,
+      "p95RpcMs": 139.59966700000223,
+      "maxOverrunMs": 11.223500000000001,
+      "medianFirstRecordedMs": 8.7983545,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 92640216,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "bestObjective": [
+        6,
+        4,
+        17,
+        16200
+      ],
+      "medianMs": 100.16172899999947,
+      "p95Ms": 100.35562499999651,
+      "medianBuildMs": 0.1952084999975341,
+      "medianRpcMs": 100.69012550000116,
+      "p95RpcMs": 101.578207999999,
+      "maxOverrunMs": 0.35562499999650754,
+      "medianFirstRecordedMs": 2.4442705000001297,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 78157592,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        18,
+        3,
+        4,
+        4080
+      ],
+      "bestObjective": [
+        18,
+        3,
+        4,
+        4080
+      ],
+      "medianMs": 101.53191649999644,
+      "p95Ms": 102.13787500000035,
+      "medianBuildMs": 0.20208350000029895,
+      "medianRpcMs": 102.03695850000076,
+      "p95RpcMs": 107.69333299999562,
+      "maxOverrunMs": 2.1378750000003492,
+      "medianFirstRecordedMs": 49.27352100000098,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 93044152,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        9,
+        4,
+        12,
+        13980
+      ],
+      "bestObjective": [
+        8,
+        4,
+        15,
+        17280
+      ],
+      "medianMs": 96.71362499999668,
+      "p95Ms": 98.89070800000627,
+      "medianBuildMs": 0.18887499999982538,
+      "medianRpcMs": 97.2211669999997,
+      "p95RpcMs": 99.98399999999674,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 86.16635449999922,
+      "v20SeedInternalFirstMedianMs": 2.1234164999987115,
+      "maxHeapBytes": 71927648,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 8,
+      "invalidFull": 2,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        3,
+        19,
+        16560
+      ],
+      "bestObjective": [
+        8,
+        3,
+        18,
+        9390
+      ],
+      "medianMs": 401.45883349999997,
+      "p95Ms": 403.374375,
+      "medianBuildMs": 4.043813,
+      "medianRpcMs": 407.19122900001094,
+      "p95RpcMs": 417.5549170000013,
+      "maxOverrunMs": 3.3743749999999864,
+      "medianFirstRecordedMs": 25.650813,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 72040760,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        12,
+        4,
+        9,
+        7140
+      ],
+      "bestObjective": [
+        10,
+        4,
+        13,
+        11640
+      ],
+      "medianMs": 401.546854,
+      "p95Ms": 403.147792,
+      "medianBuildMs": 4.408958,
+      "medianRpcMs": 406.890625,
+      "p95RpcMs": 420.2816670000029,
+      "maxOverrunMs": 3.1477919999999813,
+      "medianFirstRecordedMs": 9.663834000000001,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 89040360,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "bestObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "medianMs": 400.1233954999916,
+      "p95Ms": 400.6310830000002,
+      "medianBuildMs": 0.19714599999861093,
+      "medianRpcMs": 400.6733125000028,
+      "p95RpcMs": 401.20158300000185,
+      "maxOverrunMs": 0.631083000000217,
+      "medianFirstRecordedMs": 2.0078539999958593,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 77710928,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "bestObjective": [
+        7,
+        4,
+        15,
+        16080
+      ],
+      "medianMs": 197.66675050000777,
+      "p95Ms": 202.48962500000198,
+      "medianBuildMs": 0.2099374999961583,
+      "medianRpcMs": 198.13779200000135,
+      "p95RpcMs": 203.01066600000195,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 116.70022900000185,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 76921232,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        8,
+        4,
+        15,
+        17280
+      ],
+      "bestObjective": [
+        8,
+        4,
+        15,
+        17220
+      ],
+      "medianMs": 394.3531249999942,
+      "p95Ms": 396.7477080000099,
+      "medianBuildMs": 0.18214599999555503,
+      "medianRpcMs": 394.8222919999971,
+      "p95RpcMs": 397.23983299999963,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 355.15549949999695,
+      "v20SeedInternalFirstMedianMs": 2.018707999995968,
+      "maxHeapBytes": 73083480,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 8,
+      "invalidFull": 2,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        9,
+        4,
+        20,
+        13500
+      ],
+      "bestObjective": [
+        8,
+        3,
+        18,
+        9390
+      ],
+      "medianMs": 502.01849949999996,
+      "p95Ms": 504.784458,
+      "medianBuildMs": 4.8660415,
+      "medianRpcMs": 509.09024999999383,
+      "p95RpcMs": 526.8983749999898,
+      "maxOverrunMs": 4.784457999999972,
+      "medianFirstRecordedMs": 36.314833,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 88882800,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        11,
+        4,
+        12,
+        9270
+      ],
+      "bestObjective": [
+        10,
+        4,
+        13,
+        10590
+      ],
+      "medianMs": 502.048021,
+      "p95Ms": 504.098,
+      "medianBuildMs": 4.476229,
+      "medianRpcMs": 508.0543334999966,
+      "p95RpcMs": 520.3063329999859,
+      "maxOverrunMs": 4.098000000000013,
+      "medianFirstRecordedMs": 9.4733955,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 84040224,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "bestObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "medianMs": 500.09289600000193,
+      "p95Ms": 500.6839579999796,
+      "medianBuildMs": 0.1990419999929145,
+      "medianRpcMs": 500.71377100000973,
+      "p95RpcMs": 501.6267500000249,
+      "maxOverrunMs": 0.6839579999796115,
+      "medianFirstRecordedMs": 1.9873749999969732,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 80681320,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "bestObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "medianMs": 197.77818700000353,
+      "p95Ms": 204.03416700000525,
+      "medianBuildMs": 0.2263119999988703,
+      "medianRpcMs": 198.3063545000041,
+      "p95RpcMs": 206.36437500000466,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 116.81329150000238,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 65477184,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        8,
+        4,
+        15,
+        17280
+      ],
+      "bestObjective": [
+        8,
+        4,
+        15,
+        17220
+      ],
+      "medianMs": 495.7933125000127,
+      "p95Ms": 508.47416599999997,
+      "medianBuildMs": 0.19374999999126885,
+      "medianRpcMs": 496.2543539999897,
+      "p95RpcMs": 508.9872080000059,
+      "maxOverrunMs": 8.474165999999968,
+      "medianFirstRecordedMs": 455.1521454999893,
+      "v20SeedInternalFirstMedianMs": 1.946542000005138,
+      "maxHeapBytes": 69687024,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 9,
+      "invalidFull": 1,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        7,
+        4,
+        21,
+        19290
+      ],
+      "bestObjective": [
+        6,
+        4,
+        19,
+        11910
+      ],
+      "medianMs": 2002.253834,
+      "p95Ms": 2003.773,
+      "medianBuildMs": 10.8278335,
+      "medianRpcMs": 2016.586562499986,
+      "p95RpcMs": 2028.7213749999646,
+      "maxOverrunMs": 3.772999999999911,
+      "medianFirstRecordedMs": 30.542417,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 84420504,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        4,
+        14,
+        10050
+      ],
+      "bestObjective": [
+        9,
+        4,
+        13,
+        10440
+      ],
+      "medianMs": 2002.6408339999998,
+      "p95Ms": 2006.890458,
+      "medianBuildMs": 9.799020500000001,
+      "medianRpcMs": 2015.1627084999636,
+      "p95RpcMs": 2034.7502499999246,
+      "maxOverrunMs": 6.890458000000081,
+      "medianFirstRecordedMs": 13.044687,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 97056008,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        7,
+        4,
+        16,
+        18840
+      ],
+      "bestObjective": [
+        7,
+        4,
+        16,
+        18840
+      ],
+      "medianMs": 1781.5040210000006,
+      "p95Ms": 1888.78933400003,
+      "medianBuildMs": 0.23443750001024455,
+      "medianRpcMs": 1782.2951044999936,
+      "p95RpcMs": 1889.4447079999954,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 2.1153960000374354,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 80059040,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        11,
+        4,
+        14,
+        14100
+      ],
+      "bestObjective": [
+        6,
+        4,
+        17,
+        16200
+      ],
+      "medianMs": 198.9862494999834,
+      "p95Ms": 215.25874999997905,
+      "medianBuildMs": 0.3367290000023786,
+      "medianRpcMs": 199.8769579999789,
+      "p95RpcMs": 216.58095799997682,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 117.3675209999783,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 72480872,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        7,
+        4,
+        16,
+        18780
+      ],
+      "bestObjective": [
+        7,
+        4,
+        16,
+        18780
+      ],
+      "medianMs": 1831.3925625000265,
+      "p95Ms": 1945.530792000005,
+      "medianBuildMs": 0.21706250004353933,
+      "medianRpcMs": 1832.0129375000251,
+      "p95RpcMs": 1946.0003750000615,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 1775.9084375000093,
+      "v20SeedInternalFirstMedianMs": 2.1349370000243653,
+      "maxHeapBytes": 69174184,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 6,
+      "incomplete": 4,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 106.172042,
+      "p95Ms": 120.557417,
+      "medianBuildMs": 5.062146,
+      "medianRpcMs": 121.28643699999884,
+      "p95RpcMs": 143.82629199999792,
+      "maxOverrunMs": 20.557417,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 82153272,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 8,
+      "incomplete": 2,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 102.8975205,
+      "p95Ms": 127.789917,
+      "medianBuildMs": 3.4442915000000003,
+      "medianRpcMs": 109.73741650000011,
+      "p95RpcMs": 140.36337500000081,
+      "maxOverrunMs": 27.789917000000003,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 84079488,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 100.18414550000307,
+      "p95Ms": 100.25141699999949,
+      "medianBuildMs": 0.3288329999995767,
+      "medianRpcMs": 100.88093750000189,
+      "p95RpcMs": 101.89816599999904,
+      "maxOverrunMs": 0.25141699999949196,
+      "medianFirstRecordedMs": 8.718916499998159,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 60294264,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 0,
+      "incomplete": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 103.35254149999673,
+      "p95Ms": 106.93458300000202,
+      "medianBuildMs": 0.34808349999912025,
+      "medianRpcMs": 103.93506300000081,
+      "p95RpcMs": 108.86699999999837,
+      "maxOverrunMs": 6.934583000002021,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 84502288,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 93.74018749999959,
+      "p95Ms": 95.00566699999763,
+      "medianBuildMs": 0.30997950000164565,
+      "medianRpcMs": 94.44485450000138,
+      "p95RpcMs": 95.63799999999901,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 86.15635400000065,
+      "v20SeedInternalFirstMedianMs": 8.95752099999845,
+      "maxHeapBytes": 78147424,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 403.601875,
+      "p95Ms": 407.606041,
+      "medianBuildMs": 3.520146,
+      "medianRpcMs": 411.82670799999323,
+      "p95RpcMs": 422.8065829999978,
+      "maxOverrunMs": 7.606041000000005,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 78164752,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 402.73395800000003,
+      "p95Ms": 415.646958,
+      "medianBuildMs": 2.683396,
+      "medianRpcMs": 408.704958499995,
+      "p95RpcMs": 421.1064159999951,
+      "maxOverrunMs": 15.646957999999984,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 87723360,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 400.2373545000155,
+      "p95Ms": 401.1421659999978,
+      "medianBuildMs": 0.31662550001055934,
+      "medianRpcMs": 401.01231300000654,
+      "p95RpcMs": 401.76437499999884,
+      "maxOverrunMs": 1.1421659999978147,
+      "medianFirstRecordedMs": 7.520624999990105,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 79359672,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 403.1246039999969,
+      "p95Ms": 413.94183399999747,
+      "medianBuildMs": 0.344458499996108,
+      "medianRpcMs": 403.781771499991,
+      "p95RpcMs": 415.5683330000029,
+      "maxOverrunMs": 13.94183399999747,
+      "medianFirstRecordedMs": 209.10564600000362,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 74458064,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 393.75824999999895,
+      "p95Ms": 394.3053339999751,
+      "medianBuildMs": 0.29625050000322517,
+      "medianRpcMs": 394.4379795000059,
+      "p95RpcMs": 395.93512499998906,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 355.1899584999992,
+      "v20SeedInternalFirstMedianMs": 7.183749499999976,
+      "maxHeapBytes": 72013864,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 503.1220005,
+      "p95Ms": 507.708292,
+      "medianBuildMs": 4.5153755,
+      "medianRpcMs": 511.23481249999895,
+      "p95RpcMs": 523.912250000023,
+      "maxOverrunMs": 7.708291999999972,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 71596856,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 502.831208,
+      "p95Ms": 525.446292,
+      "medianBuildMs": 2.652083,
+      "medianRpcMs": 508.23866699998325,
+      "p95RpcMs": 542.7389580000017,
+      "maxOverrunMs": 25.44629199999997,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 86685032,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 500.21039549999114,
+      "p95Ms": 500.40133299998706,
+      "medianBuildMs": 0.32587500000954606,
+      "medianRpcMs": 500.98179099999834,
+      "p95RpcMs": 501.67270799999824,
+      "maxOverrunMs": 0.40133299998706207,
+      "medianFirstRecordedMs": 7.393208499997854,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 77417696,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 503.0050415000005,
+      "p95Ms": 504.2534999999916,
+      "medianBuildMs": 0.3756250000005821,
+      "medianRpcMs": 503.63899949999177,
+      "p95RpcMs": 505.9042500000214,
+      "maxOverrunMs": 4.253499999991618,
+      "medianFirstRecordedMs": 210.21581200000946,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 80456800,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 493.84314549999544,
+      "p95Ms": 494.6190840000054,
+      "medianBuildMs": 0.3126875000016298,
+      "medianRpcMs": 494.4841250000027,
+      "p95RpcMs": 495.63550000000396,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 455.2571664999996,
+      "v20SeedInternalFirstMedianMs": 7.117207999996026,
+      "maxHeapBytes": 78798480,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 2006.4923545000001,
+      "p95Ms": 2008.956708,
+      "medianBuildMs": 10.597729000000001,
+      "medianRpcMs": 2022.7649789999705,
+      "p95RpcMs": 2045.1672079999698,
+      "maxOverrunMs": 8.956707999999935,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 95568392,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 2005.009375,
+      "p95Ms": 2007.871416,
+      "medianBuildMs": 6.5442505,
+      "medianRpcMs": 2017.1055210000195,
+      "p95RpcMs": 2052.59375,
+      "maxOverrunMs": 7.871415999999954,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 122753272,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 1169.4208130000043,
+      "p95Ms": 1441.9053750000312,
+      "medianBuildMs": 0.43789600001764484,
+      "medianRpcMs": 1171.1551875000587,
+      "p95RpcMs": 1443.2528750000056,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 11.803979499964043,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 66606616,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 986.4994379999698,
+      "p95Ms": 1194.2374999999884,
+      "medianBuildMs": 0.478166999964742,
+      "medianRpcMs": 987.761645999999,
+      "p95RpcMs": 1198.2185419999878,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 210.245041999995,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 82088136,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 1943.3971040000033,
+      "p95Ms": 2005.7575419999775,
+      "medianBuildMs": 0.3701874999969732,
+      "medianRpcMs": 1944.2987500000163,
+      "p95RpcMs": 2007.045083999983,
+      "maxOverrunMs": 5.757541999977548,
+      "medianFirstRecordedMs": 1135.1485415000352,
+      "v20SeedInternalFirstMedianMs": 8.215458499995293,
+      "maxHeapBytes": 80589936,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        33,
+        5,
+        41,
+        44820
+      ],
+      "bestObjective": [
+        30,
+        4,
+        38,
+        44430
+      ],
+      "medianMs": 104.20375,
+      "p95Ms": 117.436959,
+      "medianBuildMs": 6.6078955,
+      "medianRpcMs": 114.15412449999712,
+      "p95RpcMs": 162.44608300000255,
+      "maxOverrunMs": 17.436959,
+      "medianFirstRecordedMs": 8.393125000000001,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 83432208,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        29,
+        5,
+        10,
+        9000
+      ],
+      "bestObjective": [
+        24,
+        5,
+        10,
+        8820
+      ],
+      "medianMs": 103.8155625,
+      "p95Ms": 121.658042,
+      "medianBuildMs": 6.335208,
+      "medianRpcMs": 113.52247900000293,
+      "p95RpcMs": 199.9616659999956,
+      "maxOverrunMs": 21.658041999999995,
+      "medianFirstRecordedMs": 7.7325625,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 88734704,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 100.2700619999996,
+      "p95Ms": 100.9672909999972,
+      "medianBuildMs": 0.3583329999964917,
+      "medianRpcMs": 101.15716650000104,
+      "p95RpcMs": 101.97958400000061,
+      "maxOverrunMs": 0.9672909999972035,
+      "medianFirstRecordedMs": 0.13689549999617157,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 64670656,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 0,
+      "incomplete": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 103.01962500000263,
+      "p95Ms": 103.72950000000128,
+      "medianBuildMs": 0.38377099999706843,
+      "medianRpcMs": 104.27410450000025,
+      "p95RpcMs": 117.37733399999706,
+      "maxOverrunMs": 3.7295000000012806,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 80576920,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 100,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 93.74270800000158,
+      "p95Ms": 94.0916670000006,
+      "medianBuildMs": 0.3475205000031565,
+      "medianRpcMs": 94.4539164999951,
+      "p95RpcMs": 101.53645800000231,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 86.23693799999819,
+      "v20SeedInternalFirstMedianMs": 0.13893800000005285,
+      "maxHeapBytes": 74017384,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        26,
+        4,
+        34,
+        34980
+      ],
+      "bestObjective": [
+        23,
+        6,
+        36,
+        32490
+      ],
+      "medianMs": 403.079396,
+      "p95Ms": 404.093792,
+      "medianBuildMs": 5.5342705,
+      "medianRpcMs": 412.26304099999106,
+      "p95RpcMs": 415.64562500000466,
+      "maxOverrunMs": 4.093792000000008,
+      "medianFirstRecordedMs": 6.6177085,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 81761552,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        23,
+        6,
+        17,
+        17310
+      ],
+      "bestObjective": [
+        17,
+        6,
+        21,
+        19500
+      ],
+      "medianMs": 402.96637499999997,
+      "p95Ms": 405.664167,
+      "medianBuildMs": 5.5353335,
+      "medianRpcMs": 412.00833299999067,
+      "p95RpcMs": 419.2743749999936,
+      "maxOverrunMs": 5.66416700000002,
+      "medianFirstRecordedMs": 6.605729500000001,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 81339048,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 400.2033539999975,
+      "p95Ms": 400.60700000001816,
+      "medianBuildMs": 0.3347295000057784,
+      "medianRpcMs": 400.9451665000015,
+      "p95RpcMs": 401.4745000000112,
+      "maxOverrunMs": 0.6070000000181608,
+      "medianFirstRecordedMs": 0.13862500000323053,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 77778784,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 403.1021250000049,
+      "p95Ms": 403.5737499999959,
+      "medianBuildMs": 0.3436870000005001,
+      "medianRpcMs": 403.7373955000003,
+      "p95RpcMs": 404.3462500000023,
+      "maxOverrunMs": 3.5737499999959255,
+      "medianFirstRecordedMs": 211.1570830000055,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 45450912,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 392.63756250000733,
+      "p95Ms": 392.9849580000009,
+      "medianBuildMs": 0.35106249999807915,
+      "medianRpcMs": 393.42627099998936,
+      "p95RpcMs": 393.82479199999943,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 355.18768750000163,
+      "v20SeedInternalFirstMedianMs": 0.12768750000395812,
+      "maxHeapBytes": 71350928,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        24,
+        5,
+        38,
+        42120
+      ],
+      "bestObjective": [
+        21,
+        6,
+        41,
+        42480
+      ],
+      "medianMs": 503.13183349999997,
+      "p95Ms": 505.026625,
+      "medianBuildMs": 4.743854000000001,
+      "medianRpcMs": 511.0933955000073,
+      "p95RpcMs": 520.3722909999778,
+      "maxOverrunMs": 5.026625000000024,
+      "medianFirstRecordedMs": 6.0792085,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 93104896,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        22,
+        6,
+        20,
+        25350
+      ],
+      "bestObjective": [
+        15,
+        6,
+        28,
+        25530
+      ],
+      "medianMs": 503.6554585,
+      "p95Ms": 505.514958,
+      "medianBuildMs": 7.2840215,
+      "medianRpcMs": 514.9879375000019,
+      "p95RpcMs": 520.1620830000029,
+      "maxOverrunMs": 5.514957999999979,
+      "medianFirstRecordedMs": 7.9603955,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 88591688,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 500.14179150000564,
+      "p95Ms": 500.2688339999877,
+      "medianBuildMs": 0.34981250000419095,
+      "medianRpcMs": 500.87560400000075,
+      "p95RpcMs": 502.0106660000165,
+      "maxOverrunMs": 0.26883399998769164,
+      "medianFirstRecordedMs": 0.13112449999607634,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 77139648,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 502.9240420000133,
+      "p95Ms": 503.78187500001513,
+      "medianBuildMs": 0.35241699998732656,
+      "medianRpcMs": 503.5956040000019,
+      "p95RpcMs": 505.0780420000083,
+      "maxOverrunMs": 3.781875000015134,
+      "medianFirstRecordedMs": 208.1270835000032,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 63218000,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 500,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 492.69670850000693,
+      "p95Ms": 493.32004200000665,
+      "medianBuildMs": 0.3497289999941131,
+      "medianRpcMs": 493.4965835000039,
+      "p95RpcMs": 495.24387500001467,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 455.16150000001653,
+      "v20SeedInternalFirstMedianMs": 0.1266040000045905,
+      "maxHeapBytes": 62009800,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        16,
+        5,
+        39,
+        36990
+      ],
+      "bestObjective": [
+        14,
+        5,
+        40,
+        37770
+      ],
+      "medianMs": 2003.4111254999998,
+      "p95Ms": 2007.034666,
+      "medianBuildMs": 7.3095,
+      "medianRpcMs": 2014.5514164999768,
+      "p95RpcMs": 2034.855291999993,
+      "maxOverrunMs": 7.034666000000016,
+      "medianFirstRecordedMs": 7.406416999999999,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 116790336,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        19,
+        6,
+        23,
+        19590
+      ],
+      "bestObjective": [
+        14,
+        6,
+        29,
+        25560
+      ],
+      "medianMs": 2006.374354,
+      "p95Ms": 2007.828916,
+      "medianBuildMs": 13.217479,
+      "medianRpcMs": 2024.3903330000176,
+      "p95RpcMs": 2030.250291000004,
+      "maxOverrunMs": 7.828915999999936,
+      "medianFirstRecordedMs": 13.448771,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 101001656,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 1841.7792504999961,
+      "p95Ms": 1961.8643750000047,
+      "medianBuildMs": 0.41158300000824966,
+      "medianRpcMs": 1844.8259585000633,
+      "p95RpcMs": 1963.1914999999572,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.1437500000174623,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 59542744,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 917.0290210000239,
+      "p95Ms": 1192.0277500000084,
+      "medianBuildMs": 0.5179579999530688,
+      "medianRpcMs": 918.2957704999426,
+      "p95RpcMs": 1195.0347919999622,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 209.64124949998222,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 74430208,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 1994.997417000006,
+      "p95Ms": 1995.672499999986,
+      "medianBuildMs": 0.3683539999765344,
+      "medianRpcMs": 1995.9091459999909,
+      "p95RpcMs": 2001.5212499999907,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 1837.5561040000466,
+      "v20SeedInternalFirstMedianMs": 0.1560835000127554,
+      "maxHeapBytes": 63061896,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 401.807437,
+      "p95Ms": 402.843,
+      "medianBuildMs": 3.2510209999999997,
+      "medianRpcMs": 407.7903954999638,
+      "p95RpcMs": 412.1119169999147,
+      "maxOverrunMs": 2.8430000000000177,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 99823832,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 401.426875,
+      "p95Ms": 404.551667,
+      "medianBuildMs": 2.4141045,
+      "medianRpcMs": 405.96266700007254,
+      "p95RpcMs": 417.93337499990594,
+      "maxOverrunMs": 4.551667000000009,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 118236240,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        17,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        17,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 400.25447900005383,
+      "p95Ms": 401.1156670000637,
+      "medianBuildMs": 0.21937499998603016,
+      "medianRpcMs": 401.06400000007125,
+      "p95RpcMs": 401.7094160000561,
+      "maxOverrunMs": 1.115667000063695,
+      "medianFirstRecordedMs": 4.217875000031199,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 64536576,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        21,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        19,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 349.071958000015,
+      "p95Ms": 382.0072919999948,
+      "medianBuildMs": 0.26027150003938004,
+      "medianRpcMs": 349.60114600003,
+      "p95RpcMs": 382.61999999999534,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 133.60635449993424,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 81791464,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "budgetMs": 400,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        14,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        14,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 397.0034999999916,
+      "p95Ms": 398.08466699998826,
+      "medianBuildMs": 0.2086669999989681,
+      "medianRpcMs": 397.6224584999727,
+      "p95RpcMs": 398.844417000073,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 355.2302085000556,
+      "v20SeedInternalFirstMedianMs": 4.086791999987327,
+      "maxHeapBytes": 83051960,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 403.995313,
+      "p95Ms": 408.377542,
+      "medianBuildMs": 2.4202079999999997,
+      "medianRpcMs": 411.6588750000228,
+      "p95RpcMs": 420.41895800002385,
+      "maxOverrunMs": 8.377542000000005,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 100818992,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "invalidFull": 10,
+      "incomplete": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 403.87802050000005,
+      "p95Ms": 406.860458,
+      "medianBuildMs": 2.95875,
+      "medianRpcMs": 411.1882500000065,
+      "p95RpcMs": 419.14495799993165,
+      "maxOverrunMs": 6.860457999999994,
+      "medianFirstRecordedMs": null,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 100864752,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        24,
+        9,
+        0,
+        0
+      ],
+      "bestObjective": [
+        24,
+        9,
+        0,
+        0
+      ],
+      "medianMs": 400.4007290000445,
+      "p95Ms": 401.1442500000121,
+      "medianBuildMs": 0.38077050005085766,
+      "medianRpcMs": 401.30135450005764,
+      "p95RpcMs": 402.16291600000113,
+      "maxOverrunMs": 1.1442500000121072,
+      "medianFirstRecordedMs": 12.402958500024397,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 57412672,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "bestObjective": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "medianMs": 401.57764600001974,
+      "p95Ms": 403.84466699999757,
+      "medianBuildMs": 0.4258960000006482,
+      "medianRpcMs": 402.9183335000416,
+      "p95RpcMs": 405.54449999995995,
+      "maxOverrunMs": 3.844666999997571,
+      "medianFirstRecordedMs": 251.50675000000047,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 82539008,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "budgetMs": 400,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        22,
+        9,
+        0,
+        0
+      ],
+      "bestObjective": [
+        21,
+        9,
+        0,
+        0
+      ],
+      "medianMs": 393.9817080000648,
+      "p95Ms": 395.8668749999488,
+      "medianBuildMs": 0.37183349998667836,
+      "medianRpcMs": 394.655583499989,
+      "p95RpcMs": 396.5092920000898,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 355.2992084999569,
+      "v20SeedInternalFirstMedianMs": 13.00577099993825,
+      "maxHeapBytes": 61394072,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 101.3398335,
+      "p95Ms": 106.090417,
+      "medianBuildMs": 3.5789999999999997,
+      "medianRpcMs": 106.64560449999772,
+      "p95RpcMs": 128.13404199999786,
+      "maxOverrunMs": 6.090417000000002,
+      "medianFirstRecordedMs": 4.424979,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 81467384,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 101.39070799999999,
+      "p95Ms": 102.791416,
+      "medianBuildMs": 3.55975,
+      "medianRpcMs": 106.90610399999787,
+      "p95RpcMs": 111.81320899999992,
+      "maxOverrunMs": 2.791415999999998,
+      "medianFirstRecordedMs": 4.9118960000000005,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 99437584,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.6439169999976002,
+      "p95Ms": 1.1496249999981956,
+      "medianBuildMs": 0.13345799999660812,
+      "medianRpcMs": 1.0770415000006324,
+      "p95RpcMs": 3.109458999999333,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.3965414999984205,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 66913456,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 18.09618749999936,
+      "p95Ms": 73.70179199999984,
+      "medianBuildMs": 0.12066650000269874,
+      "medianRpcMs": 18.626208000001498,
+      "p95RpcMs": 78.53241700000217,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 6.096021000001201,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 87229992,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.7768120000000636,
+      "p95Ms": 3.0922500000015134,
+      "medianBuildMs": 0.16281249999883585,
+      "medianRpcMs": 1.3278749999990396,
+      "p95RpcMs": 5.403500000000349,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.7705204999983835,
+      "v20SeedInternalFirstMedianMs": 0.44687550000162446,
+      "maxHeapBytes": 65463960,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 400.718083,
+      "p95Ms": 402.640042,
+      "medianBuildMs": 2.6995205,
+      "medianRpcMs": 404.6994165000033,
+      "p95RpcMs": 414.4437500000058,
+      "maxOverrunMs": 2.640041999999994,
+      "medianFirstRecordedMs": 3.7460625,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 88090928,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 400.5592085,
+      "p95Ms": 401.333458,
+      "medianBuildMs": 2.541771,
+      "medianRpcMs": 404.58833300000333,
+      "p95RpcMs": 407.68916699998954,
+      "maxOverrunMs": 1.3334580000000074,
+      "medianFirstRecordedMs": 3.5697704999999997,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 86234432,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.49599949999537785,
+      "p95Ms": 3.272333000000799,
+      "medianBuildMs": 0.11662449999857927,
+      "medianRpcMs": 0.8250005000008969,
+      "p95RpcMs": 4.385790999993333,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.3230420000036247,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 67430056,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 17.528874999996333,
+      "p95Ms": 18.21600000000035,
+      "medianBuildMs": 0.13427100000262726,
+      "medianRpcMs": 17.887562500000058,
+      "p95RpcMs": 19.237999999997555,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 6.006209000013769,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 49626288,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.5522499999933643,
+      "p95Ms": 1.0812500000029104,
+      "medianBuildMs": 0.1093959999998333,
+      "medianRpcMs": 0.8770210000075167,
+      "p95RpcMs": 1.9635830000042915,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.5489789999992354,
+      "v20SeedInternalFirstMedianMs": 0.3562085000157822,
+      "maxHeapBytes": 66963520,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 500.720958,
+      "p95Ms": 501.684833,
+      "medianBuildMs": 2.6225205000000003,
+      "medianRpcMs": 504.50291650000145,
+      "p95RpcMs": 510.9699590000091,
+      "maxOverrunMs": 1.684833000000026,
+      "medianFirstRecordedMs": 3.8465625,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 88111024,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 500.7322915,
+      "p95Ms": 501.080417,
+      "medianBuildMs": 2.324458,
+      "medianRpcMs": 503.8287704999966,
+      "p95RpcMs": 506.03362499998184,
+      "maxOverrunMs": 1.0804170000000113,
+      "medianFirstRecordedMs": 3.5194375,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 79317136,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.4741455000039423,
+      "p95Ms": 0.7128329999977723,
+      "medianBuildMs": 0.1095624999870779,
+      "medianRpcMs": 0.8126460000057705,
+      "p95RpcMs": 1.0730420000036247,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.30606299999635667,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 64951576,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 15.60187450000376,
+      "p95Ms": 18.106041999999434,
+      "medianBuildMs": 0.1315420000028098,
+      "medianRpcMs": 16.060583499987843,
+      "p95RpcMs": 19.33566700000665,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 5.09170799999265,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 75249048,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.5379790000151843,
+      "p95Ms": 1.2363749999785796,
+      "medianBuildMs": 0.11141649998899084,
+      "medianRpcMs": 0.8879379999998491,
+      "p95RpcMs": 1.609874999994645,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.5331245000124909,
+      "v20SeedInternalFirstMedianMs": 0.33931250000023283,
+      "maxHeapBytes": 63505592,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 2000.6850005000001,
+      "p95Ms": 2001.696458,
+      "medianBuildMs": 3.341688,
+      "medianRpcMs": 2005.8371460000053,
+      "p95RpcMs": 2011.5372090000892,
+      "maxOverrunMs": 1.6964579999998932,
+      "medianFirstRecordedMs": 3.777021,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 89363816,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 2000.7471455,
+      "p95Ms": 2002.535709,
+      "medianBuildMs": 3.4739165,
+      "medianRpcMs": 2005.9369590000133,
+      "p95RpcMs": 2022.7484579999582,
+      "maxOverrunMs": 2.535708999999997,
+      "medianFirstRecordedMs": 3.8002915,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 102456400,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.6383334999845829,
+      "p95Ms": 1.0717080000322312,
+      "medianBuildMs": 0.13750000004074536,
+      "medianRpcMs": 1.019332999974722,
+      "p95RpcMs": 2.153042000019923,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.40485399999306537,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 66033000,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 17.623416499991436,
+      "p95Ms": 21.18504099996062,
+      "medianBuildMs": 0.2161665000312496,
+      "medianRpcMs": 18.812979500042275,
+      "p95RpcMs": 22.753917000023648,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 6.029687499976717,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 72188096,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.6622285000048578,
+      "p95Ms": 1.096709000004921,
+      "medianBuildMs": 0.14452049997635186,
+      "medianRpcMs": 1.0359170000010636,
+      "p95RpcMs": 2.191916999989189,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.6581665000121575,
+      "v20SeedInternalFirstMedianMs": 0.4120209999673534,
+      "maxHeapBytes": 64586920,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 101.19583349999999,
+      "p95Ms": 104.315625,
+      "medianBuildMs": 3.890937,
+      "medianRpcMs": 106.50497950000135,
+      "p95RpcMs": 112.289084,
+      "maxOverrunMs": 4.315624999999997,
+      "medianFirstRecordedMs": 1.990396,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 91475552,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 101.0878125,
+      "p95Ms": 102.754875,
+      "medianBuildMs": 3.510896,
+      "medianRpcMs": 105.78924999999981,
+      "p95RpcMs": 121.47483300000022,
+      "maxOverrunMs": 2.7548749999999984,
+      "medianFirstRecordedMs": 1.7583540000000002,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 95053128,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.27966700000251876,
+      "p95Ms": 2.498249999996915,
+      "medianBuildMs": 0.12885449999885168,
+      "medianRpcMs": 0.667979000001651,
+      "p95RpcMs": 4.841459000002942,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.06468800000038755,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 68172024,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 16.413103999999294,
+      "p95Ms": 31.990667000005487,
+      "medianBuildMs": 0.1437499999992724,
+      "medianRpcMs": 16.786375500003487,
+      "p95RpcMs": 34.656958999999915,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 5.158665999995719,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 64140856,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.2937709999987419,
+      "p95Ms": 0.43583399999624817,
+      "medianBuildMs": 0.11418749999938882,
+      "medianRpcMs": 0.5919170000015583,
+      "p95RpcMs": 0.9217079999980342,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.2906665000009525,
+      "v20SeedInternalFirstMedianMs": 0.052583499998945626,
+      "maxHeapBytes": 67562984,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 400.6384585,
+      "p95Ms": 401.282625,
+      "medianBuildMs": 3.1693335,
+      "medianRpcMs": 405.12152100000094,
+      "p95RpcMs": 406.7130409999954,
+      "maxOverrunMs": 1.282624999999996,
+      "medianFirstRecordedMs": 1.544146,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 84264368,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 400.72608349999996,
+      "p95Ms": 401.548083,
+      "medianBuildMs": 3.071833,
+      "medianRpcMs": 404.89145799999824,
+      "p95RpcMs": 407.6785000000091,
+      "maxOverrunMs": 1.5480830000000196,
+      "medianFirstRecordedMs": 1.5078335,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 89695480,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.3079375000015716,
+      "p95Ms": 0.4826669999893056,
+      "medianBuildMs": 0.1361454999932903,
+      "medianRpcMs": 0.7496045000007143,
+      "p95RpcMs": 2.171249999984866,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.07047900000179652,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 68685256,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 16.82891649999874,
+      "p95Ms": 22.724042000001646,
+      "medianBuildMs": 0.14781249999941792,
+      "medianRpcMs": 17.32116700000188,
+      "p95RpcMs": 23.454415999993216,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 5.429958499997156,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 51693376,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.27189549999457086,
+      "p95Ms": 0.4111659999907715,
+      "medianBuildMs": 0.10643750000599539,
+      "medianRpcMs": 0.5283959999942454,
+      "p95RpcMs": 2.0120410000090487,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.2649584999962826,
+      "v20SeedInternalFirstMedianMs": 0.05195899999671383,
+      "maxHeapBytes": 68076328,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 500.6019165,
+      "p95Ms": 503.286375,
+      "medianBuildMs": 2.8449584999999997,
+      "medianRpcMs": 504.52770799999416,
+      "p95RpcMs": 507.5191249999916,
+      "maxOverrunMs": 3.286375000000021,
+      "medianFirstRecordedMs": 1.458208,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 83972368,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 500.54218749999995,
+      "p95Ms": 501.187,
+      "medianBuildMs": 2.6333335,
+      "medianRpcMs": 504.5540420000034,
+      "p95RpcMs": 505.11183300000266,
+      "maxOverrunMs": 1.1870000000000118,
+      "medianFirstRecordedMs": 1.4452705,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 86179040,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.2527290000143694,
+      "p95Ms": 0.438666000001831,
+      "medianBuildMs": 0.11887500001466833,
+      "medianRpcMs": 0.5872709999966901,
+      "p95RpcMs": 0.9669170000124723,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.055791500009945594,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 66206392,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 15.771187500009546,
+      "p95Ms": 19.358749999984866,
+      "medianBuildMs": 0.14816650000284426,
+      "medianRpcMs": 16.142208499994013,
+      "p95RpcMs": 20.500417000002926,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 4.8410210000147345,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 76406504,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.2957705000007991,
+      "p95Ms": 0.44241700001293793,
+      "medianBuildMs": 0.11387549999926705,
+      "medianRpcMs": 0.5457919999898877,
+      "p95RpcMs": 0.8784579999919515,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.2912079999950947,
+      "v20SeedInternalFirstMedianMs": 0.0504790000122739,
+      "maxHeapBytes": 65597440,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 2001.0679795,
+      "p95Ms": 2006.119042,
+      "medianBuildMs": 4.241917,
+      "medianRpcMs": 2006.837250499986,
+      "p95RpcMs": 2020.6011250000447,
+      "maxOverrunMs": 6.119042000000036,
+      "medianFirstRecordedMs": 1.6909795,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 99658240,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 2001.1276455,
+      "p95Ms": 2002.858083,
+      "medianBuildMs": 4.355812500000001,
+      "medianRpcMs": 2007.633582999988,
+      "p95RpcMs": 2017.4970420000027,
+      "maxOverrunMs": 2.8580830000000788,
+      "medianFirstRecordedMs": 1.7502915,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 111553016,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.4124794999952428,
+      "p95Ms": 1.7845000000088476,
+      "medianBuildMs": 0.1386249999923166,
+      "medianRpcMs": 0.8970209999824874,
+      "p95RpcMs": 3.310125000018161,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.06954200001200661,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 63164608,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 17.947646000015084,
+      "p95Ms": 27.302917000022717,
+      "medianBuildMs": 0.2008544999989681,
+      "medianRpcMs": 18.627832999976818,
+      "p95RpcMs": 28.246292000054382,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 5.863145499955863,
+      "v20SeedInternalFirstMedianMs": null,
+      "maxHeapBytes": 66841136,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "v20",
+      "n": 10,
+      "feasible": 10,
+      "invalidFull": 0,
+      "incomplete": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.4571040000591893,
+      "p95Ms": 0.7953749999869615,
+      "medianBuildMs": 0.14166650001425296,
+      "medianRpcMs": 0.9477704999735579,
+      "p95RpcMs": 3.6215420000371523,
+      "maxOverrunMs": 0,
+      "medianFirstRecordedMs": 0.4536875000339933,
+      "v20SeedInternalFirstMedianMs": 0.06422899998142384,
+      "maxHeapBytes": 62555768,
+      "optimalProven": 10
+    }
+  ],
+  "headToHead": {
+    "all vs v18": {
+      "counts": {
+        "ties": 163,
+        "losses": 2,
+        "wins": 95
+      },
+      "losses": [
+        {
+          "dataset": "generated24",
+          "budgetMs": 100,
+          "seed": 0,
+          "v20": [
+            7,
+            4,
+            0,
+            0
+          ],
+          "opponent": [
+            6,
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 100,
+          "seed": 2,
+          "v20": [
+            12,
+            3,
+            9,
+            6120
+          ],
+          "opponent": [
+            6,
+            4,
+            17,
+            16200
+          ]
+        }
+      ]
+    },
+    "all vs v19": {
+      "counts": {
+        "ties": 140,
+        "wins": 117,
+        "losses": 3
+      },
+      "losses": [
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 400,
+          "seed": 8,
+          "v20": [
+            8,
+            4,
+            15,
+            17280
+          ],
+          "opponent": [
+            7,
+            4,
+            15,
+            16080
+          ]
+        },
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 2000,
+          "seed": 2,
+          "v20": [
+            7,
+            4,
+            16,
+            18780
+          ],
+          "opponent": [
+            6,
+            4,
+            17,
+            16200
+          ]
+        },
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 2000,
+          "seed": 6,
+          "v20": [
+            7,
+            4,
+            16,
+            18780
+          ],
+          "opponent": [
+            6,
+            4,
+            17,
+            16200
+          ]
+        }
+      ]
+    },
+    "all vs timefold-original-LA": {
+      "counts": {
+        "ties": 80,
+        "wins": 176,
+        "losses": 4
+      },
+      "losses": [
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 400,
+          "seed": 3,
+          "v20": [
+            8,
+            4,
+            15,
+            17280
+          ],
+          "opponent": [
+            8,
+            3,
+            18,
+            9390
+          ]
+        },
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 500,
+          "seed": 3,
+          "v20": [
+            8,
+            4,
+            15,
+            17280
+          ],
+          "opponent": [
+            8,
+            3,
+            18,
+            9390
+          ]
+        },
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 2000,
+          "seed": 1,
+          "v20": [
+            7,
+            4,
+            16,
+            18780
+          ],
+          "opponent": [
+            6,
+            4,
+            19,
+            11910
+          ]
+        },
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 2000,
+          "seed": 5,
+          "v20": [
+            7,
+            4,
+            16,
+            18780
+          ],
+          "opponent": [
+            7,
+            4,
+            16,
+            11280
+          ]
+        }
+      ]
+    },
+    "all vs timefold-tabu-joint": {
+      "counts": {
+        "ties": 80,
+        "wins": 180
+      },
+      "losses": []
+    },
+    "400ms vs v18": {
+      "counts": {
+        "ties": 40,
+        "wins": 40
+      },
+      "losses": []
+    },
+    "400ms vs v19": {
+      "counts": {
+        "ties": 40,
+        "wins": 39,
+        "losses": 1
+      },
+      "losses": [
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 400,
+          "seed": 8,
+          "v20": [
+            8,
+            4,
+            15,
+            17280
+          ],
+          "opponent": [
+            7,
+            4,
+            15,
+            16080
+          ]
+        }
+      ]
+    },
+    "400ms vs timefold-original-LA": {
+      "counts": {
+        "ties": 20,
+        "wins": 59,
+        "losses": 1
+      },
+      "losses": [
+        {
+          "dataset": "generated24-replan",
+          "budgetMs": 400,
+          "seed": 3,
+          "v20": [
+            8,
+            4,
+            15,
+            17280
+          ],
+          "opponent": [
+            8,
+            3,
+            18,
+            9390
+          ]
+        }
+      ]
+    },
+    "400ms vs timefold-tabu-joint": {
+      "counts": {
+        "ties": 20,
+        "wins": 60
+      },
+      "losses": []
+    }
+  },
+  "v20Provenance": {
+    "results": 260,
+    "actualBestResults": 159,
+    "strictNativeImprovementOverOwnSeed": 95,
+    "retainedV18": 165,
+    "zeroBestResults": 101,
+    "totalActionProbes": 1065278,
+    "totalOuterBest": 159,
+    "totalNestedSimulations": 5563,
+    "improvements": [
+      {
+        "dataset": "generated24",
+        "budgetMs": 100,
+        "seed": 0,
+        "seedObjective": [
+          8,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          7,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 22,
+          "actionValidateCalls": 3671,
+          "groupValidateCalls": 21,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 11,
+          "leafActions": 295,
+          "joyCount": 68,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1324,
+          "compressedResourceCuts": 31
+        },
+        "generation": {
+          "generated": 66,
+          "kept": 11,
+          "keyRepairs": 0,
+          "retimed": 21,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 100,
+        "seed": 0,
+        "seedObjective": [
+          12,
+          4,
+          12,
+          13980
+        ],
+        "objective": [
+          9,
+          4,
+          12,
+          13980
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 22,
+          "actionValidateCalls": 3320,
+          "groupValidateCalls": 21,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 11,
+          "leafActions": 295,
+          "joyCount": 68,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1279,
+          "compressedResourceCuts": 31
+        },
+        "generation": {
+          "generated": 102,
+          "kept": 11,
+          "keyRepairs": 0,
+          "retimed": 33,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 100,
+        "seed": 1,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 16,
+          "actionValidateCalls": 2835,
+          "groupValidateCalls": 15,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 8,
+          "leafActions": 215,
+          "joyCount": 57,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 992,
+          "compressedResourceCuts": 23
+        },
+        "generation": {
+          "generated": 120,
+          "kept": 8,
+          "keyRepairs": 0,
+          "retimed": 39,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 100,
+        "seed": 2,
+        "seedObjective": [
+          14,
+          3,
+          9,
+          6120
+        ],
+        "objective": [
+          12,
+          3,
+          9,
+          6120
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 20,
+          "actionValidateCalls": 3938,
+          "groupValidateCalls": 19,
+          "globalObjectiveCalls": 3,
+          "feasibleScenarioEvaluations": 3,
+          "offeredScenarios": 10,
+          "leafActions": 266,
+          "joyCount": 62,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1040,
+          "compressedResourceCuts": 26
+        },
+        "generation": {
+          "generated": 48,
+          "kept": 10,
+          "keyRepairs": 0,
+          "retimed": 15,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 100,
+        "seed": 3,
+        "seedObjective": [
+          12,
+          4,
+          12,
+          13980
+        ],
+        "objective": [
+          9,
+          4,
+          12,
+          13980
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 22,
+          "actionValidateCalls": 3320,
+          "groupValidateCalls": 21,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 11,
+          "leafActions": 295,
+          "joyCount": 68,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1279,
+          "compressedResourceCuts": 31
+        },
+        "generation": {
+          "generated": 120,
+          "kept": 11,
+          "keyRepairs": 0,
+          "retimed": 39,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 100,
+        "seed": 4,
+        "seedObjective": [
+          12,
+          4,
+          12,
+          13980
+        ],
+        "objective": [
+          9,
+          4,
+          12,
+          13980
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 20,
+          "actionValidateCalls": 2943,
+          "groupValidateCalls": 19,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 10,
+          "leafActions": 269,
+          "joyCount": 65,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1168,
+          "compressedResourceCuts": 29
+        },
+        "generation": {
+          "generated": 90,
+          "kept": 10,
+          "keyRepairs": 0,
+          "retimed": 29,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 100,
+        "seed": 4,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 16,
+          "actionValidateCalls": 2835,
+          "groupValidateCalls": 15,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 8,
+          "leafActions": 215,
+          "joyCount": 57,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 992,
+          "compressedResourceCuts": 23
+        },
+        "generation": {
+          "generated": 120,
+          "kept": 8,
+          "keyRepairs": 0,
+          "retimed": 39,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 100,
+        "seed": 5,
+        "seedObjective": [
+          12,
+          4,
+          12,
+          13980
+        ],
+        "objective": [
+          9,
+          4,
+          12,
+          13980
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 22,
+          "actionValidateCalls": 3320,
+          "groupValidateCalls": 21,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 11,
+          "leafActions": 295,
+          "joyCount": 68,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1279,
+          "compressedResourceCuts": 31
+        },
+        "generation": {
+          "generated": 114,
+          "kept": 11,
+          "keyRepairs": 0,
+          "retimed": 37,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 100,
+        "seed": 6,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 16,
+          "actionValidateCalls": 2835,
+          "groupValidateCalls": 15,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 8,
+          "leafActions": 215,
+          "joyCount": 57,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 992,
+          "compressedResourceCuts": 23
+        },
+        "generation": {
+          "generated": 117,
+          "kept": 8,
+          "keyRepairs": 0,
+          "retimed": 38,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 100,
+        "seed": 6,
+        "seedObjective": [
+          12,
+          4,
+          12,
+          13980
+        ],
+        "objective": [
+          9,
+          4,
+          12,
+          13980
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 22,
+          "actionValidateCalls": 3320,
+          "groupValidateCalls": 21,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 11,
+          "leafActions": 295,
+          "joyCount": 68,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1279,
+          "compressedResourceCuts": 31
+        },
+        "generation": {
+          "generated": 93,
+          "kept": 11,
+          "keyRepairs": 0,
+          "retimed": 30,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 100,
+        "seed": 7,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 16,
+          "actionValidateCalls": 2835,
+          "groupValidateCalls": 15,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 8,
+          "leafActions": 215,
+          "joyCount": 57,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 992,
+          "compressedResourceCuts": 23
+        },
+        "generation": {
+          "generated": 120,
+          "kept": 8,
+          "keyRepairs": 0,
+          "retimed": 39,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 100,
+        "seed": 7,
+        "seedObjective": [
+          12,
+          4,
+          12,
+          13980
+        ],
+        "objective": [
+          9,
+          4,
+          12,
+          13980
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 24,
+          "actionValidateCalls": 3697,
+          "groupValidateCalls": 23,
+          "globalObjectiveCalls": 3,
+          "feasibleScenarioEvaluations": 3,
+          "offeredScenarios": 12,
+          "leafActions": 321,
+          "joyCount": 71,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1396,
+          "compressedResourceCuts": 33
+        },
+        "generation": {
+          "generated": 123,
+          "kept": 12,
+          "keyRepairs": 0,
+          "retimed": 40,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 100,
+        "seed": 8,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 16,
+          "actionValidateCalls": 2835,
+          "groupValidateCalls": 15,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 8,
+          "leafActions": 215,
+          "joyCount": 57,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 992,
+          "compressedResourceCuts": 23
+        },
+        "generation": {
+          "generated": 105,
+          "kept": 8,
+          "keyRepairs": 0,
+          "retimed": 34,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 100,
+        "seed": 8,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 16,
+          "actionValidateCalls": 2103,
+          "groupValidateCalls": 15,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 8,
+          "leafActions": 213,
+          "joyCount": 55,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 924,
+          "compressedResourceCuts": 21
+        },
+        "generation": {
+          "generated": 129,
+          "kept": 8,
+          "keyRepairs": 0,
+          "retimed": 42,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 100,
+        "seed": 9,
+        "seedObjective": [
+          12,
+          4,
+          12,
+          13980
+        ],
+        "objective": [
+          9,
+          4,
+          12,
+          13980
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 22,
+          "actionValidateCalls": 3320,
+          "groupValidateCalls": 21,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 11,
+          "leafActions": 295,
+          "joyCount": 68,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1279,
+          "compressedResourceCuts": 31
+        },
+        "generation": {
+          "generated": 99,
+          "kept": 11,
+          "keyRepairs": 0,
+          "retimed": 32,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 100,
+        "seed": 9,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 16,
+          "actionValidateCalls": 2835,
+          "groupValidateCalls": 15,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 8,
+          "leafActions": 215,
+          "joyCount": 57,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 992,
+          "compressedResourceCuts": 23
+        },
+        "generation": {
+          "generated": 126,
+          "kept": 8,
+          "keyRepairs": 0,
+          "retimed": 41,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 0,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 46,
+          "actionValidateCalls": 5723,
+          "groupValidateCalls": 45,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 23,
+          "leafActions": 619,
+          "joyCount": 116,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2870,
+          "compressedResourceCuts": 67
+        },
+        "generation": {
+          "generated": 420,
+          "kept": 23,
+          "keyRepairs": 4,
+          "retimed": 231,
+          "joint": 138
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 0,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 5063,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 24,
+          "leafActions": 640,
+          "joyCount": 114,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2792,
+          "compressedResourceCuts": 64
+        },
+        "generation": {
+          "generated": 403,
+          "kept": 24,
+          "keyRepairs": 4,
+          "retimed": 222,
+          "joint": 133
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 1,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 44,
+          "actionValidateCalls": 5669,
+          "groupValidateCalls": 43,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 22,
+          "leafActions": 592,
+          "joyCount": 112,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2742,
+          "compressedResourceCuts": 64
+        },
+        "generation": {
+          "generated": 416,
+          "kept": 22,
+          "keyRepairs": 4,
+          "retimed": 227,
+          "joint": 134
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 1,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 34,
+          "actionValidateCalls": 3634,
+          "groupValidateCalls": 33,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 17,
+          "leafActions": 452,
+          "joyCount": 87,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1981,
+          "compressedResourceCuts": 44
+        },
+        "generation": {
+          "generated": 363,
+          "kept": 17,
+          "keyRepairs": 4,
+          "retimed": 182,
+          "joint": 93
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 2,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 46,
+          "actionValidateCalls": 5723,
+          "groupValidateCalls": 45,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 23,
+          "leafActions": 619,
+          "joyCount": 116,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2870,
+          "compressedResourceCuts": 67
+        },
+        "generation": {
+          "generated": 417,
+          "kept": 23,
+          "keyRepairs": 4,
+          "retimed": 229,
+          "joint": 135
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 2,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 46,
+          "actionValidateCalls": 5009,
+          "groupValidateCalls": 45,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 23,
+          "leafActions": 613,
+          "joyCount": 110,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2679,
+          "compressedResourceCuts": 61
+        },
+        "generation": {
+          "generated": 400,
+          "kept": 23,
+          "keyRepairs": 4,
+          "retimed": 220,
+          "joint": 130
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 3,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 44,
+          "actionValidateCalls": 4604,
+          "groupValidateCalls": 43,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 22,
+          "leafActions": 586,
+          "joyCount": 106,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2566,
+          "compressedResourceCuts": 58
+        },
+        "generation": {
+          "generated": 397,
+          "kept": 22,
+          "keyRepairs": 4,
+          "retimed": 216,
+          "joint": 127
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 3,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 44,
+          "actionValidateCalls": 5669,
+          "groupValidateCalls": 43,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 22,
+          "leafActions": 592,
+          "joyCount": 112,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2742,
+          "compressedResourceCuts": 64
+        },
+        "generation": {
+          "generated": 416,
+          "kept": 22,
+          "keyRepairs": 4,
+          "retimed": 227,
+          "joint": 134
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 4,
+        "seedObjective": [
+          12,
+          4,
+          12,
+          13980
+        ],
+        "objective": [
+          9,
+          4,
+          12,
+          13980
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 66,
+          "actionValidateCalls": 9577,
+          "groupValidateCalls": 65,
+          "globalObjectiveCalls": 9,
+          "feasibleScenarioEvaluations": 9,
+          "offeredScenarios": 33,
+          "leafActions": 882,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3833,
+          "compressedResourceCuts": 90
+        },
+        "generation": {
+          "generated": 400,
+          "kept": 33,
+          "keyRepairs": 4,
+          "retimed": 219,
+          "joint": 130
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 4,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 46,
+          "actionValidateCalls": 5723,
+          "groupValidateCalls": 45,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 23,
+          "leafActions": 619,
+          "joyCount": 116,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2870,
+          "compressedResourceCuts": 67
+        },
+        "generation": {
+          "generated": 421,
+          "kept": 23,
+          "keyRepairs": 4,
+          "retimed": 232,
+          "joint": 139
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 5,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 36,
+          "actionValidateCalls": 5102,
+          "groupValidateCalls": 35,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 18,
+          "leafActions": 484,
+          "joyCount": 96,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2236,
+          "compressedResourceCuts": 52
+        },
+        "generation": {
+          "generated": 378,
+          "kept": 18,
+          "keyRepairs": 4,
+          "retimed": 189,
+          "joint": 96
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 5,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17220
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 78,
+          "actionValidateCalls": 6184,
+          "groupValidateCalls": 77,
+          "globalObjectiveCalls": 3,
+          "feasibleScenarioEvaluations": 3,
+          "offeredScenarios": 39,
+          "leafActions": 1038,
+          "joyCount": 167,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 4582,
+          "compressedResourceCuts": 102
+        },
+        "generation": {
+          "generated": 426,
+          "kept": 39,
+          "keyRepairs": 4,
+          "retimed": 245,
+          "joint": 156
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 6,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 36,
+          "actionValidateCalls": 5102,
+          "groupValidateCalls": 35,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 18,
+          "leafActions": 484,
+          "joyCount": 96,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2236,
+          "compressedResourceCuts": 52
+        },
+        "generation": {
+          "generated": 373,
+          "kept": 18,
+          "keyRepairs": 4,
+          "retimed": 185,
+          "joint": 91
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 6,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17220
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 80,
+          "actionValidateCalls": 6238,
+          "groupValidateCalls": 79,
+          "globalObjectiveCalls": 3,
+          "feasibleScenarioEvaluations": 3,
+          "offeredScenarios": 40,
+          "leafActions": 1065,
+          "joyCount": 171,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 4695,
+          "compressedResourceCuts": 105
+        },
+        "generation": {
+          "generated": 427,
+          "kept": 40,
+          "keyRepairs": 4,
+          "retimed": 246,
+          "joint": 157
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 7,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 54,
+          "actionValidateCalls": 6641,
+          "groupValidateCalls": 53,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 27,
+          "leafActions": 727,
+          "joyCount": 132,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3360,
+          "compressedResourceCuts": 79
+        },
+        "generation": {
+          "generated": 438,
+          "kept": 27,
+          "keyRepairs": 4,
+          "retimed": 249,
+          "joint": 156
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 7,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 42,
+          "actionValidateCalls": 4550,
+          "groupValidateCalls": 41,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 21,
+          "leafActions": 559,
+          "joyCount": 102,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2453,
+          "compressedResourceCuts": 55
+        },
+        "generation": {
+          "generated": 391,
+          "kept": 21,
+          "keyRepairs": 4,
+          "retimed": 210,
+          "joint": 121
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 8,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 7910,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 31,
+          "leafActions": 835,
+          "joyCount": 148,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3854,
+          "compressedResourceCuts": 91
+        },
+        "generation": {
+          "generated": 442,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 254,
+          "joint": 160
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 8,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 42,
+          "actionValidateCalls": 4550,
+          "groupValidateCalls": 41,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 21,
+          "leafActions": 559,
+          "joyCount": 102,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2453,
+          "compressedResourceCuts": 55
+        },
+        "generation": {
+          "generated": 393,
+          "kept": 21,
+          "keyRepairs": 4,
+          "retimed": 212,
+          "joint": 123
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 400,
+        "seed": 9,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 14,
+          "actionValidateCalls": 1726,
+          "groupValidateCalls": 13,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 7,
+          "leafActions": 187,
+          "joyCount": 52,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 809,
+          "compressedResourceCuts": 19
+        },
+        "generation": {
+          "generated": 120,
+          "kept": 7,
+          "keyRepairs": 0,
+          "retimed": 40,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 400,
+        "seed": 9,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 40,
+          "actionValidateCalls": 5561,
+          "groupValidateCalls": 39,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 20,
+          "leafActions": 538,
+          "joyCount": 104,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2486,
+          "compressedResourceCuts": 58
+        },
+        "generation": {
+          "generated": 397,
+          "kept": 20,
+          "keyRepairs": 4,
+          "retimed": 208,
+          "joint": 115
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 0,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 64,
+          "actionValidateCalls": 8315,
+          "groupValidateCalls": 63,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 32,
+          "leafActions": 862,
+          "joyCount": 152,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3978,
+          "compressedResourceCuts": 94
+        },
+        "generation": {
+          "generated": 443,
+          "kept": 32,
+          "keyRepairs": 4,
+          "retimed": 254,
+          "joint": 161
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 500,
+        "seed": 0,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 58,
+          "actionValidateCalls": 5327,
+          "groupValidateCalls": 57,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 29,
+          "leafActions": 772,
+          "joyCount": 131,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3385,
+          "compressedResourceCuts": 76
+        },
+        "generation": {
+          "generated": 408,
+          "kept": 29,
+          "keyRepairs": 4,
+          "retimed": 227,
+          "joint": 138
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 1,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 40,
+          "actionValidateCalls": 5561,
+          "groupValidateCalls": 39,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 20,
+          "leafActions": 538,
+          "joyCount": 104,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2486,
+          "compressedResourceCuts": 58
+        },
+        "generation": {
+          "generated": 394,
+          "kept": 20,
+          "keyRepairs": 4,
+          "retimed": 205,
+          "joint": 112
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 500,
+        "seed": 1,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 58,
+          "actionValidateCalls": 5327,
+          "groupValidateCalls": 57,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 29,
+          "leafActions": 772,
+          "joyCount": 131,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3385,
+          "compressedResourceCuts": 76
+        },
+        "generation": {
+          "generated": 408,
+          "kept": 29,
+          "keyRepairs": 4,
+          "retimed": 227,
+          "joint": 138
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 2,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 44,
+          "actionValidateCalls": 5669,
+          "groupValidateCalls": 43,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 22,
+          "leafActions": 592,
+          "joyCount": 112,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2742,
+          "compressedResourceCuts": 64
+        },
+        "generation": {
+          "generated": 414,
+          "kept": 22,
+          "keyRepairs": 4,
+          "retimed": 225,
+          "joint": 132
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 500,
+        "seed": 3,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 42,
+          "actionValidateCalls": 4550,
+          "groupValidateCalls": 41,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 21,
+          "leafActions": 559,
+          "joyCount": 102,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2453,
+          "compressedResourceCuts": 55
+        },
+        "generation": {
+          "generated": 392,
+          "kept": 21,
+          "keyRepairs": 4,
+          "retimed": 211,
+          "joint": 122
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 3,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 60,
+          "actionValidateCalls": 7505,
+          "groupValidateCalls": 59,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 30,
+          "leafActions": 808,
+          "joyCount": 144,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3730,
+          "compressedResourceCuts": 88
+        },
+        "generation": {
+          "generated": 441,
+          "kept": 30,
+          "keyRepairs": 4,
+          "retimed": 252,
+          "joint": 159
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 500,
+        "seed": 4,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17220
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 78,
+          "actionValidateCalls": 6184,
+          "groupValidateCalls": 77,
+          "globalObjectiveCalls": 3,
+          "feasibleScenarioEvaluations": 3,
+          "offeredScenarios": 39,
+          "leafActions": 1038,
+          "joyCount": 167,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 4582,
+          "compressedResourceCuts": 102
+        },
+        "generation": {
+          "generated": 426,
+          "kept": 39,
+          "keyRepairs": 4,
+          "retimed": 245,
+          "joint": 156
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 4,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 40,
+          "actionValidateCalls": 5561,
+          "groupValidateCalls": 39,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 20,
+          "leafActions": 538,
+          "joyCount": 104,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2486,
+          "compressedResourceCuts": 58
+        },
+        "generation": {
+          "generated": 397,
+          "kept": 20,
+          "keyRepairs": 4,
+          "retimed": 208,
+          "joint": 115
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 5,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 28,
+          "actionValidateCalls": 4184,
+          "groupValidateCalls": 27,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 14,
+          "leafActions": 376,
+          "joyCount": 80,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1738,
+          "compressedResourceCuts": 40
+        },
+        "generation": {
+          "generated": 333,
+          "kept": 14,
+          "keyRepairs": 4,
+          "retimed": 144,
+          "joint": 51
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 500,
+        "seed": 5,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17220
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 80,
+          "actionValidateCalls": 6589,
+          "groupValidateCalls": 79,
+          "globalObjectiveCalls": 3,
+          "feasibleScenarioEvaluations": 3,
+          "offeredScenarios": 40,
+          "leafActions": 1065,
+          "joyCount": 171,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 4695,
+          "compressedResourceCuts": 105
+        },
+        "generation": {
+          "generated": 430,
+          "kept": 40,
+          "keyRepairs": 4,
+          "retimed": 249,
+          "joint": 160
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 6,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 58,
+          "actionValidateCalls": 7100,
+          "groupValidateCalls": 57,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 29,
+          "leafActions": 781,
+          "joyCount": 140,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3608,
+          "compressedResourceCuts": 85
+        },
+        "generation": {
+          "generated": 440,
+          "kept": 29,
+          "keyRepairs": 4,
+          "retimed": 251,
+          "joint": 158
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 500,
+        "seed": 6,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 38,
+          "actionValidateCalls": 4093,
+          "groupValidateCalls": 37,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 19,
+          "leafActions": 506,
+          "joyCount": 95,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2221,
+          "compressedResourceCuts": 50
+        },
+        "generation": {
+          "generated": 377,
+          "kept": 19,
+          "keyRepairs": 4,
+          "retimed": 196,
+          "joint": 107
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 7,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 5777,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 24,
+          "leafActions": 646,
+          "joyCount": 120,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2994,
+          "compressedResourceCuts": 70
+        },
+        "generation": {
+          "generated": 425,
+          "kept": 24,
+          "keyRepairs": 4,
+          "retimed": 236,
+          "joint": 143
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 500,
+        "seed": 7,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17220
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 80,
+          "actionValidateCalls": 6589,
+          "groupValidateCalls": 79,
+          "globalObjectiveCalls": 3,
+          "feasibleScenarioEvaluations": 3,
+          "offeredScenarios": 40,
+          "leafActions": 1065,
+          "joyCount": 171,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 4695,
+          "compressedResourceCuts": 105
+        },
+        "generation": {
+          "generated": 433,
+          "kept": 40,
+          "keyRepairs": 4,
+          "retimed": 252,
+          "joint": 163
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 8,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 44,
+          "actionValidateCalls": 5669,
+          "groupValidateCalls": 43,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 22,
+          "leafActions": 592,
+          "joyCount": 112,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2742,
+          "compressedResourceCuts": 64
+        },
+        "generation": {
+          "generated": 413,
+          "kept": 22,
+          "keyRepairs": 4,
+          "retimed": 224,
+          "joint": 131
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 500,
+        "seed": 8,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17220
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 80,
+          "actionValidateCalls": 6589,
+          "groupValidateCalls": 79,
+          "globalObjectiveCalls": 3,
+          "feasibleScenarioEvaluations": 3,
+          "offeredScenarios": 40,
+          "leafActions": 1065,
+          "joyCount": 171,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 4695,
+          "compressedResourceCuts": 105
+        },
+        "generation": {
+          "generated": 429,
+          "kept": 40,
+          "keyRepairs": 4,
+          "retimed": 248,
+          "joint": 159
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 500,
+        "seed": 9,
+        "seedObjective": [
+          9,
+          4,
+          15,
+          17280
+        ],
+        "objective": [
+          8,
+          4,
+          15,
+          17280
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 38,
+          "actionValidateCalls": 4093,
+          "groupValidateCalls": 37,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 19,
+          "leafActions": 506,
+          "joyCount": 95,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2221,
+          "compressedResourceCuts": 50
+        },
+        "generation": {
+          "generated": 378,
+          "kept": 19,
+          "keyRepairs": 4,
+          "retimed": 197,
+          "joint": 108
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 500,
+        "seed": 9,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 5777,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 24,
+          "leafActions": 646,
+          "joyCount": 120,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 2994,
+          "compressedResourceCuts": 70
+        },
+        "generation": {
+          "generated": 427,
+          "kept": 24,
+          "keyRepairs": 4,
+          "retimed": 238,
+          "joint": 145
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 0,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 0,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 1,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 1,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 2,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 2,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 3,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 3,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 4,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 4,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 5,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 5,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 6,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 6,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 7,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 7,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 8,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 8,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24-replan",
+        "budgetMs": 2000,
+        "seed": 9,
+        "seedObjective": [
+          7,
+          4,
+          16,
+          18840
+        ],
+        "objective": [
+          7,
+          4,
+          16,
+          18780
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 62,
+          "actionValidateCalls": 4428,
+          "groupValidateCalls": 61,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 31,
+          "leafActions": 836,
+          "joyCount": 149,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3685,
+          "compressedResourceCuts": 92
+        },
+        "generation": {
+          "generated": 523,
+          "kept": 31,
+          "keyRepairs": 4,
+          "retimed": 343,
+          "joint": 253
+        }
+      },
+      {
+        "dataset": "generated24",
+        "budgetMs": 2000,
+        "seed": 9,
+        "seedObjective": [
+          6,
+          4,
+          0,
+          0
+        ],
+        "objective": [
+          5,
+          4,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 114,
+          "actionValidateCalls": 14578,
+          "groupValidateCalls": 113,
+          "globalObjectiveCalls": 2,
+          "feasibleScenarioEvaluations": 2,
+          "offeredScenarios": 57,
+          "leafActions": 1537,
+          "joyCount": 253,
+          "liveResourceWrites": 28,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 7098,
+          "compressedResourceCuts": 170
+        },
+        "generation": {
+          "generated": 558,
+          "kept": 57,
+          "keyRepairs": 4,
+          "retimed": 370,
+          "joint": 276
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 0,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 381,
+          "kept": 24,
+          "keyRepairs": 150,
+          "retimed": 142,
+          "joint": 24
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 0,
+        "seedObjective": [
+          25,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          22,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 2,
+          "actionValidateCalls": 3906,
+          "groupValidateCalls": 1,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 1,
+          "leafActions": 62,
+          "joyCount": 65,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 266,
+          "compressedResourceCuts": 2
+        },
+        "generation": {
+          "generated": 75,
+          "kept": 1,
+          "keyRepairs": 0,
+          "retimed": 24,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 1,
+        "seedObjective": [
+          25,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          22,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 6,
+          "actionValidateCalls": 6109,
+          "groupValidateCalls": 5,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 3,
+          "leafActions": 187,
+          "joyCount": 72,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 804,
+          "compressedResourceCuts": 7
+        },
+        "generation": {
+          "generated": 87,
+          "kept": 3,
+          "keyRepairs": 0,
+          "retimed": 28,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 1,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 364,
+          "kept": 24,
+          "keyRepairs": 132,
+          "retimed": 125,
+          "joint": 7
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 2,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 360,
+          "kept": 24,
+          "keyRepairs": 128,
+          "retimed": 121,
+          "joint": 3
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 2,
+        "seedObjective": [
+          26,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          23,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 4,
+          "actionValidateCalls": 4032,
+          "groupValidateCalls": 3,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 2,
+          "leafActions": 125,
+          "joyCount": 69,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 530,
+          "compressedResourceCuts": 5
+        },
+        "generation": {
+          "generated": 72,
+          "kept": 2,
+          "keyRepairs": 0,
+          "retimed": 23,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 3,
+        "seedObjective": [
+          25,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          22,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 6,
+          "actionValidateCalls": 6109,
+          "groupValidateCalls": 5,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 3,
+          "leafActions": 187,
+          "joyCount": 72,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 804,
+          "compressedResourceCuts": 7
+        },
+        "generation": {
+          "generated": 87,
+          "kept": 3,
+          "keyRepairs": 0,
+          "retimed": 28,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 3,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 357,
+          "kept": 24,
+          "keyRepairs": 67,
+          "retimed": 118,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 4,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 377,
+          "kept": 24,
+          "keyRepairs": 146,
+          "retimed": 138,
+          "joint": 20
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 4,
+        "seedObjective": [
+          24,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          21,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 4,
+          "actionValidateCalls": 4030,
+          "groupValidateCalls": 3,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 2,
+          "leafActions": 124,
+          "joyCount": 68,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 540,
+          "compressedResourceCuts": 4
+        },
+        "generation": {
+          "generated": 78,
+          "kept": 2,
+          "keyRepairs": 0,
+          "retimed": 25,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 5,
+        "seedObjective": [
+          24,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          21,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 6,
+          "actionValidateCalls": 4154,
+          "groupValidateCalls": 5,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 3,
+          "leafActions": 186,
+          "joyCount": 71,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 812,
+          "compressedResourceCuts": 6
+        },
+        "generation": {
+          "generated": 87,
+          "kept": 3,
+          "keyRepairs": 0,
+          "retimed": 28,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 5,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 363,
+          "kept": 24,
+          "keyRepairs": 131,
+          "retimed": 124,
+          "joint": 6
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 6,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 377,
+          "kept": 24,
+          "keyRepairs": 146,
+          "retimed": 138,
+          "joint": 20
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 6,
+        "seedObjective": [
+          25,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          22,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 2,
+          "actionValidateCalls": 3906,
+          "groupValidateCalls": 1,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 1,
+          "leafActions": 62,
+          "joyCount": 65,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 266,
+          "compressedResourceCuts": 2
+        },
+        "generation": {
+          "generated": 72,
+          "kept": 1,
+          "keyRepairs": 0,
+          "retimed": 23,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 7,
+        "seedObjective": [
+          25,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          22,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 8,
+          "actionValidateCalls": 6235,
+          "groupValidateCalls": 7,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 4,
+          "leafActions": 250,
+          "joyCount": 76,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 1072,
+          "compressedResourceCuts": 10
+        },
+        "generation": {
+          "generated": 90,
+          "kept": 4,
+          "keyRepairs": 0,
+          "retimed": 29,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 7,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 366,
+          "kept": 24,
+          "keyRepairs": 134,
+          "retimed": 127,
+          "joint": 9
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 8,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 367,
+          "kept": 24,
+          "keyRepairs": 135,
+          "retimed": 128,
+          "joint": 10
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 8,
+        "seedObjective": [
+          25,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          22,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 2,
+          "actionValidateCalls": 3906,
+          "groupValidateCalls": 1,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 1,
+          "leafActions": 62,
+          "joyCount": 65,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 266,
+          "compressedResourceCuts": 2
+        },
+        "generation": {
+          "generated": 69,
+          "kept": 1,
+          "keyRepairs": 0,
+          "retimed": 22,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-60-202611072",
+        "budgetMs": 400,
+        "seed": 9,
+        "seedObjective": [
+          25,
+          9,
+          0,
+          0
+        ],
+        "objective": [
+          22,
+          9,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 2,
+          "actionValidateCalls": 3906,
+          "groupValidateCalls": 1,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 1,
+          "leafActions": 62,
+          "joyCount": 65,
+          "liveResourceWrites": 64,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 266,
+          "compressedResourceCuts": 2
+        },
+        "generation": {
+          "generated": 78,
+          "kept": 1,
+          "keyRepairs": 0,
+          "retimed": 25,
+          "joint": 0
+        }
+      },
+      {
+        "dataset": "heldout-30-202611071",
+        "budgetMs": 400,
+        "seed": 9,
+        "seedObjective": [
+          17,
+          5,
+          0,
+          0
+        ],
+        "objective": [
+          14,
+          5,
+          0,
+          0
+        ],
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 48,
+          "actionValidateCalls": 9330,
+          "groupValidateCalls": 47,
+          "globalObjectiveCalls": 4,
+          "feasibleScenarioEvaluations": 4,
+          "offeredScenarios": 24,
+          "leafActions": 785,
+          "joyCount": 121,
+          "liveResourceWrites": 34,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1,
+          "projectedGridSlots": 3968,
+          "compressedResourceCuts": 65
+        },
+        "generation": {
+          "generated": 339,
+          "kept": 24,
+          "keyRepairs": 67,
+          "retimed": 112,
+          "joint": 0
+        }
+      }
+    ]
+  },
+  "definitions": "Feasibility-first pairwise then unchanged lex objective. Ties are quality ties, not latency wins. Scores upper-central actually observed tuple; p95 nearest rank from10samples, hence maximum. First observable v20 incumbent may arrive only after frozen seed solve returns; internal seed first-feasible separately recorded in receipt.seedStats. Warm-process solve times include setup/search, exclude independent postvalidation/RPC and process startup. Data/engine/config hashes in FREEZE/PROVENANCE."
+}

@@ -1,0 +1,10 @@
+file:///Users/user-rodri/Home/Dev/JRender/timefold_benchmark/correctness.mjs:3
+const p=spawn('java',['-Xms128m','-Xmx512m','-XX:ActiveProcessorCount=2','-cp','../target/classes:../target/dependency/*','bench.Main'],{cwd:'correctness-inputs',stdio:['pipe','pipe',fs.openSync('correctness_jvm.log','w')]});let pending=[];readline.createInterface({input:p.stdout}).on('line',l=>pending.shift()(JSON.parse(l)));const ask=q=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>{p.kill();reject(Error('timeout'))},15000);pending.push(r=>{clearTimeout(timer);r.error?reject(Error(r.error)):resolve(r)});p.stdin.write(JSON.stringify(q)+'\n')});const checks=[],ok=(name,v,data={})=>{checks.push({name,ok:v,...data});if(!v)throw Error(name)};
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^
+
+Error: joint/constraint oracle joint-ranked-duration timefold
+    at ok (file:///Users/user-rodri/Home/Dev/JRender/timefold_benchmark/correctness.mjs:3:647)
+    at file:///Users/user-rodri/Home/Dev/JRender/timefold_benchmark/correctness.mjs:4:372
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v24.13.0

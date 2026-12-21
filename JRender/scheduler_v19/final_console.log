@@ -1,0 +1,10 @@
+FINAL320 valid {'v18': 80, 'v19': 80, 'timefold-original-LA': 38, 'timefold-tabu-joint': 40} paired {'v18': {'wins': 0, 'ties': 52, 'losses': 28, 'neitherFeasible': 0}, 'timefold-original-LA': {'wins': 53, 'ties': 20, 'losses': 7, 'neitherFeasible': 0}, 'timefold-tabu-joint': {'wins': 53, 'ties': 20, 'losses': 7, 'neitherFeasible': 0}}
+candidate ae09dbbbe9486c6c972d4b4071c51906278dca811f2f66e5b15ed6cb195518c4
+generated24 10 [6, 4, 0, 0] 220.7155419999981 116.92452100000446
+generated24-replan 10 [12, 4, 12, 13980] 194.32710399999996 116.24141700000473
+generated48 10 [10, 5, 0, 0] 403.11710449999737 207.97443799999746
+generated48-replan 10 [10, 5, 32, 44040] 402.8593540000038 206.019333500004
+heldout-30-202611071 10 [19, 5, 0, 0] 345.6381665000008 132.86558350000269
+heldout-60-202611072 10 [40, 8, 0, 0] 402.37966650000453 247.18193749999773
+real13 10 [13, 0, 0, 0] 15.05320849999407 4.69999999999709
+real13-replan 10 [13, 0, 0, 0] 15.329478999999992 4.709563000000344

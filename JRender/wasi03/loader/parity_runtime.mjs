@@ -1,0 +1,20 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {runtime as rt} from './js_out/jrender_runtime/jrender_runtime_wasip3.js';
+const root=new URL('../',import.meta.url);
+const input=new URL('../../web/ui_slab.jrb',import.meta.url);
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const jrb=readFileSync(input);
+async function snapshot(){const buf={};for(const k of [0,1,2,3,5,6]){const b=await rt.buf(k); const len=await rt.bufLen(k);if(len!==b.length)throw Error(`canonical list length mismatch ${k}`);buf[k]={len,sha256:sha(b)};}return buf;}
+if(await rt.load(jrb,800,525,1,false)!==0)throw Error('load');
+await rt.frame(0);
+const original=await snapshot();
+if(await rt.load(jrb,400,300,1,false)!==0)throw Error('load');
+await rt.resize(400,300,2);
+const flags=[];for(const t of [0,16,100,1000])flags.push(await rt.frame(t));
+const measured=await snapshot();
+const reference=JSON.parse(readFileSync(new URL('artifacts/jr_compare_report.json',root)));
+const mismatches=[];for(const k of [0,1,2,3,5,6])if(JSON.stringify(measured[k])!==JSON.stringify(reference.component_side.buf[k]))mismatches.push(k);
+const report={artifactSha256:sha(readFileSync(new URL('artifacts/jrender_runtime_wasip3.wasm',root))),inputSha256:sha(jrb),originalState:{load:[800,525,1,false],frames:[0],buf:original},matchedState:{load:[400,300,1,false],resize:[400,300,2],frames:[0,16,100,1000],flags,buf:measured},wasmtime:reference.component_side,mismatches,ok:mismatches.length===0};
+writeFileSync(new URL('artifacts/jco_wasmtime_parity.json',root),JSON.stringify(report,null,2));
+console.log(JSON.stringify(report,null,2));if(!report.ok)process.exit(1);

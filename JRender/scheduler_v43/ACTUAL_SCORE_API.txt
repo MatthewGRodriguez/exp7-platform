@@ -1,0 +1,56 @@
+Compiled from "InnerScore.java"
+public final class ai.timefold.solver.core.impl.score.director.InnerScore<Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> extends java.lang.Record implements java.lang.Comparable<ai.timefold.solver.core.impl.score.director.InnerScore<Score_>> {
+  private final Score_ raw;
+  private final int unassignedCount;
+  public ai.timefold.solver.core.impl.score.director.InnerScore(Score_, int);
+  public static <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> fullyAssigned(Score_);
+  public static <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> withUnassignedCount(Score_, int);
+  public boolean isFullyAssigned();
+  public boolean isStructurallyFlawed();
+  public int compareTo(ai.timefold.solver.core.impl.score.director.InnerScore<Score_>);
+  public java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public Score_ raw();
+  public int unassignedCount();
+  public int compareTo(java.lang.Object);
+}
+Compiled from "AbstractStepScope.java"
+public abstract class ai.timefold.solver.core.impl.phase.scope.AbstractStepScope<Solution_> {
+  protected final int stepIndex;
+  protected ai.timefold.solver.core.impl.score.director.InnerScore<?> score;
+  protected boolean bestScoreImproved;
+  public ai.timefold.solver.core.impl.phase.scope.AbstractStepScope(int);
+  public abstract ai.timefold.solver.core.impl.phase.scope.AbstractPhaseScope<Solution_> getPhaseScope();
+  public int getStepIndex();
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> getScore();
+  public void setInitializedScore(ai.timefold.solver.core.api.score.Score<?>);
+  public void setScore(ai.timefold.solver.core.impl.score.director.InnerScore<?>);
+  public boolean getBestScoreImproved();
+  public void setBestScoreImproved(java.lang.Boolean);
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScoreDirector<Solution_, Score_> getScoreDirector();
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.move.MoveDirector<Solution_, Score_> getMoveDirector();
+  public Solution_ getWorkingSolution();
+  public ai.timefold.solver.core.impl.solver.random.RandomSource getWorkingRandom();
+  public Solution_ cloneWorkingSolution();
+  public java.lang.String toString();
+}
+Compiled from "AbstractMoveScope.java"
+public abstract class ai.timefold.solver.core.impl.phase.scope.AbstractMoveScope<Solution_> {
+  protected final ai.timefold.solver.core.impl.phase.scope.AbstractStepScope<Solution_> stepScope;
+  protected final int moveIndex;
+  protected final ai.timefold.solver.core.preview.api.move.Move<Solution_> move;
+  protected ai.timefold.solver.core.impl.score.director.InnerScore<?> score;
+  protected ai.timefold.solver.core.impl.phase.scope.AbstractMoveScope(ai.timefold.solver.core.impl.phase.scope.AbstractStepScope<Solution_>, int, ai.timefold.solver.core.preview.api.move.Move<Solution_>);
+  public ai.timefold.solver.core.impl.phase.scope.AbstractStepScope<Solution_> getStepScope();
+  public int getMoveIndex();
+  public ai.timefold.solver.core.preview.api.move.Move<Solution_> getMove();
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> getScore();
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> void setInitializedScore(Score_);
+  public void setScore(ai.timefold.solver.core.impl.score.director.InnerScore<?>);
+  public int getStepIndex();
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScoreDirector<Solution_, Score_> getScoreDirector();
+  public Solution_ getWorkingSolution();
+  public ai.timefold.solver.core.impl.solver.random.RandomSource getWorkingRandom();
+  public java.lang.String toString();
+}

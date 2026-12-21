@@ -1,0 +1,19 @@
+{
+  "timeChicago": "2026-11-07T08:17:27.895070-06:00",
+  "files": {
+    "anytime.js": "d263c2a1cb2df07292c7d9dfb47825cb1a5b105b902b8a93f078c4b3f9a4ef45",
+    "jfactor-calendar.js": "47179c184d215723cc6d0c456819d92caa0bc4f01f71ab687b21e53d799d91f6",
+    "scheduler-v18.js": "4017ddf488af5a9f2c6b2e4d7bdac9a74005d354c9a2a6f95c2fe3e2ad4bb5bc",
+    "scheduler-v17-frozen.js": "a611518436043193c39831cbc55a5ea73171e4b00c8a4fd07417369910a85210",
+    "src/bench/HighQuality.java": "e0b7afee2b77a183fe15b9ba69c2d668717d579dcfa20a85b1adb0bbe5d83e87",
+    "experiment.mjs": "5379df596d5a48bd5db268fb2a73255954e0f4c7eb6b959068f7b4c24f033d5a",
+    "node-server.mjs": "107b00d1d543cb93f11ed43f9fb18a1c8379fffdf0d693655ee1f73f81a8929e",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623",
+    "SELECTION.json": "7af4a12ab7b0a98d537f773675fe147461c65783af706dda1753ecf2eac72878",
+    "generate-scale.py": "c988b0ada52331b7c56eb993f18116eff79d61b65ef8bf0f2aa7ce0f9c7447e5",
+    "heldout.json": "069fa4d225df5d335c4ca275b4f7a8c2ef6e828431aa65abd4bd21b256893851",
+    "HELDOUT_FREEZE.json": "2bb3f15ef2f3b2efa377482fbb445ec9c671bb0162832cf9a31a221401f0427d"
+  },
+  "policy": "All runtime source/config/data frozen before any heldout solver outcome. Equal1s/5s solve budgets,3seeds, sequential alternating5methods;512MiB heaps; actual original JFactor source and actual Timefold2.8 Community. No claim of Enterprise/highest possible quality. No fixed total generation ceiling; finite domain and bounded resident batch.",
+  "pending": "No UI/worker candidate in this first research stage; original native integration remains in accepted v20 untouched."
+}

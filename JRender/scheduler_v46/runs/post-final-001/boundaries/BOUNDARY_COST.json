@@ -1,0 +1,104 @@
+{
+  "ok": true,
+  "checks": 20016,
+  "rows": [
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "disjointTopLevelOperationMs": {
+        "certificateModelOwnership": 15.598249999999993,
+        "initialPublicFullOracle": 16.269916999999992,
+        "privateIndexConstruction": 15.897166999999996,
+        "publicCertificateCloneFullRebuild": 24.11254100000002,
+        "privateIndexCloneFullRebuild": 21.191790999999995,
+        "checkpointBuild": 0.2072080000000085,
+        "checkpointJSONEncode": 0.26220899999998437,
+        "checkpointJSONDecode": 0.4572920000000238,
+        "publicResumeFullRebuild": 28.81483399999999,
+        "privateResumeIndexFullRebuild": 12.725875000000002,
+        "tenThousandUnchangedExactOwnedLookups": 9.067208999999991
+      },
+      "checkpointBytes": 119625,
+      "ownedEntries": 1,
+      "stats": {
+        "modelBuilds": 1,
+        "verificationStarted": 10002,
+        "verificationCompleted": 10002,
+        "verificationInterrupted": 0,
+        "verificationErrors": 0,
+        "hits": 10001,
+        "misses": 1,
+        "oracleCalls": 1,
+        "invalidResults": 0,
+        "assignmentMismatch": 0,
+        "versionMismatch": 0,
+        "modelMismatch": 0,
+        "invalidations": 0,
+        "explicitInvalidations": 0,
+        "resumes": 0,
+        "clones": 1,
+        "snapshots": 2,
+        "leaseChecks": 0
+      },
+      "primaryCertificateCosts": {
+        "modelCloneFreezeMs": 15.511583999999985,
+        "modelCompareMs": 0.5823000000013394,
+        "assignmentCompareMs": 0.5419799999988868,
+        "assignmentCloneFreezeMs": 4.241624999999999,
+        "fullOracleMs": 11.80604199999999,
+        "historyValidationMs": 0,
+        "snapshotCopyMs": 0.012041000000010627,
+        "verifyTotalMs": 20.045522000000915
+      },
+      "scope": "Top-level measured operations are disjoint sequential; nested primaryCertificateCosts/verifyTotal overlap and not summed. No claim transport isolated: strict stdIO wall/module residual includes service, queue, validation and returntail. 10000dynamic lookups no owned history pool; heap peak/leak theorem not claimed."
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "disjointTopLevelOperationMs": {
+        "certificateModelOwnership": 0.8677079999999933,
+        "initialPublicFullOracle": 0.9914590000000203,
+        "privateIndexConstruction": 1.2899589999999534,
+        "publicCertificateCloneFullRebuild": 1.5914999999999964,
+        "privateIndexCloneFullRebuild": 1.3137499999999704,
+        "checkpointBuild": 0.03412500000001728,
+        "checkpointJSONEncode": 0.02495800000002646,
+        "checkpointJSONDecode": 0.04558300000002191,
+        "publicResumeFullRebuild": 1.459333000000015,
+        "privateResumeIndexFullRebuild": 0.9300000000000068,
+        "tenThousandUnchangedExactOwnedLookups": 12.382374999999968
+      },
+      "checkpointBytes": 11555,
+      "ownedEntries": 1,
+      "stats": {
+        "modelBuilds": 1,
+        "verificationStarted": 10002,
+        "verificationCompleted": 10002,
+        "verificationInterrupted": 0,
+        "verificationErrors": 0,
+        "hits": 10001,
+        "misses": 1,
+        "oracleCalls": 1,
+        "invalidResults": 0,
+        "assignmentMismatch": 0,
+        "versionMismatch": 0,
+        "modelMismatch": 0,
+        "invalidations": 0,
+        "explicitInvalidations": 0,
+        "resumes": 0,
+        "clones": 1,
+        "snapshots": 2,
+        "leaseChecks": 0
+      },
+      "primaryCertificateCosts": {
+        "modelCloneFreezeMs": 0.8601659999999924,
+        "modelCompareMs": 0.4410219999951437,
+        "assignmentCompareMs": 0.43431400000014264,
+        "assignmentCloneFreezeMs": 0.275291999999979,
+        "fullOracleMs": 0.7052499999999782,
+        "historyValidationMs": 0,
+        "snapshotCopyMs": 0.005167000000028565,
+        "verifyTotalMs": 5.492426999994336
+      },
+      "scope": "Top-level measured operations are disjoint sequential; nested primaryCertificateCosts/verifyTotal overlap and not summed. No claim transport isolated: strict stdIO wall/module residual includes service, queue, validation and returntail. 10000dynamic lookups no owned history pool; heap peak/leak theorem not claimed."
+    }
+  ]
+}

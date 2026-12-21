@@ -1,0 +1,16 @@
+OFFLINE REPLAY 96508 [
+  {
+    round: 'initial',
+    privateN: 43472,
+    publicN: 2117,
+    componentValid: 139,
+    componentInvalid: 3882
+  },
+  {
+    round: 'final',
+    privateN: 44053,
+    publicN: 2145,
+    componentValid: 148,
+    componentInvalid: 3869
+  }
+] 102

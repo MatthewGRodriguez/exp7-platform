@@ -1,0 +1,26 @@
+warm 30
+heldout-tight-128 1000 0 35
+heldout-branch-384 1000 0 40
+heldout-capacity-1000 1000 0 45
+heldout-disruption-384 1000 0 50
+new-duration-exchange-192 1000 0 55
+new-release-branches-240 1000 0 60
+heldout-branch-384 1000 1 65
+heldout-capacity-1000 1000 1 70
+heldout-disruption-384 1000 1 75
+new-duration-exchange-192 1000 1 80
+new-release-branches-240 1000 1 85
+heldout-tight-128 1000 1 90
+heldout-tight-128 5000 0 95
+heldout-branch-384 5000 0 100
+heldout-capacity-1000 5000 0 105
+heldout-disruption-384 5000 0 110
+new-duration-exchange-192 5000 0 115
+new-release-branches-240 5000 0 120
+heldout-branch-384 5000 1 125
+heldout-capacity-1000 5000 1 130
+heldout-disruption-384 5000 1 135
+new-duration-exchange-192 5000 1 140
+new-release-branches-240 5000 1 145
+heldout-tight-128 5000 1 150
+COMPLETE 150

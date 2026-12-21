@@ -1,0 +1,38 @@
+[
+  {
+    variant: 'java',
+    total: 909.0662920000001,
+    build: 181.846,
+    solve: 536.418959
+  },
+  {
+    variant: 'node',
+    total: 498.75862500000005,
+    build: 0.12541699999999878,
+    solve: 457.224417
+  },
+  {
+    variant: 'node',
+    total: 504.7404999999999,
+    build: 0.13725000000000165,
+    solve: 457.748
+  },
+  {
+    variant: 'java',
+    total: 918.4702499999999,
+    build: 184.540375,
+    solve: 536.814792
+  },
+  {
+    variant: 'java',
+    total: 882.9439159999997,
+    build: 173.54425,
+    solve: 537.047417
+  },
+  {
+    variant: 'node',
+    total: 499.8705,
+    build: 0.12762499999999832,
+    solve: 460.637083
+  }
+]

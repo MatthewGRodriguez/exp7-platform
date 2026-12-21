@@ -1,0 +1,28 @@
+{
+  "atCST": "2026-11-07T21:25:53.245809-06:00",
+  "references": {
+    "42": {
+      "files": 102,
+      "manifestSHA256": "f9628d035fda47064f52b468837afdc98e7284025b8835e5a351ee9bb5684ca3",
+      "allMatched": true
+    },
+    "43": {
+      "files": 164,
+      "manifestSHA256": "8aed07f49cf960b3eaaf695c8f5a231aa143899b71fa3f152afa7805c4687c5b",
+      "allMatched": true
+    },
+    "44": {
+      "files": 258,
+      "manifestSHA256": "e5708ea13017375899f6f4d98efe34538d50a93a328ea1d1c98d108fba20b739",
+      "allMatched": true
+    },
+    "45": {
+      "files": 141,
+      "manifestSHA256": "f9b4cf5db38a46a727a6483b8e75a00a6ac5da8d9be60318e71c0607fd7f08f6",
+      "allMatched": true
+    }
+  },
+  "allDependenciesMatched": true,
+  "all25AcceptedBoxArtifactsMatched": true,
+  "acceptedMainSHA256": "f26730740137cc020ff545f8401375bb7aa86a97f89f597ab0bb1fa081235014"
+}

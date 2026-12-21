@@ -1,0 +1,20 @@
+{
+  "timeCST": "2026-11-07T15:18:24.691713 CST",
+  "sourceSHA256": {
+    "native-conditional.mjs": "a22a4c73a2f704d6a8b8efeac7fc1bb00d77fff4faa86a671e507a68567fdd52",
+    "native-choice-run.mjs": "8f0cf40b6e2dbec436c4d611f21c30853fc22639f84f74710995389e26b0ec75",
+    "server-choice.mjs": "e7309dea73d9982747601eda9606438978678f6f0a8f50a058070c1901b2a0e7",
+    "bench-choice.mjs": "acf6834e2183c85d79d22366211dcd89e2c70b702e0889cf10d76850f4e14edc",
+    "bench-fresh.mjs": "5d7fe806d34bb86a3ba9c3a97d45b597a966c7e98775f8fffedf7f3242996c3a",
+    "matched-client.mjs": "d5715cf18afb5094a9263c514714a55a66fbf9c539c1288cabb3ee3dd1a5aa3d",
+    "native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267",
+    "native-burst.mjs": "65d0ccb36f6e116f522bd6390996598974d00998fe823f196da102540dfd3f81",
+    "native-domains.mjs": "69d89edc015125ff93cc72f835cb1038755b0666f951ec756abd9b59b4ebbaca",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "bench-data.json": "c94a0bce8db749294027f865c04b0149f1b6e38e74e1099d586e74b4f5ffec98",
+    "fresh-holdouts.json": "a9b42501e285d199c6765151e3c1ceb872146730af0918b2c36ec1d220fd400a"
+  },
+  "plan": "All serial:11OBSERVEDfamilies1sseeds0,1sixarms;4observed128/disruption/connected/cohort5sseed0sixarms;2oldconditionalgraphs5sseeds0,1sevenarms includingnoTemporal;1000two30sseed0,1sixarms;2freshthree-key72models5sseed0sixarms. PrimarystrongactualDLA,secondarycohortDLA2. Native32/33BOTHbatched4ms, fair-only34andfull34 separate. No percase hindsightconfig or mergedwinningportfolio. All results/failures/warmups retained.",
+  "freshHoldout": "new inputs three-key choices with two-level prefix requirements, conditionalunioncycles, unequal30/45/60minute durations, resource-free lane alternative and split availability. Seeds340071/340083; no witnessseed/optimum, commonLIVEconstructor only. FrozenBEFOREANYoutcome, no tuning onthem. Formerv33holdouts nowobserved.",
+  "bounds": "strictCHARGEDsharedprefixonceactualconstructorcostchargedallarms; perarmencodingIPCbuildsolveindependentvalidationandpublicJSONsnapshotbeforecutoff,latequalitynocredit;startupseparate,notification/cleanupoverrunseparate. No hardrealtime/universalTimefold/Communityhighestclaim."
+}

@@ -1,0 +1,4 @@
+{
+  "initialSmokeFailure": "JFLexScore has immutable4component contract, five-component score rejected lex shape. Fixed new private representation by exact BigInt hard/rank radix packing using1+sum(maxTaskRank); original/experimental engine unchanged. No performance outcomes yet.",
+  "followup": "Radix packing is NOT a claimed general rational-mean lex homomorphism. Removed before performance; separate explicitlyoptin scorearity extension preserves exact5component algebra including rational means. Only class prefix changed; original and v30score engine unchanged. PRIVATE_SCORE_PATCH.diff discloses full change."
+}

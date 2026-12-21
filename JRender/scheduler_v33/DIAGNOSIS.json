@@ -1,0 +1,23 @@
+{
+  "source": "frozen v32 final four30s tight1000 trials; offline streamed SELECTED-node diagnostic, not all private assessments",
+  "steps": 55781,
+  "firstCertificateKind": {
+    "precedence": 48052,
+    "capacity": 5397,
+    "VALID": 2332
+  },
+  "editedTaskCount": {
+    "1": 8589,
+    "2": 9757,
+    "3": 22062,
+    "4": 10008,
+    "5": 3856,
+    "6": 1162,
+    "7": 246,
+    "8": 101
+  },
+  "distinctSelectedRoots": 1000,
+  "modelTasks": 1000,
+  "unconditionalPredecessors": 936,
+  "note": "Repeated invalid intermediates are not inherently bad. Large invalid count cannot alone identify performance bottleneck; temporal closure must be tested against widened raw control and cost."
+}

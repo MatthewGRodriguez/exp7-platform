@@ -1,0 +1,1465 @@
+{
+  "measuredRuns": 560,
+  "groups": [
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 100.15514650000114,
+      "p95SolveMs": 100.76637499999924,
+      "maxOverrunMs": 0.7663749999992433,
+      "medianBuildMs": 0.17352150000078836,
+      "medianValidationMs": 0.04458350000095379,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 76499400
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 100.30500049999864,
+      "p95SolveMs": 108.93699999999808,
+      "maxOverrunMs": 8.93699999999808,
+      "medianBuildMs": 0.19104199999856064,
+      "medianValidationMs": 0.04799999999886495,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 73122952
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 10,
+      "incomplete": 0,
+      "medianSolveMs": 101.6187915,
+      "p95SolveMs": 102.559167,
+      "maxOverrunMs": 2.559167000000002,
+      "medianBuildMs": 3.98325,
+      "medianValidationMs": 0.047854000000370434,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 123619024
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 400.3955005000025,
+      "p95SolveMs": 400.74266700000044,
+      "maxOverrunMs": 0.7426670000004378,
+      "medianBuildMs": 0.1828960000002553,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 36852456
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 10,
+      "incomplete": 0,
+      "medianSolveMs": 402.4151875,
+      "p95SolveMs": 413.879625,
+      "maxOverrunMs": 13.879624999999976,
+      "medianBuildMs": 5.82625,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 88945352
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 500.1914795000048,
+      "p95SolveMs": 500.5127080000093,
+      "maxOverrunMs": 0.5127080000092974,
+      "medianBuildMs": 0.17541599999094615,
+      "medianValidationMs": 0.050103999998100335,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 113317792
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 500.26685449999786,
+      "p95SolveMs": 501.3107089999976,
+      "maxOverrunMs": 1.310708999997587,
+      "medianBuildMs": 0.21281250000174623,
+      "medianValidationMs": 0.053062500002852175,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 105921344
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 10,
+      "incomplete": 0,
+      "medianSolveMs": 501.6916245,
+      "p95SolveMs": 504.413416,
+      "maxOverrunMs": 4.413415999999984,
+      "medianBuildMs": 3.707063,
+      "medianValidationMs": 0.04960399999617948,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 79795632
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 2000.3984584999998,
+      "p95SolveMs": 2000.5241250000108,
+      "maxOverrunMs": 0.5241250000108266,
+      "medianBuildMs": 0.21814599999925122,
+      "medianValidationMs": 0.06002049999369774,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 77433704
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 2000.459124999994,
+      "p95SolveMs": 2003.7204999999958,
+      "maxOverrunMs": 3.720499999995809,
+      "medianBuildMs": 0.24812550001661293,
+      "medianValidationMs": 0.06547899999713991,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 72923032
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 10,
+      "incomplete": 0,
+      "medianSolveMs": 2001.9799375,
+      "p95SolveMs": 2004.140875,
+      "maxOverrunMs": 4.140875000000051,
+      "medianBuildMs": 4.7658545,
+      "medianValidationMs": 0.05599999998230487,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 111418120
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 400.26018750000003,
+      "p95SolveMs": 400.50116700000035,
+      "maxOverrunMs": 0.5011670000003505,
+      "medianBuildMs": 0.1806669999987207,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 33255160
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 400.3188960000007,
+      "p95SolveMs": 400.5146249999998,
+      "maxOverrunMs": 0.5146249999997963,
+      "medianBuildMs": 0.1824369999994815,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 40331688
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 9,
+      "invalidComplete": 1,
+      "incomplete": 0,
+      "medianSolveMs": 401.793229,
+      "p95SolveMs": 404.261292,
+      "maxOverrunMs": 4.261292000000026,
+      "medianBuildMs": 5.3214375,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        7,
+        4,
+        20,
+        11430
+      ],
+      "medianLexObjective": [
+        10,
+        4,
+        18,
+        16230
+      ],
+      "worstObjective": [
+        22,
+        3,
+        1,
+        1260
+      ],
+      "maxHeapUsed": 83007680
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 2000.2989375000034,
+      "p95SolveMs": 2000.6110000000044,
+      "maxOverrunMs": 0.6110000000044238,
+      "medianBuildMs": 0.18047899999510264,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 116528328
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 2000.367374999987,
+      "p95SolveMs": 2000.4588340000046,
+      "maxOverrunMs": 0.45883400000457186,
+      "medianBuildMs": 0.18391649999830406,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 102972536
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 9,
+      "invalidComplete": 1,
+      "incomplete": 0,
+      "medianSolveMs": 2001.3453125,
+      "p95SolveMs": 2002.03475,
+      "maxOverrunMs": 2.034750000000031,
+      "medianBuildMs": 3.935021,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        7,
+        4,
+        19,
+        10950
+      ],
+      "medianLexObjective": [
+        9,
+        3,
+        21,
+        16560
+      ],
+      "worstObjective": [
+        22,
+        3,
+        1,
+        1260
+      ],
+      "maxHeapUsed": 79598560
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 100.65872899999886,
+      "p95SolveMs": 100.95137500000055,
+      "maxOverrunMs": 0.951375000000553,
+      "medianBuildMs": 0.30133349999960046,
+      "medianValidationMs": 0.057916500001738314,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 73285456
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 101.0940204999988,
+      "p95SolveMs": 101.76091599999927,
+      "maxOverrunMs": 1.7609159999992698,
+      "medianBuildMs": 0.3048749999998108,
+      "medianValidationMs": 0.06083350000153587,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 75564536
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 10,
+      "incomplete": 0,
+      "medianSolveMs": 103.3352295,
+      "p95SolveMs": 104.040709,
+      "maxOverrunMs": 4.040709000000007,
+      "medianBuildMs": 3.355521,
+      "medianValidationMs": 0.06664600000112841,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 112961752
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 400.63516700000037,
+      "p95SolveMs": 401.44874999999956,
+      "maxOverrunMs": 1.4487499999995634,
+      "medianBuildMs": 0.32695849999981874,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 27114848
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 10,
+      "incomplete": 0,
+      "medianSolveMs": 403.45652099999995,
+      "p95SolveMs": 404.563541,
+      "maxOverrunMs": 4.5635409999999865,
+      "medianBuildMs": 4.273687499999999,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 96196904
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 500.5286460000061,
+      "p95SolveMs": 501.268415999999,
+      "maxOverrunMs": 1.2684159999989788,
+      "medianBuildMs": 0.3012705000001006,
+      "medianValidationMs": 0.06218749999970896,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 118029328
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 500.71643750000294,
+      "p95SolveMs": 502.46183299999393,
+      "maxOverrunMs": 2.4618329999939306,
+      "medianBuildMs": 0.32887449999543605,
+      "medianValidationMs": 0.07093750000422006,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 116989688
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 10,
+      "incomplete": 0,
+      "medianSolveMs": 503.366396,
+      "p95SolveMs": 508.145792,
+      "maxOverrunMs": 8.145791999999972,
+      "medianBuildMs": 3.1866255,
+      "medianValidationMs": 0.08897950000027777,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 86263016
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 2000.593937500009,
+      "p95SolveMs": 2000.9371249999967,
+      "maxOverrunMs": 0.9371249999967404,
+      "medianBuildMs": 0.32795799999439623,
+      "medianValidationMs": 0.08979149998049252,
+      "bestObjective": [
+        11,
+        5,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        11,
+        5,
+        0,
+        0
+      ],
+      "worstObjective": [
+        11,
+        5,
+        0,
+        0
+      ],
+      "maxHeapUsed": 74905216
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 2000.4152705000015,
+      "p95SolveMs": 2000.9949170000036,
+      "maxOverrunMs": 0.9949170000036247,
+      "medianBuildMs": 0.36843750000116415,
+      "medianValidationMs": 0.09385449998808326,
+      "bestObjective": [
+        11,
+        5,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        11,
+        5,
+        0,
+        0
+      ],
+      "worstObjective": [
+        11,
+        5,
+        0,
+        0
+      ],
+      "maxHeapUsed": 72379752
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 10,
+      "incomplete": 0,
+      "medianSolveMs": 2004.304771,
+      "p95SolveMs": 2007.136833,
+      "maxOverrunMs": 7.136833000000024,
+      "medianBuildMs": 4.6825624999999995,
+      "medianValidationMs": 0.09768750001239823,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 85026688
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 400.6702084999988,
+      "p95SolveMs": 401.45700000000215,
+      "maxOverrunMs": 1.4570000000021537,
+      "medianBuildMs": 0.322041999997964,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 33444744
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 0,
+      "invalidComplete": 0,
+      "incomplete": 10,
+      "medianSolveMs": 400.6508959999992,
+      "p95SolveMs": 401.23570800000016,
+      "maxOverrunMs": 1.2357080000001588,
+      "medianBuildMs": 0.3256250000013097,
+      "medianValidationMs": 0.0,
+      "bestObjective": null,
+      "medianLexObjective": null,
+      "worstObjective": null,
+      "maxHeapUsed": 35697528
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 403.768604,
+      "p95SolveMs": 404.772666,
+      "maxOverrunMs": 4.772666000000015,
+      "medianBuildMs": 6.720896,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        23,
+        5,
+        37,
+        33870
+      ],
+      "medianLexObjective": [
+        26,
+        6,
+        32,
+        35700
+      ],
+      "worstObjective": [
+        27,
+        6,
+        41,
+        39660
+      ],
+      "maxHeapUsed": 76790440
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 2000.519124999999,
+      "p95SolveMs": 2000.892458000002,
+      "maxOverrunMs": 0.8924580000020796,
+      "medianBuildMs": 0.3330834999906074,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        10,
+        5,
+        43,
+        40140
+      ],
+      "medianLexObjective": [
+        10,
+        5,
+        43,
+        40140
+      ],
+      "worstObjective": [
+        10,
+        5,
+        43,
+        40140
+      ],
+      "maxHeapUsed": 104109752
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 2000.5311875000043,
+      "p95SolveMs": 2001.3804999999993,
+      "maxOverrunMs": 1.3804999999993015,
+      "medianBuildMs": 0.3370000000068103,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        10,
+        5,
+        43,
+        40140
+      ],
+      "medianLexObjective": [
+        10,
+        5,
+        43,
+        40140
+      ],
+      "worstObjective": [
+        10,
+        5,
+        43,
+        40140
+      ],
+      "maxHeapUsed": 118947256
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 2003.4869585000001,
+      "p95SolveMs": 2004.412959,
+      "maxOverrunMs": 4.412959000000001,
+      "medianBuildMs": 5.873771,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        14,
+        5,
+        41,
+        43530
+      ],
+      "medianLexObjective": [
+        16,
+        5,
+        39,
+        33930
+      ],
+      "worstObjective": [
+        19,
+        6,
+        36,
+        36030
+      ],
+      "maxHeapUsed": 82103600
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 100.07558349999817,
+      "p95SolveMs": 100.76929100000416,
+      "maxOverrunMs": 0.7692910000041593,
+      "medianBuildMs": 0.11539549999724841,
+      "medianValidationMs": 0.04683349999868369,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 62544888
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 100.19091599999956,
+      "p95SolveMs": 100.92583300000115,
+      "maxOverrunMs": 0.9258330000011483,
+      "medianBuildMs": 0.10943749999933061,
+      "medianValidationMs": 0.03893749999951979,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 51630400
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 101.2766255,
+      "p95SolveMs": 102.643958,
+      "maxOverrunMs": 2.643957999999998,
+      "medianBuildMs": 3.877917,
+      "medianValidationMs": 0.04231199999776436,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 123191136
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 400.3794170000001,
+      "p95SolveMs": 401.1254169999993,
+      "maxOverrunMs": 1.1254169999992882,
+      "medianBuildMs": 0.12806250000176078,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 27875848
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 401.637979,
+      "p95SolveMs": 403.087625,
+      "maxOverrunMs": 3.0876250000000027,
+      "medianBuildMs": 6.028916499999999,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 98863096
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 500.10402099999556,
+      "p95SolveMs": 501.02991699999257,
+      "maxOverrunMs": 1.0299169999925653,
+      "medianBuildMs": 0.1580625000060536,
+      "medianValidationMs": 0.0750415000038629,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 110571136
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 431.9269379999969,
+      "p95SolveMs": 446.7137079999957,
+      "maxOverrunMs": 0,
+      "medianBuildMs": 0.11397949999809498,
+      "medianValidationMs": 0.06437500000174623,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 96101232
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 501.4084585,
+      "p95SolveMs": 506.880084,
+      "maxOverrunMs": 6.880084000000011,
+      "medianBuildMs": 5.104104,
+      "medianValidationMs": 0.04564549999849987,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 78741320
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 2000.6620414999925,
+      "p95SolveMs": 2001.1830410000111,
+      "maxOverrunMs": 1.1830410000111442,
+      "medianBuildMs": 0.1629794999898877,
+      "medianValidationMs": 0.09289600001648068,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 60870480
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 449.57102150001447,
+      "p95SolveMs": 465.62991700001294,
+      "maxOverrunMs": 0,
+      "medianBuildMs": 0.15102099998330232,
+      "medianValidationMs": 0.07995849999861093,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 55120888
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 2001.891875,
+      "p95SolveMs": 2004.751834,
+      "maxOverrunMs": 4.751833999999917,
+      "medianBuildMs": 6.910500000000001,
+      "medianValidationMs": 0.051563000000896864,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 118502232
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 100.22945849999996,
+      "p95SolveMs": 101.13500000000204,
+      "maxOverrunMs": 1.1350000000020373,
+      "medianBuildMs": 0.14745849999962957,
+      "medianValidationMs": 0.047604499999579275,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 55747472
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 100.58787499999926,
+      "p95SolveMs": 100.96133299999929,
+      "maxOverrunMs": 0.9613329999992857,
+      "medianBuildMs": 0.12591649999922083,
+      "medianValidationMs": 0.041938000000300235,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 47525712
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 101.552479,
+      "p95SolveMs": 103.3625,
+      "maxOverrunMs": 3.362499999999997,
+      "medianBuildMs": 4.7035,
+      "medianValidationMs": 0.048333000000639004,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 124628976
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 400.1120830000009,
+      "p95SolveMs": 400.9190419999977,
+      "maxOverrunMs": 0.9190419999977166,
+      "medianBuildMs": 0.1743125000029977,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 28527280
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 402.40943749999997,
+      "p95SolveMs": 404.450375,
+      "maxOverrunMs": 4.450375000000008,
+      "medianBuildMs": 6.3480205,
+      "medianValidationMs": 0.0,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 92660704
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 500.5016665000039,
+      "p95SolveMs": 505.68274999999267,
+      "maxOverrunMs": 5.682749999992666,
+      "medianBuildMs": 0.19087500000023283,
+      "medianValidationMs": 0.05887499999880674,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 107414776
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 447.99874999999884,
+      "p95SolveMs": 484.7775000000038,
+      "maxOverrunMs": 0,
+      "medianBuildMs": 0.13033350000478094,
+      "medianValidationMs": 0.07581199999913224,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 111939744
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 502.44985399999996,
+      "p95SolveMs": 507.479583,
+      "maxOverrunMs": 7.479582999999991,
+      "medianBuildMs": 6.0297085,
+      "medianValidationMs": 0.0482499999961874,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 86512080
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "matched-wall",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 2000.187896000003,
+      "p95SolveMs": 2001.2192499999946,
+      "maxOverrunMs": 1.219249999994645,
+      "medianBuildMs": 0.16810399999667425,
+      "medianValidationMs": 0.07710400000360096,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 56356552
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "shipping",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 451.29839599999104,
+      "p95SolveMs": 512.5172909999965,
+      "maxOverrunMs": 0,
+      "medianBuildMs": 0.18125000000873115,
+      "medianValidationMs": 0.09083299999474548,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 44132856
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "timefold",
+      "n": 10,
+      "feasible": 10,
+      "invalidComplete": 0,
+      "incomplete": 0,
+      "medianSolveMs": 2002.079667,
+      "p95SolveMs": 2004.027958,
+      "maxOverrunMs": 4.027957999999899,
+      "medianBuildMs": 7.0664795,
+      "medianValidationMs": 0.051937500000349246,
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "worstObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "maxHeapUsed": 105326800
+    }
+  ],
+  "p95": "nearest-rank empirical p95, n=10/group (thus maximum); not a population confidence bound",
+  "quality": "lexicographic objective reported only for independently feasible complete outputs; lower is better"
+}

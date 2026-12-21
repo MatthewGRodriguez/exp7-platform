@@ -1,0 +1,90 @@
+{
+  "ratios": [
+    {
+      "threshold": 2,
+      "ratios": {
+        "heldout-tight-128": 0.9102751356886648,
+        "v25-observed-tight-family-scaled-1000": 1.0171772301659707,
+        "v27-maintenance-forkjoin-160": 1.122968599903155,
+        "v33-preregistered-conditional-expander96-730021": 0.6769018514091183,
+        "v33-preregistered-conditional-expander96-730033": 0.6571331549424564
+      },
+      "geomean": 0.8570836310649409,
+      "max": 1.122968599903155
+    },
+    {
+      "threshold": 4,
+      "ratios": {
+        "heldout-tight-128": 0.7839827908095903,
+        "v25-observed-tight-family-scaled-1000": 0.9687894050534738,
+        "v27-maintenance-forkjoin-160": 1.0050433102238425,
+        "v33-preregistered-conditional-expander96-730021": 0.648783022365752,
+        "v33-preregistered-conditional-expander96-730033": 0.6037881631554276
+      },
+      "geomean": 0.7854905268247968,
+      "max": 1.0050433102238425
+    },
+    {
+      "threshold": 8,
+      "ratios": {
+        "heldout-tight-128": 0.7791720147190615,
+        "v25-observed-tight-family-scaled-1000": 1.0050382969744074,
+        "v27-maintenance-forkjoin-160": 0.9915097030001776,
+        "v33-preregistered-conditional-expander96-730021": 0.670591340562384,
+        "v33-preregistered-conditional-expander96-730033": 0.6288867673560185
+      },
+      "geomean": 0.7998870479135132,
+      "max": 1.0050382969744074
+    },
+    {
+      "threshold": 16,
+      "ratios": {
+        "heldout-tight-128": 0.9056310116510415,
+        "v25-observed-tight-family-scaled-1000": 0.9198700338748999,
+        "v27-maintenance-forkjoin-160": 1.0193234551879717,
+        "v33-preregistered-conditional-expander96-730021": 0.6869457814826181,
+        "v33-preregistered-conditional-expander96-730033": 0.7213095674007501
+      },
+      "geomean": 0.8410208945302899,
+      "max": 1.0193234551879717
+    },
+    {
+      "threshold": 32,
+      "ratios": {
+        "heldout-tight-128": 1.0222494191991356,
+        "v25-observed-tight-family-scaled-1000": 1.0141369090970533,
+        "v27-maintenance-forkjoin-160": 1.0125629542465164,
+        "v33-preregistered-conditional-expander96-730021": 0.7596333857943092,
+        "v33-preregistered-conditional-expander96-730033": 0.8359159162091501
+      },
+      "geomean": 0.9220796274255055,
+      "max": 1.0222494191991356
+    },
+    {
+      "threshold": "branch",
+      "ratios": {
+        "heldout-tight-128": 0.9850865241767743,
+        "v25-observed-tight-family-scaled-1000": 1.093401736664893,
+        "v27-maintenance-forkjoin-160": 1.3416379172114228,
+        "v33-preregistered-conditional-expander96-730021": 0.6427278564061276,
+        "v33-preregistered-conditional-expander96-730033": 0.6606504544570676
+      },
+      "geomean": 0.9069381369244508,
+      "max": 1.3416379172114228
+    }
+  ],
+  "selected": {
+    "threshold": 4,
+    "ratios": {
+      "heldout-tight-128": 0.7839827908095903,
+      "v25-observed-tight-family-scaled-1000": 0.9687894050534738,
+      "v27-maintenance-forkjoin-160": 1.0050433102238425,
+      "v33-preregistered-conditional-expander96-730021": 0.648783022365752,
+      "v33-preregistered-conditional-expander96-730033": 0.6037881631554276
+    },
+    "geomean": 0.7854905268247968,
+    "max": 1.0050433102238425
+  },
+  "parity": "same final objectives andALLgroupcounters, fulltrace next",
+  "trainingOnly": true
+}

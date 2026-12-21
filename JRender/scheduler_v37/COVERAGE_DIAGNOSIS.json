@@ -1,0 +1,27 @@
+{
+  "counts": {
+    "v33-burst": {
+      "selected": 251993,
+      "firstDependencyRootExcluded": 63222,
+      "firstCapacityRootInSomeConflict": 14367,
+      "multiCertificate": 99415,
+      "mixedKinds": 84874,
+      "first_precedence": 155064,
+      "first_capacity": 32952,
+      "first_valid": 50247,
+      "first_gate": 13730
+    },
+    "v37-dispatch": {
+      "selected": 249573,
+      "firstDependencyRootExcluded": 63472,
+      "firstCapacityRootInSomeConflict": 13831,
+      "multiCertificate": 97739,
+      "mixedKinds": 83016,
+      "first_precedence": 147010,
+      "first_capacity": 31380,
+      "first_valid": 53808,
+      "first_gate": 17375
+    }
+  },
+  "scope": "OFFLINE all warm+measured actualselectedframes; first gate/precedence ordering independently reconstructed exactly; capacity statistic is root in SOME conflict, NOT necessarily first. Opportunity counts NOT causal gains or proofrootfreedomneeded: other rootagendas may reconstruct same paths. No proposedmove optimization or productionpolicychange."
+}

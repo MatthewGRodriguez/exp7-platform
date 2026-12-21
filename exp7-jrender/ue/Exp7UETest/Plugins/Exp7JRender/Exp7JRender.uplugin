@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1",
+	"FriendlyName": "Exp7 JRender",
+	"Description": "Draws an Exp7 view with JRender inside UE's own canvas (a custom Slate element). Test only.",
+	"Category": "Exp7",
+	"CanContainContent": false,
+	"Modules": [
+		{ "Name": "Exp7JRender", "Type": "Runtime", "LoadingPhase": "PostConfigInit", "PlatformAllowList": [ "Mac" ] },
+		{ "Name": "Exp7JRenderEditor", "Type": "Editor", "LoadingPhase": "PostEngineInit", "PlatformAllowList": [ "Mac" ] }
+	]
+}

@@ -1,0 +1,14 @@
+{
+  "timeCST": "2026-11-07T14:09:12.967217",
+  "hypothesis": "Fixed-root binary support is a SOUND necessary feasibility factor. Removing only root-incompatible values/roots reduces futile precedence/resource branches without suppressing swaps or higher-cost prerequisite repairs. Coverage-only ablation isolates coupled-support effect from fair coverage/accounting. No global arc consistency/completeness claim.",
+  "sourceSHA256": {
+    "native-domains.mjs": "e919b529d4130b6e7176cf09537594789b3b80e6066d9e0e882318f326a31a62",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+    "matched-client.mjs": "d5715cf18afb5094a9263c514714a55a66fbf9c539c1288cabb3ee3dd1a5aa3d",
+    "bench-matched.mjs": "0ff68c09ae66547f2e7b46f4cf3e41954610b2bdc17ed6ecb9cf37e14c19ea99",
+    "server.mjs": "9e0cfe5b6051bce7d729d03f9856d1cd08f0055a55c06dd5fffda6c2352c09e9",
+    "comparison-data.json": "8f6daa00055644ae332f967d511647ca5d98aae2c03e16338b79b708a889e2d3"
+  },
+  "plan": "All9observed families1s seeds0/1: v31,v32coverage,v32full,selectedcohortDLA2. Medium128/384/connected1605s seeds0/1: v31,v32,selected,DLA. Longtight100030s seeds0..3: v31,v32,selected,DLA,strongRR. Same live common seed physically generated ONCE per case, measured prefix cost charged EVERY arm; not repeated physical cold pipeline. No retuning or unseen claim. Construction budgetmin5000/80percent, actual full prefix cost charged including encoding/IPC/validation/hash; commonfailure allarmfailure."
+}

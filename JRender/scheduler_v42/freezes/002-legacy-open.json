@@ -1,0 +1,10 @@
+{
+  "timeCST": "2026-11-07T19:18:42.658055",
+  "files": {
+    "legacy-open.mjs": "e051e8fbedc8163da98d824ca153ba3e4714f889ac6afb7b38557c0e632c8189",
+    "legacy-open-service.mjs": "06791c65bc3770cdf1eebda8e45362dfd4543bb59118c895969ee4817cf5d629",
+    "legacy-open-bench.mjs": "bfbe781f208b69afc9f3c385c0285bca8d4d7eab7ee1c78137e1c8600b3e6b5a"
+  },
+  "reason": "Allthree historical30000nodecaps hit by12.6s; preserve those outcomes, strengthen ONEGLOBAL worklimit before strongeroutcomes; no selectionmin/percasehindsight",
+  "protocol": "same3actualLIVEprefixes30s41/42/43; onlyglobalnodecapMAXSAFE instead30000; exactsame externalDFS/repair/objective/remainingpool; allcost/returntail/validation/publication charged; latefollow-onorder limitation"
+}

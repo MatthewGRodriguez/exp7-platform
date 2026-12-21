@@ -1,0 +1,27 @@
+:where(.day-sched-block[data-ai],button){position:relative}
+[data-sm]{transition:scale var(--sm-ms,.12s) var(--sm-ez,ease),opacity var(--sm-ms,.12s) var(--sm-ez,ease)}
+[data-sm]::before,[data-sm]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--sm-ms,.12s) var(--sm-ez,ease),translate var(--sm-ms,.12s) var(--sm-ez,ease)}
+[data-sm]::before{box-shadow:0 3.6px 2.3px rgb(0 0 0/0.550)}
+[data-sm]::after{box-shadow:0 11.5px 20.8px rgb(0 0 0/0.566)}
+[data-sm="hover"]{scale:1.0012}
+[data-sm="hover"]::before{opacity:1.0;translate:0 0.0px}
+[data-sm="focus"]{scale:1.0006;outline:2px solid #8eb0ff;outline-offset:1px}
+[data-sm="focus"]::before{opacity:1.0;translate:0 -0.79px}
+[data-sm="pressed"]{scale:0.985}
+[data-sm="selected"]{scale:1.0006;outline:2px solid #d9c58dcc;outline-offset:1px}
+[data-sm="selected"]::before{opacity:1.0;translate:0 -0.79px}
+[data-sm="dragging"]{scale:1.0374;outline:2px solid #d9c58dcc;outline-offset:1px}
+[data-sm="dragging"]::after{opacity:1.0;translate:0 0.0px}
+[data-sm="drop-pending"]{scale:1.0124;outline:2px solid #d9c58dcc;outline-offset:1px}
+[data-sm="drop-pending"]::before{opacity:0.8;translate:0 1.59px}
+[data-sm="drop-pending"]::after{opacity:0.2;translate:0 -6.34px}
+[data-sm="invalid"]{scale:1.0374;outline:2px solid #ffb86b;outline-offset:1px}
+[data-sm="invalid"]::after{opacity:1.0;translate:0 0.0px}
+[data-sm="disabled"]{opacity:0.5}
+.ux-gh[data-sm]{box-shadow:none}
+@keyframes smDx{0%,to{translate:-4px 0}50%{translate:4px 0}}
+@keyframes smDy{0%,to{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+@keyframes smTy{0%,to{transform:translate(-50%,-50%) translateY(-3px)}50%{transform:translate(-50%,-50%) translateY(3px)}}
+@media (prefers-reduced-motion:no-preference){html:root body::before{animation:smDy 23s ease-in-out -3s infinite}#tg-g{animation:smDx 31s ease-in-out -7s infinite,smTy 23s ease-in-out -3s infinite}}
+html.sm-hid body::before,html.sm-hid #tg-g,html.tds-uh body::before,html.tds-uh #tg-g{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){[data-sm],[data-sm]::before,[data-sm]::after{transition:none!important;scale:none!important;translate:none!important}}

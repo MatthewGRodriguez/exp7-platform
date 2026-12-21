@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "checks": 3072,
+  "rows": [
+    {
+      "seed": 41,
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "objective": [
+        472,
+        663,
+        0,
+        0
+      ],
+      "goals": 6,
+      "traceSHA256": "edd28e44d8f824172c2cdcc9c2c72d63b197580278ec124441815f56144cfd89"
+    },
+    {
+      "seed": 42,
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "objective": [
+        476,
+        660,
+        0,
+        0
+      ],
+      "goals": 2,
+      "traceSHA256": "f4e56bcbe89e56eff493e8c5be05a5770cb525dcd931195d769e0d0df144c83a"
+    },
+    {
+      "seed": 43,
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "objective": [
+        472,
+        678,
+        0,
+        0
+      ],
+      "goals": 7,
+      "traceSHA256": "483983a2d2f6d4c8ad91fe6ef9b13c2920b0d43dd1cb2a33c5a761567fdbcc52"
+    }
+  ]
+}

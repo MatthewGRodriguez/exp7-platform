@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-07T20:16:49.523281-06:00",
+  "note": "Optional Goal.Probe now directly reuses SAME existing polymorphic scheduler assessment, preserving fullphysical counters across JSONrestart instead of context-local facade WeakMap. Native proposal/admission kernel unchanged; causal002 and strictsmoke001 had ZERO explicit Goal.Probes. Add final-source parity, probe, restart, and source-isolated strictsmoke reruns before final claims.",
+  "files": {
+    "scheduler_v44/parity-live.mjs": "16846e7d0815f21d7177fd35e7c2f16db8cfd619862d4e1fbf57d60c1a4af8d5",
+    "scheduler_v44/group-history.mjs": "e338bee19d89787a0c09dd7529eeaeed3370bbc4530a4d44a3d7ed8b87c04234",
+    "scheduler_v44/probe-ledger-tests.mjs": "70b09331ae8b226a69a153f0130d2f026bfef0636f6ae2a4f06ef7d6f9688845",
+    "scheduler_v44/frame-goals.mjs": "409d70b9d7cbfb90cca51a2d29d55393a8768507e19da38aee6e4d39306247c2",
+    "scheduler_v44/runner.mjs": "7eabde957b70a9de195582a2dea680b3ce817e7eb1fbc5f43143a14127dc3d63",
+    "scheduler_v44/strict-tests.mjs": "7cdf5e17584c41fecaaf0dec38cb6d12b15dd1bcc0bfce62b0ba4d30b07e3d5a",
+    "scheduler_v44/strict-service.mjs": "ef669b4e8c08aeada1fd4a0d145acb43fed4bb65e0eef53f569d5297dbbb37e2",
+    "scheduler_v44/fixed-causal.mjs": "77e805075b9dd25fbc273be23b87f097997bb569e9098807382b5f671f8927e6",
+    "scheduler_v44/edge-tests.mjs": "d377e6afff13698cd0f1a40a671a3c66af8ed9405c8ab3edcddb7b35bd1536e5",
+    "scheduler_v44/parity-tests.mjs": "d664b9718400ed5bc30e560e4e42dbe81f312025da7e007ee4048f1e7c80e54b",
+    "scheduler_v44/strict-smoke.mjs": "7bc429300059036b43e36a2cd12be01d1b68c09144883c0a5b03304a23ec37a1",
+    "scheduler_v44/verify-frame-tapes.mjs": "80e24a6eae8118cc3935ce7a0e02132c8cf52726dd3d933d318b707b7acf6ef9",
+    "scheduler_v44/matched-client.mjs": "b0bafca7ee239957084332e0a0edcd6326a372a4de451fbab835db80e5f2933c",
+    "scheduler_v44/actual-frame-tapes.mjs": "de91268805cc0bf0f83d54a201137ece0914685368f7f74fde830e8cb7fa5618"
+  }
+}

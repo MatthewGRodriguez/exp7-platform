@@ -1,0 +1,17 @@
+{
+  "status": "explicit experimental v33 native temporal and separate bounded quantum subset; unchanged v30 final constraints/objective",
+  "requirements": [
+    "complete feasible live incumbent required; does not bootstrap or prove general infeasibility",
+    "unique task and option identities; all option-union dependency identities declared; directed selected dependencies may change; inactive union cycles permitted",
+    "positive integer-minute task durations and grid step; finite integer-millisecond horizon; grid<=1000000slots",
+    "resource capacities nonnegative int32; each PRESENT quantity positive int32; empty resource maps permitted",
+    "declared resource identities and availability intervals, fixed windows/deadlines/pins/user picks",
+    "benchmark exported objective totals safely representable; measured previous timestamps/minute displacement are grid aligned",
+    "supported v32-generated snapshots only; own limit configuration and immutable model fingerprint must match; edited/forged snapshot constraints or enlarged memory limits not covered"
+  ],
+  "unsupported": [
+    "zero/nonpositive present resource quantities rejected; canonical zero-quantity contract unresolved",
+    "unknown dependency identities and invalid diagnostic models rejected",
+    "incomplete native search:default64edit/depth128/frontier64 for33;frozen32control8edit/depth16;normally12offered(at most13root)/6repairtargets; no optimality/infeasibility implication"
+  ]
+}

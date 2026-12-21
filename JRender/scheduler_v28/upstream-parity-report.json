@@ -1,0 +1,5 @@
+{
+  "ok": true,
+  "checks": 140,
+  "note": "Frozen v27 default repack vs v28 plan=null, identical RNG/live-constructor assignments, all measured families. No benchmark input/output changed."
+}

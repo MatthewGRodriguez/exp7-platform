@@ -1,0 +1,5 @@
+# Experimental v31 module, not accepted UI
+Read FINDINGS.md, CONTRACT.md, SUPPORTED_SUBSET.json and ARCHITECTURE_NEXT.md. Authoritative local Mac repo /Users/user-rodri/Home/Dev/JRender, original JEditor/M3 dependencies only; no remotes/publish.
+Tests: node native-tests.mjs; node large-parity.mjs; ENGINE_PATH=./provenance/JFactor_exp6.js node legacy-engine-tests.mjs (save original report); node legacy-engine-tests.mjs; node jvm-parity.mjs; node domain-tests.mjs; node domain-parity-extra.mjs.
+Serial benchmarks: node bench-run.mjs v31short; node bench-run.mjs v31long; node replicate-run.mjs. Use FRESH audit paths: server APPENDS. Preserve existing raw evidence. python3 analyze-results.py PHASE; node verify-final-evidence.mjs v31short v31long v31replication; node real-cancel-v31-tests.mjs; python3 write-final-docs.py.
+Runtime opponent uses frozen scheduler_v29/target/classes and scheduler_v18/target/dependency; no copied licensed jars/repo clone. Final freeze in FREEZE.json, broad replication REPLICATION_PLAN.json, preliminary source/results pre-agenda/.

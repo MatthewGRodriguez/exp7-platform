@@ -1,0 +1,140 @@
+{
+  "matched": {
+    "comparisons": {
+      "cache-only": {
+        "win": 8,
+        "tie": 13,
+        "loss": 3
+      },
+      "timefold-dla": {
+        "loss": 14,
+        "tie": 8,
+        "win": 2
+      },
+      "timefold-ruin-la": {
+        "loss": 12,
+        "tie": 7,
+        "win": 5
+      }
+    },
+    "stats": {
+      "cache-only": {
+        "n": 24,
+        "validByCutoff": 24,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 26.56737499999872,
+        "latePackets": 1,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 165,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 38,
+          "unscreened adjacent interval order exchange": 2,
+          "v22 exploratory mode 1": 4,
+          "v22 exploratory mode 6": 2,
+          "unscreened one-grid displacement step": 13,
+          "unscreened multi-step appointment-retention eviction": 82,
+          "unscreened concurrent-start cohort shift": 15,
+          "unscreened previous/window placement": 8,
+          "unscreened joint preference/duration change": 1
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 35,
+          "movements": 93,
+          "displacement": 27,
+          "preference": 10
+        },
+        "serverNativeEventsIncludingLate": 165,
+        "seedEndMedianMs": 11.114500000003318,
+        "broadReconstructionAttempts": 0,
+        "broadReconstructionMs": 0,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0
+      },
+      "timefold-dla": {
+        "n": 24,
+        "validByCutoff": 24,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0.9217079999798443,
+        "apiResponseOverrunCount": 1,
+        "maxCleanupOverrunMs": 2.112750000000233,
+        "latePackets": 1,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 10.844436999999743,
+        "broadReconstructionAttempts": 0,
+        "broadReconstructionMs": 0,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0
+      },
+      "timefold-ruin-la": {
+        "n": 24,
+        "validByCutoff": 24,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 13.185791500014602,
+        "broadReconstructionAttempts": 0,
+        "broadReconstructionMs": 0,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0
+      },
+      "v27": {
+        "n": 24,
+        "validByCutoff": 24,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 166,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 20,
+          "external coordinated affected-neighborhood resource repack; original Best selection": 63,
+          "v22 exploratory mode 1": 4,
+          "unscreened one-grid displacement step": 8,
+          "unscreened multi-step appointment-retention eviction": 54,
+          "unscreened concurrent-start cohort shift": 10,
+          "unscreened adjacent interval order exchange": 1,
+          "unscreened previous/window placement": 6
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 69,
+          "preference": 14,
+          "displacement": 22,
+          "movements": 61
+        },
+        "serverNativeEventsIncludingLate": 166,
+        "seedEndMedianMs": 11.810042000000976,
+        "broadReconstructionAttempts": 1936,
+        "broadReconstructionMs": 28767.557293000384,
+        "repackAttempts": 1445,
+        "repackComplete": 125,
+        "repackGeneratorMs": 617.775109999613
+      }
+    }
+  }
+}

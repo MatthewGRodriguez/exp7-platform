@@ -1,0 +1,6 @@
+{
+  "atCST": "2026-11-07T17:28:10.324785 CST",
+  "test": "audit-fix-trace-parity",
+  "reason": "Immutable pre-audit-fix fixture not copied; ERR_MODULE_NOT_FOUND. Fixture resides scheduler_v32, not v37; one attempted v37 fixture lookup assertion also failed. No solverfailure/runtime source change. Initial stderr retained, original v32 fixture copied into NEWv38 and rerun separately.",
+  "remaining": "matched-boundary,dispatch-memory,newrunnerpostcommit"
+}

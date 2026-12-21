@@ -1,0 +1,16 @@
+{
+  "timeCST": "2026-11-07T18:51:09.596982",
+  "directive": "t1682u redirect to measured workingbest; NOT extending regressingquery",
+  "files": {
+    "native-working-best.mjs": "42fff7b8763231b34ad028ec8490d063ec928d9713be3bdc2d4bf89fb23517f5",
+    "working-best-tests.mjs": "e108ef3b728bc9e7643caae825ba5f989d88062c12345e72e8b4be8a67fd5835",
+    "working-best-cost.mjs": "4255ea6d3b1d2ba749170df05d6b341d0c8f535f95084871bf422d78cc5fdacd",
+    "native-dispatch-hardened.mjs": "e5c064d6270db57057d124ddb6820c55814cbe2c65d622da3cc5f11107b42ff4",
+    "native-dispatch.mjs": "327da492aa0c84fb0de7235cd4c26fa512e537ac3118b1b55a8d308a117ccdfb",
+    "native-domains.mjs": "69d89edc015125ff93cc72f835cb1038755b0666f951ec756abd9b59b4ebbaca",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267"
+  },
+  "protocol": "unchanged frozenrule4 nativev37 topology, explicitfactorProbe method extraction and actualnativeEdit contracts;500fixedcalls3models1warm3reps rotated order; no new searchqualityclaim",
+  "reason": "Costharness syntax-only newline emission fix before any timings; immutablefailedcost001/source retained. Kernel and parity tests unchanged."
+}

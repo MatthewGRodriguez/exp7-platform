@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 22" width="24" height="22">
+  <!-- one tile: a dot on the page; the colours swap on hover -->
+  <g id="plain-idle">
+    <rect x="0" y="0" width="24" height="22" fill="var(--page)"/>
+    <circle cx="12" cy="11" r="2" fill="var(--wash)"/>
+  </g>
+  <g id="plain-hover">
+    <rect x="0" y="0" width="24" height="22" fill="var(--wash)"/>
+    <circle cx="12" cy="11" r="2" fill="var(--page)"/>
+  </g>
+</svg>

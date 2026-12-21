@@ -1,0 +1,313 @@
+{
+ "probe": "exp7-user-hw-probe/1.8.182",
+ "page_origin": "http://127.0.0.1:46487",
+ "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+ "lean": {
+  "url": "/wt5-pl/exp7-platform/exp7-platform-lean.html",
+  "bytes": 4018741,
+  "fetch_ms": 99,
+  "version": "1.8.182"
+ },
+ "platform": {
+  "what": "exp7 1.8.182 user-hw",
+  "when": "2026-12-13T16:26:56.835Z",
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "origin": {
+   "worker": "ok",
+   "webgpu": true,
+   "adapter": "google swiftshader ",
+   "indexedDB": "ok",
+   "localStorage": "ok"
+  },
+  "href": "http://127.0.0.1:46487/wt5-pl/docs/tools",
+  "version": "1.8.182",
+  "cores": 8,
+  "tiers": {
+   "tiers": {
+    "1": {
+     "ok": true,
+     "why": ""
+    },
+    "2": {
+     "ok": true,
+     "state": "ready",
+     "why": "",
+     "size": 4
+    },
+    "3": {
+     "ok": true,
+     "why": ""
+    }
+   },
+   "SMALL": 2048,
+   "GPU_MIN": 16384,
+   "jrender_gpu": true
+  },
+  "saves": {
+   "small_ms": 0.6,
+   "save2000_whole_ms": 5.2,
+   "save2000_kept_ms": 1.5,
+   "synced_ms": 0.3,
+   "failed": 0,
+   "kept": {
+    "sends": 1,
+    "calls": 26,
+    "patches": 0,
+    "puts": 104,
+    "outOfStep": 0
+   }
+  },
+  "tap": {
+   "at": [
+    195,
+    248
+   ],
+   "tap_to_second_frame_ms": 33.3,
+   "note": "includes up to two frame waits (about 16.7 ms each at 60 Hz)"
+  },
+  "scores": [
+   {
+    "n": 1000,
+    "tier1_ms": 6.5,
+    "routed_tier": 1,
+    "routed_ms": 5.6,
+    "same": true
+   },
+   {
+    "n": 10000,
+    "tier1_ms": 30.2,
+    "routed_tier": 2,
+    "routed_ms": 23.7,
+    "same": true
+   }
+  ],
+  "gpu_sweep": {
+   "rows": [
+    {
+     "words": 4096,
+     "log2": 12,
+     "op": "xor",
+     "tier1_ms": 0.1,
+     "tier3_ms": 1,
+     "same": true
+    },
+    {
+     "words": 4096,
+     "log2": 12,
+     "op": "popcount",
+     "tier1_ms": 0.7,
+     "tier3_ms": 1.1,
+     "same": true
+    },
+    {
+     "words": 8192,
+     "log2": 13,
+     "op": "xor",
+     "tier1_ms": 0.1,
+     "tier3_ms": 0.6,
+     "same": true
+    },
+    {
+     "words": 8192,
+     "log2": 13,
+     "op": "popcount",
+     "tier1_ms": 0.5,
+     "tier3_ms": 1.5,
+     "same": true
+    },
+    {
+     "words": 16384,
+     "log2": 14,
+     "op": "xor",
+     "tier1_ms": 0.2,
+     "tier3_ms": 2.4,
+     "same": true
+    },
+    {
+     "words": 16384,
+     "log2": 14,
+     "op": "popcount",
+     "tier1_ms": 0.2,
+     "tier3_ms": 2.9,
+     "same": true
+    },
+    {
+     "words": 32768,
+     "log2": 15,
+     "op": "xor",
+     "tier1_ms": 0.7,
+     "tier3_ms": 3.4,
+     "same": true
+    },
+    {
+     "words": 32768,
+     "log2": 15,
+     "op": "popcount",
+     "tier1_ms": 0.5,
+     "tier3_ms": 3.3,
+     "same": true
+    },
+    {
+     "words": 65536,
+     "log2": 16,
+     "op": "xor",
+     "tier1_ms": 1,
+     "tier3_ms": 4.2,
+     "same": true
+    },
+    {
+     "words": 65536,
+     "log2": 16,
+     "op": "popcount",
+     "tier1_ms": 0.6,
+     "tier3_ms": 3.8,
+     "same": true
+    },
+    {
+     "words": 131072,
+     "log2": 17,
+     "op": "xor",
+     "tier1_ms": 3.4,
+     "tier3_ms": 5.6,
+     "same": true
+    },
+    {
+     "words": 131072,
+     "log2": 17,
+     "op": "popcount",
+     "tier1_ms": 1.5,
+     "tier3_ms": 5,
+     "same": true
+    },
+    {
+     "words": 262144,
+     "log2": 18,
+     "op": "xor",
+     "tier1_ms": 2.5,
+     "tier3_ms": 10.4,
+     "same": true
+    },
+    {
+     "words": 262144,
+     "log2": 18,
+     "op": "popcount",
+     "tier1_ms": 4.1,
+     "tier3_ms": 16.6,
+     "same": true
+    },
+    {
+     "words": 524288,
+     "log2": 19,
+     "op": "xor",
+     "tier1_ms": 6.3,
+     "tier3_ms": 18.2,
+     "same": true
+    },
+    {
+     "words": 524288,
+     "log2": 19,
+     "op": "popcount",
+     "tier1_ms": 8.1,
+     "tier3_ms": 26.3,
+     "same": true
+    },
+    {
+     "words": 1048576,
+     "log2": 20,
+     "op": "xor",
+     "tier1_ms": 41.4,
+     "tier3_ms": 68.3,
+     "same": true
+    },
+    {
+     "words": 1048576,
+     "log2": 20,
+     "op": "popcount",
+     "tier1_ms": 13.1,
+     "tier3_ms": 52.2,
+     "same": true
+    }
+   ],
+   "tier3_faster_from": {
+    "xor": null,
+    "popcount": null
+   },
+   "suggested_GPU_MIN": null,
+   "current_GPU_MIN": 16384,
+   "life": {
+    "size": "1024 x 1024",
+    "steps": 20,
+    "tier": 3,
+    "cpu_ms": 437.3,
+    "gpu_ms": 266.4,
+    "same": true
+   },
+   "note": "suggested_GPU_MIN: the smallest size from which tier 3 is faster at every larger size, for both ops; null means tier 3 was not faster to the end of the sweep"
+  },
+  "jfengine": {
+   "backend": "webgpu",
+   "tried": [],
+   "gpu": {
+    "device": "JRViews.gc().dev",
+    "note": ""
+   },
+   "ms": 31.4,
+   "max_diff_from_cpu": 6.357828774561369e-8
+  },
+  "host_job": {
+   "value_ok": true,
+   "ms": 13,
+   "tier2_jobs": 1
+  },
+  "codec": {
+   "opted_in_here": false,
+   "legacy_structured_ms": 8,
+   "e7c1_ms": 31.2,
+   "e7c1_bytes": 173945,
+   "stored_as": "[object Uint8Array]",
+   "same": true,
+   "legacy_read_as_stored": true
+  },
+  "failures": [
+   "CIRCUIT_FAILED exec:userhw:Score item 2458: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2464: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2465: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2471: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2472: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2478: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2479: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2485: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2486: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2492: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2493: line 2, col 5: FALSE, the comparison is false",
+   "CIRCUIT_FAILED exec:userhw:Score item 2499: line 2, col 5: FALSE, the comparison is false"
+  ]
+ },
+ "viewer": {
+  "url": "/wt5-pl/launcher/exp7-viewer.html",
+  "runs": [
+   {
+    "run": 1,
+    "api_429": false,
+    "opened": true,
+    "status": "view1 | MatthewGRodriguez/exp7-app-data",
+    "api_calls": 3
+   },
+   {
+    "run": 2,
+    "api_429": true,
+    "opened": true,
+    "status": "",
+    "api_calls": 2
+   },
+   {
+    "run": 3,
+    "api_429": true,
+    "opened": true,
+    "status": "",
+    "api_calls": 1
+   }
+  ],
+  "expect": "https/file: run 2 opens with the last tip seen (stale) or the cached platform, run 3 makes 0 API calls; null origin (Shortcuts): no IndexedDB, so a limit is said, not hidden"
+ }
+}

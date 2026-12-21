@@ -1,0 +1,27 @@
+{
+  "timeCST": "2026-11-07T19:05:10.438643",
+  "files": {
+    "working-runner.mjs": "3fbe272d5dc148f44bc64607dd0383d17f732eacf8c2cdf1891a934d2ba2e0f0",
+    "working-service.mjs": "b7f91d7364632a3bba061d4ac833f39d5af645b1502c4e19494712ce12291b85",
+    "matched-client.mjs": "1d89375b717682e1d2532a5b767432eed1250f13863c116ffa34d9561977715c",
+    "strict-client.mjs": "1b7b68e8c5951976d50fe2a454bf5df86235c236a52a76e8911b7627214e3f85",
+    "legacy-live.mjs": "1b56d3d2d98d77e7557b4a2ae4440777c4c415b524a09a9066538fb902e2ab0d",
+    "legacy-v18-live.js": "ece9ccc1b920a7091ec917fa766b7f08134a8cbe84638b7735344e0ce23762a0",
+    "selection-bench.mjs": "f524a401658810e468b16c95939f83642ba9636a7719cc56ec0da5b53c9df1ae",
+    "bench-data.json": "2dcfe1e0cc4899d6f68605e8b68d5bf26682fe60a620abe7dd39e2ee5505a28e",
+    "comparison-data.json": "da249a73acfa9205935ed569475891a2d5d9f5e3880394205c54c27bc02b422c",
+    "../scheduler_v41_protocol_fix/native-working-best.mjs": "5aac9c34ce754f0681db176b531a657bdb2f518ecbc7d140f6e2b8f5191f1bd8",
+    "../scheduler_v41/native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "../scheduler_v41/native-dispatch.mjs": "327da492aa0c84fb0de7235cd4c26fa512e537ac3118b1b55a8d308a117ccdfb",
+    "../scheduler_v41/native-burst.mjs": "65d0ccb36f6e116f522bd6390996598974d00998fe823f196da102540dfd3f81",
+    "../scheduler_v20/scheduler-v18.js": "4017ddf488af5a9f2c6b2e4d7bdac9a74005d354c9a2a6f95c2fe3e2ad4bb5bc",
+    "../scheduler_v20/jfactor-calendar.js": "47179c184d215723cc6d0c456819d92caa0bc4f01f71ab687b21e53d799d91f6",
+    "../scheduler_v20/broader-search.js": "6b485a87313ee140ad5e9299aeffe3bd6aa770049cf569633b8b09972de6acf8",
+    "../scheduler_v20/calendar-job.js": "547ff71faa699366a92b082e37a01007a02fcba609822dae54dfec106e3c0bf2",
+    "../scheduler_v29/src/bench/HighQuality.java": "42a029621dbcf182598681a092695d5835f853e9901a3e0643f473d6ff11309c",
+    "../scheduler_v29/target/classes/bench/HighQuality.class": "39d3c7d47a93a81bb0db61572a525043549cd4a4e4b8968f0c7d930cc2b6bfe2",
+    "../scheduler_v29/src/bench/CoordinatedMoves.java": "d97d7196e801e2faafa68bac3a4d7ace05b68765ff881540977d8f7cda1a3aa0",
+    "../scheduler_v18/target/dependency/timefold-solver-core-2.8.0.jar": "64f3b1bd4fa65807b799a87beddb8d7ff46cd1b16b2e78f8f5bd1f1f008788d4"
+  },
+  "protocol": "7GLOBALarms working-best/v37/v33/v18live/v20live/actualDLA/cohortDLA2;6observedfamilies1s3seeds41/42/43 +tight100030s3seeds;6warmups400ms all7arms;actualcommonLIVEprefix generatedonceandchargedidentical; nativearmsidenticalinlinefullprivate/publicaudits; warmstartupseparate;retainallunsupported/failures/warmups/losses; nofreshholdout/policytuning/freeportfolio;calendarcheckpointsvalidatedencodedbeforephysicalcutoff, internalresumeJSONserializedinmodule butnottransportedinqualitymatrix"
+}

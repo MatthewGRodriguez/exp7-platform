@@ -1,0 +1,340 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "bmx12pebvyg",
+ "title": "Clothing iron that steams",
+ "views": {
+  "object": {
+   "w": 380,
+   "h": 300
+  },
+  "card": {
+   "w": 440,
+   "h": 300
+  }
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.25,
+  "azimuthDeg": -50,
+  "elevationDeg": 60,
+  "distanceM": 0.5
+ },
+ "camera": {
+  "focalMm": 135,
+  "elevationDeg": 32,
+  "azimuthDeg": -35,
+  "framing": 1.15
+ },
+ "render": {
+  "samples": 128,
+  "scale": 2
+ },
+ "object": {
+  "kind": "parts",
+  "parts": [
+   {
+    "name": "Soleplate",
+    "boundsMm": {
+     "min": [
+      -74.0,
+      -34.0,
+      0.0
+     ],
+     "max": [
+      76.281,
+      34.0,
+      4.0
+     ]
+    },
+    "material": {
+     "color": "rule",
+     "roughness": 0.28,
+     "specular": 0.8
+    }
+   },
+   {
+    "name": "Shell",
+    "boundsMm": {
+     "min": [
+      -68.0,
+      -30.0,
+      4.0
+     ],
+     "max": [
+      70.0,
+      30.0,
+      30.0
+     ]
+    },
+    "material": {
+     "color": "accent",
+     "roughness": 0.34,
+     "specular": 0.5
+    },
+    "parent": "Soleplate"
+   },
+   {
+    "name": "Handle",
+    "boundsMm": {
+     "min": [
+      -62.0,
+      -9.0,
+      29.0
+     ],
+     "max": [
+      -6.0,
+      9.0,
+      72.0
+     ]
+    },
+    "material": {
+     "color": "ink",
+     "roughness": 0.42,
+     "specular": 0.35
+    },
+    "parent": "Shell"
+   },
+   {
+    "name": "SteamButton",
+    "boundsMm": {
+     "min": [
+      -40.0,
+      -6.0,
+      72.0
+     ],
+     "max": [
+      -28.0,
+      6.0,
+      78.0
+     ]
+    },
+    "material": {
+     "color": "mint",
+     "roughness": 0.4,
+     "specular": 0.4
+    },
+    "parent": "Handle"
+   },
+   {
+    "name": "Dial",
+    "boundsMm": {
+     "min": [
+      31.0,
+      -9.0,
+      29.0
+     ],
+     "max": [
+      49.0,
+      9.0,
+      34.0
+     ]
+    },
+    "material": {
+     "color": "tile",
+     "roughness": 0.45,
+     "specular": 0.4
+    },
+    "parent": "Shell"
+   },
+   {
+    "name": "Puff1",
+    "boundsMm": {
+     "min": [
+      41.0,
+      -7.0,
+      9.0
+     ],
+     "max": [
+      59.0,
+      8.0,
+      23.0
+     ]
+    },
+    "material": {
+     "color": "lavender",
+     "roughness": 0.85,
+     "specular": 0.15
+    },
+    "parent": "Shell"
+   },
+   {
+    "name": "Puff2",
+    "boundsMm": {
+     "min": [
+      26.0,
+      -14.0,
+      6.0
+     ],
+     "max": [
+      45.0,
+      2.0,
+      22.0
+     ]
+    },
+    "material": {
+     "color": "lavender",
+     "roughness": 0.85,
+     "specular": 0.15
+    },
+    "parent": "Shell"
+   },
+   {
+    "name": "Puff3",
+    "boundsMm": {
+     "min": [
+      22.0,
+      0.0,
+      12.0
+     ],
+     "max": [
+      37.0,
+      12.0,
+      24.0
+     ]
+    },
+    "material": {
+     "color": "lavender",
+     "roughness": 0.85,
+     "specular": 0.15
+    },
+    "parent": "Shell"
+   }
+  ]
+ },
+ "motions": [
+  {
+   "id": "lift",
+   "trigger": "press",
+   "part": "Soleplate",
+   "kind": "translate",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "from": 0,
+   "to": 7,
+   "durationMs": 120,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 160,
+    "easing": "easeOut"
+   }
+  },
+  {
+   "id": "button",
+   "trigger": "press",
+   "part": "SteamButton",
+   "kind": "translate",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "from": 0,
+   "to": 2.5,
+   "durationMs": 60,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 100,
+    "easing": "easeOut"
+   }
+  },
+  {
+   "id": "puffOne",
+   "trigger": "press",
+   "part": "Puff1",
+   "kind": "translate",
+   "axis": [
+    1,
+    0.1,
+    0.9
+   ],
+   "from": 0,
+   "to": 46,
+   "durationMs": 320,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 200,
+    "easing": "easeOut"
+   },
+   "delayMs": 30
+  },
+  {
+   "id": "puffTwo",
+   "trigger": "press",
+   "part": "Puff2",
+   "kind": "translate",
+   "axis": [
+    0.7,
+    -0.8,
+    1
+   ],
+   "from": 0,
+   "to": 44,
+   "durationMs": 340,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 200,
+    "easing": "easeOut"
+   },
+   "delayMs": 80
+  },
+  {
+   "id": "puffThree",
+   "trigger": "press",
+   "part": "Puff3",
+   "kind": "translate",
+   "axis": [
+    0.5,
+    0.9,
+    1.2
+   ],
+   "from": 0,
+   "to": 40,
+   "durationMs": 360,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 200,
+    "easing": "easeOut"
+   },
+   "delayMs": 130
+  }
+ ],
+ "interaction": {
+  "interrupt": "ignore"
+ },
+ "palette": {
+  "paper": "#FFFFFF",
+  "ink": "#24232B",
+  "mutedInk": "#4D4C57",
+  "rule": "#DCDCE3",
+  "lavender": "#ECEAF3",
+  "mint": "#BFE8D6",
+  "accent": "#7D74A8",
+  "tile": "#FDFDFE",
+  "desk": "#F3F3F5"
+ },
+ "card": {
+  "title": "Clothing iron",
+  "button": "Press to steam",
+  "result": "Resting",
+  "resultBusy": "Heating up",
+  "buttonFill": "mint",
+  "resultEnd": "Steaming",
+  "resultBusyBack": "Cooling down"
+ },
+ "poses": {
+  "hoverLiftMm": 1.5,
+  "pressScale": 0.98,
+  "framesPerMotion": 5
+ },
+ "timing": {
+  "pressMs": 60
+ },
+ "authoring": {
+  "solid": "authored/solidcraft.json",
+  "look": "authored/look.py",
+  "toneBands": 4
+ }
+}

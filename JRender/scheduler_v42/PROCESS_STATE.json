@@ -1,0 +1,51 @@
+{
+  "timeCST": "2026-11-07T19:26:54.728332",
+  "allOwnedRootJobsObservedExited": true,
+  "rootPIDs": [
+    57366,
+    57433,
+    57551,
+    57827,
+    58001
+  ],
+  "serviceClosureReceipts": [
+    {
+      "path": "scheduler_v42/runs/legacy-open-001/SERVICES_CLOSED.json",
+      "data": {
+        "pid": 58020,
+        "exitCode": 0
+      }
+    },
+    {
+      "path": "scheduler_v42/runs/selection-001/SERVICES_CLOSED.json",
+      "data": {
+        "pids": [
+          57572,
+          57577,
+          57587
+        ],
+        "exitCodes": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "scheduler_v42/runs/smoke-002/SERVICES_CLOSED.json",
+      "data": {
+        "pids": [
+          57385,
+          57390,
+          57400
+        ],
+        "exitCodes": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "noActiveOwnedJob": true
+}

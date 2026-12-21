@@ -1,0 +1,1300 @@
+{
+  "rows": [
+    {
+      "dataset": "heldout-tight-128",
+      "group": [
+        "s8",
+        "s16",
+        "s1"
+      ],
+      "frame": [
+        {
+          "id": "s0",
+          "ref": "item:s0_0",
+          "start": 1811514600000
+        }
+      ],
+      "root": "s0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          8,
+          0
+        ],
+        "dep": 0,
+        "child": 8
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "group": [
+        "s16",
+        "s8",
+        "s24"
+      ],
+      "frame": [
+        {
+          "id": "s0",
+          "ref": "item:s0_0",
+          "start": 1811514600000
+        },
+        {
+          "id": "s8",
+          "ref": "item:s8_0",
+          "start": 1811534400000
+        }
+      ],
+      "root": "s0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          16,
+          8
+        ],
+        "dep": 8,
+        "child": 16
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "group": [
+        "s8",
+        "s1",
+        "s2"
+      ],
+      "frame": [
+        {
+          "id": "s0",
+          "ref": "item:s0_0",
+          "start": 1811516400000
+        }
+      ],
+      "root": "s0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          8,
+          0
+        ],
+        "dep": 0,
+        "child": 8
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "group": [
+        "s8",
+        "s2",
+        "s3"
+      ],
+      "frame": [
+        {
+          "id": "s0",
+          "ref": "item:s0_0",
+          "start": 1811518200000
+        }
+      ],
+      "root": "s0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          8,
+          0
+        ],
+        "dep": 0,
+        "child": 8
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "group": [
+        "s16",
+        "s24",
+        "s1"
+      ],
+      "frame": [
+        {
+          "id": "s0",
+          "ref": "item:s0_0",
+          "start": 1811514600000
+        },
+        {
+          "id": "s8",
+          "ref": "item:s8_0",
+          "start": 1811518200000
+        }
+      ],
+      "root": "s0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          16,
+          8
+        ],
+        "dep": 8,
+        "child": 16
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "group": [
+        "s9",
+        "s17",
+        "s0"
+      ],
+      "frame": [
+        {
+          "id": "s1",
+          "ref": "item:s1_1",
+          "start": 1811512800000
+        }
+      ],
+      "root": "s1",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          9,
+          1
+        ],
+        "dep": 1,
+        "child": 9
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "group": [
+        "s16",
+        "s1",
+        "s2"
+      ],
+      "frame": [
+        {
+          "id": "s0",
+          "ref": "item:s0_0",
+          "start": 1811514600000
+        },
+        {
+          "id": "s8",
+          "ref": "item:s8_0",
+          "start": 1811518200000
+        },
+        {
+          "id": "s1",
+          "ref": "item:s1_0",
+          "start": 1811512800000
+        },
+        {
+          "id": "s16",
+          "ref": "item:s16_0",
+          "start": 1811516400000
+        },
+        {
+          "id": "s24",
+          "ref": "item:s24_0",
+          "start": 1811518200000
+        }
+      ],
+      "root": "s0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          16,
+          8
+        ],
+        "dep": 8,
+        "child": 16
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "group": [
+        "s17",
+        "s9",
+        "s25"
+      ],
+      "frame": [
+        {
+          "id": "s1",
+          "ref": "item:s1_1",
+          "start": 1811512800000
+        },
+        {
+          "id": "s9",
+          "ref": "item:s9_0",
+          "start": 1811534400000
+        }
+      ],
+      "root": "s1",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          17,
+          9
+        ],
+        "dep": 9,
+        "child": 17
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "group": [
+        "z64",
+        "z128",
+        "z1"
+      ],
+      "frame": [
+        {
+          "id": "z0",
+          "ref": "item:z0_0",
+          "start": 1811518200000
+        }
+      ],
+      "root": "z0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          64,
+          0
+        ],
+        "dep": 0,
+        "child": 64
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "group": [
+        "z64",
+        "z1",
+        "z2"
+      ],
+      "frame": [
+        {
+          "id": "z0",
+          "ref": "item:z0_0",
+          "start": 1811520000000
+        }
+      ],
+      "root": "z0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          64,
+          0
+        ],
+        "dep": 0,
+        "child": 64
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "group": [
+        "z64",
+        "z2",
+        "z3"
+      ],
+      "frame": [
+        {
+          "id": "z0",
+          "ref": "item:z0_0",
+          "start": 1811521800000
+        }
+      ],
+      "root": "z0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          64,
+          0
+        ],
+        "dep": 0,
+        "child": 64
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "group": [
+        "z64",
+        "z3",
+        "z4"
+      ],
+      "frame": [
+        {
+          "id": "z0",
+          "ref": "item:z0_0",
+          "start": 1811523600000
+        }
+      ],
+      "root": "z0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          64,
+          0
+        ],
+        "dep": 0,
+        "child": 64
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "group": [
+        "z64",
+        "z4",
+        "z5"
+      ],
+      "frame": [
+        {
+          "id": "z0",
+          "ref": "item:z0_0",
+          "start": 1811525400000
+        }
+      ],
+      "root": "z0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          64,
+          0
+        ],
+        "dep": 0,
+        "child": 64
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "group": [
+        "z65",
+        "z129",
+        "z0"
+      ],
+      "frame": [
+        {
+          "id": "z1",
+          "ref": "item:z1_1",
+          "start": 1811512800000
+        }
+      ],
+      "root": "z1",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          65,
+          1
+        ],
+        "dep": 1,
+        "child": 65
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "group": [
+        "z64",
+        "z5",
+        "z6"
+      ],
+      "frame": [
+        {
+          "id": "z0",
+          "ref": "item:z0_0",
+          "start": 1811523600000
+        },
+        {
+          "id": "z64",
+          "ref": "item:z64_0",
+          "start": 1811523600000
+        }
+      ],
+      "root": "z0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          64,
+          0
+        ],
+        "dep": 0,
+        "child": 64
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "group": [
+        "z129",
+        "z65",
+        "z193"
+      ],
+      "frame": [
+        {
+          "id": "z1",
+          "ref": "item:z1_1",
+          "start": 1811512800000
+        },
+        {
+          "id": "z65",
+          "ref": "item:z65_0",
+          "start": 1811518200000
+        }
+      ],
+      "root": "z1",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          129,
+          65
+        ],
+        "dep": 65,
+        "child": 129
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "group": [
+        "g44",
+        "g9",
+        "g32"
+      ],
+      "frame": [
+        {
+          "id": "g0",
+          "ref": "item:g0_new",
+          "start": 0
+        }
+      ],
+      "root": "g0",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          44,
+          0
+        ],
+        "dep": 44,
+        "child": 0,
+        "key": "old"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "group": [
+        "g74",
+        "g6",
+        "g8"
+      ],
+      "frame": [
+        {
+          "id": "g0",
+          "ref": "item:g0_new",
+          "start": 0
+        },
+        {
+          "id": "g44",
+          "ref": "item:g44_old",
+          "start": 7200000
+        }
+      ],
+      "root": "g0",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          74,
+          0
+        ],
+        "dep": 74,
+        "child": 0,
+        "key": "old"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "group": [
+        "g42",
+        "g10",
+        "g65"
+      ],
+      "frame": [
+        {
+          "id": "g0",
+          "ref": "item:g0_new",
+          "start": 0
+        },
+        {
+          "id": "g44",
+          "ref": "item:g44_old",
+          "start": 7200000
+        },
+        {
+          "id": "g74",
+          "ref": "item:g74_old",
+          "start": 10800000
+        }
+      ],
+      "root": "g0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          0,
+          42
+        ],
+        "dep": 42,
+        "child": 0
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "group": [
+        "g42",
+        "g65",
+        "g93"
+      ],
+      "frame": [
+        {
+          "id": "g0",
+          "ref": "item:g0_new",
+          "start": 0
+        },
+        {
+          "id": "g44",
+          "ref": "item:g44_old",
+          "start": 7200000
+        },
+        {
+          "id": "g74",
+          "ref": "item:g74_old",
+          "start": 14400000
+        }
+      ],
+      "root": "g0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          0,
+          42
+        ],
+        "dep": 42,
+        "child": 0
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "group": [
+        "g42",
+        "g93",
+        "g1"
+      ],
+      "frame": [
+        {
+          "id": "g0",
+          "ref": "item:g0_new",
+          "start": 0
+        },
+        {
+          "id": "g44",
+          "ref": "item:g44_old",
+          "start": 7200000
+        },
+        {
+          "id": "g74",
+          "ref": "item:g74_old",
+          "start": 19800000
+        }
+      ],
+      "root": "g0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          0,
+          42
+        ],
+        "dep": 42,
+        "child": 0
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "group": [
+        "g19",
+        "g24",
+        "g33"
+      ],
+      "frame": [
+        {
+          "id": "g1",
+          "ref": "item:g1_new",
+          "start": 0
+        }
+      ],
+      "root": "g1",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          1,
+          19
+        ],
+        "dep": 19,
+        "child": 1
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "group": [
+        "g42",
+        "g1",
+        "g2"
+      ],
+      "frame": [
+        {
+          "id": "g0",
+          "ref": "item:g0_new",
+          "start": 0
+        },
+        {
+          "id": "g44",
+          "ref": "item:g44_old",
+          "start": 7200000
+        },
+        {
+          "id": "g74",
+          "ref": "item:g74_old",
+          "start": 21600000
+        }
+      ],
+      "root": "g0",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          0,
+          42
+        ],
+        "dep": 42,
+        "child": 0
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "group": [
+        "g19",
+        "g33",
+        "g37"
+      ],
+      "frame": [
+        {
+          "id": "g1",
+          "ref": "item:g1_new",
+          "start": 0
+        },
+        {
+          "id": "g19",
+          "ref": "item:g19_old",
+          "start": 10800000
+        }
+      ],
+      "root": "g1",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          1,
+          19
+        ],
+        "dep": 19,
+        "child": 1
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v37-frozen-layered96-371003",
+      "group": [
+        "f2",
+        "f1",
+        "f0"
+      ],
+      "frame": [
+        {
+          "id": "f12",
+          "ref": "f12A",
+          "start": 0
+        }
+      ],
+      "root": "f12",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          2,
+          12
+        ],
+        "dep": 2,
+        "child": 12,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v37-frozen-layered96-371003",
+      "group": [
+        "f2",
+        "f0",
+        "f3"
+      ],
+      "frame": [
+        {
+          "id": "f12",
+          "ref": "f12A",
+          "start": 0
+        },
+        {
+          "id": "f2",
+          "ref": "f2B",
+          "start": 3600000
+        }
+      ],
+      "root": "f12",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          12,
+          2
+        ],
+        "dep": 2,
+        "child": 12
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v37-frozen-layered96-371003",
+      "group": [
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "frame": [
+        {
+          "id": "f12",
+          "ref": "f12A",
+          "start": 0
+        },
+        {
+          "id": "f2",
+          "ref": "f2C",
+          "start": 3600000
+        }
+      ],
+      "root": "f12",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          2,
+          12
+        ],
+        "dep": 2,
+        "child": 12,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v37-frozen-layered96-371003",
+      "group": [
+        "f2",
+        "f4",
+        "f5"
+      ],
+      "frame": [
+        {
+          "id": "f12",
+          "ref": "f12A",
+          "start": 0
+        },
+        {
+          "id": "f2",
+          "ref": "f2A",
+          "start": 32400000
+        }
+      ],
+      "root": "f12",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          2,
+          12
+        ],
+        "dep": 2,
+        "child": 12,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v37-frozen-layered96-371003",
+      "group": [
+        "f2",
+        "f5",
+        "f6"
+      ],
+      "frame": [
+        {
+          "id": "f12",
+          "ref": "f12A",
+          "start": 0
+        },
+        {
+          "id": "f2",
+          "ref": "f2A",
+          "start": 34200000
+        }
+      ],
+      "root": "f12",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          2,
+          12
+        ],
+        "dep": 2,
+        "child": 12,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v37-frozen-layered96-371003",
+      "group": [
+        "f5",
+        "f61",
+        "f74"
+      ],
+      "frame": [
+        {
+          "id": "f13",
+          "ref": "f13A",
+          "start": 1800000
+        }
+      ],
+      "root": "f13",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          5,
+          13
+        ],
+        "dep": 5,
+        "child": 13,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v37-frozen-layered96-371003",
+      "group": [
+        "f2",
+        "f6",
+        "f7"
+      ],
+      "frame": [
+        {
+          "id": "f12",
+          "ref": "f12A",
+          "start": 0
+        },
+        {
+          "id": "f2",
+          "ref": "f2A",
+          "start": 36000000
+        }
+      ],
+      "root": "f12",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          2,
+          12
+        ],
+        "dep": 2,
+        "child": 12,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v37-frozen-layered96-371003",
+      "group": [
+        "f5",
+        "f74",
+        "f0"
+      ],
+      "frame": [
+        {
+          "id": "f13",
+          "ref": "f13A",
+          "start": 5400000
+        }
+      ],
+      "root": "f13",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          5,
+          13
+        ],
+        "dep": 5,
+        "child": 13,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "group": [
+        "n2",
+        "n12",
+        "n15"
+      ],
+      "frame": [
+        {
+          "id": "n8",
+          "ref": "n8A",
+          "start": 0
+        }
+      ],
+      "root": "n8",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          2,
+          8
+        ],
+        "dep": 2,
+        "child": 8,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "group": [
+        "n2",
+        "n15",
+        "n21"
+      ],
+      "frame": [
+        {
+          "id": "n8",
+          "ref": "n8A",
+          "start": 0
+        },
+        {
+          "id": "n2",
+          "ref": "n2B",
+          "start": 0
+        }
+      ],
+      "root": "n8",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          8,
+          2
+        ],
+        "dep": 2,
+        "child": 8
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "group": [
+        "n2",
+        "n21",
+        "n27"
+      ],
+      "frame": [
+        {
+          "id": "n8",
+          "ref": "n8A",
+          "start": 1800000
+        }
+      ],
+      "root": "n8",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          2,
+          8
+        ],
+        "dep": 2,
+        "child": 8,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "group": [
+        "n48",
+        "n4",
+        "n11"
+      ],
+      "frame": [
+        {
+          "id": "n8",
+          "ref": "n8A",
+          "start": 1800000
+        },
+        {
+          "id": "n2",
+          "ref": "n2B",
+          "start": 0
+        }
+      ],
+      "root": "n8",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          8,
+          48
+        ],
+        "dep": 8,
+        "child": 48,
+        "key": "D"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "group": [
+        "n4",
+        "n9",
+        "n10"
+      ],
+      "frame": [
+        {
+          "id": "n8",
+          "ref": "n8A",
+          "start": 1800000
+        },
+        {
+          "id": "n2",
+          "ref": "n2B",
+          "start": 0
+        },
+        {
+          "id": "n48",
+          "ref": "n48A",
+          "start": 18000000
+        }
+      ],
+      "root": "n8",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          4,
+          48
+        ],
+        "dep": 4,
+        "child": 48,
+        "key": "B"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "group": [
+        "n5",
+        "n16",
+        "n42"
+      ],
+      "frame": [
+        {
+          "id": "n9",
+          "ref": "n9B",
+          "start": 0
+        }
+      ],
+      "root": "n9",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          5,
+          9
+        ],
+        "dep": 5,
+        "child": 9,
+        "key": "C"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "group": [
+        "n51",
+        "n0",
+        "n2"
+      ],
+      "frame": [
+        {
+          "id": "n8",
+          "ref": "n8A",
+          "start": 1800000
+        },
+        {
+          "id": "n2",
+          "ref": "n2B",
+          "start": 0
+        },
+        {
+          "id": "n48",
+          "ref": "n48A",
+          "start": 18000000
+        },
+        {
+          "id": "n4",
+          "ref": "n4B",
+          "start": 0
+        }
+      ],
+      "root": "n8",
+      "cert": {
+        "kind": "gate",
+        "tasks": [
+          8,
+          51
+        ],
+        "dep": 8,
+        "child": 51,
+        "key": "D"
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    },
+    {
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "group": [
+        "n5",
+        "n42",
+        "n47"
+      ],
+      "frame": [
+        {
+          "id": "n9",
+          "ref": "n9B",
+          "start": 0
+        },
+        {
+          "id": "n5",
+          "ref": "n5C",
+          "start": 0
+        }
+      ],
+      "root": "n9",
+      "cert": {
+        "kind": "precedence",
+        "tasks": [
+          9,
+          5
+        ],
+        "dep": 5,
+        "child": 9
+      },
+      "originalPrivateValid": false,
+      "publicRevision": 0,
+      "source": "Actualv40finalselectedprivate framebeforefirstpubliccommit; deterministicfirst8/dataset, no outcomesused"
+    }
+  ],
+  "scope": "Observed sourceprofiling samples, NOT heldoutquality; actualactivecert reconstructedindependentlyfromnativepublic seed"
+}

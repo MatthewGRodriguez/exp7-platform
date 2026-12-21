@@ -1,0 +1,18 @@
+node:fs:559
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open 'newholdout-results.json'
+    at Object.openSync (node:fs:559:18)
+    at Object.readFileSync (node:fs:443:35)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v36/jvm-new-parity.mjs:1:188
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'newholdout-results.json'
+}
+
+Node.js v24.13.0

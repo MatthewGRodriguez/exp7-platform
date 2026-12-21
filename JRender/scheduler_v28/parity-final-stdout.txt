@@ -1,0 +1,35 @@
+COMPACT PARITY PASS 948
+old 13.63070799999997 {
+  outerBestCalls: 1,
+  nestedSimulatedBestCalls: 16,
+  actionValidateCalls: 22272,
+  groupValidateCalls: 15,
+  globalObjectiveCalls: 1,
+  feasibleScenarioEvaluations: 1,
+  offeredScenarios: 8,
+  leafActions: 742,
+  joyCount: 457,
+  liveResourceWrites: 107,
+  activeSimulationDepth: 0,
+  maxSimulationDepth: 1
+}
+new 0.9088750000000232 {
+  outerBestCalls: 1,
+  nestedSimulatedBestCalls: 16,
+  actionValidateCalls: 594,
+  groupValidateCalls: 15,
+  globalObjectiveCalls: 1,
+  feasibleScenarioEvaluations: 1,
+  offeredScenarios: 8,
+  leafActions: 144,
+  joyCount: 47,
+  liveResourceWrites: 17,
+  activeSimulationDepth: 0,
+  maxSimulationDepth: 1,
+  quotientDependencyEdges: 112,
+  projectedGridSlots: 540,
+  compressedResourceCuts: 16,
+  readinessIndexBuilds: 16,
+  indexedReadinessCalls: 578,
+  readinessIndexAppends: 34
+}

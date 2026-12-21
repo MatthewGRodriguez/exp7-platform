@@ -1,0 +1,8 @@
+WARM 12
+heldout-tight-128 5000 0 16
+heldout-branch-384 5000 0 20
+v27-maintenance-forkjoin-160 5000 0 24
+heldout-branch-384 5000 1 28
+v27-maintenance-forkjoin-160 5000 1 32
+heldout-tight-128 5000 1 36
+COMPLETE 36

@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- The Chrome half of step 1 of the composer's UE6 integration (Matthew 2026-12-21: "Do these"): draws one captured view
+     (a draw list from ue/tools/capture_view.mjs) with the JRender in src/, the same draw list the UE6 editor's Exp7 view
+     tab draws, on the same opaque black, and saves it as a PNG for tools/ue/compare_views.mjs. Serve the repository root
+     (python3 -m http.server 8790 from it) and open, in Chrome on the Mac:
+       http://127.0.0.1:8790/ue/tools/chrome_view.html?dl=../fixtures/composer-setup-390.dl&w=390&h=H&dpr=S
+     w, h and dpr are the view's size in points and the editor's scale, from the .json file Exp7.CaptureView saves beside
+     its picture, so both pictures are the same size in pixels. Strict fail and carry on: anything that fails shows why on the page and saves nothing.
+     Made-up content only. -->
+<html><head><meta charset="utf-8"><title>Exp7 view, Chrome half</title>
+<style>body{margin:0;background:#222;color:#ddd;font:13px system-ui}#out{padding:8px}canvas{display:block}</style></head>
+<body><div id="out">drawing...</div><canvas id="c"></canvas>
+<script src="../../src/jrender.js"></script>
+<script>
+(async () => {
+  const out = document.getElementById('out'), q = new URLSearchParams(location.search);
+  const w = Number(q.get('w')), h = Number(q.get('h')), dpr = Number(q.get('dpr')), dl = q.get('dl');
+  try {
+    if (!(w > 0 && h > 0 && dpr > 0) || !dl) throw Error('give dl, w, h and dpr in the address');
+    const get = async (p) => { const r = await fetch(p); if (!r.ok) throw Error(p + ': ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
+    const c = document.getElementById('c'); c.style.width = w + 'px'; c.style.height = h + 'px';
+    const R = await JRender.Renderer.init({ canvas: c, wasm: await get('../../src/jrender.wasm'), clear: [0, 0, 0, 1], readback: true });
+    const fonts = ['jr-font.jrf', 'jr-font-bold.jrf', 'jr-font-ss3.jrf', 'jr-font-ss3-semibold.jrf'];   // the order the UE widget loads them
+    for (let i = 0; i < fonts.length; i++) if (R.core.font(await get('../../src/fonts/' + fonts[i])) !== i) throw Error('font ' + fonts[i] + ' did not load as font ' + i);
+    R.resize(w, h, dpr);
+    const s = R.createScene(w, h); s.load(await get(dl));
+    R.layout([{ scene: s, x: 0, y: 0, w, h }]);
+    const px = await R.read(), cw = c.width, ch = c.height;
+    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px.buffer, px.byteOffset, px.length), cw, ch), 0, 0);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'exp7-view-chrome.png'; a.textContent = 'Save exp7-view-chrome.png (' + cw + ' x ' + ch + ')';
+    out.textContent = ''; out.appendChild(a);
+    window.EXP7_VIEW = { width: cw, height: ch };
+  } catch (e) { out.textContent = 'failed: ' + e.message; window.EXP7_VIEW = { failed: e.message }; }
+})();
+</script></body></html>

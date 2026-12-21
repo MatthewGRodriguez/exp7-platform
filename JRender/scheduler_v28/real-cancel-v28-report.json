@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "checks": 4,
+  "rows": [
+    {
+      "variant": "cache-only",
+      "immediate": false,
+      "model": "heldout-tight-128",
+      "complete": true,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "apiResponseMs": 54.77116700000002,
+      "cleanupMs": 57.642000000000024,
+      "pids": [
+        15054,
+        15064
+      ],
+      "errorExpectedFromKilledService": "serviceexit null SIGTERM"
+    },
+    {
+      "variant": "timefold-dla",
+      "immediate": false,
+      "model": "heldout-tight-128",
+      "complete": true,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "apiResponseMs": 54.1395,
+      "cleanupMs": 74.866084,
+      "pids": [
+        15069,
+        15079
+      ],
+      "errorExpectedFromKilledService": "serviceexit 143 null"
+    },
+    {
+      "variant": "v28",
+      "immediate": false,
+      "model": "heldout-tight-128",
+      "complete": true,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "apiResponseMs": 54.144709000000034,
+      "cleanupMs": 56.64741700000002,
+      "pids": [
+        15084,
+        15094
+      ],
+      "errorExpectedFromKilledService": "serviceexit null SIGTERM"
+    },
+    {
+      "variant": "v28",
+      "immediate": true,
+      "model": "v25-observed-tight-family-scaled-1000",
+      "complete": false,
+      "objective": null,
+      "apiResponseMs": 1.9339579999999614,
+      "cleanupMs": 4.91720799999996,
+      "pids": [
+        15099,
+        15109
+      ],
+      "errorExpectedFromKilledService": "IPC EPIPE"
+    }
+  ],
+  "note": "Explicit manualcancel hard-stops owned services inclpendinglargeIPC. Cached external certifiedsnapshot retained. Services must be re-created afterwards. Deadline cancellation instead cooperative and keeps warm services."
+}

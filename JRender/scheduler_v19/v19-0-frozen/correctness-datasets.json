@@ -1,0 +1,487 @@
+[
+  {
+    "id": "joint-ranked-duration",
+    "tasks": [
+      {
+        "id": "a",
+        "name": "a",
+        "options": [
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": null,
+        "pin": null,
+        "previous": null,
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      },
+      {
+        "id": "b",
+        "name": "b",
+        "options": [
+          {
+            "ref": "item:packing",
+            "duration": 60,
+            "rank": 0,
+            "score": 0,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "a",
+        "orderDeps": [
+          "a"
+        ],
+        "userPick": null,
+        "pref": null,
+        "pin": null,
+        "previous": null,
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      }
+    ],
+    "horizon": [
+      1807160400000,
+      1807167600000
+    ],
+    "step": 30,
+    "revision": 1,
+    "diagnostics": [],
+    "resources": {
+      "person": {
+        "capacity": 1,
+        "availability": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "conditional-gate",
+    "tasks": [
+      {
+        "id": "a",
+        "name": "a",
+        "options": [
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": null,
+        "pin": null,
+        "previous": null,
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      },
+      {
+        "id": "b",
+        "name": "b",
+        "options": [
+          {
+            "ref": "item:packing",
+            "duration": 60,
+            "rank": 0,
+            "score": 0,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [
+          "item:a#privateHarbor"
+        ],
+        "predecessor": "a",
+        "orderDeps": [
+          "a"
+        ],
+        "userPick": null,
+        "pref": null,
+        "pin": null,
+        "previous": null,
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      }
+    ],
+    "horizon": [
+      1807160400000,
+      1807167600000
+    ],
+    "step": 30,
+    "revision": 1,
+    "diagnostics": [],
+    "resources": {
+      "person": {
+        "capacity": 1,
+        "availability": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "capacity-two",
+    "tasks": [
+      {
+        "id": "a",
+        "name": "a",
+        "options": [
+          {
+            "ref": "item:packing",
+            "duration": 60,
+            "rank": 0,
+            "score": 0,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": null,
+        "pin": null,
+        "previous": null,
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      },
+      {
+        "id": "b",
+        "name": "b",
+        "options": [
+          {
+            "ref": "item:packing",
+            "duration": 60,
+            "rank": 0,
+            "score": 0,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": null,
+        "pin": null,
+        "previous": null,
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      }
+    ],
+    "horizon": [
+      1807160400000,
+      1807167600000
+    ],
+    "step": 30,
+    "revision": 1,
+    "diagnostics": [],
+    "resources": {
+      "person": {
+        "capacity": 2,
+        "availability": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "workshop-availability",
+    "tasks": [
+      {
+        "id": "a",
+        "name": "a",
+        "options": [
+          {
+            "ref": "item:packing",
+            "duration": 60,
+            "rank": 0,
+            "score": 0,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": null,
+        "pin": null,
+        "previous": null,
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      },
+      {
+        "id": "b",
+        "name": "b",
+        "options": [
+          {
+            "ref": "item:packing",
+            "duration": 60,
+            "rank": 0,
+            "score": 0,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": null,
+        "pin": null,
+        "previous": null,
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      }
+    ],
+    "horizon": [
+      1807160400000,
+      1807167600000
+    ],
+    "step": 30,
+    "revision": 1,
+    "diagnostics": [],
+    "resources": {
+      "person": {
+        "capacity": 2,
+        "availability": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ]
+      },
+      "workshop": {
+        "capacity": 1,
+        "availability": [
+          [
+            1807160400000,
+            1807164000000
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "lex-preference-stability",
+    "tasks": [
+      {
+        "id": "a",
+        "name": "a",
+        "options": [
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:harbor_equivalent",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:harbor_equivalent",
+        "pin": {
+          "enabled": true,
+          "start": 1807160400000
+        },
+        "previous": {
+          "ref": "item:harbor_equivalent",
+          "start": 1807160400000
+        },
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      },
+      {
+        "id": "b",
+        "name": "b",
+        "options": [
+          {
+            "ref": "item:packing",
+            "duration": 60,
+            "rank": 0,
+            "score": 0,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "a",
+        "orderDeps": [
+          "a"
+        ],
+        "userPick": null,
+        "pref": null,
+        "pin": null,
+        "previous": {
+          "ref": "item:packing",
+          "start": 1807164000000
+        },
+        "windows": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ],
+        "deadline": 1807167600000
+      }
+    ],
+    "horizon": [
+      1807160400000,
+      1807167600000
+    ],
+    "step": 30,
+    "revision": 1,
+    "diagnostics": [],
+    "resources": {
+      "person": {
+        "capacity": 1,
+        "availability": [
+          [
+            1807160400000,
+            1807167600000
+          ]
+        ]
+      }
+    }
+  }
+]

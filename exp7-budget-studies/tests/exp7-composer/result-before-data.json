@@ -1,0 +1,28 @@
+{
+  "at" : "2026-11-28T18:12:46Z",
+  "js" : "{\"canvas\":null,\"title\":\"hostproof-fail JRender: no-webgpu (navigator.gpu is missing: this browser or context has no Web\",\"href\":\"data:text\/html;charset=utf-8;base64,PCEtLQogIHRlc3RzL2V4cDctd29ya2Zsb3cuaHRtbCDigJQgZnVsbCBhcnQtd29ya2Zsb3cgdGVzdCAoQXNoLCAyMDI2LTExLTIyKS4KICBTaW5nbGUgZmlsZS4gTm8gc2lkZWNhciBpbiB0\",\"origin\":\"null\",\"protocol\":\"data:\",\"search\":\"\",\"hostproof\":\"fail\",\"localStorage\":\"error:The operation is insecure.\",\"rec\":{\"token\":\"hostproof-1795889512380\",\"status\":\"fail\",\"error\":\"JRender: no-webgpu (navigator.gpu is missing: this browser or context has no WebGPU)\",\"loadNote\":\"\"},\"connected\":false,\"embedMode\":\"in-document\",\"ready\":false}",
+  "loadHref" : "data:text\/html;charset=utf-8;base64,(1700488 chars)",
+  "loadMode" : "data",
+  "navError" : null,
+  "parsed" : {
+    "canvas" : null,
+    "connected" : false,
+    "embedMode" : "in-document",
+    "hostproof" : "fail",
+    "href" : "data:text\/html;charset=utf-8;base64,PCEtLQogIHRlc3RzL2V4cDctd29ya2Zsb3cuaHRtbCDigJQgZnVsbCBhcnQtd29ya2Zsb3cgdGVzdCAoQXNoLCAyMDI2LTExLTIyKS4KICBTaW5nbGUgZmlsZS4gTm8gc2lkZWNhciBpbiB0",
+    "localStorage" : "error:The operation is insecure.",
+    "origin" : "null",
+    "protocol" : "data:",
+    "ready" : false,
+    "rec" : {
+      "error" : "JRender: no-webgpu (navigator.gpu is missing: this browser or context has no WebGPU)",
+      "loadNote" : "",
+      "status" : "fail",
+      "token" : "hostproof-1795889512380"
+    },
+    "search" : "",
+    "title" : "hostproof-fail JRender: no-webgpu (navigator.gpu is missing: this browser or context has no Web"
+  },
+  "polls" : 55,
+  "reason" : "js-state-held"
+}

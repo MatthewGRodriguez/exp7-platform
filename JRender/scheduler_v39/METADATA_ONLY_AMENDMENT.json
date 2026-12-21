@@ -1,0 +1,7 @@
+{
+  "atCST": "2026-11-07T17:55:22.210834 CST",
+  "file": "native-strict-run.mjs",
+  "oldSHA256": "d1e5ee47652a03477e7e795156d5b39cd8ba33f25248dcd5a084428127b7c586",
+  "newSHA256": "511915b595ad3fefb99b60756435a7775fc409f9142638c0347448573bbb2769",
+  "reason": "Make hardened-only scope string accurately distinguish no newpolicy. No counting/profile/searchdecision code changed; native-strict-run not imported by cost profilers. Fixedwork strictschema tests rerun. Not a performance-dependent tuning amendment."
+}

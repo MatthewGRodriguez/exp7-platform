@@ -1,0 +1,12 @@
+{
+  "atCST": "2026-11-07T17:46:17.744132 CST",
+  "files": {
+    "native-completion.mjs": "4360c8bcc868586d9f29ac87ade114cfbb5872df9136aae1ccc2625956657732",
+    "native-completion-stream.mjs": "90f737b966cc613a2d35a7bd9fe65cfc2eef796b66099b768fb269826cfc83d9",
+    "native-continuation-strict.mjs": "0d91f97a164b261c52b175f805f59c7a153c360e17ab2a038340f54072338359",
+    "native-strict-run.mjs": "d1e5ee47652a03477e7e795156d5b39cd8ba33f25248dcd5a084428127b7c586",
+    "completion-cost.mjs": "310eba547cafb7186efee14115cff6a62659ffc48018bd21c13b485a6d579701",
+    "bench-data.json": "2dcfe1e0cc4899d6f68605e8b68d5bf26682fe60a620abe7dd39e2ee5505a28e"
+  },
+  "round": "Finalsource after reproduced stale-cache producerJSON fix: snapshot ensure invalidation, stale stream snapshots reject. Previousraw/freeze preserved. NO policy/query/config tuning. Same24observedqueries/500ms watchdog/3nativecontrols. Not strictIPC/globalquality/Timefold comparison."
+}

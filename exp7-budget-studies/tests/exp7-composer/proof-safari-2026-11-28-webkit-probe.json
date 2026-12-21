@@ -1,0 +1,33 @@
+{
+  "format": "exp7-composer-proof/1",
+  "at": "2026-11-28T10:55:50-06:00",
+  "ua": "Safari 27.3 (WebKit) on Matthew's Mac, file:///Users/user-rodri/Downloads/exp7-workflow/composer-webkit-probe.html",
+  "note": "Same pack, same file:// + srcdoc + blob path as stage 11. Token probe-1795884942454. Inbox POST /composer-result on bridge 0.9.2 PID 94206. Not a faked pass.",
+  "methods": {
+    "srcdoc": {
+      "passed": 31,
+      "failed": 0,
+      "ms": 877,
+      "layers": 8,
+      "hasQuadMatrix": true,
+      "hasSetGroupMatrix": true,
+      "pr53Branch": "ash/projective-groups"
+    },
+    "blobUrl": {
+      "passed": 31,
+      "failed": 0,
+      "ms": 2463,
+      "layers": 8,
+      "hasQuadMatrix": true,
+      "hasSetGroupMatrix": true
+    },
+    "docWrite": {
+      "passed": 31,
+      "failed": 0,
+      "ms": 3244,
+      "layers": 8,
+      "hasQuadMatrix": true,
+      "hasSetGroupMatrix": true
+    }
+  }
+}

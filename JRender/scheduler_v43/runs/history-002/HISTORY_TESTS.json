@@ -1,0 +1,92 @@
+{
+  "ok": true,
+  "checks": 19833,
+  "considered": 2975,
+  "accepted": 507,
+  "rejected": 2468,
+  "probes": 235,
+  "validWorse": 235,
+  "report": [
+    {
+      "id": "predeclared-exactlex-1",
+      "stats": {
+        "probesStarted": 1237,
+        "probesCompleted": 1237,
+        "probesInterrupted": 0,
+        "probesErrors": 0,
+        "commits": 595,
+        "rollbacks": 0,
+        "clones": 47,
+        "comparisons": 3775,
+        "cellsCopied": 1238,
+        "cellsScanned": 18,
+        "resumes": 18
+      }
+    },
+    {
+      "id": "predeclared-exactlex-2",
+      "stats": {
+        "probesStarted": 1237,
+        "probesCompleted": 1237,
+        "probesInterrupted": 0,
+        "probesErrors": 0,
+        "commits": 595,
+        "rollbacks": 0,
+        "clones": 47,
+        "comparisons": 4445,
+        "cellsCopied": 2476,
+        "cellsScanned": 44,
+        "resumes": 18
+      }
+    },
+    {
+      "id": "predeclared-exactlex-3",
+      "stats": {
+        "probesStarted": 1237,
+        "probesCompleted": 1237,
+        "probesInterrupted": 0,
+        "probesErrors": 0,
+        "commits": 595,
+        "rollbacks": 0,
+        "clones": 47,
+        "comparisons": 4804,
+        "cellsCopied": 3714,
+        "cellsScanned": 102,
+        "resumes": 18
+      }
+    },
+    {
+      "id": "predeclared-exactlex-5",
+      "stats": {
+        "probesStarted": 1237,
+        "probesCompleted": 1237,
+        "probesInterrupted": 0,
+        "probesErrors": 0,
+        "commits": 595,
+        "rollbacks": 0,
+        "clones": 47,
+        "comparisons": 5357,
+        "cellsCopied": 6190,
+        "cellsScanned": 170,
+        "resumes": 18
+      }
+    },
+    {
+      "id": "predeclared-exactlex-400",
+      "stats": {
+        "probesStarted": 1237,
+        "probesCompleted": 1237,
+        "probesInterrupted": 0,
+        "probesErrors": 0,
+        "commits": 595,
+        "rollbacks": 0,
+        "clones": 47,
+        "comparisons": 5454,
+        "cellsCopied": 495200,
+        "cellsScanned": 7200,
+        "resumes": 18
+      }
+    }
+  ],
+  "scope": "Actual frozenTimefold2.8 acceptor EXACT fullhistory/index/worst/occurrence/acceptance/selectedworking on3210predeclared operations. Score-only acceptance parity not fullsolver/forager/moves/costparity. Probe stats charge physicalwork but semanticstate pure."
+}

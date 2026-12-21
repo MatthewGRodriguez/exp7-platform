@@ -1,0 +1,18 @@
+CONNECTED TWIN / RETENTION / AUDIT PASS 198 [ 0, 0, 1, 90 ] {
+  generated: 2175,
+  constructionAttempts: 437,
+  outerBestCalls: 300,
+  nestedSimulatedBestCalls: 4800,
+  actionValidateCalls: 22455,
+  globalObjectiveCalls: 2053,
+  nativeImprovements: 4,
+  seedImprovements: 0,
+  evaluatedScenarios: 2053,
+  identityLeavesEliminated: 4800,
+  maxResidentCandidates: 8,
+  completedBestCalls: 300,
+  interruptedBestCalls: 0,
+  interruptedBeforeBest: 0,
+  connectedTwinLeavesEliminated: 0,
+  completedBestImprovements: 4
+}

@@ -1,0 +1,12 @@
+file:///Users/user-rodri/Home/Dev/JRender/scheduler_v40/open-boundary-random-tests.mjs:1
+import fs from'node:fs';import assert from'node:assert/strict';import{OpenComponentFactor}from'./native-open-components.mjs';import{CalendarContext,NativeStop}from'./native-edit.mjs';import{ComponentTemporalGroup}from'./native-component-group.mjs';import{validate,oracle,lex}from'./neutral.mjs';const M=60000;let rng=400991,checks=0;const random=n=>{rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;return(rng>>>0)%n},check=(n,b)=>{checks++;if(!b)throw Error(n)},copy=x=>JSON.parse(JSON.stringify(x)),key=a=>JSON.stringify(a.map(z=>[z.id,z.ref,z.start])),rows=[];
+                                                                                                                                                                                                                                                                                                                                                                                                                                                           ^
+
+Error: indexed admission equals exact fullscan boundary
+    at check (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v40/open-boundary-random-tests.mjs:1:444)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v40/open-boundary-random-tests.mjs:3:1789
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.13.0

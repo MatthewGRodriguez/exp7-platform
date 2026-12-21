@@ -1,0 +1,5635 @@
+{
+  "phase": "v31long",
+  "rows": 18,
+  "measuredRows": 12,
+  "warmupFailures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v31",
+      "error": null,
+      "objective": null
+    }
+  ],
+  "comparisons": {
+    "constructor": {
+      "pipelineWLT": {},
+      "matchedLiveSeedWLT": {},
+      "unmatched": []
+    },
+    "v30": {
+      "pipelineWLT": {
+        "W": 4
+      },
+      "matchedLiveSeedWLT": {
+        "W": 4
+      },
+      "unmatched": []
+    },
+    "timefold-cohort-dla-2": {
+      "pipelineWLT": {
+        "L": 3,
+        "W": 1
+      },
+      "matchedLiveSeedWLT": {
+        "L": 3
+      },
+      "unmatched": [
+        {
+          "cell": [
+            "v25-observed-tight-family-scaled-1000",
+            30000,
+            0
+          ],
+          "v31Seed": [
+            474,
+            658,
+            0,
+            0
+          ],
+          "opponentSeed": null
+        }
+      ]
+    },
+    "timefold-dla": {
+      "pipelineWLT": {},
+      "matchedLiveSeedWLT": {},
+      "unmatched": []
+    },
+    "timefold-ruin-la": {
+      "pipelineWLT": {},
+      "matchedLiveSeedWLT": {},
+      "unmatched": []
+    }
+  },
+  "allCells": [
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 30000,
+      "seed": 0,
+      "variant": "v30",
+      "objective": [
+        56,
+        84,
+        0,
+        0
+      ],
+      "seedObjective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "bb257e16d4db3535d3436e99ef97cce6fed59e9e943230c8a7b55cce38fcb94e",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": 14.062832999999955,
+      "anytime": [
+        {
+          "arrivalMs": 13.372542000000067,
+          "certifiedAtMs": 14.062832999999955,
+          "objective": [
+            64,
+            83,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 96.90129200000001,
+          "certifiedAtMs": 97.19729199999983,
+          "objective": [
+            62,
+            83,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 1395.2786669999996,
+          "certifiedAtMs": 1396.3125,
+          "objective": [
+            61,
+            84,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 1557.225375,
+          "certifiedAtMs": 1557.625083,
+          "objective": [
+            60,
+            84,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2148.2725,
+          "certifiedAtMs": 2148.6967080000004,
+          "objective": [
+            59,
+            83,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2347.623375,
+          "certifiedAtMs": 2348.1764169999997,
+          "objective": [
+            58,
+            84,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2762.461708,
+          "certifiedAtMs": 2763.777167,
+          "objective": [
+            56,
+            84,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        }
+      ],
+      "certifiedAtMs": 2763.777167,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {
+        "validateCalls": 423762,
+        "deltaEvaluations": 423762,
+        "invalidDeltas": 420523,
+        "staleRejected": 0,
+        "unaryChecks": 573996,
+        "dependencyChecks": 163541,
+        "slotUpdates": 59684,
+        "chunksCopied": 10050,
+        "objectiveDeltaTasks": 242067,
+        "outerStarted": 17651,
+        "outerCompleted": 17651,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 3240,
+        "maxResidentVersions": 7,
+        "committedTransactions": 6,
+        "generatedEdits": 423635,
+        "batches": 17651,
+        "generationInterrupted": 1
+      },
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 30000,
+      "seed": 0,
+      "variant": "v31",
+      "objective": [
+        46,
+        85,
+        0,
+        0
+      ],
+      "seedObjective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "bb257e16d4db3535d3436e99ef97cce6fed59e9e943230c8a7b55cce38fcb94e",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 15,
+      "timeToValidMs": 22.923499999997148,
+      "anytime": [
+        {
+          "arrivalMs": 22.13262499999837,
+          "certifiedAtMs": 22.923499999997148,
+          "objective": [
+            64,
+            83,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 720.7049580000021,
+          "certifiedAtMs": 721.450665999997,
+          "objective": [
+            63,
+            82,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 742.348665999998,
+          "certifiedAtMs": 742.9857909999992,
+          "objective": [
+            62,
+            82,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 817.7632079999967,
+          "certifiedAtMs": 818.9963750000024,
+          "objective": [
+            62,
+            81,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 825.3694160000014,
+          "certifiedAtMs": 826.1019159999996,
+          "objective": [
+            61,
+            81,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 1521.4383329999982,
+          "certifiedAtMs": 1522.1622080000016,
+          "objective": [
+            61,
+            79,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 1531.5109999999986,
+          "certifiedAtMs": 1532.0687079999989,
+          "objective": [
+            60,
+            80,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 1533.3167499999981,
+          "certifiedAtMs": 1533.9076249999998,
+          "objective": [
+            58,
+            81,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 1542.056540999998,
+          "certifiedAtMs": 1542.5766660000008,
+          "objective": [
+            56,
+            82,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 1546.9182910000018,
+          "certifiedAtMs": 1547.518415999999,
+          "objective": [
+            56,
+            81,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 1560.7929159999985,
+          "certifiedAtMs": 1561.5902910000004,
+          "objective": [
+            55,
+            82,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 1598.2847909999982,
+          "certifiedAtMs": 1599.0931249999994,
+          "objective": [
+            53,
+            83,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 4052.6777500000026,
+          "certifiedAtMs": 4053.3995829999985,
+          "objective": [
+            52,
+            84,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 5052.318040999999,
+          "certifiedAtMs": 5052.685250000002,
+          "objective": [
+            50,
+            85,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 8676.201332999997,
+          "certifiedAtMs": 8676.882833000003,
+          "objective": [
+            48,
+            84,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 24151.584875,
+          "certifiedAtMs": 24152.33625,
+          "objective": [
+            46,
+            85,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        }
+      ],
+      "certifiedAtMs": 24152.33625,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {
+        "validateCalls": 922,
+        "deltaEvaluations": 922,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 2710,
+        "dependencyChecks": 3569,
+        "slotUpdates": 7711,
+        "chunksCopied": 2843,
+        "objectiveDeltaTasks": 2710,
+        "outerStarted": 922,
+        "outerCompleted": 922,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 923,
+        "maxResidentVersions": 2,
+        "committedTransactions": 15,
+        "workspaceBestStarted": 15462,
+        "workspaceBestCompleted": 15462,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 357876,
+        "selectedWorkspaceFactors": 15462,
+        "agendaTurns": 15462,
+        "rootInjections": 3877,
+        "generatedWorkspaceFactors": 254366,
+        "discardedFrontier": 238019,
+        "staleFrontierDiscarded": 822,
+        "rootSeeds": 3877,
+        "rootTasksVisited": 4284,
+        "completedValidGoals": 922,
+        "nonImprovingValidGoals": 907,
+        "calendarAttempts": 922,
+        "nativeImprovedGoals": 15,
+        "maxResidentNodes": 65,
+        "domainValuesOffered": 331404,
+        "truncatedTaskChoices": 0,
+        "maxResidentSeen": 2048,
+        "propagationCalls": 22496,
+        "reliefValuesOffered": 132370,
+        "domains": {
+          "domainBuilds": 128,
+          "unaryValues": 4224,
+          "assessments": 300627,
+          "certificates": 1101512,
+          "occupancyBuilds": 16,
+          "staleInvalidations": 15,
+          "capacityIncidences": 3884758,
+          "assessedValid": 2175,
+          "assessedInvalid": 298451,
+          "reasonCounts": {
+            "precedence": 290358,
+            "capacity": 276881
+          }
+        },
+        "generationInterrupted": 1,
+        "steps": 15461
+      },
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 30000,
+      "seed": 0,
+      "variant": "timefold-cohort-dla-2",
+      "objective": [
+        40,
+        79,
+        0,
+        0
+      ],
+      "seedObjective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "bb257e16d4db3535d3436e99ef97cce6fed59e9e943230c8a7b55cce38fcb94e",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": 26.85099999999511,
+      "anytime": [
+        {
+          "arrivalMs": 25.97404199999437,
+          "certifiedAtMs": 26.85099999999511,
+          "objective": [
+            64,
+            83,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 94.23391699999775,
+          "certifiedAtMs": 95.87049999999726,
+          "objective": [
+            62,
+            83,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 159.95866699999897,
+          "certifiedAtMs": 161.72441699999763,
+          "objective": [
+            60,
+            83,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 375.17229199999565,
+          "certifiedAtMs": 376.7259999999951,
+          "objective": [
+            57,
+            83,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 377.03058299999975,
+          "certifiedAtMs": 378.398666999994,
+          "objective": [
+            55,
+            84,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 589.1675419999956,
+          "certifiedAtMs": 589.7939169999954,
+          "objective": [
+            53,
+            89,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 953.4764579999974,
+          "certifiedAtMs": 954.0271670000002,
+          "objective": [
+            52,
+            88,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1075.3130829999936,
+          "certifiedAtMs": 1076.6038750000007,
+          "objective": [
+            52,
+            86,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1092.7334999999948,
+          "certifiedAtMs": 1093.028542,
+          "objective": [
+            51,
+            88,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1093.1197919999977,
+          "certifiedAtMs": 1093.4785829999964,
+          "objective": [
+            50,
+            87,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1150.6622079999943,
+          "certifiedAtMs": 1150.9602919999961,
+          "objective": [
+            49,
+            88,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1213.0654579999973,
+          "certifiedAtMs": 1213.4991669999945,
+          "objective": [
+            48,
+            86,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1538.823166999995,
+          "certifiedAtMs": 1539.1122499999983,
+          "objective": [
+            47,
+            87,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1635.3556669999962,
+          "certifiedAtMs": 1635.6629580000008,
+          "objective": [
+            46,
+            88,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1687.804916999994,
+          "certifiedAtMs": 1688.1013749999984,
+          "objective": [
+            46,
+            87,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1743.395666999997,
+          "certifiedAtMs": 1743.877416999996,
+          "objective": [
+            46,
+            85,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1751.602082999998,
+          "certifiedAtMs": 1751.8897079999952,
+          "objective": [
+            46,
+            84,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1878.8698749999967,
+          "certifiedAtMs": 1879.1759999999995,
+          "objective": [
+            46,
+            82,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1906.2434999999969,
+          "certifiedAtMs": 1906.7050419999941,
+          "objective": [
+            45,
+            85,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1923.1567919999943,
+          "certifiedAtMs": 1923.5600829999967,
+          "objective": [
+            45,
+            84,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 2056.820541999994,
+          "certifiedAtMs": 2057.2302079999936,
+          "objective": [
+            44,
+            84,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 2141.851917,
+          "certifiedAtMs": 2142.2152920000008,
+          "objective": [
+            44,
+            82,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 2174.641416999999,
+          "certifiedAtMs": 2174.972499999996,
+          "objective": [
+            44,
+            81,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 2241.4825829999972,
+          "certifiedAtMs": 2241.814916999996,
+          "objective": [
+            44,
+            79,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 2332.548874999993,
+          "certifiedAtMs": 2332.844750000004,
+          "objective": [
+            44,
+            78,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 2664.2389580000017,
+          "certifiedAtMs": 2664.5431249999965,
+          "objective": [
+            42,
+            79,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3797.7331669999985,
+          "certifiedAtMs": 3798.048624999996,
+          "objective": [
+            42,
+            78,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3821.9862500000017,
+          "certifiedAtMs": 3822.322,
+          "objective": [
+            40,
+            79,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        }
+      ],
+      "certifiedAtMs": 3822.322,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {},
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "budgetMs": 30000,
+      "seed": 0,
+      "variant": "v31",
+      "objective": [
+        388,
+        649,
+        0,
+        0
+      ],
+      "seedObjective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "8d517265174ae3904ff5bf96051f8ff992ce75710a6c49f067c52eaa4ad6196e",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 69,
+      "timeToValidMs": 488.9951250000013,
+      "anytime": [
+        {
+          "arrivalMs": 479.23866600000474,
+          "certifiedAtMs": 488.9951250000013,
+          "objective": [
+            474,
+            658,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 6226.312583000006,
+          "certifiedAtMs": 6244.744208000004,
+          "objective": [
+            472,
+            656,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6254.068291000003,
+          "certifiedAtMs": 6266.989791,
+          "objective": [
+            472,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6407.18516600001,
+          "certifiedAtMs": 6420.292583000002,
+          "objective": [
+            468,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6435.932375000004,
+          "certifiedAtMs": 6446.307333000004,
+          "objective": [
+            467,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6451.8469160000095,
+          "certifiedAtMs": 6460.730541000012,
+          "objective": [
+            463,
+            652,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6461.5946660000045,
+          "certifiedAtMs": 6469.79120800001,
+          "objective": [
+            461,
+            651,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6479.250958000004,
+          "certifiedAtMs": 6487.210124999998,
+          "objective": [
+            458,
+            651,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6491.30025,
+          "certifiedAtMs": 6499.087916000004,
+          "objective": [
+            457,
+            649,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6528.220458000011,
+          "certifiedAtMs": 6537.519708000007,
+          "objective": [
+            456,
+            647,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6538.264374999999,
+          "certifiedAtMs": 6548.925000000003,
+          "objective": [
+            456,
+            646,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6660.309833000007,
+          "certifiedAtMs": 6670.534832999998,
+          "objective": [
+            455,
+            644,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6671.616791000008,
+          "certifiedAtMs": 6680.541540999999,
+          "objective": [
+            455,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6715.082666000002,
+          "certifiedAtMs": 6723.637791000001,
+          "objective": [
+            454,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6747.77962500001,
+          "certifiedAtMs": 6755.987500000003,
+          "objective": [
+            454,
+            642,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6853.448250000001,
+          "certifiedAtMs": 6866.290375000011,
+          "objective": [
+            452,
+            641,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6929.027625000002,
+          "certifiedAtMs": 6937.363666000005,
+          "objective": [
+            452,
+            639,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6970.120208000008,
+          "certifiedAtMs": 6979.407791000005,
+          "objective": [
+            450,
+            640,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6980.163708000007,
+          "certifiedAtMs": 6987.7635410000075,
+          "objective": [
+            449,
+            641,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7004.349541000003,
+          "certifiedAtMs": 7012.956375000009,
+          "objective": [
+            448,
+            642,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7017.688957999999,
+          "certifiedAtMs": 7025.866041000001,
+          "objective": [
+            447,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7026.462375000003,
+          "certifiedAtMs": 7033.897750000004,
+          "objective": [
+            447,
+            641,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7069.710082999998,
+          "certifiedAtMs": 7078.147582999998,
+          "objective": [
+            446,
+            642,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7137.607791000002,
+          "certifiedAtMs": 7147.578625000009,
+          "objective": [
+            445,
+            641,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7275.040041,
+          "certifiedAtMs": 7284.28570800001,
+          "objective": [
+            443,
+            641,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7339.923332999999,
+          "certifiedAtMs": 7351.605708000003,
+          "objective": [
+            442,
+            641,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7352.458958000003,
+          "certifiedAtMs": 7363.383375000005,
+          "objective": [
+            441,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7451.569833000001,
+          "certifiedAtMs": 7463.787916000001,
+          "objective": [
+            440,
+            644,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 12443.046458000012,
+          "certifiedAtMs": 12459.185375000001,
+          "objective": [
+            438,
+            645,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 12860.095750000008,
+          "certifiedAtMs": 12873.614708000008,
+          "objective": [
+            437,
+            644,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 12875.11108300001,
+          "certifiedAtMs": 12884.91075000001,
+          "objective": [
+            436,
+            644,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13012.786875000005,
+          "certifiedAtMs": 13024.271416000003,
+          "objective": [
+            434,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13158.467166000002,
+          "certifiedAtMs": 13170.321666000003,
+          "objective": [
+            433,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13177.217416,
+          "certifiedAtMs": 13186.942083000002,
+          "objective": [
+            432,
+            644,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13334.680083,
+          "certifiedAtMs": 13347.675415999998,
+          "objective": [
+            430,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13348.600250000003,
+          "certifiedAtMs": 13359.302083000002,
+          "objective": [
+            429,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13482.013749999998,
+          "certifiedAtMs": 13493.73266600001,
+          "objective": [
+            427,
+            645,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13520.240416,
+          "certifiedAtMs": 13530.379165999999,
+          "objective": [
+            426,
+            645,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13669.305625000008,
+          "certifiedAtMs": 13680.868000000002,
+          "objective": [
+            426,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13717.98212500001,
+          "certifiedAtMs": 13729.803790999998,
+          "objective": [
+            426,
+            642,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13825.902708000009,
+          "certifiedAtMs": 13834.892250000004,
+          "objective": [
+            424,
+            641,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13890.725625000006,
+          "certifiedAtMs": 13899.673999999999,
+          "objective": [
+            422,
+            642,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13966.703375000012,
+          "certifiedAtMs": 13977.32862500001,
+          "objective": [
+            420,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14035.469291000001,
+          "certifiedAtMs": 14046.81079100001,
+          "objective": [
+            418,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14175.093915999998,
+          "certifiedAtMs": 14188.144832999998,
+          "objective": [
+            417,
+            644,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14330.512415999998,
+          "certifiedAtMs": 14343.639291,
+          "objective": [
+            416,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14418.989541000003,
+          "certifiedAtMs": 14432.04858300001,
+          "objective": [
+            415,
+            643,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 19671.49241600001,
+          "certifiedAtMs": 19680.864041000008,
+          "objective": [
+            414,
+            644,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20199.754583,
+          "certifiedAtMs": 20207.809333000012,
+          "objective": [
+            413,
+            645,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20216.017875000005,
+          "certifiedAtMs": 20224.166125000003,
+          "objective": [
+            413,
+            644,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20333.038875,
+          "certifiedAtMs": 20341.294083,
+          "objective": [
+            412,
+            644,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20629.787958,
+          "certifiedAtMs": 20643.473291000002,
+          "objective": [
+            409,
+            646,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20791.28175000001,
+          "certifiedAtMs": 20806.176833000005,
+          "objective": [
+            408,
+            647,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20807.34291600001,
+          "certifiedAtMs": 20818.37883300001,
+          "objective": [
+            406,
+            648,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20826.823833000002,
+          "certifiedAtMs": 20836.75716600001,
+          "objective": [
+            405,
+            649,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20956.807833,
+          "certifiedAtMs": 20968.79183300001,
+          "objective": [
+            403,
+            650,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21301.457791000008,
+          "certifiedAtMs": 21313.28237500001,
+          "objective": [
+            402,
+            649,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21316.944958000007,
+          "certifiedAtMs": 21327.048041000002,
+          "objective": [
+            401,
+            649,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21471.42237500001,
+          "certifiedAtMs": 21484.67237500001,
+          "objective": [
+            400,
+            650,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21527.421000000002,
+          "certifiedAtMs": 21538.441416,
+          "objective": [
+            399,
+            649,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 26459.878083000003,
+          "certifiedAtMs": 26470.377708,
+          "objective": [
+            399,
+            647,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 27066.845333000005,
+          "certifiedAtMs": 27081.882041000004,
+          "objective": [
+            398,
+            650,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 27233.81150000001,
+          "certifiedAtMs": 27243.44875000001,
+          "objective": [
+            397,
+            650,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 27863.317750000002,
+          "certifiedAtMs": 27877.190333000006,
+          "objective": [
+            396,
+            649,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 27926.928916000004,
+          "certifiedAtMs": 27938.728791,
+          "objective": [
+            394,
+            648,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 28121.628083000003,
+          "certifiedAtMs": 28132.911791000006,
+          "objective": [
+            393,
+            647,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 28133.977541,
+          "certifiedAtMs": 28143.947874999998,
+          "objective": [
+            392,
+            648,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 28172.176458,
+          "certifiedAtMs": 28195.523833,
+          "objective": [
+            390,
+            647,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 28466.368833,
+          "certifiedAtMs": 28478.521125,
+          "objective": [
+            389,
+            648,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 28479.424083000005,
+          "certifiedAtMs": 28489.601041,
+          "objective": [
+            388,
+            649,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        }
+      ],
+      "certifiedAtMs": 28489.601041,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {
+        "validateCalls": 782,
+        "deltaEvaluations": 782,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 1887,
+        "dependencyChecks": 2368,
+        "slotUpdates": 5770,
+        "chunksCopied": 3370,
+        "objectiveDeltaTasks": 1887,
+        "outerStarted": 782,
+        "outerCompleted": 782,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 783,
+        "maxResidentVersions": 2,
+        "committedTransactions": 69,
+        "workspaceBestStarted": 15175,
+        "workspaceBestCompleted": 15175,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 355921,
+        "selectedWorkspaceFactors": 15175,
+        "agendaTurns": 15175,
+        "rootInjections": 3845,
+        "generatedWorkspaceFactors": 240450,
+        "discardedFrontier": 221220,
+        "staleFrontierDiscarded": 3992,
+        "rootSeeds": 3845,
+        "rootTasksVisited": 4215,
+        "completedValidGoals": 782,
+        "nonImprovingValidGoals": 713,
+        "calendarAttempts": 782,
+        "nativeImprovedGoals": 69,
+        "maxResidentNodes": 65,
+        "domainValuesOffered": 317220,
+        "truncatedTaskChoices": 0,
+        "maxResidentSeen": 2048,
+        "propagationCalls": 21792,
+        "reliefValuesOffered": 128497,
+        "domains": {
+          "domainBuilds": 1000,
+          "unaryValues": 33000,
+          "assessments": 287418,
+          "certificates": 779493,
+          "occupancyBuilds": 70,
+          "staleInvalidations": 69,
+          "capacityIncidences": 6073472,
+          "assessedValid": 1529,
+          "assessedInvalid": 285888,
+          "reasonCounts": {
+            "precedence": 278323,
+            "capacity": 245339
+          }
+        },
+        "generationInterrupted": 1,
+        "steps": 15174
+      },
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "budgetMs": 30000,
+      "seed": 0,
+      "variant": "timefold-cohort-dla-2",
+      "objective": null,
+      "seedObjective": null,
+      "decidingComponentVsSeed": null,
+      "seedSHA256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sameLiveSeed": false,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": null,
+      "anytime": [],
+      "certifiedAtMs": null,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {},
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "budgetMs": 30000,
+      "seed": 0,
+      "variant": "v30",
+      "objective": [
+        436,
+        657,
+        0,
+        0
+      ],
+      "seedObjective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "8d517265174ae3904ff5bf96051f8ff992ce75710a6c49f067c52eaa4ad6196e",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": 471.55362500000047,
+      "anytime": [
+        {
+          "arrivalMs": 459.6429169999901,
+          "certifiedAtMs": 471.55362500000047,
+          "objective": [
+            474,
+            658,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 572.9659580000007,
+          "certifiedAtMs": 583.4241249999905,
+          "objective": [
+            472,
+            658,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2095.0648329999967,
+          "certifiedAtMs": 2109.703708000001,
+          "objective": [
+            470,
+            657,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2623.28016699999,
+          "certifiedAtMs": 2642.9185419999994,
+          "objective": [
+            469,
+            658,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2643.946125000002,
+          "certifiedAtMs": 2658.175457999998,
+          "objective": [
+            468,
+            657,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2749.9431249999907,
+          "certifiedAtMs": 2763.723417000001,
+          "objective": [
+            466,
+            657,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2764.629541999995,
+          "certifiedAtMs": 2776.2074999999895,
+          "objective": [
+            465,
+            658,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2873.9026250000024,
+          "certifiedAtMs": 2884.017166999998,
+          "objective": [
+            464,
+            658,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 3710.1493749999936,
+          "certifiedAtMs": 3718.834499999997,
+          "objective": [
+            463,
+            657,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 4133.181417,
+          "certifiedAtMs": 4147.30795799999,
+          "objective": [
+            461,
+            656,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 4706.857457999999,
+          "certifiedAtMs": 4722.7958329999965,
+          "objective": [
+            460,
+            657,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 4837.491416999997,
+          "certifiedAtMs": 4845.822291999997,
+          "objective": [
+            458,
+            656,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 5277.4317919999885,
+          "certifiedAtMs": 5293.362916999991,
+          "objective": [
+            456,
+            657,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 6731.296457999997,
+          "certifiedAtMs": 6748.148166999992,
+          "objective": [
+            455,
+            657,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 7672.4572079999925,
+          "certifiedAtMs": 7689.115666999991,
+          "objective": [
+            455,
+            655,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 7896.300124999994,
+          "certifiedAtMs": 7926.344750000004,
+          "objective": [
+            453,
+            654,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 8447.805042000007,
+          "certifiedAtMs": 8463.711166999987,
+          "objective": [
+            452,
+            655,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 9897.451083000007,
+          "certifiedAtMs": 9907.443916999982,
+          "objective": [
+            451,
+            654,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 10623.302791999988,
+          "certifiedAtMs": 10640.395082999996,
+          "objective": [
+            450,
+            655,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 12659.499457999991,
+          "certifiedAtMs": 12679.21925000001,
+          "objective": [
+            448,
+            656,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 14582.846833000003,
+          "certifiedAtMs": 14595.611292000001,
+          "objective": [
+            446,
+            655,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 16511.37337499998,
+          "certifiedAtMs": 16521.463917,
+          "objective": [
+            444,
+            656,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 17090.27074999998,
+          "certifiedAtMs": 17110.042624999987,
+          "objective": [
+            443,
+            656,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 17551.467832999988,
+          "certifiedAtMs": 17570.244457999986,
+          "objective": [
+            442,
+            655,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 20192.161083,
+          "certifiedAtMs": 20210.118917,
+          "objective": [
+            440,
+            656,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 22878.595791999993,
+          "certifiedAtMs": 22896.914375000008,
+          "objective": [
+            439,
+            655,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 23123.78979199998,
+          "certifiedAtMs": 23138.019749999992,
+          "objective": [
+            438,
+            656,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 28317.384749999983,
+          "certifiedAtMs": 28340.039082999996,
+          "objective": [
+            437,
+            658,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 29938.639083000002,
+          "certifiedAtMs": 29950.183249999987,
+          "objective": [
+            436,
+            657,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        }
+      ],
+      "certifiedAtMs": 29950.183249999987,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {
+        "validateCalls": 406532,
+        "deltaEvaluations": 406532,
+        "invalidDeltas": 403486,
+        "staleRejected": 0,
+        "unaryChecks": 551416,
+        "dependencyChecks": 158693,
+        "slotUpdates": 60422,
+        "chunksCopied": 9743,
+        "objectiveDeltaTasks": 234074,
+        "outerStarted": 16912,
+        "outerCompleted": 16912,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 3047,
+        "maxResidentVersions": 24,
+        "committedTransactions": 28,
+        "generatedEdits": 405888,
+        "batches": 16912,
+        "generationInterrupted": 0
+      },
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "budgetMs": 30000,
+      "seed": 1,
+      "variant": "v31",
+      "objective": [
+        394,
+        658,
+        0,
+        0
+      ],
+      "seedObjective": [
+        476,
+        663,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "ec65368e640199365bb074d32283b316897a3b815732f6ad77d5d8c0657cc3ad",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 65,
+      "timeToValidMs": 460.4429170000076,
+      "anytime": [
+        {
+          "arrivalMs": 450.85470900000655,
+          "certifiedAtMs": 460.4429170000076,
+          "objective": [
+            476,
+            663,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 6834.412292000023,
+          "certifiedAtMs": 6848.257834000018,
+          "objective": [
+            474,
+            665,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6859.480667000025,
+          "certifiedAtMs": 6872.300834000023,
+          "objective": [
+            470,
+            666,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6978.2926670000015,
+          "certifiedAtMs": 6993.138167000026,
+          "objective": [
+            470,
+            665,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 6994.349042000016,
+          "certifiedAtMs": 7006.396334000019,
+          "objective": [
+            470,
+            664,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7025.302917000023,
+          "certifiedAtMs": 7036.488584000006,
+          "objective": [
+            469,
+            664,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7037.283959000022,
+          "certifiedAtMs": 7048.814624999999,
+          "objective": [
+            468,
+            662,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7049.557000000001,
+          "certifiedAtMs": 7059.325334000023,
+          "objective": [
+            468,
+            661,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7060.0294170000125,
+          "certifiedAtMs": 7068.812375000009,
+          "objective": [
+            466,
+            663,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7082.1952920000185,
+          "certifiedAtMs": 7091.590959000023,
+          "objective": [
+            464,
+            662,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7136.263167000026,
+          "certifiedAtMs": 7145.990834000026,
+          "objective": [
+            462,
+            662,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7158.7214170000225,
+          "certifiedAtMs": 7167.056042000011,
+          "objective": [
+            462,
+            660,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7167.719084000011,
+          "certifiedAtMs": 7176.06025000001,
+          "objective": [
+            461,
+            659,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7178.495750000002,
+          "certifiedAtMs": 7185.5062920000055,
+          "objective": [
+            459,
+            659,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7186.032125000027,
+          "certifiedAtMs": 7193.928750000021,
+          "objective": [
+            457,
+            658,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7227.619834000012,
+          "certifiedAtMs": 7234.703375000012,
+          "objective": [
+            456,
+            657,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7240.48683400001,
+          "certifiedAtMs": 7248.067625000025,
+          "objective": [
+            455,
+            656,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7248.715834000002,
+          "certifiedAtMs": 7257.339875000005,
+          "objective": [
+            454,
+            656,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7275.747417000006,
+          "certifiedAtMs": 7283.0062920000055,
+          "objective": [
+            454,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7283.582875000022,
+          "certifiedAtMs": 7290.523625000002,
+          "objective": [
+            453,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7295.124834000017,
+          "certifiedAtMs": 7302.465625000012,
+          "objective": [
+            452,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7303.066417000024,
+          "certifiedAtMs": 7310.835792000027,
+          "objective": [
+            451,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7311.511959000025,
+          "certifiedAtMs": 7318.710334000003,
+          "objective": [
+            450,
+            652,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7345.113959000009,
+          "certifiedAtMs": 7352.514209000015,
+          "objective": [
+            449,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7428.051792000013,
+          "certifiedAtMs": 7436.2708340000245,
+          "objective": [
+            449,
+            651,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7446.5365000000165,
+          "certifiedAtMs": 7454.502750000014,
+          "objective": [
+            448,
+            652,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7457.6257500000065,
+          "certifiedAtMs": 7465.714834000013,
+          "objective": [
+            447,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7480.461625000025,
+          "certifiedAtMs": 7488.116667000024,
+          "objective": [
+            446,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7488.790834000014,
+          "certifiedAtMs": 7496.783834000002,
+          "objective": [
+            444,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7551.558917000017,
+          "certifiedAtMs": 7560.303917000012,
+          "objective": [
+            443,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 7614.444542000012,
+          "certifiedAtMs": 7623.439292000025,
+          "objective": [
+            441,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13703.17095900001,
+          "certifiedAtMs": 13721.929917000001,
+          "objective": [
+            441,
+            652,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13942.426875000005,
+          "certifiedAtMs": 13956.852000000014,
+          "objective": [
+            440,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 13995.759584000014,
+          "certifiedAtMs": 14007.884500000015,
+          "objective": [
+            438,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14056.202834000025,
+          "certifiedAtMs": 14068.778750000027,
+          "objective": [
+            438,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14069.70091700001,
+          "certifiedAtMs": 14082.606667000015,
+          "objective": [
+            437,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14111.406000000017,
+          "certifiedAtMs": 14124.862167000014,
+          "objective": [
+            437,
+            652,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14125.987209000014,
+          "certifiedAtMs": 14135.339292000019,
+          "objective": [
+            435,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14136.394292000012,
+          "certifiedAtMs": 14146.570167000027,
+          "objective": [
+            433,
+            652,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14147.262542000011,
+          "certifiedAtMs": 14156.600917000003,
+          "objective": [
+            431,
+            652,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14178.659500000009,
+          "certifiedAtMs": 14188.268959000008,
+          "objective": [
+            431,
+            650,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14216.264917000022,
+          "certifiedAtMs": 14226.060125000018,
+          "objective": [
+            429,
+            651,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14227.339875000005,
+          "certifiedAtMs": 14236.815417000005,
+          "objective": [
+            427,
+            652,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14237.64079200002,
+          "certifiedAtMs": 14246.62516700002,
+          "objective": [
+            425,
+            651,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14247.307125000021,
+          "certifiedAtMs": 14255.405834000005,
+          "objective": [
+            423,
+            652,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14308.642833999998,
+          "certifiedAtMs": 14316.585959000018,
+          "objective": [
+            422,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14317.711375000014,
+          "certifiedAtMs": 14325.460709000006,
+          "objective": [
+            420,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14326.066709000006,
+          "certifiedAtMs": 14333.883625000017,
+          "objective": [
+            418,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14621.778292000003,
+          "certifiedAtMs": 14635.944625000004,
+          "objective": [
+            416,
+            655,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 14723.550042000017,
+          "certifiedAtMs": 14736.310917000024,
+          "objective": [
+            415,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 19996.96445900001,
+          "certifiedAtMs": 20005.953875000007,
+          "objective": [
+            413,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20263.704792000004,
+          "certifiedAtMs": 20272.517292000004,
+          "objective": [
+            413,
+            653,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20600.314292000025,
+          "certifiedAtMs": 20612.628459,
+          "objective": [
+            412,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20662.21425000002,
+          "certifiedAtMs": 20675.241709000024,
+          "objective": [
+            410,
+            654,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 20957.812334000017,
+          "certifiedAtMs": 20968.440959,
+          "objective": [
+            409,
+            655,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21019.851375000027,
+          "certifiedAtMs": 21029.107834000024,
+          "objective": [
+            407,
+            656,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21141.203917000006,
+          "certifiedAtMs": 21149.782584,
+          "objective": [
+            407,
+            655,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21153.879459000018,
+          "certifiedAtMs": 21162.453750000015,
+          "objective": [
+            405,
+            656,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21387.298959000007,
+          "certifiedAtMs": 21402.355500000005,
+          "objective": [
+            403,
+            656,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21437.814459000016,
+          "certifiedAtMs": 21450.638542,
+          "objective": [
+            401,
+            656,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 21666.970792000007,
+          "certifiedAtMs": 21677.30254200002,
+          "objective": [
+            400,
+            657,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 25379.85966700001,
+          "certifiedAtMs": 25388.896042000008,
+          "objective": [
+            400,
+            655,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 26797.067709000024,
+          "certifiedAtMs": 26812.64641700001,
+          "objective": [
+            398,
+            657,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 28247.106542000023,
+          "certifiedAtMs": 28256.041709000012,
+          "objective": [
+            396,
+            657,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 28732.876292,
+          "certifiedAtMs": 28744.464042000007,
+          "objective": [
+            395,
+            657,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 28906.74337500002,
+          "certifiedAtMs": 28915.397209000017,
+          "objective": [
+            394,
+            658,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        }
+      ],
+      "certifiedAtMs": 28915.397209000017,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {
+        "validateCalls": 815,
+        "deltaEvaluations": 815,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 1874,
+        "dependencyChecks": 2262,
+        "slotUpdates": 5801,
+        "chunksCopied": 3414,
+        "objectiveDeltaTasks": 1874,
+        "outerStarted": 815,
+        "outerCompleted": 815,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 816,
+        "maxResidentVersions": 2,
+        "committedTransactions": 65,
+        "workspaceBestStarted": 14922,
+        "workspaceBestCompleted": 14922,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 348166,
+        "selectedWorkspaceFactors": 14922,
+        "agendaTurns": 14922,
+        "rootInjections": 3778,
+        "generatedWorkspaceFactors": 235880,
+        "discardedFrontier": 217386,
+        "staleFrontierDiscarded": 3509,
+        "rootSeeds": 3778,
+        "rootTasksVisited": 4121,
+        "completedValidGoals": 815,
+        "nonImprovingValidGoals": 750,
+        "calendarAttempts": 815,
+        "nativeImprovedGoals": 65,
+        "maxResidentNodes": 65,
+        "domainValuesOffered": 310764,
+        "truncatedTaskChoices": 0,
+        "maxResidentSeen": 2048,
+        "propagationCalls": 21426,
+        "reliefValuesOffered": 126657,
+        "domains": {
+          "domainBuilds": 1000,
+          "unaryValues": 33000,
+          "assessments": 281977,
+          "certificates": 781155,
+          "occupancyBuilds": 66,
+          "staleInvalidations": 65,
+          "capacityIncidences": 6613236,
+          "assessedValid": 1585,
+          "assessedInvalid": 280392,
+          "reasonCounts": {
+            "precedence": 272940,
+            "capacity": 246825
+          }
+        },
+        "generationInterrupted": 0,
+        "steps": 14922
+      },
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "budgetMs": 30000,
+      "seed": 1,
+      "variant": "timefold-cohort-dla-2",
+      "objective": [
+        386,
+        648,
+        0,
+        0
+      ],
+      "seedObjective": [
+        476,
+        663,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "ec65368e640199365bb074d32283b316897a3b815732f6ad77d5d8c0657cc3ad",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": 597.8178749999788,
+      "anytime": [
+        {
+          "arrivalMs": 590.5820419999945,
+          "certifiedAtMs": 597.8178749999788,
+          "objective": [
+            476,
+            663,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 773.5913749999891,
+          "certifiedAtMs": 781.4212919999845,
+          "objective": [
+            470,
+            663,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 782.8750419999997,
+          "certifiedAtMs": 790.6770419999957,
+          "objective": [
+            469,
+            663,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 841.7717499999853,
+          "certifiedAtMs": 849.8539579999924,
+          "objective": [
+            469,
+            661,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1038.2188749999914,
+          "certifiedAtMs": 1047.3560419999994,
+          "objective": [
+            467,
+            665,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1064.9447079999954,
+          "certifiedAtMs": 1073.0270829999936,
+          "objective": [
+            467,
+            664,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1118.8192920000001,
+          "certifiedAtMs": 1126.5749169999908,
+          "objective": [
+            467,
+            662,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1144.1116669999901,
+          "certifiedAtMs": 1152.2082079999964,
+          "objective": [
+            467,
+            661,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1205.6022079999966,
+          "certifiedAtMs": 1214.5711249999877,
+          "objective": [
+            466,
+            659,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1215.2261249999865,
+          "certifiedAtMs": 1222.6271669999987,
+          "objective": [
+            465,
+            652,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1227.2413329999836,
+          "certifiedAtMs": 1235.5432079999882,
+          "objective": [
+            464,
+            651,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1288.7828749999753,
+          "certifiedAtMs": 1297.5989999999874,
+          "objective": [
+            463,
+            660,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1299.8342499999853,
+          "certifiedAtMs": 1307.3244579999882,
+          "objective": [
+            462,
+            659,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1402.770291999972,
+          "certifiedAtMs": 1410.6484999999811,
+          "objective": [
+            462,
+            658,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1411.613166999974,
+          "certifiedAtMs": 1419.0071249999746,
+          "objective": [
+            461,
+            659,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1460.4395419999782,
+          "certifiedAtMs": 1468.5119579999882,
+          "objective": [
+            458,
+            658,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1469.1816249999974,
+          "certifiedAtMs": 1476.8405829999829,
+          "objective": [
+            457,
+            659,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1514.0540829999954,
+          "certifiedAtMs": 1522.0169999999925,
+          "objective": [
+            454,
+            660,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1522.7406669999764,
+          "certifiedAtMs": 1531.4241249999905,
+          "objective": [
+            453,
+            659,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1532.0686249999853,
+          "certifiedAtMs": 1540.5061249999853,
+          "objective": [
+            452,
+            660,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3339.657582999993,
+          "certifiedAtMs": 3350.5353749999776,
+          "objective": [
+            450,
+            663,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3351.2708329999878,
+          "certifiedAtMs": 3361.8603749999893,
+          "objective": [
+            449,
+            662,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3564.0966249999765,
+          "certifiedAtMs": 3573.7710829999996,
+          "objective": [
+            449,
+            657,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3865.954832999996,
+          "certifiedAtMs": 3876.61370799999,
+          "objective": [
+            449,
+            655,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3877.8521669999755,
+          "certifiedAtMs": 3886.5610419999866,
+          "objective": [
+            447,
+            655,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 4375.96970799999,
+          "certifiedAtMs": 4384.638207999989,
+          "objective": [
+            445,
+            664,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 4387.910791999981,
+          "certifiedAtMs": 4397.275332999998,
+          "objective": [
+            443,
+            665,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 4397.945749999984,
+          "certifiedAtMs": 4405.984791999974,
+          "objective": [
+            442,
+            664,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 4406.653832999989,
+          "certifiedAtMs": 4415.642082999984,
+          "objective": [
+            441,
+            664,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 5886.772124999989,
+          "certifiedAtMs": 5897.422666999977,
+          "objective": [
+            441,
+            654,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 5993.7372499999765,
+          "certifiedAtMs": 6001.704874999996,
+          "objective": [
+            441,
+            649,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 6480.482957999979,
+          "certifiedAtMs": 6488.965957999986,
+          "objective": [
+            441,
+            647,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 6498.834207999986,
+          "certifiedAtMs": 6506.710207999975,
+          "objective": [
+            440,
+            649,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 6707.766082999995,
+          "certifiedAtMs": 6716.2554169999785,
+          "objective": [
+            440,
+            643,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 7026.201874999999,
+          "certifiedAtMs": 7034.039957999979,
+          "objective": [
+            439,
+            644,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 7034.954582999984,
+          "certifiedAtMs": 7043.657499999972,
+          "objective": [
+            438,
+            643,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 7044.293874999974,
+          "certifiedAtMs": 7052.184582999995,
+          "objective": [
+            437,
+            644,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 7414.795416999987,
+          "certifiedAtMs": 7422.554499999998,
+          "objective": [
+            436,
+            643,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 7586.04916699999,
+          "certifiedAtMs": 7594.770541999984,
+          "objective": [
+            435,
+            652,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 7602.649332999979,
+          "certifiedAtMs": 7610.535791999981,
+          "objective": [
+            433,
+            655,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 8483.056374999986,
+          "certifiedAtMs": 8490.708041999984,
+          "objective": [
+            433,
+            651,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 8549.76887499998,
+          "certifiedAtMs": 8557.46312499998,
+          "objective": [
+            431,
+            653,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 8744.188124999986,
+          "certifiedAtMs": 8751.942707999988,
+          "objective": [
+            429,
+            658,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 9026.060624999984,
+          "certifiedAtMs": 9035.401916999981,
+          "objective": [
+            429,
+            645,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 9274.20974999998,
+          "certifiedAtMs": 9283.040916999977,
+          "objective": [
+            428,
+            650,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 9601.047332999995,
+          "certifiedAtMs": 9610.123041999992,
+          "objective": [
+            427,
+            655,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 9883.284041999985,
+          "certifiedAtMs": 9891.547374999995,
+          "objective": [
+            427,
+            653,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 9892.762916999985,
+          "certifiedAtMs": 9901.311124999978,
+          "objective": [
+            426,
+            654,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 9902.09362499998,
+          "certifiedAtMs": 9910.644124999992,
+          "objective": [
+            424,
+            653,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 10632.671917,
+          "certifiedAtMs": 10640.442582999996,
+          "objective": [
+            423,
+            654,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 10642.126791999995,
+          "certifiedAtMs": 10650.171833,
+          "objective": [
+            421,
+            655,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 10650.787332999986,
+          "certifiedAtMs": 10658.585624999978,
+          "objective": [
+            419,
+            656,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 11522.013082999998,
+          "certifiedAtMs": 11531.128041999997,
+          "objective": [
+            419,
+            650,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 12197.769124999992,
+          "certifiedAtMs": 12205.253749999974,
+          "objective": [
+            418,
+            657,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 12364.860082999978,
+          "certifiedAtMs": 12372.473332999973,
+          "objective": [
+            417,
+            659,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 12401.370416999998,
+          "certifiedAtMs": 12409.79574999999,
+          "objective": [
+            416,
+            660,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 12642.086749999988,
+          "certifiedAtMs": 12650.216082999978,
+          "objective": [
+            415,
+            649,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 12650.855041999981,
+          "certifiedAtMs": 12658.257166999974,
+          "objective": [
+            415,
+            648,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 12659.02558299998,
+          "certifiedAtMs": 12666.813249999977,
+          "objective": [
+            414,
+            649,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 13552.963624999975,
+          "certifiedAtMs": 13561.680957999983,
+          "objective": [
+            413,
+            644,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 13815.412249999994,
+          "certifiedAtMs": 13825.050499999983,
+          "objective": [
+            412,
+            636,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 14639.095166999992,
+          "certifiedAtMs": 14650.247999999992,
+          "objective": [
+            411,
+            643,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 14654.736041999975,
+          "certifiedAtMs": 14663.669374999998,
+          "objective": [
+            410,
+            641,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 14843.878666999983,
+          "certifiedAtMs": 14852.23087499998,
+          "objective": [
+            409,
+            644,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 14860.303999999975,
+          "certifiedAtMs": 14869.277999999991,
+          "objective": [
+            407,
+            645,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 16567.659583,
+          "certifiedAtMs": 16576.315082999994,
+          "objective": [
+            406,
+            655,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 16577.56266699999,
+          "certifiedAtMs": 16588.146999999997,
+          "objective": [
+            406,
+            654,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 16588.887624999974,
+          "certifiedAtMs": 16598.946999999986,
+          "objective": [
+            406,
+            652,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 16600.235791999992,
+          "certifiedAtMs": 16609.841124999977,
+          "objective": [
+            405,
+            651,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 17035.733916999976,
+          "certifiedAtMs": 17044.749374999985,
+          "objective": [
+            404,
+            654,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 17493.455832999985,
+          "certifiedAtMs": 17502.358083,
+          "objective": [
+            403,
+            655,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 17999.934874999977,
+          "certifiedAtMs": 18009.689291999995,
+          "objective": [
+            402,
+            651,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 18733.639582999982,
+          "certifiedAtMs": 18744.189667,
+          "objective": [
+            402,
+            649,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 18744.873082999984,
+          "certifiedAtMs": 18754.75991699999,
+          "objective": [
+            401,
+            648,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 18755.731457999995,
+          "certifiedAtMs": 18765.65516699999,
+          "objective": [
+            400,
+            647,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 18767.929874999973,
+          "certifiedAtMs": 18776.55770799998,
+          "objective": [
+            398,
+            648,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 18777.398999999976,
+          "certifiedAtMs": 18785.61499999999,
+          "objective": [
+            396,
+            647,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 21057.1495,
+          "certifiedAtMs": 21067.428625,
+          "objective": [
+            394,
+            650,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 23523.144082999992,
+          "certifiedAtMs": 23538.196874999994,
+          "objective": [
+            394,
+            649,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 23830.449207999976,
+          "certifiedAtMs": 23842.89712499999,
+          "objective": [
+            393,
+            647,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 23857.36724999998,
+          "certifiedAtMs": 23870.54004199998,
+          "objective": [
+            391,
+            648,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 23901.701374999975,
+          "certifiedAtMs": 23916.514791999973,
+          "objective": [
+            391,
+            646,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 23923.834082999994,
+          "certifiedAtMs": 23935.837582999986,
+          "objective": [
+            390,
+            647,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 26205.225041999976,
+          "certifiedAtMs": 26218.26804199998,
+          "objective": [
+            389,
+            650,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 27131.939416999987,
+          "certifiedAtMs": 27142.19866699999,
+          "objective": [
+            389,
+            649,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 27284.931416999985,
+          "certifiedAtMs": 27295.850749999983,
+          "objective": [
+            388,
+            651,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 27878.915541999973,
+          "certifiedAtMs": 27892.130916999973,
+          "objective": [
+            388,
+            650,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 27907.694499999983,
+          "certifiedAtMs": 27919.472083,
+          "objective": [
+            388,
+            648,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 28568.573124999995,
+          "certifiedAtMs": 28582.910041999974,
+          "objective": [
+            387,
+            651,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 28605.537082999974,
+          "certifiedAtMs": 28627.045291999995,
+          "objective": [
+            386,
+            653,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 29881.68720799999,
+          "certifiedAtMs": 29892.992874999996,
+          "objective": [
+            386,
+            648,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        }
+      ],
+      "certifiedAtMs": 29892.992874999996,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {},
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "budgetMs": 30000,
+      "seed": 1,
+      "variant": "v30",
+      "objective": [
+        446,
+        663,
+        0,
+        0
+      ],
+      "seedObjective": [
+        476,
+        663,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "ec65368e640199365bb074d32283b316897a3b815732f6ad77d5d8c0657cc3ad",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": 588.8586250000226,
+      "anytime": [
+        {
+          "arrivalMs": 579.2062920000171,
+          "certifiedAtMs": 588.8586250000226,
+          "objective": [
+            476,
+            663,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 685.2183749999967,
+          "certifiedAtMs": 695.6134580000071,
+          "objective": [
+            474,
+            663,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 807.689417000016,
+          "certifiedAtMs": 822.0420420000155,
+          "objective": [
+            473,
+            664,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 848.9194580000185,
+          "certifiedAtMs": 862.7353330000187,
+          "objective": [
+            472,
+            664,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 935.8268329999992,
+          "certifiedAtMs": 952.3555000000051,
+          "objective": [
+            471,
+            663,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 1320.632083000004,
+          "certifiedAtMs": 1336.239750000008,
+          "objective": [
+            469,
+            662,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 1337.3205000000016,
+          "certifiedAtMs": 1351.9464169999992,
+          "objective": [
+            468,
+            662,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2027.2140000000072,
+          "certifiedAtMs": 2053.717875000002,
+          "objective": [
+            466,
+            662,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 3757.6941670000087,
+          "certifiedAtMs": 3770.3729580000218,
+          "objective": [
+            465,
+            663,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 3853.879291999998,
+          "certifiedAtMs": 3866.1361670000188,
+          "objective": [
+            464,
+            663,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 6423.672333000024,
+          "certifiedAtMs": 6445.118917000014,
+          "objective": [
+            463,
+            663,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 6488.626500000013,
+          "certifiedAtMs": 6506.706917000003,
+          "objective": [
+            461,
+            664,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 7044.194333000021,
+          "certifiedAtMs": 7065.911583000008,
+          "objective": [
+            459,
+            663,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 7745.474583000003,
+          "certifiedAtMs": 7769.257083000004,
+          "objective": [
+            457,
+            662,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 8166.899541999999,
+          "certifiedAtMs": 8187.1967920000025,
+          "objective": [
+            456,
+            663,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 8926.267625000008,
+          "certifiedAtMs": 8938.629708000022,
+          "objective": [
+            455,
+            662,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 8987.836875000008,
+          "certifiedAtMs": 8997.858458000002,
+          "objective": [
+            454,
+            662,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 12143.870958000014,
+          "certifiedAtMs": 12162.120750000002,
+          "objective": [
+            453,
+            661,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 12403.661958000012,
+          "certifiedAtMs": 12424.045125000004,
+          "objective": [
+            451,
+            662,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 12425.329083000019,
+          "certifiedAtMs": 12440.229250000004,
+          "objective": [
+            450,
+            663,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 16317.529417000012,
+          "certifiedAtMs": 16338.43766700002,
+          "objective": [
+            449,
+            664,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 16594.395625000005,
+          "certifiedAtMs": 16610.81391700002,
+          "objective": [
+            448,
+            664,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 28641.621000000014,
+          "certifiedAtMs": 28658.901083000004,
+          "objective": [
+            446,
+            663,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        }
+      ],
+      "certifiedAtMs": 28658.901083000004,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {
+        "validateCalls": 411674,
+        "deltaEvaluations": 411674,
+        "invalidDeltas": 408709,
+        "staleRejected": 0,
+        "unaryChecks": 558748,
+        "dependencyChecks": 161052,
+        "slotUpdates": 61154,
+        "chunksCopied": 9455,
+        "objectiveDeltaTasks": 237600,
+        "outerStarted": 17132,
+        "outerCompleted": 17132,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 2966,
+        "maxResidentVersions": 16,
+        "committedTransactions": 22,
+        "generatedEdits": 411168,
+        "batches": 17132,
+        "generationInterrupted": 0
+      },
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 30000,
+      "seed": 1,
+      "variant": "timefold-cohort-dla-2",
+      "objective": [
+        40,
+        75,
+        0,
+        0
+      ],
+      "seedObjective": [
+        62,
+        86,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "e9702524dba7e680629c02a12c844dd2ce4a0cd68173fe68ccea245108050f77",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": 24.58970800001407,
+      "anytime": [
+        {
+          "arrivalMs": 24.14041600000928,
+          "certifiedAtMs": 24.58970800001407,
+          "objective": [
+            62,
+            86,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 110.35766599999624,
+          "certifiedAtMs": 111.04312499999651,
+          "objective": [
+            61,
+            85,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 129.48858299999847,
+          "certifiedAtMs": 129.9352910000016,
+          "objective": [
+            60,
+            82,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 135.3127080000122,
+          "certifiedAtMs": 135.99454099999275,
+          "objective": [
+            58,
+            82,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 212.93962499999907,
+          "certifiedAtMs": 213.50070800000685,
+          "objective": [
+            57,
+            82,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 220.1333750000049,
+          "certifiedAtMs": 220.5254160000186,
+          "objective": [
+            55,
+            83,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 307.69604100001743,
+          "certifiedAtMs": 308.131916000013,
+          "objective": [
+            54,
+            82,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 308.24674999999115,
+          "certifiedAtMs": 308.53858300001593,
+          "objective": [
+            52,
+            81,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 321.0812910000095,
+          "certifiedAtMs": 321.70645800000057,
+          "objective": [
+            51,
+            83,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 505.52987500000745,
+          "certifiedAtMs": 506.11370800001896,
+          "objective": [
+            50,
+            80,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 506.37437500001397,
+          "certifiedAtMs": 506.7527500000142,
+          "objective": [
+            48,
+            81,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 812.140000000014,
+          "certifiedAtMs": 812.4985000000161,
+          "objective": [
+            46,
+            81,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1036.529582999996,
+          "certifiedAtMs": 1036.8854160000046,
+          "objective": [
+            44,
+            85,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1072.6674580000108,
+          "certifiedAtMs": 1073.0586250000051,
+          "objective": [
+            44,
+            84,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1280.4297500000102,
+          "certifiedAtMs": 1280.832916000014,
+          "objective": [
+            44,
+            83,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1602.5465830000176,
+          "certifiedAtMs": 1602.884458000015,
+          "objective": [
+            42,
+            84,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 1917.2411659999925,
+          "certifiedAtMs": 1917.582041000016,
+          "objective": [
+            42,
+            83,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 2877.7927910000144,
+          "certifiedAtMs": 2878.1978750000126,
+          "objective": [
+            42,
+            82,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3064.8747500000172,
+          "certifiedAtMs": 3065.2159580000152,
+          "objective": [
+            42,
+            80,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3241.216375000018,
+          "certifiedAtMs": 3241.6309579999943,
+          "objective": [
+            42,
+            78,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 3662.379165999999,
+          "certifiedAtMs": 3662.776958000002,
+          "objective": [
+            40,
+            79,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 7118.228499999997,
+          "certifiedAtMs": 7118.59825000001,
+          "objective": [
+            40,
+            78,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 20439.731249999983,
+          "certifiedAtMs": 20441.296833,
+          "objective": [
+            40,
+            76,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        },
+        {
+          "arrivalMs": 20909.063958000013,
+          "certifiedAtMs": 20909.35691599999,
+          "objective": [
+            40,
+            75,
+            0,
+            0
+          ],
+          "source": "timefold-cohort-dla-2 stream",
+          "native": false,
+          "candidateOrigin": null
+        }
+      ],
+      "certifiedAtMs": 20909.35691599999,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {},
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 30000,
+      "seed": 1,
+      "variant": "v30",
+      "objective": [
+        56,
+        84,
+        0,
+        0
+      ],
+      "seedObjective": [
+        62,
+        86,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "e9702524dba7e680629c02a12c844dd2ce4a0cd68173fe68ccea245108050f77",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": 24.895250000001397,
+      "anytime": [
+        {
+          "arrivalMs": 24.255582999961916,
+          "certifiedAtMs": 24.895250000001397,
+          "objective": [
+            62,
+            86,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 705.4912919999915,
+          "certifiedAtMs": 707.0902499999502,
+          "objective": [
+            62,
+            85,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2167.7684999999474,
+          "certifiedAtMs": 2168.4997079999885,
+          "objective": [
+            60,
+            85,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 2735.7199169999803,
+          "certifiedAtMs": 2736.8692919999594,
+          "objective": [
+            58,
+            85,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 4181.133082999964,
+          "certifiedAtMs": 4181.778916999989,
+          "objective": [
+            57,
+            85,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        },
+        {
+          "arrivalMs": 4274.008166999964,
+          "certifiedAtMs": 4274.985791999963,
+          "objective": [
+            56,
+            84,
+            0,
+            0
+          ],
+          "source": "v30 stream",
+          "native": true,
+          "candidateOrigin": "unscreened explicit single/pair/dependent/resource-cohort edit factors; native JFactor selection/composition"
+        }
+      ],
+      "certifiedAtMs": 4274.985791999963,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {
+        "validateCalls": 425371,
+        "deltaEvaluations": 425371,
+        "invalidDeltas": 422342,
+        "staleRejected": 0,
+        "unaryChecks": 576481,
+        "dependencyChecks": 164776,
+        "slotUpdates": 61613,
+        "chunksCopied": 9411,
+        "objectiveDeltaTasks": 243601,
+        "outerStarted": 17719,
+        "outerCompleted": 17719,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 3030,
+        "maxResidentVersions": 6,
+        "committedTransactions": 5,
+        "generatedEdits": 425256,
+        "batches": 17719,
+        "generationInterrupted": 0
+      },
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 30000,
+      "seed": 1,
+      "variant": "v31",
+      "objective": [
+        46,
+        79,
+        0,
+        0
+      ],
+      "seedObjective": [
+        62,
+        86,
+        0,
+        0
+      ],
+      "decidingComponentVsSeed": "rank",
+      "seedSHA256": "e9702524dba7e680629c02a12c844dd2ce4a0cd68173fe68ccea245108050f77",
+      "sameLiveSeed": true,
+      "nativePublicImprovements": 10,
+      "timeToValidMs": 29.540832999977283,
+      "anytime": [
+        {
+          "arrivalMs": 29.1378750000149,
+          "certifiedAtMs": 29.540832999977283,
+          "objective": [
+            62,
+            86,
+            0,
+            0
+          ],
+          "source": "common live constructor stream",
+          "native": false,
+          "candidateOrigin": "external joint alternative/start construction; NOT JFactor"
+        },
+        {
+          "arrivalMs": 682.0329999999958,
+          "certifiedAtMs": 682.690958000021,
+          "objective": [
+            60,
+            84,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 812.9800410000025,
+          "certifiedAtMs": 813.4567079999833,
+          "objective": [
+            56,
+            82,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 834.0568750000093,
+          "certifiedAtMs": 834.4477910000132,
+          "objective": [
+            54,
+            82,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 1509.914041000011,
+          "certifiedAtMs": 1510.7554579999996,
+          "objective": [
+            52,
+            83,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 1612.5123330000206,
+          "certifiedAtMs": 1614.1610409999848,
+          "objective": [
+            50,
+            81,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 3527.042124999978,
+          "certifiedAtMs": 3527.5774160000146,
+          "objective": [
+            48,
+            82,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 10618.034665999992,
+          "certifiedAtMs": 10619.023082999978,
+          "objective": [
+            48,
+            81,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 11476.934291000012,
+          "certifiedAtMs": 11477.643665999989,
+          "objective": [
+            46,
+            81,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 18776.646707999986,
+          "certifiedAtMs": 18778.249124999973,
+          "objective": [
+            46,
+            80,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        },
+        {
+          "arrivalMs": 26641.165832999977,
+          "certifiedAtMs": 26642.59470800002,
+          "objective": [
+            46,
+            79,
+            0,
+            0
+          ],
+          "source": "v31 stream",
+          "native": true,
+          "candidateOrigin": "native unary-domain/readiness/conflict factor propagation; Best-selected workspace branches"
+        }
+      ],
+      "certifiedAtMs": 26642.59470800002,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {
+        "validateCalls": 889,
+        "deltaEvaluations": 889,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 2787,
+        "dependencyChecks": 3692,
+        "slotUpdates": 7372,
+        "chunksCopied": 2704,
+        "objectiveDeltaTasks": 2787,
+        "outerStarted": 889,
+        "outerCompleted": 889,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 890,
+        "maxResidentVersions": 2,
+        "committedTransactions": 10,
+        "workspaceBestStarted": 15367,
+        "workspaceBestCompleted": 15367,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 356925,
+        "selectedWorkspaceFactors": 15367,
+        "agendaTurns": 15367,
+        "rootInjections": 3850,
+        "generatedWorkspaceFactors": 255878,
+        "discardedFrontier": 239819,
+        "staleFrontierDiscarded": 628,
+        "rootSeeds": 3850,
+        "rootTasksVisited": 4302,
+        "completedValidGoals": 889,
+        "nonImprovingValidGoals": 879,
+        "calendarAttempts": 889,
+        "nativeImprovedGoals": 10,
+        "maxResidentNodes": 65,
+        "domainValuesOffered": 333660,
+        "truncatedTaskChoices": 0,
+        "maxResidentSeen": 2048,
+        "propagationCalls": 22608,
+        "reliefValuesOffered": 132594,
+        "domains": {
+          "domainBuilds": 128,
+          "unaryValues": 4224,
+          "assessments": 301621,
+          "certificates": 1028546,
+          "occupancyBuilds": 11,
+          "staleInvalidations": 10,
+          "capacityIncidences": 3279861,
+          "assessedValid": 1918,
+          "assessedInvalid": 299703,
+          "reasonCounts": {
+            "precedence": 291268,
+            "capacity": 272025
+          }
+        },
+        "generationInterrupted": 0,
+        "steps": 15367
+      },
+      "error": null
+    }
+  ],
+  "sourceFreeze": {
+    "timeCST": "2026-11-07T13:44:57.122685",
+    "sourceSHA256": {
+      "native-domains.mjs": "758d0c7a04f50d6d7933638d8074ceb2ef32e6b16f4e1063a26dd3b43e9a06ef",
+      "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+      "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+      "server.mjs": "89d8c31eb0afee283760fe666c13587f7c2fc381005a31264bb447da23056ff7",
+      "strict-client.mjs": "1b7b68e8c5951976d50fe2a454bf5df86235c236a52a76e8911b7627214e3f85",
+      "bench-run.mjs": "bd733a5b45c9f2398ee089231e2ee259b8b93c82c9263f04f8e7b6a7225f9f12",
+      "comparison-data.json": "8f6daa00055644ae332f967d511647ca5d98aae2c03e16338b79b708a889e2d3"
+    },
+    "trainingDisclosure": "Pre-agenda 120 observed short cells used to identify root starvation. Reviewed general fixes: transactional occupancy rebuild, bounded round-robin native root agenda, all offered eligible root factor choices and non-current-start domain airtime. NO heldout claim. Timefold deployment unchanged v29 cohort-DLA2. Final short plan same six arms/5families/1,5seconds/seeds0,1. Long v30/v31/cohortDLA2 tight128/1000 30seconds seeds0,1 as practical.",
+    "nativePropagation": "Explicit certificate-relief bounds for gate/precedence/capacity, half offered values protected for unfiltered cyclic exploration; no full-calendar solve and score only stored immutable priorities."
+  },
+  "initializationOutsidePipelineMs": {
+    "node": 85.15587500000001,
+    "java": 272.128708
+  },
+  "sampledPeakRssKiB": {
+    "76307": 241120,
+    "76317": 264624,
+    "controller": 189472
+  },
+  "nativeTotals": {
+    "workspaceBestStarted": 60926,
+    "workspaceBestCompleted": 60926,
+    "workspaceBestInterrupted": 0,
+    "workspaceProbes": 1418888,
+    "selectedWorkspaceFactors": 60926,
+    "generatedWorkspaceFactors": 986574,
+    "rootSeeds": 15350,
+    "calendarAttempts": 3408,
+    "outerStarted": 3408,
+    "outerCompleted": 3408,
+    "outerInterrupted": 0,
+    "nestedStarted": 0,
+    "nestedCompleted": 0,
+    "nativeImprovedGoals": 159,
+    "invalidDeltas": 0
+  },
+  "failures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "budgetMs": 30000,
+      "seed": 0,
+      "variant": "timefold-cohort-dla-2",
+      "objective": null,
+      "seedObjective": null,
+      "decidingComponentVsSeed": null,
+      "seedSHA256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sameLiveSeed": false,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": null,
+      "anytime": [],
+      "certifiedAtMs": null,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {},
+      "error": null
+    }
+  ],
+  "nativeImprovedCells": 4,
+  "maxApiOverrunMs": 0,
+  "maxCleanupOverrunMs": 0
+}

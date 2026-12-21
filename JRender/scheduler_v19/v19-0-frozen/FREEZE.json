@@ -1,0 +1,19 @@
+{
+  "timeChicago": "2026-11-07T03:34:20.796269-06:00",
+  "sourceParent": "682c83c212daa575515b57179ff1213c24249fe4",
+  "files": {
+    "jfactor-calendar.js": "ef353d8b496aa38fc70c7a548774f483540f7e6f4a1238047fed246d4934688c",
+    "calendar-job.js": "967de3a8f57255ff5639f64a7e9d226789cb199805153332348e12b263275443",
+    "worker-host.js": "98f80a752565b83b01efb43194184c19a8ab63b2967a9930d260d5a24c6d65f3",
+    "worker-body.js": "b6a1d5e6cd3b5eda50197f3f97a16d549189a84feec1e09a19c5c95c4e918954",
+    "scheduler-v18.js": "4017ddf488af5a9f2c6b2e4d7bdac9a74005d354c9a2a6f95c2fe3e2ad4bb5bc",
+    "scheduler-v17-frozen.js": "a611518436043193c39831cbc55a5ea73171e4b00c8a4fd07417369910a85210",
+    "datasets.json": "eea49792a85124b5aa4ee3022d7914f9ac05d684f8611bd6a629f2a08918fcb3",
+    "exp7-demo-jfactor-calendar-v19-candidate.html": "e37ac3f493c1caeb4d02ff8cbe2d436d3e680abe806b8c626d2ee0e3e8ce9466",
+    "../scheduler_v18/target/classes/bench/Main.class": "0738e2cffa8b8b2f526376f7463e613d755ad59ebc585cc992a07a5ad4d12d69",
+    "../scheduler_v18/target/dependency/timefold-solver-core-2.8.0.jar": "64f3b1bd4fa65807b799a87beddb8d7ff46cd1b16b2e78f8f5bd1f1f008788d4"
+  },
+  "modelsAndObjectiveUnchanged": true,
+  "fairness": "v19 hybrid seed uses unchanged v18 max30000nodes,35%wall capped100ms; all v19 engine work counts against SAME total wall budget. Native action probes are different work units, not relabeled v18 search nodes. Java original LA/stronger Tabu bytecode/config unchanged. CLI main engine job excludes worker startup, actual UI worker costs separately measured.",
+  "scope": "whole-calendar original JGroup atomic transactions selected by nonatomic root; exhaustive tiny finite pools, explicitly hybrid restricted pools on large models"
+}

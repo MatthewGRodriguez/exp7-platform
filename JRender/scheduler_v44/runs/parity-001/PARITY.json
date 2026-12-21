@@ -1,0 +1,184 @@
+{
+  "ok": true,
+  "checks": 5128,
+  "goals": 10,
+  "rows": [
+    {
+      "model": "calendar-oracle-0",
+      "boundary": {
+        "nextStarted": 128,
+        "nextCompleted": 128,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 0,
+        "admissionStarted": 0,
+        "admissionCompleted": 0,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 0,
+        "aborted": 0,
+        "continuationStarted": 0,
+        "continuationCompleted": 0,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 0,
+        "privateChanges": 0
+      }
+    },
+    {
+      "model": "calendar-oracle-1",
+      "boundary": {
+        "nextStarted": 128,
+        "nextCompleted": 128,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 2,
+        "admissionStarted": 2,
+        "admissionCompleted": 2,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 0,
+        "aborted": 0,
+        "continuationStarted": 2,
+        "continuationCompleted": 2,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 0,
+        "privateChanges": 0
+      }
+    },
+    {
+      "model": "calendar-oracle-2",
+      "boundary": {
+        "nextStarted": 128,
+        "nextCompleted": 128,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 0,
+        "admissionStarted": 0,
+        "admissionCompleted": 0,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 0,
+        "aborted": 0,
+        "continuationStarted": 0,
+        "continuationCompleted": 0,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 0,
+        "privateChanges": 0
+      }
+    },
+    {
+      "model": "calendar-oracle-4",
+      "boundary": {
+        "nextStarted": 128,
+        "nextCompleted": 128,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 4,
+        "admissionStarted": 4,
+        "admissionCompleted": 4,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 0,
+        "aborted": 0,
+        "continuationStarted": 4,
+        "continuationCompleted": 4,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 0,
+        "privateChanges": 0
+      }
+    },
+    {
+      "model": "calendar-oracle-5",
+      "boundary": {
+        "nextStarted": 128,
+        "nextCompleted": 128,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 0,
+        "admissionStarted": 0,
+        "admissionCompleted": 0,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 0,
+        "aborted": 0,
+        "continuationStarted": 0,
+        "continuationCompleted": 0,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 0,
+        "privateChanges": 0
+      }
+    },
+    {
+      "model": "calendar-oracle-6",
+      "boundary": {
+        "nextStarted": 128,
+        "nextCompleted": 128,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 0,
+        "admissionStarted": 0,
+        "admissionCompleted": 0,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 0,
+        "aborted": 0,
+        "continuationStarted": 0,
+        "continuationCompleted": 0,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 0,
+        "privateChanges": 0
+      }
+    },
+    {
+      "model": "calendar-oracle-7",
+      "boundary": {
+        "nextStarted": 128,
+        "nextCompleted": 128,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 0,
+        "admissionStarted": 0,
+        "admissionCompleted": 0,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 0,
+        "aborted": 0,
+        "continuationStarted": 0,
+        "continuationCompleted": 0,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 0,
+        "privateChanges": 0
+      }
+    },
+    {
+      "model": "calendar-oracle-8",
+      "boundary": {
+        "nextStarted": 128,
+        "nextCompleted": 128,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 4,
+        "admissionStarted": 4,
+        "admissionCompleted": 4,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 0,
+        "aborted": 0,
+        "continuationStarted": 4,
+        "continuationCompleted": 4,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 0,
+        "privateChanges": 0
+      }
+    }
+  ],
+  "scope": "1024fixed-work calls, exactselectededit/certificate/root/depth/temporal/nativeTx/progress/domain/dispatch parity against unchanged strongv37rule4/v33topology BEFORE DLA arm."
+}

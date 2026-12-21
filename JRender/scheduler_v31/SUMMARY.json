@@ -1,0 +1,333 @@
+{
+  "timeCST": "2026-11-07T13:59:50.273305",
+  "status": "experimental native mechanism; no promotion, no universal victory claim",
+  "measuredRows": 348,
+  "warmupRows": 63,
+  "nativeCells": 96,
+  "comparisons": {
+    "constructor": {
+      "pipelineWLT": {
+        "W": 16,
+        "T": 4
+      },
+      "feasibility": {
+        "bothFeasible": 20
+      },
+      "validIdenticalLiveSeedWLT": {
+        "W": 16,
+        "T": 4
+      },
+      "unmatched": [],
+      "perFamilyPipelineWLT": {
+        "heldout-tight-128": {
+          "W": 4
+        },
+        "v25-observed-tight-family-scaled-1000": {
+          "T": 4
+        },
+        "v27-maintenance-forkjoin-160": {
+          "W": 4
+        },
+        "v29-holdout-exclusive-return144": {
+          "W": 4
+        },
+        "v29-holdout-compensating-transfer120": {
+          "W": 4
+        }
+      }
+    },
+    "v30": {
+      "pipelineWLT": {
+        "W": 53,
+        "L": 14,
+        "T": 29
+      },
+      "feasibility": {
+        "bothFeasible": 96
+      },
+      "validIdenticalLiveSeedWLT": {
+        "W": 53,
+        "L": 14,
+        "T": 29
+      },
+      "unmatched": [],
+      "perFamilyPipelineWLT": {
+        "heldout-tight-128": {
+          "W": 10,
+          "L": 4
+        },
+        "v25-observed-tight-family-scaled-1000": {
+          "L": 10,
+          "W": 2,
+          "T": 2
+        },
+        "v27-maintenance-forkjoin-160": {
+          "W": 12
+        },
+        "v29-holdout-exclusive-return144": {
+          "W": 7,
+          "T": 5
+        },
+        "v29-holdout-compensating-transfer120": {
+          "W": 12
+        },
+        "v25-unseen-disrupted-cross-128": {
+          "W": 1,
+          "T": 7
+        },
+        "v26-unseen-braided-160": {
+          "W": 8
+        },
+        "v28-dualgate-cohort-chain96": {
+          "T": 7,
+          "W": 1
+        },
+        "heldout-branch-384": {
+          "T": 8
+        }
+      }
+    },
+    "timefold-cohort-dla-2": {
+      "pipelineWLT": {
+        "L": 59,
+        "W": 22,
+        "T": 15
+      },
+      "feasibility": {
+        "bothFeasible": 95,
+        "nativeOnlyFeasible": 1
+      },
+      "validIdenticalLiveSeedWLT": {
+        "L": 59,
+        "W": 21,
+        "T": 15
+      },
+      "unmatched": [
+        {
+          "cell": [
+            "v25-observed-tight-family-scaled-1000",
+            30000,
+            0
+          ],
+          "nativeSeed": [
+            474,
+            658,
+            0,
+            0
+          ],
+          "opponentSeed": null
+        }
+      ],
+      "perFamilyPipelineWLT": {
+        "heldout-tight-128": {
+          "L": 14
+        },
+        "v25-observed-tight-family-scaled-1000": {
+          "L": 13,
+          "W": 1
+        },
+        "v27-maintenance-forkjoin-160": {
+          "W": 12
+        },
+        "v29-holdout-exclusive-return144": {
+          "L": 12
+        },
+        "v29-holdout-compensating-transfer120": {
+          "L": 12
+        },
+        "v25-unseen-disrupted-cross-128": {
+          "W": 1,
+          "T": 7
+        },
+        "v26-unseen-braided-160": {
+          "W": 8
+        },
+        "v28-dualgate-cohort-chain96": {
+          "L": 8
+        },
+        "heldout-branch-384": {
+          "T": 8
+        }
+      }
+    },
+    "timefold-dla": {
+      "pipelineWLT": {
+        "L": 15,
+        "W": 5
+      },
+      "feasibility": {
+        "bothFeasible": 20
+      },
+      "validIdenticalLiveSeedWLT": {
+        "L": 15,
+        "W": 5
+      },
+      "unmatched": [],
+      "perFamilyPipelineWLT": {
+        "heldout-tight-128": {
+          "L": 4
+        },
+        "v25-observed-tight-family-scaled-1000": {
+          "L": 4
+        },
+        "v27-maintenance-forkjoin-160": {
+          "L": 3,
+          "W": 1
+        },
+        "v29-holdout-exclusive-return144": {
+          "W": 4
+        },
+        "v29-holdout-compensating-transfer120": {
+          "L": 4
+        }
+      }
+    },
+    "timefold-ruin-la": {
+      "pipelineWLT": {
+        "L": 10,
+        "W": 10
+      },
+      "feasibility": {
+        "bothFeasible": 20
+      },
+      "validIdenticalLiveSeedWLT": {
+        "L": 10,
+        "W": 10
+      },
+      "unmatched": [],
+      "perFamilyPipelineWLT": {
+        "heldout-tight-128": {
+          "L": 4
+        },
+        "v25-observed-tight-family-scaled-1000": {
+          "L": 4
+        },
+        "v27-maintenance-forkjoin-160": {
+          "W": 4
+        },
+        "v29-holdout-exclusive-return144": {
+          "W": 4
+        },
+        "v29-holdout-compensating-transfer120": {
+          "W": 2,
+          "L": 2
+        }
+      }
+    }
+  },
+  "nativeWork": {
+    "workspaceBestStarted": 123562,
+    "workspaceBestCompleted": 123561,
+    "workspaceBestInterrupted": 1,
+    "workspaceProbes": 3345684,
+    "generatedWorkspaceFactors": 2048726,
+    "selectedWorkspaceFactors": 123561,
+    "calendarAttempts": 27429,
+    "outerStarted": 27429,
+    "outerCompleted": 27429,
+    "outerInterrupted": 0,
+    "nestedCompleted": 0,
+    "nativeImprovedGoals": 3492,
+    "invalidDeltas": 0
+  },
+  "domainWork": {
+    "assessments": 2363976,
+    "assessedValid": 137134,
+    "assessedInvalid": 2226806,
+    "certificates": 6740417,
+    "occupancyBuilds": 3588,
+    "staleInvalidations": 3492
+  },
+  "domainReasonsOverlapping": {
+    "precedence": 2075170,
+    "capacity": 1616595,
+    "gate": 229865
+  },
+  "publicNativeImprovedCells": 56,
+  "decidingComponentsVsLiveSeed": {
+    "rank": 49,
+    "preference": 6,
+    "changedAppointments": 1
+  },
+  "failures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "seed": 0,
+      "budgetMs": 30000,
+      "error": null,
+      "seedObjective": null
+    }
+  ],
+  "warmupFailures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v30",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-ruin-la",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v31",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v30",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v31",
+      "error": null,
+      "objective": null
+    }
+  ],
+  "maxApiOverrunMs": 21.246624999999767,
+  "maxCleanupOverrunMs": 36.389832999993814,
+  "warmInitializationOutsidePipeline": {
+    "v31short": {
+      "node": 81.79950000000001,
+      "java": 208.61875
+    },
+    "v31long": {
+      "node": 85.15587500000001,
+      "java": 272.128708
+    },
+    "v31replication": {
+      "node": 128.540792,
+      "java": 320.850792
+    }
+  },
+  "sampledPeakRssKiB": {
+    "v31short": {
+      "68944": 246528,
+      "68954": 346336,
+      "controller": 207920
+    },
+    "v31long": {
+      "76307": 241120,
+      "76317": 264624,
+      "controller": 189472
+    },
+    "v31replication": {
+      "84040": 275584,
+      "84050": 296016,
+      "controller": 209488
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "timeChicago": "2026-11-07T08:19:14.808323-06:00",
+  "scriptSHA256": "49e68dbc483b3be65e1aebff2c03e6cae31b6769b61c3fa6872161453ac398aa",
+  "selectionSHA256": "7af4a12ab7b0a98d537f773675fe147461c65783af706dda1753ecf2eac72878",
+  "dataSHA256": "069fa4d225df5d335c4ca275b4f7a8c2ef6e828431aa65abd4bd21b256893851",
+  "plan": "PRECOMMITTED before examining heldout quality: selected single config each,384disruption+1000fresh,2seeds, alternate order. Exp7resume1+4+10+15s vs Timefold continuous30s. All cumulative solve/RPC cost recorded, prior seed costs charged; not hindsight portfolio. Peak RSS1Hz samples explicitly approximate. Supplemental first-stage evidence, not sufficientp95."
+}

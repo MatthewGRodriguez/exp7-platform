@@ -1,0 +1,861 @@
+{
+  "canvas": {
+    "w": 522,
+    "h": 1072,
+    "title": "Budget phone monthly expenses"
+  },
+  "swatches": [
+    {
+      "name": "Desk",
+      "color": "#F3F3F5"
+    },
+    {
+      "name": "Page",
+      "color": "#FFFFFF"
+    },
+    {
+      "name": "PageEdge",
+      "color": "#D6D6DC"
+    },
+    {
+      "name": "Ink",
+      "color": "#24232B"
+    },
+    {
+      "name": "Ink2",
+      "color": "#4D4C57"
+    },
+    {
+      "name": "Ink3",
+      "color": "#5C5B66"
+    },
+    {
+      "name": "Rule",
+      "color": "#DCDCE3"
+    },
+    {
+      "name": "RuleSoft",
+      "color": "#ECECF1"
+    },
+    {
+      "name": "Divider",
+      "color": "#E3E3EA"
+    },
+    {
+      "name": "Wash",
+      "color": "#ECEAF3"
+    },
+    {
+      "name": "Accent",
+      "color": "#7D74A8"
+    },
+    {
+      "name": "MintFill",
+      "color": "#DDF0E6"
+    },
+    {
+      "name": "MintInk",
+      "color": "#1E5640"
+    },
+    {
+      "name": "YellowFill",
+      "color": "#F3EFD8"
+    },
+    {
+      "name": "RedFill",
+      "color": "#F3E6E8"
+    }
+  ],
+  "layers": [
+    "Page",
+    "Header",
+    "List",
+    "Study annotations"
+  ],
+  "layer_ids": [
+    "page",
+    "header",
+    "list",
+    "annotations"
+  ],
+  "objects": [
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        0,
+        0,
+        522,
+        1072
+      ],
+      "fill": "#F3F3F5",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        24.45,
+        415.375,
+        50.75
+      ],
+      "text": "Phone monthly expenses (read-only)",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        54.4,
+        443.796875,
+        72.5
+      ],
+      "text": "One portrait journal page. Amounts come from the calendar.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        76.1,
+        360.125,
+        92.5
+      ],
+      "text": "Illustrative data - sample household, not real finances.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        94.1,
+        392.171875,
+        110.5
+      ],
+      "text": "Dated rows open that day. There are no edit or add controls.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        112.1,
+        467.078125,
+        128.5
+      ],
+      "text": "City Credit Union's first payment is December 11, so it is not in this month.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        66,
+        148,
+        456,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        173.78,
+        142.6875,
+        194.33
+      ],
+      "text": "< Home",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        208
+      ],
+      "b": [
+        436,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        222.36999999999998,
+        236.484375,
+        248.67
+      ],
+      "text": "November 2026",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        247.484375,
+        236.25
+      ],
+      "b": [
+        252.484375,
+        240.25
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        252.484375,
+        240.25
+      ],
+      "b": [
+        257.484375,
+        236.25
+      ],
+      "color": "#5C5B66",
+      "weight": 1.4
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        254.4,
+        368.78125,
+        272.5
+      ],
+      "text": "Read-only. Amounts come from the calendar.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        274.4,
+        251.296875,
+        292.5
+      ],
+      "text": "Dated rows open that day.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        308.7,
+        295.734375,
+        329.25
+      ],
+      "text": "Income dated through today",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        334
+      ],
+      "b": [
+        436,
+        334
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        347.47999999999996,
+        130.671875,
+        365.58
+      ],
+      "text": "Nov 11",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        142,
+        345.78,
+        254.171875,
+        366.33
+      ],
+      "text": "Riverside Clinic",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        366.328125,
+        345.78,
+        438.0,
+        366.33
+      ],
+      "text": "+2,239.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        382
+      ],
+      "b": [
+        436,
+        382
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        393.2,
+        141.140625,
+        411.3
+      ],
+      "text": "Subtotal",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        366.328125,
+        391.5,
+        438.0,
+        412.05
+      ],
+      "text": "+2,239.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        436.7,
+        309.453125,
+        457.25
+      ],
+      "text": "Expenses dated through today",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        462
+      ],
+      "b": [
+        436,
+        462
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        475.47999999999996,
+        130.671875,
+        493.58
+      ],
+      "text": "Nov 11",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        142,
+        473.78,
+        238.421875,
+        494.33
+      ],
+      "text": "Take an Uber",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        395.9375,
+        473.78,
+        438.0,
+        494.33
+      ],
+      "text": "18.40",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        510
+      ],
+      "b": [
+        436,
+        510
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        521.1999999999999,
+        141.140625,
+        539.3
+      ],
+      "text": "Subtotal",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        395.9375,
+        519.5,
+        438.0,
+        540.05
+      ],
+      "text": "18.40",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        564.7,
+        248.4375,
+        585.25
+      ],
+      "text": "Scheduled this month",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        590
+      ],
+      "b": [
+        436,
+        590
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        603.48,
+        130.671875,
+        621.58
+      ],
+      "text": "Nov 20",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        142,
+        601.7800000000001,
+        242.671875,
+        622.33
+      ],
+      "text": "Car insurance",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        387.484375,
+        601.7800000000001,
+        438.0,
+        622.33
+      ],
+      "text": "142.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        638
+      ],
+      "b": [
+        436,
+        638
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        651.48,
+        130.671875,
+        669.58
+      ],
+      "text": "Nov 25",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        142,
+        649.7800000000001,
+        254.171875,
+        670.33
+      ],
+      "text": "Riverside Clinic",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        366.328125,
+        649.7800000000001,
+        438.0,
+        670.33
+      ],
+      "text": "+2,239.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        686
+      ],
+      "b": [
+        436,
+        686
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        699.48,
+        130.671875,
+        717.58
+      ],
+      "text": "Nov 25",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        142,
+        697.7800000000001,
+        238.421875,
+        718.33
+      ],
+      "text": "Take an Uber",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        395.9375,
+        697.7800000000001,
+        438.0,
+        718.33
+      ],
+      "text": "18.40",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        734
+      ],
+      "b": [
+        436,
+        734
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        745.1999999999999,
+        172.109375,
+        763.3
+      ],
+      "text": "Pay less costs",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        366.328125,
+        743.5,
+        438.0,
+        764.05
+      ],
+      "text": "+2,078.60",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        798
+      ],
+      "b": [
+        436,
+        798
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        815.7800000000001,
+        198.515625,
+        836.33
+      ],
+      "text": "November total",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        366.328125,
+        815.7800000000001,
+        438.0,
+        836.33
+      ],
+      "text": "+4,299.20",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        836.4,
+        305.375,
+        854.5
+      ],
+      "text": "Pay less costs for items this month.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    }
+  ],
+  "output_stem": "budget-phone-monthly-expenses",
+  "native_font": {
+    "family": "Source Sans 3",
+    "regular": "Regular",
+    "semibold": "Semibold"
+  }
+}

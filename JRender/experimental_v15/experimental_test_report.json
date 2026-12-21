@@ -1,0 +1,614 @@
+{
+  "ok": true,
+  "checks": 141,
+  "results": [
+    {
+      "name": "four real native experimental scenes",
+      "ok": true
+    },
+    {
+      "name": "fourteen navigable tabs",
+      "ok": true
+    },
+    {
+      "name": "no experimental initialization errors",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "name": "axes are live compiled field nodes",
+      "ok": true
+    },
+    {
+      "name": "joy axes are actual compiler joy nodes",
+      "ok": true
+    },
+    {
+      "name": "matrix actual engine total item:fl_direct",
+      "ok": true
+    },
+    {
+      "name": "intermediate raw cost from actual compiler item:fl_direct",
+      "ok": true
+    },
+    {
+      "name": "matrix actual engine total item:fl_layover",
+      "ok": true
+    },
+    {
+      "name": "intermediate raw cost from actual compiler item:fl_layover",
+      "ok": true
+    },
+    {
+      "name": "matrix actual engine total item:train_bus",
+      "ok": true
+    },
+    {
+      "name": "intermediate raw cost from actual compiler item:train_bus",
+      "ok": true
+    },
+    {
+      "name": "eligible full ranking equals existing live engine order",
+      "ok": true
+    },
+    {
+      "name": "native target xp-matrix",
+      "ok": true
+    },
+    {
+      "name": "native hit matches target xp-matrix",
+      "ok": true
+    },
+    {
+      "name": "native bar/member event proposes real userPick",
+      "ok": true
+    },
+    {
+      "name": "Best independent of userPick",
+      "ok": true
+    },
+    {
+      "name": "native target xp-matrix",
+      "ok": true
+    },
+    {
+      "name": "native hit matches target xp-matrix",
+      "ok": true
+    },
+    {
+      "name": "explicit pref action is distinct and userPick wins",
+      "ok": true
+    },
+    {
+      "name": "preview no live atlas/log/audit writes",
+      "ok": true
+    },
+    {
+      "name": "preview full order exactly engine on isolated fork",
+      "ok": true
+    },
+    {
+      "name": "preview actual fork joy only",
+      "ok": true
+    },
+    {
+      "name": "preview runtime evaluation occurred",
+      "ok": true
+    },
+    {
+      "name": "preview Best remains independent selected marker",
+      "ok": true
+    },
+    {
+      "name": "held preview automatically rebases after live proposal",
+      "ok": true
+    },
+    {
+      "name": "runtime preview sessions reclaimed",
+      "ok": true
+    },
+    {
+      "name": "explicit Apply uses real checker and audit",
+      "ok": true
+    },
+    {
+      "name": "preview stays held until explicit cancel",
+      "ok": true
+    },
+    {
+      "name": "cancel clears preview without reverting committed live values",
+      "ok": true
+    },
+    {
+      "name": "generic second group engine ranking",
+      "ok": true
+    },
+    {
+      "name": "generic-group fork selection and isolation",
+      "ok": true
+    },
+    {
+      "name": "actual pickAlt needs gating, no invented feasible rank",
+      "ok": true
+    },
+    {
+      "name": "full member set including unavailable/missing",
+      "ok": true
+    },
+    {
+      "name": "factor/value collision follows original row dispatch",
+      "ok": true
+    },
+    {
+      "name": "ties retain actual engine order and all members",
+      "ok": true
+    },
+    {
+      "name": "blueprint jreq edge uses actual evaluated output rather than declared bp",
+      "ok": true
+    },
+    {
+      "name": "SimulatedBest method and ordering remain original JS dispatch",
+      "ok": true
+    },
+    {
+      "name": "rapid preview interruption keeps only newest generation",
+      "ok": true
+    },
+    {
+      "name": "rapid interrupted previews remain source/log/audit isolated",
+      "ok": true
+    },
+    {
+      "name": "SCC detects actual jreq cycle",
+      "ok": true
+    },
+    {
+      "name": "dangling refs diagnostics, no invented ghost edge",
+      "ok": true
+    },
+    {
+      "name": "all graph arrows actual engine first resolved prerequisite",
+      "ok": true
+    },
+    {
+      "name": "engine conflict flags preserved",
+      "ok": true
+    },
+    {
+      "name": "native target xp-graph",
+      "ok": true
+    },
+    {
+      "name": "native hit matches target xp-graph",
+      "ok": true
+    },
+    {
+      "name": "native graph selection exposes actual chosen alternative",
+      "ok": true
+    },
+    {
+      "name": "graph zoom rerenders native geometry",
+      "ok": true
+    },
+    {
+      "name": "arrows emitted as filled native geometry",
+      "ok": true
+    },
+    {
+      "name": "real rejection unchanged source log/revision but captured audit",
+      "ok": true
+    },
+    {
+      "name": "actual replica stale overwrite outcomes recorded",
+      "ok": true
+    },
+    {
+      "name": "audit observed timestamps real, segment clocks explicitly synthetic",
+      "ok": true
+    },
+    {
+      "name": "writer/path filters actual rejection",
+      "ok": true
+    },
+    {
+      "name": "time filter excludes future range",
+      "ok": true
+    },
+    {
+      "name": "invalid unzoned time has diagnostic",
+      "ok": true
+    },
+    {
+      "name": "unrecorded legacy timestamps/details not invented",
+      "ok": true
+    },
+    {
+      "name": "unknown time excluded by time filter",
+      "ok": true
+    },
+    {
+      "name": "native target xp-audit",
+      "ok": true
+    },
+    {
+      "name": "native hit matches target xp-audit",
+      "ok": true
+    },
+    {
+      "name": "native timeline selection shows real rejected details",
+      "ok": true
+    },
+    {
+      "name": "bounded larger generic graph full coverage",
+      "ok": true,
+      "ms": 20.834583999999268
+    },
+    {
+      "name": "no preview added audit rows during isolated fixture tests",
+      "ok": true
+    },
+    {
+      "name": "native alpha0 scene xp-matrix",
+      "ok": true
+    },
+    {
+      "name": "native nodes have stable unique IDs xp-matrix",
+      "ok": true
+    },
+    {
+      "name": "native alpha0 scene xp-delta",
+      "ok": true
+    },
+    {
+      "name": "native nodes have stable unique IDs xp-delta",
+      "ok": true
+    },
+    {
+      "name": "native alpha0 scene xp-graph",
+      "ok": true
+    },
+    {
+      "name": "native nodes have stable unique IDs xp-graph",
+      "ok": true
+    },
+    {
+      "name": "native alpha0 scene xp-audit",
+      "ok": true
+    },
+    {
+      "name": "native nodes have stable unique IDs xp-audit",
+      "ok": true
+    },
+    {
+      "name": "no experimental app errors",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "name": "keyed patch equals fresh native visible geometry xmatrix",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 20,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 20,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 20,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 20,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 150,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 150,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 150,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 150,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 450,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 450,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 450,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 450,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 800,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 800,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 800,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xmatrix 800,400",
+      "ok": true
+    },
+    {
+      "name": "keyed patch equals fresh native visible geometry xdelta",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 20,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 20,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 20,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 20,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 150,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 150,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 150,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 150,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 450,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 450,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 450,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 450,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 800,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 800,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 800,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xdelta 800,400",
+      "ok": true
+    },
+    {
+      "name": "keyed patch equals fresh native visible geometry xgraph",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 20,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 20,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 20,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 20,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 150,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 150,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 150,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 150,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 450,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 450,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 450,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 450,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 800,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 800,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 800,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xgraph 800,400",
+      "ok": true
+    },
+    {
+      "name": "keyed patch equals fresh native visible geometry xaudit",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 20,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 20,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 20,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 20,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 150,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 150,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 150,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 150,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 450,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 450,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 450,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 450,400",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 800,20",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 800,100",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 800,220",
+      "ok": true
+    },
+    {
+      "name": "patch/fresh hit parity xaudit 800,400",
+      "ok": true
+    },
+    {
+      "name": "what-if native split includes both live and preview simultaneously",
+      "ok": true
+    },
+    {
+      "name": "larger graph real event/render pipeline, not just layout helper",
+      "ok": true
+    },
+    {
+      "name": "atomic batch audit paths share one captured actual result without quadratic copies",
+      "ok": true
+    }
+  ],
+  "timings": [
+    {
+      "action": "two real runtime preview forks",
+      "ms": 100.93241699999999
+    },
+    {
+      "action": "350-node engine-resolved hierarchy",
+      "ms": 20.834583999999268,
+      "nodes": 363,
+      "edges": 352
+    },
+    {
+      "action": "250-item real proposal + all original views + native graph render settled",
+      "ms": 656.5228750000006,
+      "nodes": 519
+    }
+  ],
+  "candidateSHA256": "9cba227d1af921b1400a632696230823a4bea581bb5ed789073aba341a68030b",
+  "panels": {
+    "xp-matrix": {
+      "draws": 8,
+      "patches": 50,
+      "nodes": 30
+    },
+    "xp-delta": {
+      "draws": 16,
+      "patches": 155,
+      "nodes": 24
+    },
+    "xp-graph": {
+      "draws": 11,
+      "patches": 547,
+      "nodes": 519
+    },
+    "xp-audit": {
+      "draws": 7,
+      "patches": 115,
+      "nodes": 40
+    }
+  },
+  "GPU": "NOT TESTED: exact embedded app, native wasm and GPU command recorder only"
+}

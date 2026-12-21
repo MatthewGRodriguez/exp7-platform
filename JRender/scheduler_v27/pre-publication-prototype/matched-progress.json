@@ -1,0 +1,14 @@
+{
+  "label": "v27-maintenance-forkjoin-160 5000 0",
+  "rows": 96,
+  "elapsedMs": 179177.09437500002,
+  "pids": [
+    67833,
+    67843
+  ],
+  "sampledPeakRssKiB": {
+    "67833": 324256,
+    "67843": 277184,
+    "controller": 183008
+  }
+}

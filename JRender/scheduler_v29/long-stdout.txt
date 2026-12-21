@@ -1,0 +1,8 @@
+WARM 15
+heldout-tight-128 30000 0 20
+v25-observed-tight-family-scaled-1000 30000 0 25
+v28-dualgate-cohort-chain96 30000 0 30
+v25-observed-tight-family-scaled-1000 30000 1 35
+v28-dualgate-cohort-chain96 30000 1 40
+heldout-tight-128 30000 1 45
+COMPLETE 45

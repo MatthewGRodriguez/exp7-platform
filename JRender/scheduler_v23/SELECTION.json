@@ -1,0 +1,95 @@
+{
+  "timeChicago": "2026-11-07T08:17:26.631969-06:00",
+  "profile": "dla",
+  "batchSize": 8,
+  "resetEvery": 0,
+  "rule": "One global config per implementation; training case-wise Borda feasibility/lex points against same implementation alternatives; errors then mean RPC then name tie break. NOT hindsight heldout best-of portfolio.7TF/7Exp7 configs,6 measured training runs/config, equal1000ms each.",
+  "scores": {
+    "timefold-dla": {
+      "points": 29.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1005.8553539999999
+    },
+    "timefold-ffd-la": {
+      "points": 24.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1005.5102220000002
+    },
+    "timefold-joint-la": {
+      "points": 24.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1007.7861388333318
+    },
+    "timefold-joint-tabu": {
+      "points": 20.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1010.1023405
+    },
+    "timefold-ruin-la": {
+      "points": 9.0,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1005.7527640000017
+    },
+    "timefold-salted-la": {
+      "points": 7,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1007.0967361666659
+    },
+    "timefold-strategic-tabu": {
+      "points": 11.0,
+      "valid": 5,
+      "errors": 0,
+      "meanRpcMs": 1005.3711039999998
+    },
+    "v22-b1r5": {
+      "points": 9.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1001.9014793333305
+    },
+    "v22-b2r2": {
+      "points": 17.0,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1001.1167431666654
+    },
+    "v22-b2r5": {
+      "points": 17.0,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1001.6860973333332
+    },
+    "v22-b4r10": {
+      "points": 18.0,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1001.4436461666677
+    },
+    "v22-b4r5": {
+      "points": 21.0,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1001.5134306666672
+    },
+    "v22-b8r0": {
+      "points": 22.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1001.4196666666667
+    },
+    "v22-b8r5": {
+      "points": 21.0,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1001.3134166666636
+    }
+  },
+  "trainingSHA256": "5998143a24e6973e952dafb27cf2c6cd1487faee8e029cf511b0c1699ae4a62c",
+  "trainingRawSHA256": "2f613d01f405688101e0724423e594a0e29ec6b4716b1a2656a362aa6ad01b4f"
+}

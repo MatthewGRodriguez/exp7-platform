@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "checks": 17914,
+  "comparisons": 5472,
+  "validBases": 38,
+  "canonicalAssignments": 144,
+  "scope": "Every valid tiny baseline x every canonical candidate; valid/nonimproving/invalid and exactlex. Owned/frozen model/assignment/objective, stage purity, sibling/noalias, clone, late/cancel/abort/stale/publicversion, deepownproducerJSON FULLrebuild with no scalarproof, malformednegative/exhausted counters/modelorder."
+}

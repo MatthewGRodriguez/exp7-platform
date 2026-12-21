@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 60" width="390" height="60" data-piece="BeforeAfter/step.changed">
+  <!-- the step that changes: wash before, mint after -->
+  <g id="wash-idle">
+    <rect x="0" y="0" width="390" height="60" fill="var(--wash)"/>
+  </g>
+  <g id="mint-idle">
+    <rect x="0" y="0" width="390" height="60" fill="var(--mint)"/>
+  </g>
+</svg>

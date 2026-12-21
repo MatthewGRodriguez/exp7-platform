@@ -1,0 +1,37 @@
+{
+  "at" : "2026-11-28T18:27:08Z",
+  "js" : "{\"canvas\":{\"x\":390.5,\"y\":-304.890625,\"w\":1560,\"h\":940,\"dpr\":2},\"title\":\"hostproof-done 31\/0\",\"href\":\"file:\/\/\/Users\/user-rodri\/Downloads\/exp7-workflow\/wkwebview-harness\/budget2-before-proof.html\",\"origin\":\"file:\/\/\",\"protocol\":\"file:\",\"search\":\"\",\"hostproof\":\"pass\",\"localStorage\":\"1\",\"rec\":{\"token\":\"hostproof-1795890353949\",\"status\":\"pass\",\"passed\":31,\"failed\":0,\"ms\":543,\"embedMode\":\"in-document\",\"loadNote\":\"\"},\"connected\":false,\"embedMode\":\"in-document\",\"ready\":false}",
+  "loadHref" : "file:\/\/\/Users\/user-rodri\/Downloads\/exp7-workflow\/wkwebview-harness\/budget2-before-proof.html",
+  "loadMode" : "file",
+  "navError" : null,
+  "parsed" : {
+    "canvas" : {
+      "dpr" : 2,
+      "h" : 940,
+      "w" : 1560,
+      "x" : 390.5,
+      "y" : -304.890625
+    },
+    "connected" : false,
+    "embedMode" : "in-document",
+    "hostproof" : "pass",
+    "href" : "file:\/\/\/Users\/user-rodri\/Downloads\/exp7-workflow\/wkwebview-harness\/budget2-before-proof.html",
+    "localStorage" : "1",
+    "origin" : "file:\/\/",
+    "protocol" : "file:",
+    "ready" : false,
+    "rec" : {
+      "embedMode" : "in-document",
+      "failed" : 0,
+      "loadNote" : "",
+      "ms" : 543,
+      "passed" : 31,
+      "status" : "pass",
+      "token" : "hostproof-1795890353949"
+    },
+    "search" : "",
+    "title" : "hostproof-done 31\/0"
+  },
+  "polls" : 75,
+  "reason" : "js-state-held"
+}

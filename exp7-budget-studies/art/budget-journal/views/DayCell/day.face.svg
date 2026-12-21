@@ -1,0 +1,626 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="12" height="12">
+  <g id="none-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="none-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="none-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-span-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="none-span-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="none-span-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-span-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-span-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-span-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-span-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-span-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="none-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-span-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-span-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-span-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-span-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-span-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-span-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-span-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="none-sel-span-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3e6e8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="C-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="C-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3e6e8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3e6e8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3e6e8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-span-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3e6e8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="C-span-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="C-span-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3e6e8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-span-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-span-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3e6e8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-span-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-span-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3e6e8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-span-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="C-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-span-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-span-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-span-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-span-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-span-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-span-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-span-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="C-sel-span-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3efd8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="M-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="M-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3efd8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3efd8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3efd8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-span-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3efd8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="M-span-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="M-span-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3efd8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-span-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-span-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3efd8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-span-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-span-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#f3efd8"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-span-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="M-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-span-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-span-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-span-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-span-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-span-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-span-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-span-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="M-sel-span-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="L-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="L-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-span-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="L-span-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="L-span-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-span-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-span-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-span-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-span-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-span-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#7d74a8" stroke-width="1"/>
+  </g>
+  <g id="L-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-span-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-span-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-span-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-span-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-span-today-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-span-today-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-span-today-anchor-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+  <g id="L-sel-span-today-anchor-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#ececf1" stroke-width="1"/>
+    <rect x="1.75" y="1.75" width="8.5" height="8.5" fill="none" stroke="#7d74a8" stroke-width="1.5"/>
+  </g>
+</svg>

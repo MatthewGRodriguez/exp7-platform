@@ -1,0 +1,7 @@
+{
+  "atCST": "2026-11-07T18:15:34.519517 CST",
+  "limitation": "Initial source-cost JSON was overwritten by final rerun before backup; attempted backup mtime18:15:10 CST proves it was already final, renamed duplicate-final not misrepresented as initial.",
+  "retained": "Initial24query stdout component-cost-stdout.txt, sourcecostharness failure, terminalsummary first72measuredperarm scanmedian4.331791500000094ms/sum627.9548370000005ms indexedmedian3.2591875000000243ms/sum428.6398730000002ms; all156INITIAL QUALITY cells +their private/publicaudits preserved bytewise. Final24sourcequeries/192admissioncells includingall48warmups fullyretained.",
+  "missing": "Original initial192 individual admission timing cells are not byte-retained. Do not claim every initial sourcecost timing sample preserved. No lost qualityloss/failure exclusion; no tuning based on costs.",
+  "scope": "All performance analysis must use finalsource detailedreceipts, initial source summary separately labeled."
+}

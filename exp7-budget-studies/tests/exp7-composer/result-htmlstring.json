@@ -1,0 +1,28 @@
+{
+  "at" : "2026-11-28T18:21:05Z",
+  "js" : "{\"canvas\":null,\"title\":\"hostproof-fail JRender: no-webgpu (navigator.gpu is missing: this browser or context has no Web\",\"href\":\"about:blank\",\"origin\":\"null\",\"protocol\":\"about:\",\"search\":\"\",\"hostproof\":\"fail\",\"localStorage\":\"error:The operation is insecure.\",\"rec\":{\"token\":\"hostproof-1795890059701\",\"status\":\"fail\",\"error\":\"JRender: no-webgpu (navigator.gpu is missing: this browser or context has no WebGPU)\",\"loadNote\":\"\"},\"connected\":false,\"embedMode\":\"in-document\",\"ready\":false}",
+  "loadHref" : "loadHTMLString baseURL=nil",
+  "loadMode" : "html-string",
+  "navError" : null,
+  "parsed" : {
+    "canvas" : null,
+    "connected" : false,
+    "embedMode" : "in-document",
+    "hostproof" : "fail",
+    "href" : "about:blank",
+    "localStorage" : "error:The operation is insecure.",
+    "origin" : "null",
+    "protocol" : "about:",
+    "ready" : false,
+    "rec" : {
+      "error" : "JRender: no-webgpu (navigator.gpu is missing: this browser or context has no WebGPU)",
+      "loadNote" : "",
+      "status" : "fail",
+      "token" : "hostproof-1795890059701"
+    },
+    "search" : "",
+    "title" : "hostproof-fail JRender: no-webgpu (navigator.gpu is missing: this browser or context has no Web"
+  },
+  "polls" : 6,
+  "reason" : "js-state-held"
+}

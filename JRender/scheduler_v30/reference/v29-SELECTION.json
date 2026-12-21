@@ -1,0 +1,39 @@
+{
+  "timeChicago": "2026-11-07T12:41:49.603845-06:00",
+  "trainingCells": 13,
+  "tournamentPoints": {
+    "dla": 46.0,
+    "cohort-dla-2": 50.5,
+    "cohort-dla-10": 37.5,
+    "ruin-la": 21.5,
+    "cohort-rr-10": 28,
+    "cohort-dla-25": 11.5
+  },
+  "generationMsTiebreak": {
+    "dla": 0,
+    "ruin-la": 0,
+    "cohort-dla-2": 20651.553076999993,
+    "cohort-dla-10": 25309.64113900003,
+    "cohort-dla-25": 26367.885609,
+    "cohort-rr-10": 22715.979493000028
+  },
+  "rankedProfiles": [
+    "cohort-dla-2",
+    "dla",
+    "cohort-dla-10",
+    "cohort-rr-10",
+    "ruin-la",
+    "cohort-dla-25"
+  ],
+  "deploymentProfile": "cohort-dla-2",
+  "selectedCoordinatedProfile": "cohort-dla-2",
+  "deploymentArms": [
+    "v28",
+    "v29",
+    "timefold-dla",
+    "timefold-ruin-la",
+    "timefold-cohort-dla-2"
+  ],
+  "policy": "ONE global deployment profile chosen BEFORE new heldout outcomes. Retain baselineDLA/RR and train-selected coordinated arm separately; no percase hindsight portfolio. Each arm pays full equal pipeline budget.",
+  "nativeTrainingSource": "218679985ab476b8c9fb65c672a1643d675abe55aa8be1381cc53fcfbb083f0f"
+}

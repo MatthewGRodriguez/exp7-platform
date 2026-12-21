@@ -1,0 +1,24 @@
+WARM 55
+heldout-tight-128 1000 0 60
+v25-unseen-disrupted-cross-128 1000 0 65
+v25-observed-tight-family-scaled-1000 1000 0 70
+v27-maintenance-forkjoin-160 1000 0 75
+v28-dualgate-cohort-chain96 1000 0 80
+v33-preregistered-conditional-expander96-730021 1000 0 85
+v33-preregistered-conditional-expander96-730033 1000 0 90
+v37-frozen-layered96-371003 1000 0 95
+v37-frozen-staggered128-371009 1000 0 100
+v37-frozen-cyclebridge96-371017 1000 0 105
+v37-frozen-disruption128-371023 1000 0 110
+v25-unseen-disrupted-cross-128 1000 1 115
+v25-observed-tight-family-scaled-1000 1000 1 120
+v27-maintenance-forkjoin-160 1000 1 125
+v28-dualgate-cohort-chain96 1000 1 130
+v33-preregistered-conditional-expander96-730021 1000 1 135
+v33-preregistered-conditional-expander96-730033 1000 1 140
+v37-frozen-layered96-371003 1000 1 145
+v37-frozen-staggered128-371009 1000 1 150
+v37-frozen-cyclebridge96-371017 1000 1 155
+v37-frozen-disruption128-371023 1000 1 160
+heldout-tight-128 1000 1 165
+COMPLETE 165

@@ -1,0 +1,739 @@
+{
+  "scope": "final guarded source FRESH400ms only80pairs/opponent, not independent scenario count",
+  "counts": {
+    "v18": {
+      "wins": 0,
+      "ties": 52,
+      "losses": 28,
+      "neitherFeasible": 0
+    },
+    "timefold-original-LA": {
+      "wins": 53,
+      "ties": 20,
+      "losses": 7,
+      "neitherFeasible": 0
+    },
+    "timefold-tabu-joint": {
+      "wins": 53,
+      "ties": 20,
+      "losses": 7,
+      "neitherFeasible": 0
+    }
+  },
+  "losses": [
+    {
+      "dataset": "generated24-replan",
+      "seed": 0,
+      "opponent": "v18",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        9,
+        4,
+        15,
+        17280
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 1,
+      "opponent": "v18",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        9,
+        4,
+        15,
+        17280
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 2,
+      "opponent": "v18",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        9,
+        4,
+        15,
+        17280
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 4,
+      "opponent": "v18",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        9,
+        4,
+        15,
+        17280
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 5,
+      "opponent": "v18",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        9,
+        4,
+        15,
+        17280
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 6,
+      "opponent": "v18",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        9,
+        4,
+        15,
+        17280
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 7,
+      "opponent": "v18",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        9,
+        4,
+        15,
+        17280
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 8,
+      "opponent": "v18",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        9,
+        4,
+        15,
+        17280
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 0,
+      "opponent": "v18",
+      "v19": [
+        20,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 0,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        24,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 1,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        24,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 1,
+      "opponent": "v18",
+      "v19": [
+        20,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 2,
+      "opponent": "v18",
+      "v19": [
+        19,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 2,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        24,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 3,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        24,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 3,
+      "opponent": "v18",
+      "v19": [
+        20,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 4,
+      "opponent": "v18",
+      "v19": [
+        19,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 4,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        24,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 5,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        24,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 5,
+      "opponent": "v18",
+      "v19": [
+        21,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 6,
+      "opponent": "v18",
+      "v19": [
+        19,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 6,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        24,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 7,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        25,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 7,
+      "opponent": "v18",
+      "v19": [
+        19,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 8,
+      "opponent": "v18",
+      "v19": [
+        19,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 8,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        24,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "seed": 9,
+      "opponent": "v18",
+      "v19": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "other": [
+        24,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "seed": 9,
+      "opponent": "v18",
+      "v19": [
+        19,
+        5,
+        0,
+        0
+      ],
+      "other": [
+        17,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 1,
+      "opponent": "timefold-original-LA",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        10,
+        3,
+        19,
+        16560
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 2,
+      "opponent": "timefold-original-LA",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        11,
+        4,
+        20,
+        13290
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 3,
+      "opponent": "timefold-original-LA",
+      "v19": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "other": [
+        8,
+        3,
+        18,
+        9390
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 5,
+      "opponent": "timefold-original-LA",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        10,
+        3,
+        17,
+        14580
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 6,
+      "opponent": "timefold-original-LA",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        10,
+        4,
+        22,
+        17520
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 7,
+      "opponent": "timefold-original-LA",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        11,
+        4,
+        20,
+        17040
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 8,
+      "opponent": "timefold-original-LA",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        8,
+        4,
+        21,
+        19440
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 0,
+      "opponent": "timefold-tabu-joint",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        11,
+        4,
+        13,
+        6540
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 1,
+      "opponent": "timefold-tabu-joint",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        10,
+        4,
+        13,
+        11640
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 2,
+      "opponent": "timefold-tabu-joint",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        12,
+        4,
+        10,
+        7590
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 4,
+      "opponent": "timefold-tabu-joint",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        12,
+        4,
+        9,
+        7140
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 6,
+      "opponent": "timefold-tabu-joint",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        12,
+        4,
+        9,
+        7530
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 7,
+      "opponent": "timefold-tabu-joint",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        11,
+        3,
+        10,
+        7620
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "seed": 8,
+      "opponent": "timefold-tabu-joint",
+      "v19": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        11,
+        4,
+        12,
+        9630
+      ]
+    }
+  ]
+}

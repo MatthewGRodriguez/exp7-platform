@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "checks": 11,
+  "rows": [
+    {
+      "name": "incomplete projection fixture invalid but unary legal",
+      "ok": true
+    },
+    {
+      "name": "forward-only nonancestor projection can fail despite other joint repair",
+      "ok": true
+    },
+    {
+      "name": "independent fixed-choice exact oracle proves a joint solution still exists",
+      "ok": true
+    },
+    {
+      "name": "raw branches preserve valid escape after failed projection",
+      "ok": true
+    },
+    {
+      "name": "failure did not mutate live incumbent",
+      "ok": true
+    },
+    {
+      "name": "temporal factor explicit Action uses genuine native transaction",
+      "ok": true
+    },
+    {
+      "name": "stale proposal cannot act on newer native identity",
+      "ok": true
+    },
+    {
+      "name": "foreign domain/context identity rejected",
+      "ok": true
+    },
+    {
+      "name": "completed closure commit cancellation audit exact",
+      "ok": true
+    },
+    {
+      "name": "actual cancelled closure commit has16task coordinated edits",
+      "ok": true
+    },
+    {
+      "name": "cancelled closure incumbent independently valid",
+      "ok": true
+    }
+  ]
+}

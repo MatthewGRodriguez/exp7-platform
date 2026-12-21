@@ -1,0 +1,3058 @@
+{
+  "train": {
+    "comparisons": {
+      "timefold-cohort-dla-10": {
+        "loss": 6,
+        "win": 4
+      },
+      "timefold-cohort-dla-2": {
+        "loss": 8,
+        "win": 2
+      },
+      "timefold-cohort-dla-25": {
+        "loss": 5,
+        "win": 5
+      },
+      "timefold-cohort-rr-10": {
+        "loss": 7,
+        "win": 3
+      },
+      "timefold-dla": {
+        "loss": 7,
+        "win": 2,
+        "tie": 1
+      },
+      "timefold-ruin-la": {
+        "loss": 5,
+        "win": 5
+      },
+      "v28": {
+        "loss": 4,
+        "tie": 3,
+        "win": 3
+      }
+    },
+    "stats": {
+      "timefold-cohort-dla-10": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 8.919395999993867,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 10,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 1494.322437499999,
+          "p95": 1497.6411670000089,
+          "samples": [
+            1471.123958000011,
+            1473.9249590000036,
+            1492.4575419999892,
+            1493.3531670000084,
+            1494.1581670000014,
+            1494.4867079999967,
+            1495.0925419999985,
+            1495.4573749999981,
+            1497.0844169999982,
+            1497.6411670000089
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 1400.8805624999986,
+          "p95": 1487.2433330000058,
+          "samples": [
+            16.13308299999335,
+            222.95741700000144,
+            719.1739170000073,
+            1287.6768750000047,
+            1359.0658750000002,
+            1442.695249999997,
+            1448.8539999999994,
+            1459.7358749999985,
+            1486.5257920000004,
+            1487.2433330000058
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 8.919395999993867,
+          "p95": 556.4070830000128,
+          "samples": [
+            5.2991670000046724,
+            5.325375000000349,
+            5.473999999987427,
+            6.895458999999391,
+            8.224167000000307,
+            9.614624999987427,
+            18.5759169999983,
+            31.74983400000201,
+            449.08699999999953,
+            556.4070830000128
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 25148,
+          "complete": 5905,
+          "executeInvocations": 44794,
+          "choiceRounds": 85619,
+          "changedEntitiesGenerated": 75030,
+          "failed": 19243,
+          "generationMs": 12363.636384999998
+        }
+      },
+      "timefold-cohort-dla-2": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 7.6783960000029765,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 10,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 1494.615042000005,
+          "p95": 1498.42637500001,
+          "samples": [
+            1466.6759170000005,
+            1470.191082999998,
+            1491.3234999999986,
+            1493.5311669999937,
+            1494.0945000000065,
+            1495.1355840000033,
+            1495.7455000000045,
+            1496.0990830000082,
+            1497.4784999999974,
+            1498.42637500001
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 1451.7237920000007,
+          "p95": 1488.3349999999919,
+          "samples": [
+            19.003624999997555,
+            803.5886670000036,
+            1254.1067500000063,
+            1393.4176670000015,
+            1440.7674590000024,
+            1462.680124999999,
+            1466.802791999995,
+            1484.5134160000016,
+            1484.596458,
+            1488.3349999999919
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 7.6783960000029765,
+          "p95": 550.385709000002,
+          "samples": [
+            3.8678749999962747,
+            6.099874999999884,
+            6.552791999994952,
+            6.92645800000173,
+            7.567792000001646,
+            7.789000000004307,
+            13.541583999991417,
+            20.886209000000235,
+            444.83150000000023,
+            550.385709000002
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 21598,
+          "complete": 6149,
+          "executeInvocations": 37249,
+          "choiceRounds": 63858,
+          "changedEntitiesGenerated": 85045,
+          "failed": 15449,
+          "generationMs": 10086.164501000005
+        }
+      },
+      "timefold-cohort-dla-25": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0.06520900000759866,
+        "apiResponseOverrunCount": 1,
+        "maxCleanupOverrunMs": 0.9364170000044396,
+        "latePackets": 1,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 7.043666500001564,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 10,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 1497.2639580000032,
+          "p95": 1500.0652090000076,
+          "samples": [
+            1470.7055420000106,
+            1471.246874999997,
+            1495.305582999994,
+            1496.5221670000028,
+            1497.2520409999997,
+            1497.2758750000066,
+            1497.633041000001,
+            1497.7594580000004,
+            1498.476542000004,
+            1500.0652090000076
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0.06520900000759866,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.06520900000759866
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 1044.7878960000053,
+          "p95": 1474.9402919999993,
+          "samples": [
+            16.41287499999453,
+            18.85516700000153,
+            298.93975000000137,
+            767.4315829999978,
+            1007.5010830000028,
+            1082.0747090000077,
+            1175.1480829999928,
+            1330.677291,
+            1448.5534160000025,
+            1474.9402919999993
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 7.043666500001564,
+          "p95": 546.5049169999984,
+          "samples": [
+            5.030249999996158,
+            5.317374999998719,
+            5.338875000001281,
+            6.493459000004805,
+            6.512083000001439,
+            7.575250000001688,
+            16.85883300000205,
+            23.0454999999929,
+            443.83445900000515,
+            546.5049169999984
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 25361,
+          "complete": 5069,
+          "executeInvocations": 46260,
+          "choiceRounds": 83612,
+          "changedEntitiesGenerated": 60444,
+          "failed": 20292,
+          "generationMs": 12831.431262000004
+        }
+      },
+      "timefold-cohort-rr-10": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 11.292332999997598,
+        "apiResponseOverrunCount": 1,
+        "maxCleanupOverrunMs": 16.56883299999754,
+        "latePackets": 1,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 7.577687500001048,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 10,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 1495.4799379999968,
+          "p95": 1511.2923329999976,
+          "samples": [
+            1469.5985,
+            1470.6820420000004,
+            1492.5912919999973,
+            1493.500291999997,
+            1495.261083999998,
+            1495.6987919999956,
+            1496.2661670000016,
+            1497.3775000000023,
+            1497.8321250000008,
+            1511.2923329999976
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 11.292332999997598,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            11.292332999997598
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 1283.4547709999988,
+          "p95": 1468.4341669999994,
+          "samples": [
+            24.25729200000933,
+            640.5568330000024,
+            754.1288750000094,
+            1217.9936250000028,
+            1243.5811670000003,
+            1323.3283749999973,
+            1326.9157500000001,
+            1357.509874999996,
+            1382.1087499999994,
+            1468.4341669999994
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 7.577687500001048,
+          "p95": 548.833666999999,
+          "samples": [
+            4.26066699999501,
+            5.474666999994952,
+            6.463083000009647,
+            7.536959000004572,
+            7.576333000004524,
+            7.579041999997571,
+            17.16112499999872,
+            23.65245799999684,
+            457.4806660000031,
+            548.833666999999
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 22133,
+          "complete": 4817,
+          "executeInvocations": 40352,
+          "choiceRounds": 73287,
+          "changedEntitiesGenerated": 57014,
+          "failed": 17316,
+          "generationMs": 11053.256493
+        }
+      },
+      "timefold-dla": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 5.970688000001246,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 2,
+        "improvedCommonSeed": 8,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 1495.5349375000005,
+          "p95": 1499.1181669999933,
+          "samples": [
+            1466.974000000002,
+            1467.010875,
+            1494.0066249999945,
+            1494.2779999999984,
+            1495.4148750000022,
+            1495.6549999999988,
+            1495.7384170000005,
+            1496.2497909999947,
+            1496.4628749999974,
+            1499.1181669999933
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 1388.5680204999953,
+          "p95": 1492.9025419999962,
+          "samples": [
+            1.5209170000016456,
+            1.7819159999926342,
+            817.4982080000009,
+            1142.7351250000065,
+            1387.8965409999946,
+            1389.239499999996,
+            1410.0736250000045,
+            1444.065708000002,
+            1479.062625000006,
+            1492.9025419999962
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 5.970688000001246,
+          "p95": 616.054541999998,
+          "samples": [
+            4.299249999996391,
+            4.487958999990951,
+            5.498208000004524,
+            5.624292000007699,
+            5.75470900000073,
+            6.186667000001762,
+            12.815540999989025,
+            20.41662499999802,
+            553.5952079999988,
+            616.054541999998
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "timefold-ruin-la": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 6.542603999998391,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 2,
+        "improvedCommonSeed": 8,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 1496.0129789999955,
+          "p95": 1498.3578340000022,
+          "samples": [
+            1468.4390829999902,
+            1471.6643330000006,
+            1493.5242919999873,
+            1493.8720419999881,
+            1495.8088329999955,
+            1496.2171249999956,
+            1496.4799580000035,
+            1496.543583999999,
+            1497.1423329999961,
+            1498.3578340000022
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 1271.8961039999995,
+          "p95": 1482.969707999997,
+          "samples": [
+            1.749374999999418,
+            3.0206669999897713,
+            1225.197500000002,
+            1229.6387499999983,
+            1239.130416,
+            1304.661791999999,
+            1435.0454579999932,
+            1465.7829999999958,
+            1467.6294170000037,
+            1482.969707999997
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 6.542603999998391,
+          "p95": 559.8324999999895,
+          "samples": [
+            4.598291000002064,
+            5.137875000000349,
+            5.775792000000365,
+            6.001708000003418,
+            6.530707999998413,
+            6.55449999999837,
+            13.529833000007784,
+            23.83416700000089,
+            442.93624999999884,
+            559.8324999999895
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "v28": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0.06966599999577738,
+        "apiResponseOverrunCount": 2,
+        "maxCleanupOverrunMs": 4.076291000004858,
+        "latePackets": 2,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 93,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 8,
+          "external upstream conditional/cohort choice + resource repack; original Best selection": 33,
+          "external coordinated affected-neighborhood resource repack; original Best selection": 9,
+          "v22 exploratory mode 1": 2,
+          "unscreened multi-step appointment-retention eviction": 17,
+          "unscreened concurrent-start cohort shift": 12,
+          "unscreened one-grid displacement step": 10,
+          "unscreened previous/window placement": 2
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 50,
+          "preference": 1,
+          "displacement": 19,
+          "movements": 23
+        },
+        "serverNativeEventsIncludingLate": 93,
+        "seedEndMedianMs": 8.503750500000024,
+        "broadReconstructionAttempts": 575,
+        "broadReconstructionMs": 5521.931021000066,
+        "repackAttempts": 386,
+        "repackComplete": 106,
+        "repackGeneratorMs": 284.8893139999782,
+        "generated": 2789,
+        "evaluatedScenarios": 1162,
+        "maxResidentCandidates": 8,
+        "outerBestCalls": 282,
+        "nestedSimulatedBestCalls": 4465,
+        "actionValidateCalls": 17803936,
+        "globalObjectiveCalls": 1162,
+        "indexedReadinessCalls": 17799468,
+        "upstreamAttempts": 144,
+        "upstreamChoiceRounds": 403,
+        "upstreamParentSwitches": 121,
+        "upstreamSiblingSwitches": 129,
+        "upstreamBeneficiarySwitches": 127,
+        "upstreamOscillations": 45,
+        "upstreamComplete": 47,
+        "upstreamChangedOptions": 230,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 2,
+        "improvedCommonSeed": 8,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 1495.7436250000028,
+          "p95": 1500.0696659999958,
+          "samples": [
+            1462.8467500000042,
+            1466.771332999997,
+            1494.9997920000023,
+            1495.0699170000007,
+            1495.244875000004,
+            1496.2423750000016,
+            1496.3915420000267,
+            1497.9394170000014,
+            1500.0258329999924,
+            1500.0696659999958
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0.06966599999577738,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.02583299999241717,
+            0.06966599999577738
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 1249.5792295000065,
+          "p95": 1483.1729170000035,
+          "samples": [
+            122.40016599999217,
+            441.5818329999893,
+            550.0902080000014,
+            1035.7133330000215,
+            1167.6878340000112,
+            1331.4706250000017,
+            1372.6576249999998,
+            1436.2757500000007,
+            1479.9318749999948,
+            1483.1729170000035
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 8.503750500000024,
+          "p95": 551.9342499999984,
+          "samples": [
+            4.804292000000714,
+            6.502290999997058,
+            7.324790999991819,
+            8.012708000002021,
+            8.479208999997354,
+            8.528292000002693,
+            22.603458000026876,
+            22.80633400000079,
+            443.06195799999114,
+            551.9342499999984
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "v29": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0.23974999999336433,
+        "apiResponseOverrunCount": 1,
+        "maxCleanupOverrunMs": 2.5972920000058366,
+        "latePackets": 1,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 68,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 8,
+          "external coordinated affected-neighborhood resource repack; original Best selection": 21,
+          "v22 exploratory mode 1": 2,
+          "unscreened multi-step appointment-retention eviction": 18,
+          "unscreened one-grid displacement step": 8,
+          "external upstream conditional/cohort choice + resource repack; original Best selection": 7,
+          "unscreened concurrent-start cohort shift": 3,
+          "unscreened previous/window placement": 1
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 28,
+          "preference": 6,
+          "displacement": 13,
+          "movements": 21
+        },
+        "serverNativeEventsIncludingLate": 68,
+        "seedEndMedianMs": 7.25483350000286,
+        "broadReconstructionAttempts": 831,
+        "broadReconstructionMs": 6213.910004999714,
+        "repackAttempts": 591,
+        "repackComplete": 137,
+        "repackGeneratorMs": 331.2177950000478,
+        "generated": 4101,
+        "evaluatedScenarios": 1086,
+        "maxResidentCandidates": 8,
+        "outerBestCalls": 416,
+        "nestedSimulatedBestCalls": 4794,
+        "actionValidateCalls": 14452696,
+        "globalObjectiveCalls": 1086,
+        "indexedReadinessCalls": 14447898,
+        "upstreamAttempts": 205,
+        "upstreamChoiceRounds": 611,
+        "upstreamParentSwitches": 270,
+        "upstreamSiblingSwitches": 33,
+        "upstreamBeneficiarySwitches": 450,
+        "upstreamOscillations": 24,
+        "upstreamComplete": 108,
+        "upstreamChangedOptions": 709,
+        "freeCompetitorOptionSwitches": 689,
+        "duplicateScenariosEliminated": 903,
+        "originalBatchScenarios": 3342,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 2,
+        "improvedCommonSeed": 8,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 1494.7878750000018,
+          "p95": 1500.2397499999934,
+          "samples": [
+            1462.340334000004,
+            1464.3253750000003,
+            1493.429415999999,
+            1494.3865830000068,
+            1494.4831249999988,
+            1495.0926250000048,
+            1496.787083999996,
+            1497.0360839999994,
+            1498.0786670000089,
+            1500.2397499999934
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0.23974999999336433,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.23974999999336433
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 912.9811255000059,
+          "p95": 1466.7930000000051,
+          "samples": [
+            118.2256250000064,
+            139.69087500000023,
+            447.38300000000163,
+            521.8570839999993,
+            748.3029590000006,
+            1077.6592920000112,
+            1317.3854580000043,
+            1402.7472080000007,
+            1444.5077079999974,
+            1466.7930000000051
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 7.25483350000286,
+          "p95": 523.9765420000003,
+          "samples": [
+            3.3919590000004973,
+            4.661459000009927,
+            4.8023750000065775,
+            6.559750000000349,
+            6.601999999998952,
+            7.907667000006768,
+            13.5814160000009,
+            29.78425000000061,
+            449.10437499999534,
+            523.9765420000003
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      }
+    }
+  },
+  "train-long": {
+    "comparisons": {
+      "timefold-cohort-dla-10": {
+        "loss": 3
+      },
+      "timefold-cohort-dla-2": {
+        "loss": 3
+      },
+      "timefold-cohort-dla-25": {
+        "loss": 3
+      },
+      "timefold-cohort-rr-10": {
+        "loss": 2,
+        "win": 1
+      },
+      "timefold-dla": {
+        "loss": 2,
+        "win": 1
+      },
+      "timefold-ruin-la": {
+        "loss": 2,
+        "win": 1
+      },
+      "v28": {
+        "loss": 2,
+        "tie": 1
+      }
+    },
+    "stats": {
+      "timefold-cohort-dla-10": {
+        "n": 3,
+        "validByCutoff": 3,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 24.10137499999837,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 3,
+        "apiResponseMsDistribution": {
+          "n": 3,
+          "median": 4993.239874999999,
+          "p95": null,
+          "samples": [
+            4968.654083000001,
+            4993.239874999999,
+            4996.356500000009
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 3,
+          "median": 0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 3,
+          "median": 4601.258249999999,
+          "p95": null,
+          "samples": [
+            4374.302165999994,
+            4601.258249999999,
+            4864.851334000006
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 3,
+          "median": 24.10137499999837,
+          "p95": null,
+          "samples": [
+            6.4667500000068685,
+            24.10137499999837,
+            567.1153330000088
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 29375,
+          "complete": 8321,
+          "executeInvocations": 50592,
+          "choiceRounds": 63521,
+          "changedEntitiesGenerated": 130902,
+          "failed": 21054,
+          "generationMs": 12946.004754000027
+        }
+      },
+      "timefold-cohort-dla-2": {
+        "n": 3,
+        "validByCutoff": 3,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 17.05816699999923,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 3,
+        "apiResponseMsDistribution": {
+          "n": 3,
+          "median": 4998.1365000000005,
+          "p95": null,
+          "samples": [
+            4970.801625000007,
+            4998.1365000000005,
+            4998.915457999989
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 3,
+          "median": 0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 3,
+          "median": 4883.325916000002,
+          "p95": null,
+          "samples": [
+            3107.0185829999973,
+            4883.325916000002,
+            4938.972165999992
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 3,
+          "median": 17.05816699999923,
+          "p95": null,
+          "samples": [
+            6.381249999991269,
+            17.05816699999923,
+            747.8137910000078
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 23682,
+          "complete": 7871,
+          "executeInvocations": 39611,
+          "choiceRounds": 52032,
+          "changedEntitiesGenerated": 120246,
+          "failed": 15811,
+          "generationMs": 10565.38857599999
+        }
+      },
+      "timefold-cohort-dla-25": {
+        "n": 3,
+        "validByCutoff": 3,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 20.54924999999639,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 3,
+        "apiResponseMsDistribution": {
+          "n": 3,
+          "median": 4994.698041999989,
+          "p95": null,
+          "samples": [
+            4974.743166,
+            4994.698041999989,
+            4996.809582999995
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 3,
+          "median": 0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 3,
+          "median": 4100.541333000001,
+          "p95": null,
+          "samples": [
+            1966.2997909999976,
+            4100.541333000001,
+            4984.678999999989
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 3,
+          "median": 20.54924999999639,
+          "p95": null,
+          "samples": [
+            7.269791999991867,
+            20.54924999999639,
+            448.232124999995
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 34175,
+          "complete": 10294,
+          "executeInvocations": 58409,
+          "choiceRounds": 75049,
+          "changedEntitiesGenerated": 130771,
+          "failed": 23881,
+          "generationMs": 13536.454346999995
+        }
+      },
+      "timefold-cohort-rr-10": {
+        "n": 3,
+        "validByCutoff": 3,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 16.583792000004905,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 3,
+        "apiResponseMsDistribution": {
+          "n": 3,
+          "median": 4995.498124999998,
+          "p95": null,
+          "samples": [
+            4981.082957999999,
+            4995.498124999998,
+            4998.802790999995
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 3,
+          "median": 0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 3,
+          "median": 760.2719159999979,
+          "p95": null,
+          "samples": [
+            22.633915999991586,
+            760.2719159999979,
+            4054.8105829999986
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 3,
+          "median": 16.583792000004905,
+          "p95": null,
+          "samples": [
+            7.50449999999546,
+            16.583792000004905,
+            551.4706250000017
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 28553,
+          "complete": 8191,
+          "executeInvocations": 49318,
+          "choiceRounds": 61805,
+          "changedEntitiesGenerated": 101830,
+          "failed": 20362,
+          "generationMs": 11662.723000000025
+        }
+      },
+      "timefold-dla": {
+        "n": 3,
+        "validByCutoff": 3,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 16.302416999998968,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 1,
+        "improvedCommonSeed": 2,
+        "apiResponseMsDistribution": {
+          "n": 3,
+          "median": 4991.946,
+          "p95": null,
+          "samples": [
+            4972.3450840000005,
+            4991.946,
+            4998.685750000004
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 3,
+          "median": 0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 3,
+          "median": 1539.4127090000002,
+          "p95": null,
+          "samples": [
+            2.2302920000074664,
+            1539.4127090000002,
+            4935.258625000002
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 3,
+          "median": 16.302416999998968,
+          "p95": null,
+          "samples": [
+            4.97879200000898,
+            16.302416999998968,
+            443.7806249999994
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "timefold-ruin-la": {
+        "n": 3,
+        "validByCutoff": 3,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 14.675624999999854,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 1,
+        "improvedCommonSeed": 2,
+        "apiResponseMsDistribution": {
+          "n": 3,
+          "median": 4996.522125000003,
+          "p95": null,
+          "samples": [
+            4974.535624999997,
+            4996.522125000003,
+            4998.2802919999995
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 3,
+          "median": 0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 3,
+          "median": 4391.464166999998,
+          "p95": null,
+          "samples": [
+            3.460917000003974,
+            4391.464166999998,
+            4746.828583999995
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 3,
+          "median": 14.675624999999854,
+          "p95": null,
+          "samples": [
+            5.670917000010377,
+            14.675624999999854,
+            608.1280419999966
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "v28": {
+        "n": 3,
+        "validByCutoff": 3,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 35,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 4,
+          "external upstream conditional/cohort choice + resource repack; original Best selection": 18,
+          "external coordinated affected-neighborhood resource repack; original Best selection": 1,
+          "unscreened one-grid displacement step": 9,
+          "unscreened concurrent-start cohort shift": 3
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 23,
+          "displacement": 10,
+          "movements": 2
+        },
+        "serverNativeEventsIncludingLate": 35,
+        "seedEndMedianMs": 30.295458000000508,
+        "broadReconstructionAttempts": 877,
+        "broadReconstructionMs": 5229.549342999748,
+        "repackAttempts": 571,
+        "repackComplete": 119,
+        "repackGeneratorMs": 328.35381700004655,
+        "generated": 4359,
+        "evaluatedScenarios": 1696,
+        "maxResidentCandidates": 8,
+        "outerBestCalls": 438,
+        "nestedSimulatedBestCalls": 6976,
+        "actionValidateCalls": 18481781,
+        "globalObjectiveCalls": 1696,
+        "indexedReadinessCalls": 18474805,
+        "upstreamAttempts": 219,
+        "upstreamChoiceRounds": 526,
+        "upstreamParentSwitches": 130,
+        "upstreamSiblingSwitches": 241,
+        "upstreamBeneficiarySwitches": 88,
+        "upstreamOscillations": 86,
+        "upstreamComplete": 36,
+        "upstreamChangedOptions": 180,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 3,
+        "apiResponseMsDistribution": {
+          "n": 3,
+          "median": 4994.990290999995,
+          "p95": null,
+          "samples": [
+            4967.903375000009,
+            4994.990290999995,
+            4996.022500000001
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 3,
+          "median": 0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 3,
+          "median": 3868.1922500000073,
+          "p95": null,
+          "samples": [
+            2627.238375000001,
+            3868.1922500000073,
+            4247.041958000002
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 3,
+          "median": 30.295458000000508,
+          "p95": null,
+          "samples": [
+            6.443915999989258,
+            30.295458000000508,
+            452.32866700000886
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "v29": {
+        "n": 3,
+        "validByCutoff": 3,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 13,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 2,
+          "external coordinated affected-neighborhood resource repack; original Best selection": 3,
+          "external upstream conditional/cohort choice + resource repack; original Best selection": 3,
+          "unscreened multi-step appointment-retention eviction": 4,
+          "unscreened one-grid displacement step": 1
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 5,
+          "preference": 3,
+          "movements": 4,
+          "displacement": 1
+        },
+        "serverNativeEventsIncludingLate": 13,
+        "seedEndMedianMs": 21.605666999999812,
+        "broadReconstructionAttempts": 1172,
+        "broadReconstructionMs": 6959.9768010001135,
+        "repackAttempts": 846,
+        "repackComplete": 151,
+        "repackGeneratorMs": 452.5121560002299,
+        "generated": 5844,
+        "evaluatedScenarios": 1417,
+        "maxResidentCandidates": 8,
+        "outerBestCalls": 587,
+        "nestedSimulatedBestCalls": 6502,
+        "actionValidateCalls": 10827493,
+        "globalObjectiveCalls": 1417,
+        "indexedReadinessCalls": 10820990,
+        "upstreamAttempts": 293,
+        "upstreamChoiceRounds": 783,
+        "upstreamParentSwitches": 331,
+        "upstreamSiblingSwitches": 43,
+        "upstreamBeneficiarySwitches": 596,
+        "upstreamOscillations": 33,
+        "upstreamComplete": 138,
+        "upstreamChangedOptions": 947,
+        "freeCompetitorOptionSwitches": 919,
+        "duplicateScenariosEliminated": 1429,
+        "originalBatchScenarios": 4699,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 3,
+        "apiResponseMsDistribution": {
+          "n": 3,
+          "median": 4995.526750000001,
+          "p95": null,
+          "samples": [
+            4964.653584,
+            4995.526750000001,
+            4998.050457999983
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 3,
+          "median": 0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 3,
+          "median": 1650.6129580000015,
+          "p95": null,
+          "samples": [
+            1274.854124999998,
+            1650.6129580000015,
+            3876.9225420000002
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 3,
+          "median": 21.605666999999812,
+          "p95": null,
+          "samples": [
+            6.277624999987893,
+            21.605666999999812,
+            463.9625840000008
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      }
+    }
+  },
+  "heldout": {
+    "comparisons": {
+      "timefold-cohort-dla-2": {
+        "loss": 9,
+        "win": 1
+      },
+      "timefold-dla": {
+        "loss": 8,
+        "tie": 2
+      },
+      "timefold-ruin-la": {
+        "loss": 7,
+        "tie": 2,
+        "win": 1
+      },
+      "v28": {
+        "win": 1,
+        "tie": 4,
+        "loss": 5
+      }
+    },
+    "stats": {
+      "timefold-cohort-dla-2": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 6.843437000001359,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 10,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 2981.9010624999955,
+          "p95": 4999.442792000002,
+          "samples": [
+            967.0956250000017,
+            992.7152500000011,
+            995.6282079999983,
+            998.1702079999959,
+            998.1770419999993,
+            4965.625082999992,
+            4996.586958,
+            4998.029834000015,
+            4998.2561660000065,
+            4999.442792000002
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 1930.856333499998,
+          "p95": 4958.085082999998,
+          "samples": [
+            798.0122499999998,
+            943.213832999998,
+            974.6487080000006,
+            980.7845830000006,
+            989.1373330000024,
+            2872.5753339999937,
+            3146.8538749999934,
+            4070.863916000002,
+            4826.2928329999995,
+            4958.085082999998
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 6.843437000001359,
+          "p95": 628.218916999991,
+          "samples": [
+            4.653374999994412,
+            5.2193330000009155,
+            5.8240420000001905,
+            6.53162500000326,
+            6.565333000002283,
+            7.121541000000434,
+            15.904040999994322,
+            18.366125000000466,
+            571.8070420000004,
+            628.218916999991
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 48128,
+          "complete": 15977,
+          "executeInvocations": 80583,
+          "choiceRounds": 69856,
+          "changedEntitiesGenerated": 195734,
+          "failed": 32151,
+          "generationMs": 20693.078099000002
+        }
+      },
+      "timefold-dla": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 7.238187000000835,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 2,
+        "improvedCommonSeed": 8,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 2985.170312500002,
+          "p95": 4998.3132500000065,
+          "samples": [
+            967.5304169999981,
+            993.2880829999995,
+            995.6667499999967,
+            997.1108750000021,
+            997.4990000000034,
+            4972.841625000001,
+            4996.306707999996,
+            4996.525041000001,
+            4998.177708000003,
+            4998.3132500000065
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 940.7428125000024,
+          "p95": 4915.875290999989,
+          "samples": [
+            1.9627499999987776,
+            2.1524159999971744,
+            808.1764999999996,
+            878.3623330000046,
+            932.9758330000041,
+            948.5097920000007,
+            972.7214999999997,
+            1498.662292000001,
+            2057.6875829999917,
+            4915.875290999989
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 7.238187000000835,
+          "p95": 698.6316249999982,
+          "samples": [
+            3.5700829999987036,
+            4.516833000001498,
+            4.6192080000037095,
+            5.582332999998471,
+            7.056291000000783,
+            7.420083000000886,
+            15.637167000000773,
+            16.439958000000843,
+            444.22612500000105,
+            698.6316249999982
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "timefold-ruin-la": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 6.575458000001163,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 2,
+        "improvedCommonSeed": 8,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 2987.2544164999963,
+          "p95": 4994.909541999994,
+          "samples": [
+            970.3721669999977,
+            993.7248330000002,
+            993.8405420000017,
+            995.3880000000008,
+            997.713582999997,
+            4976.795249999996,
+            4992.700874999995,
+            4993.972624999995,
+            4994.661916000005,
+            4994.909541999994
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 988.7877704999974,
+          "p95": 4851.44541700001,
+          "samples": [
+            2.257832999999664,
+            2.753832999995211,
+            787.1958749999976,
+            947.652541999998,
+            987.1839159999945,
+            990.3916250000002,
+            4133.9409580000065,
+            4567.026582999999,
+            4761.021208000006,
+            4851.44541700001
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 6.575458000001163,
+          "p95": 543.2888749999984,
+          "samples": [
+            3.8660000000090804,
+            5.1021659999969415,
+            5.4185830000024,
+            5.950708000003942,
+            6.532332999999198,
+            6.618583000003127,
+            15.59741600000416,
+            17.30370799999946,
+            486.77891699999964,
+            543.2888749999984
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "v28": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 1,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 103,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 11,
+          "external upstream conditional/cohort choice + resource repack; original Best selection": 23,
+          "external coordinated affected-neighborhood resource repack; original Best selection": 16,
+          "unscreened multi-step appointment-retention eviction": 41,
+          "unscreened concurrent-start cohort shift": 4,
+          "v22 exploratory mode 1": 2,
+          "v22 exploratory mode 6": 2,
+          "unscreened one-grid displacement step": 1,
+          "unscreened previous/window placement": 3
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 47,
+          "preference": 5,
+          "displacement": 6,
+          "movements": 45
+        },
+        "serverNativeEventsIncludingLate": 103,
+        "seedEndMedianMs": 8.66327050000109,
+        "broadReconstructionAttempts": 1012,
+        "broadReconstructionMs": 10436.977971999973,
+        "repackAttempts": 629,
+        "repackComplete": 68,
+        "repackGeneratorMs": 340.42683100001886,
+        "generated": 4997,
+        "evaluatedScenarios": 2526,
+        "maxResidentCandidates": 8,
+        "outerBestCalls": 518,
+        "nestedSimulatedBestCalls": 8206,
+        "actionValidateCalls": 41927810,
+        "globalObjectiveCalls": 2526,
+        "indexedReadinessCalls": 41919599,
+        "upstreamAttempts": 252,
+        "upstreamChoiceRounds": 253,
+        "upstreamParentSwitches": 8,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 62,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 27,
+        "upstreamChangedOptions": 35,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 3,
+        "improvedCommonSeed": 7,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 2981.3560835000026,
+          "p95": 4999.398874999999,
+          "samples": [
+            967.0609999999979,
+            993.8110419999975,
+            993.9512089999989,
+            994.1855420000011,
+            995.4788750000007,
+            4967.233292000004,
+            4994.662958000001,
+            4994.688125000001,
+            4994.693375000003,
+            4999.398874999999
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 599.0216044999997,
+          "p95": 4961.600541000007,
+          "samples": [
+            2.1609170000010636,
+            3.9778340000048047,
+            236.1499580000018,
+            296.3600409999781,
+            450.99162499999875,
+            747.0515840000007,
+            939.1632079999981,
+            2630.7160829999993,
+            3960.1140000000014,
+            4961.600541000007
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 8.66327050000109,
+          "p95": 561.6413750000065,
+          "samples": [
+            3.8572910000002594,
+            5.322249999997439,
+            5.428584000001138,
+            7.72124999999869,
+            8.342124999995576,
+            8.984416000006604,
+            23.262833000000683,
+            24.958416999999827,
+            452.63458399999945,
+            561.6413750000065
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "v29": {
+        "n": 10,
+        "validByCutoff": 10,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0,
+        "apiResponseOverrunCount": 0,
+        "maxCleanupOverrunMs": 0,
+        "latePackets": 0,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 96,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 9,
+          "external coordinated affected-neighborhood resource repack; original Best selection": 25,
+          "unscreened multi-step appointment-retention eviction": 41,
+          "unscreened one-grid displacement step": 8,
+          "external upstream conditional/cohort choice + resource repack; original Best selection": 5,
+          "v22 exploratory mode 1": 6,
+          "unscreened concurrent-start cohort shift": 1,
+          "unscreened previous/window placement": 1
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 33,
+          "preference": 9,
+          "displacement": 10,
+          "movements": 44
+        },
+        "serverNativeEventsIncludingLate": 96,
+        "seedEndMedianMs": 6.412417000001369,
+        "broadReconstructionAttempts": 1302,
+        "broadReconstructionMs": 12685.782016000356,
+        "repackAttempts": 853,
+        "repackComplete": 198,
+        "repackGeneratorMs": 505.65632599989476,
+        "generated": 6443,
+        "evaluatedScenarios": 1683,
+        "maxResidentCandidates": 8,
+        "outerBestCalls": 675,
+        "nestedSimulatedBestCalls": 7238,
+        "actionValidateCalls": 34054384,
+        "globalObjectiveCalls": 1683,
+        "indexedReadinessCalls": 34047145,
+        "upstreamAttempts": 323,
+        "upstreamChoiceRounds": 362,
+        "upstreamParentSwitches": 4,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 48,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 60,
+        "upstreamChangedOptions": 64,
+        "freeCompetitorOptionSwitches": 625,
+        "duplicateScenariosEliminated": 1759,
+        "originalBatchScenarios": 5420,
+        "maxOfferedCandidates": 8,
+        "seedRetained": 3,
+        "improvedCommonSeed": 7,
+        "apiResponseMsDistribution": {
+          "n": 10,
+          "median": 2981.0798330000034,
+          "p95": 4996.775791,
+          "samples": [
+            963.6311249999999,
+            993.71875,
+            994.0129159999997,
+            995.3793339999993,
+            995.7933330000014,
+            4966.366333000005,
+            4993.125500000009,
+            4995.434416999997,
+            4996.691375000024,
+            4996.775791
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 10,
+          "median": 0.0,
+          "p95": 0,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 10,
+          "median": 888.2925624999989,
+          "p95": 4958.226500000004,
+          "samples": [
+            1.9755000000004657,
+            2.1606250000004366,
+            481.42170799999803,
+            629.807084,
+            885.7926670000015,
+            890.7924579999963,
+            933.4977089999993,
+            1583.4304580000025,
+            3986.970290999998,
+            4958.226500000004
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 10,
+          "median": 6.412417000001369,
+          "p95": 483.20145799999955,
+          "samples": [
+            4.674041999998735,
+            4.859833000002254,
+            5.448000000003958,
+            5.608332999996492,
+            6.289042000003974,
+            6.535791999998764,
+            20.747792000000118,
+            21.733208000005106,
+            462.92016599999624,
+            483.20145799999955
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      }
+    }
+  },
+  "long": {
+    "comparisons": {
+      "timefold-cohort-dla-2": {
+        "loss": 6
+      },
+      "timefold-dla": {
+        "loss": 4,
+        "win": 2
+      },
+      "timefold-ruin-la": {
+        "loss": 4,
+        "win": 2
+      },
+      "v28": {
+        "loss": 4,
+        "win": 2
+      }
+    },
+    "stats": {
+      "timefold-cohort-dla-2": {
+        "n": 6,
+        "validByCutoff": 6,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 1.9922080000396818,
+        "apiResponseOverrunCount": 1,
+        "maxCleanupOverrunMs": 3.1943329999921843,
+        "latePackets": 2,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 59.95424949999142,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 6,
+        "apiResponseMsDistribution": {
+          "n": 6,
+          "median": 29995.671624999988,
+          "p95": null,
+          "samples": [
+            29977.18770900002,
+            29992.77858299995,
+            29995.483458000002,
+            29995.859791999974,
+            29999.549,
+            30001.99220800004
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 6,
+          "median": 0.0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1.9922080000396818
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 6,
+          "median": 26972.779396500002,
+          "p95": null,
+          "samples": [
+            3445.519291000004,
+            20023.776541,
+            24745.181584000005,
+            29200.377209,
+            29625.787332999986,
+            29981.647375
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 6,
+          "median": 59.95424949999142,
+          "p95": null,
+          "samples": [
+            5.998459000024013,
+            6.108458000002429,
+            25.993207999970764,
+            93.91529100001208,
+            568.5083749999758,
+            588.2117499999877
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 290486,
+          "complete": 92975,
+          "executeInvocations": 488661,
+          "choiceRounds": 627244,
+          "changedEntitiesGenerated": 1470508,
+          "failed": 197511,
+          "generationMs": 138466.78597799985
+        }
+      },
+      "timefold-dla": {
+        "n": 6,
+        "validByCutoff": 6,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0.880165999988094,
+        "apiResponseOverrunCount": 1,
+        "maxCleanupOverrunMs": 0.8804579999996349,
+        "latePackets": 1,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 19.6953125,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 2,
+        "improvedCommonSeed": 4,
+        "apiResponseMsDistribution": {
+          "n": 6,
+          "median": 29997.504145999992,
+          "p95": null,
+          "samples": [
+            29971.21870800003,
+            29986.753750000003,
+            29997.353833,
+            29997.654458999983,
+            29998.89504199999,
+            30000.880165999988
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 6,
+          "median": 0.0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.880165999988094
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 6,
+          "median": 1397.9498124999955,
+          "p95": null,
+          "samples": [
+            4.239458000054583,
+            4.818124999990687,
+            1163.5581249999814,
+            1632.3415000000095,
+            29420.164333000022,
+            29832.403334000002
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 6,
+          "median": 19.6953125,
+          "p95": null,
+          "samples": [
+            7.493167000007816,
+            8.432124999992084,
+            19.387291999999434,
+            20.003333000000566,
+            444.4910830000299,
+            574.2274169999873
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "timefold-ruin-la": {
+        "n": 6,
+        "validByCutoff": 6,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 8.728332999991835,
+        "apiResponseOverrunCount": 2,
+        "maxCleanupOverrunMs": 43.3935419999907,
+        "latePackets": 2,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 0,
+        "acceptedNativeOrigins": {},
+        "acceptedNativeDecidingComponents": {},
+        "serverNativeEventsIncludingLate": 0,
+        "seedEndMedianMs": 23.268041500043182,
+        "broadReconstructionAttempts": null,
+        "broadReconstructionMs": null,
+        "repackAttempts": 0,
+        "repackComplete": 0,
+        "repackGeneratorMs": 0,
+        "generated": 0,
+        "evaluatedScenarios": 0,
+        "maxResidentCandidates": 0,
+        "outerBestCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "actionValidateCalls": 0,
+        "globalObjectiveCalls": 0,
+        "indexedReadinessCalls": 0,
+        "upstreamAttempts": 0,
+        "upstreamChoiceRounds": 0,
+        "upstreamParentSwitches": 0,
+        "upstreamSiblingSwitches": 0,
+        "upstreamBeneficiarySwitches": 0,
+        "upstreamOscillations": 0,
+        "upstreamComplete": 0,
+        "upstreamChangedOptions": 0,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 2,
+        "improvedCommonSeed": 4,
+        "apiResponseMsDistribution": {
+          "n": 6,
+          "median": 29996.943874999997,
+          "p95": null,
+          "samples": [
+            29973.424834000005,
+            29979.258375000005,
+            29994.31487500004,
+            29999.572874999954,
+            30006.027208000014,
+            30008.728332999992
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 6,
+          "median": 0.0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            6.02720800001407,
+            8.728332999991835
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 6,
+          "median": 19799.448542000027,
+          "p95": null,
+          "samples": [
+            4.037665999960154,
+            13.140208000026178,
+            11108.81925,
+            28490.077834000054,
+            29256.669209000014,
+            29438.564416000037
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 6,
+          "median": 23.268041500043182,
+          "p95": null,
+          "samples": [
+            8.037458000006154,
+            15.600250000017695,
+            23.17479100008495,
+            23.361292000001413,
+            552.8508340000408,
+            597.1095000000205
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "v28": {
+        "n": 6,
+        "validByCutoff": 6,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0.07883399999991525,
+        "apiResponseOverrunCount": 1,
+        "maxCleanupOverrunMs": 7.93550000002142,
+        "latePackets": 3,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 85,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 8,
+          "external upstream conditional/cohort choice + resource repack; original Best selection": 41,
+          "external coordinated affected-neighborhood resource repack; original Best selection": 2,
+          "unscreened one-grid displacement step": 20,
+          "unscreened concurrent-start cohort shift": 12,
+          "unscreened multi-step appointment-retention eviction": 2
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 50,
+          "displacement": 26,
+          "movements": 8,
+          "preference": 1
+        },
+        "serverNativeEventsIncludingLate": 85,
+        "seedEndMedianMs": 28.184603999999126,
+        "broadReconstructionAttempts": 10690,
+        "broadReconstructionMs": 64871.77061100361,
+        "repackAttempts": 7035,
+        "repackComplete": 1452,
+        "repackGeneratorMs": 3628.5045320032295,
+        "generated": 53400,
+        "evaluatedScenarios": 20340,
+        "maxResidentCandidates": 8,
+        "outerBestCalls": 5365,
+        "nestedSimulatedBestCalls": 85538,
+        "actionValidateCalls": 237911201,
+        "globalObjectiveCalls": 20340,
+        "indexedReadinessCalls": 237825659,
+        "upstreamAttempts": 2673,
+        "upstreamChoiceRounds": 6570,
+        "upstreamParentSwitches": 1484,
+        "upstreamSiblingSwitches": 3144,
+        "upstreamBeneficiarySwitches": 1012,
+        "upstreamOscillations": 984,
+        "upstreamComplete": 305,
+        "upstreamChangedOptions": 1714,
+        "freeCompetitorOptionSwitches": 0,
+        "duplicateScenariosEliminated": 0,
+        "originalBatchScenarios": 0,
+        "maxOfferedCandidates": 0,
+        "seedRetained": 0,
+        "improvedCommonSeed": 6,
+        "apiResponseMsDistribution": {
+          "n": 6,
+          "median": 29997.23822900004,
+          "p95": null,
+          "samples": [
+            29962.31825000001,
+            29968.334499999997,
+            29995.489416000084,
+            29998.987041999993,
+            29999.940833,
+            30000.078834
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 6,
+          "median": 0.0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.07883399999991525
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 6,
+          "median": 7860.23941650003,
+          "p95": null,
+          "samples": [
+            3592.9283329999307,
+            5875.327,
+            7511.109625000041,
+            8209.369208000018,
+            18529.959042000002,
+            20930.963583000004
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 6,
+          "median": 28.184603999999126,
+          "p95": null,
+          "samples": [
+            6.85895799996797,
+            8.071125000016764,
+            27.85679099999834,
+            28.512416999999914,
+            573.9902080000029,
+            705.5880830000388
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      },
+      "v29": {
+        "n": 6,
+        "validByCutoff": 6,
+        "errors": [],
+        "sameLiveSeedFalse": 0,
+        "maxApiResponseOverrunMs": 0.3612910000010743,
+        "apiResponseOverrunCount": 1,
+        "maxCleanupOverrunMs": 2.6314999999958673,
+        "latePackets": 1,
+        "lateClaimedBetterPackets": 0,
+        "invalidBetterRejected": 0,
+        "acceptedNativeGains": 48,
+        "acceptedNativeOrigins": {
+          "external scarcity-opportunity joint reconstruction; Best selection": 8,
+          "external coordinated affected-neighborhood resource repack; original Best selection": 9,
+          "external upstream conditional/cohort choice + resource repack; original Best selection": 13,
+          "unscreened multi-step appointment-retention eviction": 8,
+          "unscreened one-grid displacement step": 7,
+          "unscreened concurrent-start cohort shift": 3
+        },
+        "acceptedNativeDecidingComponents": {
+          "rank": 22,
+          "preference": 8,
+          "movements": 9,
+          "displacement": 9
+        },
+        "serverNativeEventsIncludingLate": 48,
+        "seedEndMedianMs": 24.322479000020394,
+        "broadReconstructionAttempts": 16117,
+        "broadReconstructionMs": 85542.65229499793,
+        "repackAttempts": 11558,
+        "repackComplete": 2161,
+        "repackGeneratorMs": 5334.3125130012195,
+        "generated": 80546,
+        "evaluatedScenarios": 19490,
+        "maxResidentCandidates": 8,
+        "outerBestCalls": 8054,
+        "nestedSimulatedBestCalls": 90989,
+        "actionValidateCalls": 147454507,
+        "globalObjectiveCalls": 19490,
+        "indexedReadinessCalls": 147363516,
+        "upstreamAttempts": 4029,
+        "upstreamChoiceRounds": 11189,
+        "upstreamParentSwitches": 4756,
+        "upstreamSiblingSwitches": 819,
+        "upstreamBeneficiarySwitches": 8456,
+        "upstreamOscillations": 529,
+        "upstreamComplete": 1961,
+        "upstreamChangedOptions": 13455,
+        "freeCompetitorOptionSwitches": 14560,
+        "duplicateScenariosEliminated": 18820,
+        "originalBatchScenarios": 64452,
+        "maxOfferedCandidates": 8,
+        "seedRetained": 0,
+        "improvedCommonSeed": 6,
+        "apiResponseMsDistribution": {
+          "n": 6,
+          "median": 29997.62127100001,
+          "p95": null,
+          "samples": [
+            29963.90616700001,
+            29980.512209000008,
+            29997.524250000017,
+            29997.718292000005,
+            29997.909333000076,
+            30000.361291
+          ]
+        },
+        "apiResponseOverrunMsDistribution": {
+          "n": 6,
+          "median": 0.0,
+          "p95": null,
+          "samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.3612910000010743
+          ]
+        },
+        "checkpointPublishedAtMsDistribution": {
+          "n": 6,
+          "median": 21734.661104500003,
+          "p95": null,
+          "samples": [
+            1305.1935000000522,
+            7998.989833,
+            17494.290374999982,
+            25975.031834000023,
+            29921.069458000013,
+            29979.89837499999
+          ]
+        },
+        "seedEndMsDistribution": {
+          "n": 6,
+          "median": 24.322479000020394,
+          "p95": null,
+          "samples": [
+            5.403082999982871,
+            7.194332999992184,
+            20.320792000042275,
+            28.324165999998513,
+            465.74962499999674,
+            470.62033400000655
+          ]
+        },
+        "coordinatedMoveWork": {
+          "attempted": 0,
+          "complete": 0,
+          "executeInvocations": 0,
+          "choiceRounds": 0,
+          "changedEntitiesGenerated": 0,
+          "failed": 0,
+          "generationMs": 0
+        }
+      }
+    }
+  }
+}

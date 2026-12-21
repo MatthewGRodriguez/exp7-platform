@@ -1,0 +1,70 @@
+{
+  "ok": true,
+  "checks": 16,
+  "rows": [
+    {
+      "name": "same64completed native trace v32-burst",
+      "ok": true
+    },
+    {
+      "name": "genuine native validity v32-burst",
+      "ok": true
+    },
+    {
+      "name": "scheduler completed count v32-burst",
+      "ok": true
+    },
+    {
+      "name": "JSONmode persisted no unintendedalgorithmchange v32-burst",
+      "ok": true
+    },
+    {
+      "name": "exhausted cumulativebudget no newBest v32-burst",
+      "ok": true
+    },
+    {
+      "name": "reconstructionoverrun charged v32-burst",
+      "ok": true
+    },
+    {
+      "name": "same64completed native trace v33-burst",
+      "ok": true
+    },
+    {
+      "name": "genuine native validity v33-burst",
+      "ok": true
+    },
+    {
+      "name": "scheduler completed count v33-burst",
+      "ok": true
+    },
+    {
+      "name": "JSONmode persisted no unintendedalgorithmchange v33-burst",
+      "ok": true
+    },
+    {
+      "name": "exhausted cumulativebudget no newBest v33-burst",
+      "ok": true
+    },
+    {
+      "name": "reconstructionoverrun charged v33-burst",
+      "ok": true
+    },
+    {
+      "name": "real eventloop cancellation with bounded yields",
+      "ok": true
+    },
+    {
+      "name": "realcancel exact native workspace count",
+      "ok": true
+    },
+    {
+      "name": "no falsehardrealtime bound",
+      "ok": true
+    },
+    {
+      "name": "invalid quantum rejected",
+      "ok": true
+    }
+  ]
+}

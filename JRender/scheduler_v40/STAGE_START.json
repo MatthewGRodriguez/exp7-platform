@@ -1,0 +1,6 @@
+{
+  "atCST": "2026-11-07T18:02:16.393539 CST",
+  "previousCommit": "fbbeda6b208fc83aa050587dfb08ef005ac4b7dd",
+  "hypothesis": "Model-only internally valid components may cross mutable boundaries through existing nativeBest topology; exact signatures and all costs must be measured. No assumption that counting or new policy is useful.",
+  "deploymentRuleFrozen": "Preserve v37rule4/v33 controls; no automatic upgrade."
+}

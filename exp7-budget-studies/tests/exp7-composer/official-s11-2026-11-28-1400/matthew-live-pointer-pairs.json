@@ -1,0 +1,345 @@
+{
+  "format": "exp7-pipeline-composer-live-interactions/1",
+  "collectedAtCT": "2026-11-28 14:17:40 CT",
+  "token": "g11-1795895975687-5bl9oj",
+  "officialStage11AtCT": "2026-11-28 14:00:03 CT",
+  "matthewUseWindowCT": "2026-11-28 14:04:10\u201314:13:14 CT",
+  "feedbackAtCT": "2026-11-28 14:16 CT",
+  "inbox": {
+    "payloads": 24,
+    "types": {
+      "composer-html-executed": 1,
+      "composer-ready": 1,
+      "composer-proof-result": 1,
+      "composer-composition": 1,
+      "composer-live-interactions": 20
+    },
+    "postsAtCT": [
+      "14:04:11.120",
+      "14:04:11.691",
+      "14:04:12.956",
+      "14:04:14.677",
+      "14:04:17.024",
+      "14:05:59.448",
+      "14:06:00.960",
+      "14:06:02.425",
+      "14:06:07.500",
+      "14:11:36.071",
+      "14:11:39.139",
+      "14:11:40.856",
+      "14:11:47.176",
+      "14:12:04.141",
+      "14:12:26.006",
+      "14:12:27.007",
+      "14:13:03.420",
+      "14:13:05.912",
+      "14:13:13.374",
+      "14:13:14.489"
+    ],
+    "noFurtherPostsAtCollection": true
+  },
+  "latestLivePairsField": 11,
+  "pointerPairs": 11,
+  "events": [
+    {
+      "at": "2026-11-28T20:04:10.630Z",
+      "type": "begin",
+      "mode": "scale",
+      "view": "budget",
+      "h": 1,
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:04:10.773Z",
+      "type": "end",
+      "mode": "scale",
+      "view": "budget",
+      "source": "pointer",
+      "readout": "189 x 414"
+    },
+    {
+      "at": "2026-11-28T20:04:11.399Z",
+      "type": "begin",
+      "mode": "scale",
+      "view": "budget",
+      "h": 1,
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:04:12.633Z",
+      "type": "end",
+      "mode": "scale",
+      "view": "budget",
+      "source": "pointer",
+      "readout": "189 x 393"
+    },
+    {
+      "at": "2026-11-28T20:04:14.419Z",
+      "type": "begin",
+      "mode": "rotate",
+      "view": "budget",
+      "h": 0,
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:04:16.698Z",
+      "type": "end",
+      "mode": "rotate",
+      "view": "budget",
+      "source": "pointer",
+      "readout": "-8.9 deg"
+    },
+    {
+      "at": "2026-11-28T20:05:59.137Z",
+      "type": "begin",
+      "mode": "move",
+      "view": "budget",
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:06:00.620Z",
+      "type": "end",
+      "mode": "move",
+      "view": "budget",
+      "source": "pointer",
+      "readout": "dx 75, dy -4"
+    },
+    {
+      "at": "2026-11-28T20:06:02.117Z",
+      "type": "begin",
+      "mode": "scale",
+      "view": "budget",
+      "h": 2,
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:06:07.165Z",
+      "type": "end",
+      "mode": "scale",
+      "view": "budget",
+      "source": "pointer",
+      "readout": "171 x 356"
+    },
+    {
+      "at": "2026-11-28T20:11:35.786Z",
+      "type": "begin",
+      "mode": "scale",
+      "view": "resources",
+      "h": 6,
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:11:38.815Z",
+      "type": "end",
+      "mode": "scale",
+      "view": "resources",
+      "source": "pointer",
+      "readout": "470 x 275"
+    },
+    {
+      "at": "2026-11-28T20:11:40.551Z",
+      "type": "begin",
+      "mode": "scale",
+      "view": "resources",
+      "h": 7,
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:11:46.852Z",
+      "type": "end",
+      "mode": "scale",
+      "view": "resources",
+      "source": "pointer",
+      "readout": "346 x 275"
+    },
+    {
+      "at": "2026-11-28T20:12:03.668Z",
+      "type": "begin",
+      "mode": "move",
+      "view": "reqs",
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:12:03.815Z",
+      "type": "end",
+      "mode": "move",
+      "view": "reqs",
+      "source": "pointer",
+      "readout": "dx -0, dy 0"
+    },
+    {
+      "at": "2026-11-28T20:12:25.701Z",
+      "type": "begin",
+      "mode": "move",
+      "view": "reqs",
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:12:26.686Z",
+      "type": "end",
+      "mode": "move",
+      "view": "reqs",
+      "source": "pointer",
+      "readout": "dx -221, dy 47"
+    },
+    {
+      "at": "2026-11-28T20:13:03.118Z",
+      "type": "begin",
+      "mode": "move",
+      "view": "resources",
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:13:05.587Z",
+      "type": "end",
+      "mode": "move",
+      "view": "resources",
+      "source": "pointer",
+      "readout": "dx -102, dy 58"
+    },
+    {
+      "at": "2026-11-28T20:13:13.100Z",
+      "type": "begin",
+      "mode": "scale",
+      "view": "resources",
+      "h": 3,
+      "source": "pointer"
+    },
+    {
+      "at": "2026-11-28T20:13:14.168Z",
+      "type": "end",
+      "mode": "scale",
+      "view": "resources",
+      "source": "pointer",
+      "readout": "104 x 275"
+    }
+  ],
+  "pairs": [
+    {
+      "i": 1,
+      "beginCT": "14:04:10.630",
+      "endCT": "14:04:10.773",
+      "mode": "scale",
+      "view": "budget",
+      "h": 1,
+      "durMs": 143,
+      "readout": "189 x 414"
+    },
+    {
+      "i": 2,
+      "beginCT": "14:04:11.399",
+      "endCT": "14:04:12.633",
+      "mode": "scale",
+      "view": "budget",
+      "h": 1,
+      "durMs": 1234,
+      "readout": "189 x 393"
+    },
+    {
+      "i": 3,
+      "beginCT": "14:04:14.419",
+      "endCT": "14:04:16.698",
+      "mode": "rotate",
+      "view": "budget",
+      "h": 0,
+      "durMs": 2279,
+      "readout": "-8.9 deg"
+    },
+    {
+      "i": 4,
+      "beginCT": "14:05:59.137",
+      "endCT": "14:06:00.620",
+      "mode": "move",
+      "view": "budget",
+      "h": null,
+      "durMs": 1483,
+      "readout": "dx 75, dy -4"
+    },
+    {
+      "i": 5,
+      "beginCT": "14:06:02.117",
+      "endCT": "14:06:07.165",
+      "mode": "scale",
+      "view": "budget",
+      "h": 2,
+      "durMs": 5048,
+      "readout": "171 x 356"
+    },
+    {
+      "i": 6,
+      "beginCT": "14:11:35.786",
+      "endCT": "14:11:38.815",
+      "mode": "scale",
+      "view": "resources",
+      "h": 6,
+      "durMs": 3029,
+      "readout": "470 x 275"
+    },
+    {
+      "i": 7,
+      "beginCT": "14:11:40.551",
+      "endCT": "14:11:46.852",
+      "mode": "scale",
+      "view": "resources",
+      "h": 7,
+      "durMs": 6301,
+      "readout": "346 x 275"
+    },
+    {
+      "i": 8,
+      "beginCT": "14:12:03.668",
+      "endCT": "14:12:03.815",
+      "mode": "move",
+      "view": "reqs",
+      "h": null,
+      "durMs": 147,
+      "readout": "dx -0, dy 0"
+    },
+    {
+      "i": 9,
+      "beginCT": "14:12:25.701",
+      "endCT": "14:12:26.686",
+      "mode": "move",
+      "view": "reqs",
+      "h": null,
+      "durMs": 985,
+      "readout": "dx -221, dy 47"
+    },
+    {
+      "i": 10,
+      "beginCT": "14:13:03.118",
+      "endCT": "14:13:05.587",
+      "mode": "move",
+      "view": "resources",
+      "h": null,
+      "durMs": 2469,
+      "readout": "dx -102, dy 58"
+    },
+    {
+      "i": 11,
+      "beginCT": "14:13:13.100",
+      "endCT": "14:13:14.168",
+      "mode": "scale",
+      "view": "resources",
+      "h": 3,
+      "durMs": 1068,
+      "readout": "104 x 275"
+    }
+  ],
+  "summary": {
+    "scale": 6,
+    "rotate": 1,
+    "move": 4,
+    "skew": 0,
+    "distort": 0,
+    "perspective": 0,
+    "views": [
+      "budget (Calendar)",
+      "resources (Resources)",
+      "reqs (Plan)"
+    ],
+    "allSourcePointer": true,
+    "noDanglingBegin": true
+  },
+  "notes": "Collected read-only from GET /composer-result on the official g11 token after Matthew used the live composer. 20 composer-live-interactions POSTs from 14:04:11 to 14:13:14 CT; the latest snapshot accumulated 22 source=pointer events that pair into 11 begin+end pairs under the same livePointerPairs rule. Nothing was added or backfilled. No further /composer-result posts were in the inbox at 14:17:40 CT. He did not record skew, distort, perspective, or text-input events."
+}

@@ -1,0 +1,139 @@
+{
+  "ok": true,
+  "checks": 82,
+  "rows": [
+    {
+      "variant": "audit-full",
+      "actualCallerMs": 43.133542,
+      "moduleMs": 38.501374999999996,
+      "returnTailAndIPC": 4.632167000000003,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 38.501374999999996,
+        "chargedMs": 38.501374999999996,
+        "auditMs": 1.2134970000000393,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 41.95341599999999,
+        "chargedMs": 48.58558299999999,
+        "auditMs": 1.2137060000000375,
+        "totalBudgetMs": 1000
+      }
+    },
+    {
+      "variant": "audit-incremental",
+      "actualCallerMs": 43.750083000000004,
+      "moduleMs": 39.941500000000005,
+      "returnTailAndIPC": 3.8085829999999987,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 39.941500000000005,
+        "chargedMs": 39.941500000000005,
+        "auditMs": 1.9677100000001104,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 40.48183300000001,
+        "chargedMs": 46.29041600000001,
+        "auditMs": 2.1970850000001008,
+        "totalBudgetMs": 1000
+      }
+    },
+    {
+      "variant": "audit-certified",
+      "actualCallerMs": 43.822332999999986,
+      "moduleMs": 39.86212499999999,
+      "returnTailAndIPC": 3.9602079999999944,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 39.86212499999999,
+        "chargedMs": 39.86212499999999,
+        "auditMs": 1.798745000000011,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 40.554958,
+        "chargedMs": 46.515165999999994,
+        "auditMs": 2.1371610000000345,
+        "totalBudgetMs": 1000
+      }
+    },
+    {
+      "variant": "audit-frontier",
+      "actualCallerMs": 43.048250000000024,
+      "moduleMs": 38.995334000000014,
+      "returnTailAndIPC": 4.05291600000001,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 38.995334000000014,
+        "chargedMs": 38.995334000000014,
+        "auditMs": 1.6327480000000776,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 39.68575100000001,
+        "chargedMs": 45.73866700000002,
+        "auditMs": 2.029998000000063,
+        "totalBudgetMs": 1000
+      }
+    },
+    {
+      "variant": "audit-range",
+      "actualCallerMs": 43.96787499999999,
+      "moduleMs": 39.953125,
+      "returnTailAndIPC": 4.014749999999992,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 39.953125,
+        "chargedMs": 39.953125,
+        "auditMs": 1.4965019999999356,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 40.66116699999998,
+        "chargedMs": 46.67591699999997,
+        "auditMs": 1.936169999999919,
+        "totalBudgetMs": 1000
+      }
+    }
+  ],
+  "strictLate": {
+    "objective": [
+      20,
+      0,
+      0,
+      0
+    ],
+    "late": 2,
+    "notificationOverrunMs": 11.093999999999994,
+    "cleanupOverrunMs": 11.115583999999956
+  },
+  "closedPid": 67600,
+  "scope": "Actual stdio newvariants, explicit assignment/deadline, ownproducer DEEPJSONfrontier restart, actual RPCreturntail charged on resume; malformed/missing/negative/overflow/zeroquantity rejected. Copied matchedcaller validates+encodes+certifies before cutoff, latequality discarded; no hardrealtime."
+}

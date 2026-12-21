@@ -1,0 +1,25 @@
+MOTION CPU APP PASS 20 [
+  { action: 'initial full app', ms: 504.808417 },
+  { action: 'tab atlas', ms: 37.028458 },
+  { action: 'tab console', ms: 92.85149999999999 },
+  { action: 'tab sync', ms: 342.99754099999996 },
+  { action: 'tab storage', ms: 70.73316699999987 },
+  { action: 'tab circuit', ms: 62.295667000000094 },
+  { action: 'tab paths', ms: 146.9379160000001 },
+  { action: 'tab cal', ms: 98.873333 },
+  { action: 'tab brd', ms: 99.57524999999987 },
+  { action: 'tab plan', ms: 99.70666600000004 },
+  { action: 'tab xmatrix', ms: 123.26262499999984 },
+  { action: 'tab xdelta', ms: 80.33383300000014 },
+  { action: 'tab xgraph', ms: 91.1457089999999 },
+  { action: 'tab xaudit', ms: 129.56670800000006 },
+  { action: 'tab planner', ms: 76.2025000000001 },
+  { action: 'tab about', ms: 75.92791699999998 },
+  { action: 'real circuit fire', ms: 300.8699590000001 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 5.944458999999824
+  },
+  { action: 'native pointer open day', ms: 120.8866250000001 }
+]
+SLAB TARGETED PASS 76 samples 13200 native frame mean ms 0.25846412500000043

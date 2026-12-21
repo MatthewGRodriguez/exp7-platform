@@ -1,0 +1,202 @@
+{
+  "ok": true,
+  "checks": 49,
+  "rows": [
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "stream clone noalias",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "counted unrank matches exact same primitive leaforder calendar-oracle-0",
+      "ok": true
+    },
+    {
+      "n": "exhausted stream cancelconsulted",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "stream clone noalias",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "counted unrank matches exact same primitive leaforder calendar-oracle-1",
+      "ok": true
+    },
+    {
+      "n": "exhausted stream cancelconsulted",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "counted unrank matches exact same primitive leaforder calendar-oracle-2",
+      "ok": true
+    },
+    {
+      "n": "exhausted stream cancelconsulted",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "stream clone noalias",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "counted unrank matches exact same primitive leaforder calendar-oracle-4",
+      "ok": true
+    },
+    {
+      "n": "exhausted stream cancelconsulted",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "stream clone noalias",
+      "ok": true
+    },
+    {
+      "n": "counted unrank matches exact same primitive leaforder calendar-oracle-5",
+      "ok": true
+    },
+    {
+      "n": "exhausted stream cancelconsulted",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "stream clone noalias",
+      "ok": true
+    },
+    {
+      "n": "counted unrank matches exact same primitive leaforder calendar-oracle-6",
+      "ok": true
+    },
+    {
+      "n": "exhausted stream cancelconsulted",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "stream clone noalias",
+      "ok": true
+    },
+    {
+      "n": "counted unrank matches exact same primitive leaforder calendar-oracle-7",
+      "ok": true
+    },
+    {
+      "n": "exhausted stream cancelconsulted",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "stream clone noalias",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "uncounted never exact-count",
+      "ok": true
+    },
+    {
+      "n": "counted unrank matches exact same primitive leaforder calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "exhausted stream cancelconsulted",
+      "ok": true
+    }
+  ]
+}

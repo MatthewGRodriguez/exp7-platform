@@ -1,0 +1,112 @@
+{
+  "phase": "v31short",
+  "rows": 150,
+  "measuredRows": 120,
+  "warmupFailures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v30",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-ruin-la",
+      "error": null,
+      "objective": null
+    }
+  ],
+  "comparisons": {
+    "constructor": {
+      "pipelineWLT": {
+        "W": 16,
+        "T": 4
+      },
+      "matchedLiveSeedWLT": {
+        "W": 16,
+        "T": 4
+      },
+      "unmatched": []
+    },
+    "v30": {
+      "pipelineWLT": {
+        "W": 16,
+        "L": 4
+      },
+      "matchedLiveSeedWLT": {
+        "W": 16,
+        "L": 4
+      },
+      "unmatched": []
+    },
+    "timefold-cohort-dla-2": {
+      "pipelineWLT": {
+        "L": 16,
+        "W": 4
+      },
+      "matchedLiveSeedWLT": {
+        "L": 16,
+        "W": 4
+      },
+      "unmatched": []
+    },
+    "timefold-dla": {
+      "pipelineWLT": {
+        "L": 15,
+        "W": 5
+      },
+      "matchedLiveSeedWLT": {
+        "L": 15,
+        "W": 5
+      },
+      "unmatched": []
+    },
+    "timefold-ruin-la": {
+      "pipelineWLT": {
+        "L": 10,
+        "W": 10
+      },
+      "matchedLiveSeedWLT": {
+        "L": 10,
+        "W": 10
+      },
+      "unmatched": []
+    }
+  },
+  "initializationOutsidePipelineMs": {
+    "node": 81.79950000000001,
+    "java": 208.61875
+  },
+  "sampledPeakRssKiB": {
+    "68944": 246528,
+    "68954": 346336,
+    "controller": 207920
+  },
+  "nativeTotals": {
+    "workspaceBestStarted": 29467,
+    "workspaceBestCompleted": 29466,
+    "workspaceBestInterrupted": 1,
+    "workspaceProbes": 851635,
+    "selectedWorkspaceFactors": 29466,
+    "generatedWorkspaceFactors": 473147,
+    "rootSeeds": 7898,
+    "calendarAttempts": 11355,
+    "outerStarted": 11355,
+    "outerCompleted": 11355,
+    "outerInterrupted": 0,
+    "nestedStarted": 0,
+    "nestedCompleted": 0,
+    "nativeImprovedGoals": 781,
+    "invalidDeltas": 0
+  },
+  "failures": [],
+  "nativeImprovedCells": 16,
+  "maxApiOverrunMs": 7.4105839999974705,
+  "maxCleanupOverrunMs": 36.389832999993814
+}

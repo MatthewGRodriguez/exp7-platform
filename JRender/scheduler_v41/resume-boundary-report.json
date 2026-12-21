@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "checks": 5,
+  "rows": [
+    {
+      "variant": "v35-retain",
+      "firstWallMs": 28.835541000000006,
+      "reportedFirstActiveMs": 28.46308400000001,
+      "firstReturnTailOutsideLedgerMs": 0.37245699999999715,
+      "resumeExternalWallMs": 143.163,
+      "reportedResumeActiveDeltaMs": 141.615458,
+      "note": "External wall includes caller JSON encoding; final result materialization/return tail not inside module active ledger. Strict matched transport deadline charges full actual elapsed. Standalone resumecaller must explicitly charge this tail/IPC between segments; not hard realtime."
+    },
+    {
+      "variant": "v35-reset",
+      "firstWallMs": 23.367166999999995,
+      "reportedFirstActiveMs": 23.230500000000006,
+      "firstReturnTailOutsideLedgerMs": 0.13666699999998855,
+      "resumeExternalWallMs": 121.61175000000003,
+      "reportedResumeActiveDeltaMs": 120.04224999999997,
+      "note": "External wall includes caller JSON encoding; final result materialization/return tail not inside module active ledger. Strict matched transport deadline charges full actual elapsed. Standalone resumecaller must explicitly charge this tail/IPC between segments; not hard realtime."
+    }
+  ],
+  "unsupportedQuantitiesRejected": 3
+}

@@ -1,0 +1,33 @@
+SUMMARY 320 groups 32
+generated24 timefold-original-LA 0 None 401.22 0
+generated24 timefold-tabu-joint 0 None 401.45 0
+generated24 v18 10 [6, 4, 0, 0] 400.09 2.68
+generated24 v19 10 [6, 4, 0, 0] 220.72 116.92
+generated24-replan timefold-original-LA 8 [10, 3, 19, 16560] 401.17 22.72
+generated24-replan timefold-tabu-joint 10 [12, 4, 9, 7140] 401.11 8.54
+generated24-replan v18 10 [9, 4, 15, 17280] 400.09 2.44
+generated24-replan v19 10 [12, 4, 12, 13980] 194.33 116.24
+generated48 timefold-original-LA 0 None 402.85 0
+generated48 timefold-tabu-joint 0 None 402.65 0
+generated48 v18 10 [10, 5, 0, 0] 400.24 8.9
+generated48 v19 10 [10, 5, 0, 0] 403.12 207.97
+generated48-replan timefold-original-LA 10 [25, 5, 35, 40740] 403.32 6.4
+generated48-replan timefold-tabu-joint 10 [23, 6, 17, 17310] 403.15 6.35
+generated48-replan v18 10 [10, 5, 32, 44040] 400.13 0.12
+generated48-replan v19 10 [10, 5, 32, 44040] 402.86 206.02
+heldout-30-202611071 timefold-original-LA 0 None 401.7 0
+heldout-30-202611071 timefold-tabu-joint 0 None 401.41 0
+heldout-30-202611071 v18 10 [17, 5, 0, 0] 400.26 6.25
+heldout-30-202611071 v19 10 [19, 5, 0, 0] 345.64 132.87
+heldout-60-202611072 timefold-original-LA 0 None 403.83 0
+heldout-60-202611072 timefold-tabu-joint 0 None 403.91 0
+heldout-60-202611072 v18 10 [24, 9, 0, 0] 400.36 12.36
+heldout-60-202611072 v19 10 [40, 8, 0, 0] 402.38 247.18
+real13 timefold-original-LA 10 [13, 0, 0, 0] 400.77 3.64
+real13 timefold-tabu-joint 10 [13, 0, 0, 0] 400.94 4.19
+real13 v18 10 [13, 0, 0, 0] 0.53 0.36
+real13 v19 10 [13, 0, 0, 0] 15.05 4.7
+real13-replan timefold-original-LA 10 [13, 0, 0, 0] 400.8 1.63
+real13-replan timefold-tabu-joint 10 [13, 0, 0, 0] 400.76 1.93
+real13-replan v18 10 [13, 0, 0, 0] 0.26 0.05
+real13-replan v19 10 [13, 0, 0, 0] 15.33 4.71

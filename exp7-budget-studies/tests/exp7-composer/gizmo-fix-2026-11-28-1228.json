@@ -1,0 +1,42 @@
+{
+  "title": "gizmo handle size/position fix + Shortcuts-like WKWebView re-proof",
+  "when_ct": "2026-11-28 12:28 CT",
+  "brief": "Matthew 12:00 CT (t403u) gizmos strange; 12:03 CT Budget 2 is Text->base64->decode->Show web view, not file:// Downloads",
+  "budget2_text_backup_bytes": 1274333,
+  "budget2_text_backup": "tests/exp7-composer is not the backup; Mac ~/Downloads/exp7-workflow/live-capture/budget2-text-action-backup.html and box /workspace/scratch/gizmo-art/stage11/live/budget2-text-action-backup.html",
+  "budget2_loaded_build": "pre-5ee7d40 (no livePointerPairs, no gizmoHandlePoints, --rule #494d5c). Likely the 7499c4b/bb701cf page from the 11:46 Connect.",
+  "shortcut_touched": "Text action was select-all copied for backup only; not edited, not deleted, not pasted. Play was pressed to open the existing web view. Connect was not pressed. Web view left open at 343,104 (1024x768, Shortcuts pid 85760, title Safari).",
+  "host_findings": {
+    "data_url": "origin null, protocol data:, localStorage insecure, WebGPU missing. Not a valid Shortcuts mimic. result-before-data.json token hostproof-1795889512380",
+    "loadHTMLString_baseURL_nil": "href about:blank, origin null, protocol about:, localStorage insecure, WebGPU missing. Not a valid Shortcuts mimic. result-htmlstring.json token hostproof-1795890059701",
+    "shortcuts_actual": "Report JSON url is file:///Users/user-rodri/Library/Group%20Containers/group.com.apple.shortcuts/Temporary/com.apple.WorkflowKit.BackgroundShor\u2026 userAgent AppleWebKit/605.1.15. Shortcuts writes a temp file and loads that file URL.",
+    "file_url_harness": "loadFileURL of the Budget 2 HTML with __EXP7_COMPOSER_PROOF__ injected. origin file://, localStorage works (\"1\"), WebGPU works, dpr 2, connected false, embedMode in-document."
+  },
+  "before": {
+    "pack": "unfixed 5ee7d40 composer-lib/app, backed up at ~/Downloads/exp7-workflow/composer-backup-pre-gizmo-fix/",
+    "proof": "31/0 in 844 ms then a second run 31/0 in 502 ms, token hostproof-1795890209331, result-before-file.json / result is the first 844 ms token hostproof-1795890077413",
+    "stills": "/workspace/scratch/gizmo-art/stage11/live/before-gizmo-composer.png and before-gizmo-composer-wide.png",
+    "video_mac": "~/Downloads/exp7-workflow/live-capture/before-gizmo-composer.mov (93.8 s, 3420x2224)",
+    "what_was_wrong_in_the_still": "After the 31/0 proof transforms, the selected Calendar is in a strong perspective pose. Handles appear as large white squares/diamonds, including over Income-Board, with purple connector lines. Matches Matthew's report. Bot-driven clicker ran but canvas cssY was negative (mount not fully in view), so those pointer events are bot-driven and poorly aimed \u2014 not Matthew's."
+  },
+  "fix": {
+    "composer-lib": "gizmoHandlePoints maps local corners and edge midpoints through H_of(L); GIZMO_SCREEN_PX handle 36 / pivot 61.5 / rotate 58.5 CSS px, not multiplied by dpr; rotate offset 18 CSS px outward in screen space; hitGizmo uses the same points.",
+    "composer-app": "drawGizmo sets identity group matrix on giz then giz.load(d) so leftover layer poses cannot shift the gizmo and load replaces the list.",
+    "tests": "composer-lib.test.mjs: handle count is exactly 8 + pivot + 4 rotate zones at fixed CSS size (not dpr-scaled); handle positions follow the full matrix including perspective within 1px; old mid-of-corners fails. 20 passed. Pipeline 44 passed after autorun change.",
+    "autorun": "tests/exp7-workflow.html also honors window.__EXP7_COMPOSER_PROOF__ === 1 so a Shortcuts-like load with no query string can run the hostproof."
+  },
+  "after": {
+    "pack_deployed": "~/Downloads/exp7-workflow/composer/composer-lib.mjs and composer-app.mjs, Cache-Control no-store, curl of /composer/composer-lib.mjs matched disk and contained gizmoHandlePoints. Bridge PID 94206 not restarted.",
+    "proof": "same Budget 2 HTML, fixed pack, file:// harness, 31/0 in 543 ms, token hostproof-1795890353949, dpr 2, origin file://, localStorage 1, connected false, embedMode in-document. result-after-file.json",
+    "stills": "/workspace/scratch/gizmo-art/stage11/live/after-gizmo-composer.png",
+    "video_mac": "~/Downloads/exp7-workflow/live-capture/after-gizmo-composer.mov (150 s full; 720p 90 s transcode in progress)",
+    "visual_honest": "Handle inner faces measure ~34 CSS px (stage-5 36 CSS including border, not dpr-doubled). On this same extreme post-proof Calendar pose, diamonds still appear over Income-Board because that layer's projected quad covers it. One measured diamond shifted ~5 CSS px vs the unfixed still (window alignment is not pixel-perfect). I am not treating the visual as a dramatic before/after on that pose. Unit tests prove the H-mapping and CSS size. The live Budget 2 page is still the old HTML and will not show the pack fix until Matthew reloads (cancel, paste clipboard HTML, play, Connect)."
+  },
+  "clipboard": {
+    "bytes": 1275315,
+    "path_mac": "~/Downloads/exp7-workflow/exp7-workflow.html (also exp7-workflow.gizmo-fix.html)",
+    "rule": "#494d5c",
+    "note": "Disk write does not update Budget 2. pbcopy done at 12:25 CT. I did not paste into the Text action."
+  },
+  "connect": "Already down since 11:57:57 CT (peer close 1001). I did not Connect the harness (must not) or the Budget 2 page."
+}

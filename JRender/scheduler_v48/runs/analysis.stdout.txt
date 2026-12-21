@@ -1,0 +1,295 @@
+{
+  "rowCount": 123,
+  "errors": [],
+  "overruns": 2,
+  "pairCounts": {
+    "live-001|warmup|heldout-tight-128|audit-full": {
+      "win": 1,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|warmup|heldout-tight-128|audit-incremental": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-001|warmup|heldout-tight-128|audit-certified": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-001|warmup|heldout-tight-128|audit-frontier": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-001|warmup|heldout-tight-128|timefold-dla": {
+      "win": 0,
+      "loss": 1,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|warmup|heldout-tight-128|timefold-cohort-dla-2": {
+      "win": 0,
+      "loss": 1,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|warmup|v25-observed-tight-family-scaled-1000|audit-incremental": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-001|warmup|v25-observed-tight-family-scaled-1000|audit-certified": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-001|warmup|v25-observed-tight-family-scaled-1000|audit-frontier": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-001|warmup|v25-observed-tight-family-scaled-1000|timefold-dla": {
+      "win": 0,
+      "loss": 1,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|warmup|v25-observed-tight-family-scaled-1000|timefold-cohort-dla-2": {
+      "win": 0,
+      "loss": 1,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|warmup|v25-observed-tight-family-scaled-1000|audit-full": {
+      "win": 1,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|long30s|v25-observed-tight-family-scaled-1000|audit-certified": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|long30s|v25-observed-tight-family-scaled-1000|audit-frontier": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|long30s|v25-observed-tight-family-scaled-1000|timefold-dla": {
+      "win": 0,
+      "loss": 3,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|long30s|v25-observed-tight-family-scaled-1000|timefold-cohort-dla-2": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|long30s|v25-observed-tight-family-scaled-1000|audit-full": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|long30s|v25-observed-tight-family-scaled-1000|audit-incremental": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v33-preregistered-conditional-expander96-730021|timefold-dla": {
+      "win": 0,
+      "loss": 3,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v33-preregistered-conditional-expander96-730021|timefold-cohort-dla-2": {
+      "win": 0,
+      "loss": 3,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v33-preregistered-conditional-expander96-730021|audit-full": {
+      "win": 0,
+      "loss": 0,
+      "tie": 3,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v33-preregistered-conditional-expander96-730021|audit-incremental": {
+      "win": 0,
+      "loss": 0,
+      "tie": 3,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v33-preregistered-conditional-expander96-730021|audit-certified": {
+      "win": 0,
+      "loss": 0,
+      "tie": 3,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v33-preregistered-conditional-expander96-730021|audit-frontier": {
+      "win": 0,
+      "loss": 0,
+      "tie": 3,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v27-maintenance-forkjoin-160|timefold-cohort-dla-2": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v27-maintenance-forkjoin-160|audit-full": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v27-maintenance-forkjoin-160|audit-incremental": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v27-maintenance-forkjoin-160|audit-certified": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v27-maintenance-forkjoin-160|audit-frontier": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v27-maintenance-forkjoin-160|timefold-dla": {
+      "win": 0,
+      "loss": 3,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v25-unseen-disrupted-cross-128|audit-full": {
+      "win": 0,
+      "loss": 0,
+      "tie": 3,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v25-unseen-disrupted-cross-128|audit-incremental": {
+      "win": 0,
+      "loss": 0,
+      "tie": 3,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v25-unseen-disrupted-cross-128|audit-certified": {
+      "win": 0,
+      "loss": 0,
+      "tie": 3,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v25-unseen-disrupted-cross-128|audit-frontier": {
+      "win": 0,
+      "loss": 0,
+      "tie": 3,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v25-unseen-disrupted-cross-128|timefold-dla": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-001|secondary1500ms|v25-unseen-disrupted-cross-128|timefold-cohort-dla-2": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-repeat-001|warmup|heldout-tight-128|audit-certified": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-repeat-001|warmup|heldout-tight-128|audit-frontier": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-repeat-001|warmup|heldout-tight-128|timefold-dla": {
+      "win": 0,
+      "loss": 1,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-repeat-001|warmup|heldout-tight-128|timefold-cohort-dla-2": {
+      "win": 0,
+      "loss": 1,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-repeat-001|warmup|v25-observed-tight-family-scaled-1000|audit-frontier": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-repeat-001|warmup|v25-observed-tight-family-scaled-1000|timefold-dla": {
+      "win": 0,
+      "loss": 1,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-repeat-001|warmup|v25-observed-tight-family-scaled-1000|timefold-cohort-dla-2": {
+      "win": 0,
+      "loss": 1,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-repeat-001|warmup|v25-observed-tight-family-scaled-1000|audit-certified": {
+      "win": 0,
+      "loss": 0,
+      "tie": 1,
+      "failed": 0
+    },
+    "live-repeat-001|long30s|v25-observed-tight-family-scaled-1000|timefold-dla": {
+      "win": 0,
+      "loss": 3,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-repeat-001|long30s|v25-observed-tight-family-scaled-1000|timefold-cohort-dla-2": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-repeat-001|long30s|v25-observed-tight-family-scaled-1000|audit-certified": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    },
+    "live-repeat-001|long30s|v25-observed-tight-family-scaled-1000|audit-frontier": {
+      "win": 3,
+      "loss": 0,
+      "tie": 0,
+      "failed": 0
+    }
+  }
+}

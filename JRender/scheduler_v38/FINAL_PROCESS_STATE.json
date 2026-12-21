@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "atCST": "2026-11-07T17:29:57.220492 CST",
+  "ownedResearchPIDsChecked": [
+    27243,
+    27288,
+    27403,
+    27477,
+    27504,
+    27514,
+    29426,
+    29436,
+    36501,
+    36506,
+    36516,
+    49981,
+    50193,
+    50314,
+    50324,
+    50329,
+    50339,
+    50345,
+    50355,
+    50360,
+    50370,
+    50454
+  ],
+  "remainingOwnedProcesses": [],
+  "benchmarkAuditAndProofJobs": "finished; initial retained job failed missingfixture, restoredfixture retry finished0; no researchorphan",
+  "noServerOrListenerLeft": true,
+  "note": "Exact knownowned research subtree/servicePIDs only; no unrelated worker/browser/GPU process touched. Current finalizer/archive process temporary and observed to exit separately."
+}

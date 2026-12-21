@@ -1,0 +1,6 @@
+WARM 24
+heldout-tight-128 5000 0 30
+v25-unseen-disrupted-cross-128 5000 0 36
+v27-maintenance-forkjoin-160 5000 0 42
+v28-dualgate-cohort-chain96 5000 0 48
+COMPLETE 48

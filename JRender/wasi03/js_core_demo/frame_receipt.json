@@ -1,0 +1,10 @@
+{
+  "frameFlags": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "input": "JRender/web/ui_slab.jrb",
+  "scope": "Actual embedded component runtime.frame versus preserved Wasmtime same-input reference; real app animation separately tested through drawlist patches"
+}

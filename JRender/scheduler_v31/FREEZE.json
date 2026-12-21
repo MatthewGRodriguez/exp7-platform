@@ -1,0 +1,14 @@
+{
+  "timeCST": "2026-11-07T13:44:57.122685",
+  "sourceSHA256": {
+    "native-domains.mjs": "758d0c7a04f50d6d7933638d8074ceb2ef32e6b16f4e1063a26dd3b43e9a06ef",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+    "server.mjs": "89d8c31eb0afee283760fe666c13587f7c2fc381005a31264bb447da23056ff7",
+    "strict-client.mjs": "1b7b68e8c5951976d50fe2a454bf5df86235c236a52a76e8911b7627214e3f85",
+    "bench-run.mjs": "bd733a5b45c9f2398ee089231e2ee259b8b93c82c9263f04f8e7b6a7225f9f12",
+    "comparison-data.json": "8f6daa00055644ae332f967d511647ca5d98aae2c03e16338b79b708a889e2d3"
+  },
+  "trainingDisclosure": "Pre-agenda 120 observed short cells used to identify root starvation. Reviewed general fixes: transactional occupancy rebuild, bounded round-robin native root agenda, all offered eligible root factor choices and non-current-start domain airtime. NO heldout claim. Timefold deployment unchanged v29 cohort-DLA2. Final short plan same six arms/5families/1,5seconds/seeds0,1. Long v30/v31/cohortDLA2 tight128/1000 30seconds seeds0,1 as practical.",
+  "nativePropagation": "Explicit certificate-relief bounds for gate/precedence/capacity, half offered values protected for unfiltered cyclic exploration; no full-calendar solve and score only stored immutable priorities."
+}

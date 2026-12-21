@@ -1,0 +1,9 @@
+# Experimental contract (not working-baseline promotion)
+
+`OwnedDomains`, `OwnedFrameGoals`, `OwnedGoalOffer` use corrected NativeEditContract and frozen strong GREEDY topology. Variants baseline/membership/copy/both are representation diagnostics only. Predeclared deployment candidate both FAILED cost gate. Working reference stays actual frozen scheduler_v48/runner.mjs.
+
+Opt-in runner representation vocabulary is exact, service `audit-owned-probe` fixes both globally; retained service controls dispatch actual frozen runners. Root schema49 kind ownedprobe-audit-search; group schema49 kind owned-native-probe-representation. Native cumulative scheduler/dispatch histories remain required. Malformed missing/tampered/reset/overflow/negative metadata rejected, not repaired with ||0. JSON is producer continuation, not user-supplied proof, nor cryptographic authentication. No reused imported cache. Unsupported dependency/options/assignment/deadline/quantity shapes fail prevalidation. Zero quantity is unresolved/unsupported, not claimed fixed.
+
+Independent audit modes are unchanged: private range/full controls, changed public full neutral validation, bounded current public certificate/eligible frontier, and strict caller's fully checked eligible return. Calendar commit/rollback and staged offer abort are distinct contracts. Private valid-worse acceptance/DLA not enabled; GREEDY identity proof cannot be generalized to DLA or other private/public histories.
+
+All reconstruction/index construction/eviction/copy/invalidation/clone/undo/restart/checkpoint/serialization/IPC/validation costs belong to caller budget. Producer timing cannot include its future return/publication/notification tail; authoritative caller actual cumulative charge must be passed on next resume. Late quality is ineligible, never rescued by moving audits outside solve or after cutoff. No global completion count/uniform sampling or faithful Timefold solver claim.

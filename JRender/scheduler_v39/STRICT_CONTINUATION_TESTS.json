@@ -1,0 +1,2613 @@
+{
+  "ok": true,
+  "checks": 625,
+  "rows": [
+    {
+      "name": "independent optimum jointrootchoice",
+      "ok": true
+    },
+    {
+      "name": "public alwaysindependentvalid false",
+      "ok": true
+    },
+    {
+      "name": "public alwaysindependentvalid true",
+      "ok": true
+    },
+    {
+      "name": "actual originalBest rootcomposition reachesoracle",
+      "ok": true
+    },
+    {
+      "name": "producerJSON validates+nativecounter survives",
+      "ok": true
+    },
+    {
+      "name": "stale continuation rejected",
+      "ok": true
+    },
+    {
+      "name": "sameanchoredbranch control cannotchange infeasible root",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 0",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 1",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 2",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 3",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 4",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 5",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 6",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 7",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 8",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 9",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 10",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 11",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 12",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 13",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 14",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 15",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 16",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 17",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 18",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 19",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 20",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 21",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 22",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 23",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 24",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 25",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 26",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 27",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 28",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 29",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 30",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 31",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 32",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 33",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 34",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 35",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 36",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 37",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 38",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 39",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 40",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 41",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 42",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 43",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 44",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 45",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 46",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 47",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 48",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 49",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 50",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 51",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 52",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 53",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 54",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 55",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 56",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 57",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 58",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 59",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 60",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 61",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 62",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 63",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 64",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 65",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 66",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 67",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 68",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 69",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 70",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 71",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 72",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 73",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 74",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 75",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 76",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 77",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 78",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 0 79",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 0",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 1",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 2",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 3",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 4",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 5",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 6",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 7",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 8",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 9",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 10",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 11",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 12",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 13",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 14",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 15",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 16",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 17",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 18",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 0 19",
+      "ok": true
+    },
+    {
+      "name": "all continuationattempts accounted 0",
+      "ok": true
+    },
+    {
+      "name": "clone isolated cursors 0",
+      "ok": true
+    },
+    {
+      "name": "continuationreentry rejected 0",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 0",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 1",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 2",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 3",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 4",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 5",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 6",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 7",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 8",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 9",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 10",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 11",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 12",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 13",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 14",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 15",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 16",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 17",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 18",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 19",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 20",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 21",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 22",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 23",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 24",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 25",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 26",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 27",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 28",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 29",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 30",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 31",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 32",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 33",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 34",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 35",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 36",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 37",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 38",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 39",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 40",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 41",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 42",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 43",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 44",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 45",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 46",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 47",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 48",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 49",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 50",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 51",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 52",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 53",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 54",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 55",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 56",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 57",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 58",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 59",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 60",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 61",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 62",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 63",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 64",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 65",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 66",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 67",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 68",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 69",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 70",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 71",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 72",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 73",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 74",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 75",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 76",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 77",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 78",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 3 79",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 0",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 1",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 2",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 3",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 4",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 5",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 6",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 7",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 8",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 9",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 10",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 11",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 12",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 13",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 14",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 15",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 16",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 17",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 18",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 3 19",
+      "ok": true
+    },
+    {
+      "name": "all continuationattempts accounted 3",
+      "ok": true
+    },
+    {
+      "name": "clone isolated cursors 3",
+      "ok": true
+    },
+    {
+      "name": "continuationreentry rejected 3",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 0",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 1",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 2",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 3",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 4",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 5",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 6",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 7",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 8",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 9",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 10",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 11",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 12",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 13",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 14",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 15",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 16",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 17",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 18",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 19",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 20",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 21",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 22",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 23",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 24",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 25",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 26",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 27",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 28",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 29",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 30",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 31",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 32",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 33",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 34",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 35",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 36",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 37",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 38",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 39",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 40",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 41",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 42",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 43",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 44",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 45",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 46",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 47",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 48",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 49",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 50",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 51",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 52",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 53",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 54",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 55",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 56",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 57",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 58",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 59",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 60",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 61",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 62",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 63",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 64",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 65",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 66",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 67",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 68",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 69",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 70",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 71",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 72",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 73",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 74",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 75",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 76",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 77",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 78",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 5 79",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 0",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 1",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 2",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 3",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 4",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 5",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 6",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 7",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 8",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 9",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 10",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 11",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 12",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 13",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 14",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 15",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 16",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 17",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 18",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 5 19",
+      "ok": true
+    },
+    {
+      "name": "all continuationattempts accounted 5",
+      "ok": true
+    },
+    {
+      "name": "clone isolated cursors 5",
+      "ok": true
+    },
+    {
+      "name": "continuationreentry rejected 5",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 0",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 1",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 2",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 3",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 4",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 5",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 6",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 7",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 8",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 9",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 10",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 11",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 12",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 13",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 14",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 15",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 16",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 17",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 18",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 19",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 20",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 21",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 22",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 23",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 24",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 25",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 26",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 27",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 28",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 29",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 30",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 31",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 32",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 33",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 34",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 35",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 36",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 37",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 38",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 39",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 40",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 41",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 42",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 43",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 44",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 45",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 46",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 47",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 48",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 49",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 50",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 51",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 52",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 53",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 54",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 55",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 56",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 57",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 58",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 59",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 60",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 61",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 62",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 63",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 64",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 65",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 66",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 67",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 68",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 69",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 70",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 71",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 72",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 73",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 74",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 75",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 76",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 77",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 78",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 9 79",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 0",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 1",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 2",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 3",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 4",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 5",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 6",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 7",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 8",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 9",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 10",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 11",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 12",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 13",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 14",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 15",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 16",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 17",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 18",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 9 19",
+      "ok": true
+    },
+    {
+      "name": "all continuationattempts accounted 9",
+      "ok": true
+    },
+    {
+      "name": "clone isolated cursors 9",
+      "ok": true
+    },
+    {
+      "name": "continuationreentry rejected 9",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 0",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 1",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 2",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 3",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 4",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 5",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 6",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 7",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 8",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 9",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 10",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 11",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 12",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 13",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 14",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 15",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 16",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 17",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 18",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 19",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 20",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 21",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 22",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 23",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 24",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 25",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 26",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 27",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 28",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 29",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 30",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 31",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 32",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 33",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 34",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 35",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 36",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 37",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 38",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 39",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 40",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 41",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 42",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 43",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 44",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 45",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 46",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 47",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 48",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 49",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 50",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 51",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 52",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 53",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 54",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 55",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 56",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 57",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 58",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 59",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 60",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 61",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 62",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 63",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 64",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 65",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 66",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 67",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 68",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 69",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 70",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 71",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 72",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 73",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 74",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 75",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 76",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 77",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 78",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 11 79",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 0",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 1",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 2",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 3",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 4",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 5",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 6",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 7",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 8",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 9",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 10",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 11",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 12",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 13",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 14",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 15",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 16",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 17",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 18",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 11 19",
+      "ok": true
+    },
+    {
+      "name": "all continuationattempts accounted 11",
+      "ok": true
+    },
+    {
+      "name": "clone isolated cursors 11",
+      "ok": true
+    },
+    {
+      "name": "continuationreentry rejected 11",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 0",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 1",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 2",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 3",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 4",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 5",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 6",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 7",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 8",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 9",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 10",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 11",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 12",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 13",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 14",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 15",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 16",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 17",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 18",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 19",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 20",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 21",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 22",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 23",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 24",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 25",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 26",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 27",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 28",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 29",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 30",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 31",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 32",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 33",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 34",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 35",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 36",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 37",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 38",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 39",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 40",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 41",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 42",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 43",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 44",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 45",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 46",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 47",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 48",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 49",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 50",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 51",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 52",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 53",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 54",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 55",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 56",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 57",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 58",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 59",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 60",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 61",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 62",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 63",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 64",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 65",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 66",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 67",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 68",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 69",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 70",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 71",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 72",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 73",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 74",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 75",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 76",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 77",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 78",
+      "ok": true
+    },
+    {
+      "name": "largeindependentvalidpublic 12 79",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 0",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 1",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 2",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 3",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 4",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 5",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 6",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 7",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 8",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 9",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 10",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 11",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 12",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 13",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 14",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 15",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 16",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 17",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 18",
+      "ok": true
+    },
+    {
+      "name": "JSONdecision parity 12 19",
+      "ok": true
+    },
+    {
+      "name": "all continuationattempts accounted 12",
+      "ok": true
+    },
+    {
+      "name": "clone isolated cursors 12",
+      "ok": true
+    },
+    {
+      "name": "continuationreentry rejected 12",
+      "ok": true
+    }
+  ],
+  "rootTrap": [
+    {
+      "rootFreedom": false,
+      "objective": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "tx": [],
+      "stats": {
+        "workspaceBestStarted": 6,
+        "workspaceBestCompleted": 6,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 26,
+        "selectedWorkspaceFactors": 6,
+        "agendaTurns": 6,
+        "rootInjections": 0,
+        "generatedWorkspaceFactors": 6,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 0,
+        "rootSeeds": 0,
+        "rootTasksVisited": 0,
+        "completedValidGoals": 0,
+        "nonImprovingValidGoals": 0,
+        "calendarAttempts": 0,
+        "nativeImprovedGoals": 0,
+        "maxResidentNodes": 6,
+        "domainValuesOffered": 36,
+        "truncatedTaskChoices": 0,
+        "closureBranches": 0,
+        "closureSelected": 0,
+        "temporalLineageSelected": 0,
+        "temporalNativeGains": 0,
+        "maxResidentSeen": 6,
+        "propagationCalls": 6,
+        "reliefValuesOffered": 15
+      }
+    },
+    {
+      "rootFreedom": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "tx": [
+        {
+          "from": 2,
+          "to": 5,
+          "edits": [
+            {
+              "id": "s",
+              "ref": "sB",
+              "start": 3600000
+            },
+            {
+              "id": "r",
+              "ref": "rB",
+              "start": 0
+            }
+          ],
+          "objective": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "stats": {
+        "workspaceBestStarted": 8,
+        "workspaceBestCompleted": 8,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 106,
+        "selectedWorkspaceFactors": 8,
+        "agendaTurns": 8,
+        "rootInjections": 0,
+        "generatedWorkspaceFactors": 14,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 6,
+        "rootSeeds": 0,
+        "rootTasksVisited": 0,
+        "completedValidGoals": 5,
+        "nonImprovingValidGoals": 4,
+        "calendarAttempts": 5,
+        "nativeImprovedGoals": 1,
+        "maxResidentNodes": 11,
+        "domainValuesOffered": 24,
+        "truncatedTaskChoices": 0,
+        "closureBranches": 1,
+        "closureSelected": 1,
+        "temporalLineageSelected": 1,
+        "temporalNativeGains": 0,
+        "continuationBranches": 2,
+        "continuationSelected": 7,
+        "continuationNativeGains": 1,
+        "rootLineageGains": 1,
+        "laterLineageGains": 0,
+        "maxResidentSeen": 14,
+        "propagationCalls": 3,
+        "reliefValuesOffered": 8
+      }
+    }
+  ],
+  "scope": "anchoredbranch trap isolates rootfreedom; NOT proof baseline cannot solve globalinstance by anotherrootagenda"
+}

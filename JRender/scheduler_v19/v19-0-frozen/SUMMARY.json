@@ -1,0 +1,2700 @@
+{
+  "measured": 1040,
+  "warmups": 48,
+  "groups": [
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 101.28854150000001,
+      "p95Ms": 102.035584,
+      "maxOverrunMs": 2.035584,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 101.43731249999999,
+      "p95Ms": 102.274291,
+      "maxOverrunMs": 2.274291000000005,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 100.06258300000081,
+      "p95Ms": 100.21637499999997,
+      "maxOverrunMs": 0.2163749999999709,
+      "firstFeasibleMedianMs": 2.7446039999995264,
+      "firstFeasibleP95Ms": 5.4155420000024606,
+      "maxSliceMs": 17.222499999999854,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        11,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        11,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 101.47766649999903,
+      "p95Ms": 101.72400000000198,
+      "maxOverrunMs": 1.724000000001979,
+      "firstFeasibleMedianMs": 50.490395500000886,
+      "firstFeasibleP95Ms": 51.504290999997465,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 401.1733745,
+      "p95Ms": 401.451292,
+      "maxOverrunMs": 1.4512920000000236,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 401.016083,
+      "p95Ms": 401.869458,
+      "maxOverrunMs": 1.8694580000000087,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 400.06764549999934,
+      "p95Ms": 400.6740420000133,
+      "maxOverrunMs": 0.6740420000132872,
+      "firstFeasibleMedianMs": 2.445541500004765,
+      "firstFeasibleP95Ms": 4.989249999998719,
+      "maxSliceMs": 10.313583999988623,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 221.0914374999993,
+      "p95Ms": 242.68758399999933,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 116.94318749999002,
+      "firstFeasibleP95Ms": 117.2685829999973,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 500.8595,
+      "p95Ms": 501.153417,
+      "maxOverrunMs": 1.1534169999999904,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 500.9898545,
+      "p95Ms": 501.316791,
+      "maxOverrunMs": 1.3167910000000234,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 500.0814790000004,
+      "p95Ms": 500.2606660000165,
+      "maxOverrunMs": 0.2606660000164993,
+      "firstFeasibleMedianMs": 2.5312919999851147,
+      "firstFeasibleP95Ms": 6.881542000017362,
+      "maxSliceMs": 9.606166999990819,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 220.33287500000733,
+      "p95Ms": 226.04733299999498,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 117.16581249999581,
+      "firstFeasibleP95Ms": 117.90741600000183,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 2000.9506245,
+      "p95Ms": 2001.75375,
+      "maxOverrunMs": 1.7537500000000819,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 2000.8522710000002,
+      "p95Ms": 2004.194167,
+      "maxOverrunMs": 4.194167000000107,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 1283.2781454999931,
+      "p95Ms": 1345.5344159999804,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 2.7838749999937136,
+      "firstFeasibleP95Ms": 6.81349999998929,
+      "maxSliceMs": 16.52895800000988,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "bestObjective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "medianMs": 221.09102100000018,
+      "p95Ms": 226.05837500002235,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 117.21345799996925,
+      "firstFeasibleP95Ms": 117.47808299999451,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 7,
+      "incomplete": 0,
+      "infeasibleFull": 3,
+      "medianObservedLexObjective": [
+        13,
+        3,
+        23,
+        17550
+      ],
+      "bestObjective": [
+        11,
+        3,
+        20,
+        17340
+      ],
+      "medianMs": 101.409313,
+      "p95Ms": 101.801958,
+      "maxOverrunMs": 1.801957999999999,
+      "firstFeasibleMedianMs": 16.171417,
+      "firstFeasibleP95Ms": 86.398,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        3,
+        7,
+        7680
+      ],
+      "bestObjective": [
+        11,
+        4,
+        12,
+        7590
+      ],
+      "medianMs": 101.38927100000001,
+      "p95Ms": 102.174542,
+      "maxOverrunMs": 2.1745420000000024,
+      "firstFeasibleMedianMs": 8.368687999999999,
+      "firstFeasibleP95Ms": 9.684291,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "bestObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "medianMs": 100.1294999999991,
+      "p95Ms": 100.22629200000665,
+      "maxOverrunMs": 0.2262920000066515,
+      "firstFeasibleMedianMs": 2.0319165000000794,
+      "firstFeasibleP95Ms": 2.6244169999990845,
+      "maxSliceMs": 10.185417000000598,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        18,
+        3,
+        4,
+        4080
+      ],
+      "bestObjective": [
+        17,
+        3,
+        5,
+        5160
+      ],
+      "medianMs": 101.35960399999931,
+      "p95Ms": 101.61049999999886,
+      "maxOverrunMs": 1.610499999998865,
+      "firstFeasibleMedianMs": 49.381499999999505,
+      "firstFeasibleP95Ms": 50.63483300000007,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 8,
+      "incomplete": 0,
+      "infeasibleFull": 2,
+      "medianObservedLexObjective": [
+        10,
+        3,
+        19,
+        16560
+      ],
+      "bestObjective": [
+        8,
+        3,
+        18,
+        9390
+      ],
+      "medianMs": 401.0085,
+      "p95Ms": 401.650833,
+      "maxOverrunMs": 1.6508329999999773,
+      "firstFeasibleMedianMs": 21.5554795,
+      "firstFeasibleP95Ms": 343.21325,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        12,
+        4,
+        9,
+        7140
+      ],
+      "bestObjective": [
+        10,
+        4,
+        13,
+        11640
+      ],
+      "medianMs": 401.34118750000005,
+      "p95Ms": 402.7085,
+      "maxOverrunMs": 2.708500000000015,
+      "firstFeasibleMedianMs": 8.4341665,
+      "firstFeasibleP95Ms": 14.555792,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "bestObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "medianMs": 400.12945850000324,
+      "p95Ms": 400.9181249999965,
+      "maxOverrunMs": 0.9181249999965075,
+      "firstFeasibleMedianMs": 1.9419375000034051,
+      "firstFeasibleP95Ms": 5.297166999996989,
+      "maxSliceMs": 9.804125000002387,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "bestObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "medianMs": 194.74941650000255,
+      "p95Ms": 210.8299160000024,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 116.64425049999772,
+      "firstFeasibleP95Ms": 117.70187499999884,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 8,
+      "incomplete": 0,
+      "infeasibleFull": 2,
+      "medianObservedLexObjective": [
+        9,
+        4,
+        20,
+        13500
+      ],
+      "bestObjective": [
+        8,
+        3,
+        18,
+        9390
+      ],
+      "medianMs": 500.87712450000004,
+      "p95Ms": 501.487542,
+      "maxOverrunMs": 1.487542000000019,
+      "firstFeasibleMedianMs": 21.356082999999998,
+      "firstFeasibleP95Ms": 355.950292,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        11,
+        4,
+        12,
+        9270
+      ],
+      "bestObjective": [
+        10,
+        4,
+        13,
+        10590
+      ],
+      "medianMs": 500.945521,
+      "p95Ms": 502.250583,
+      "maxOverrunMs": 2.250583000000006,
+      "firstFeasibleMedianMs": 7.9854795,
+      "firstFeasibleP95Ms": 12.449917,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "bestObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "medianMs": 500.0768750000061,
+      "p95Ms": 500.1178749999963,
+      "maxOverrunMs": 0.11787499999627471,
+      "firstFeasibleMedianMs": 1.9020624999975553,
+      "firstFeasibleP95Ms": 5.027082999993581,
+      "maxSliceMs": 10.592582999990555,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "bestObjective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "medianMs": 193.24193750000268,
+      "p95Ms": 196.89012500000536,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 116.27518750001036,
+      "firstFeasibleP95Ms": 117.31591600002139,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 9,
+      "incomplete": 0,
+      "infeasibleFull": 1,
+      "medianObservedLexObjective": [
+        7,
+        4,
+        21,
+        19290
+      ],
+      "bestObjective": [
+        6,
+        4,
+        19,
+        11910
+      ],
+      "medianMs": 2001.0566875,
+      "p95Ms": 2002.175625,
+      "maxOverrunMs": 2.175625000000082,
+      "firstFeasibleMedianMs": 27.936084,
+      "firstFeasibleP95Ms": 785.826583,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        4,
+        14,
+        10050
+      ],
+      "bestObjective": [
+        9,
+        4,
+        13,
+        7410
+      ],
+      "medianMs": 2000.9640415,
+      "p95Ms": 2001.742875,
+      "maxOverrunMs": 1.7428749999999127,
+      "firstFeasibleMedianMs": 7.772729,
+      "firstFeasibleP95Ms": 9.469833,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        7,
+        4,
+        16,
+        18840
+      ],
+      "bestObjective": [
+        7,
+        4,
+        16,
+        18840
+      ],
+      "medianMs": 1865.6560210000025,
+      "p95Ms": 1900.9155829999945,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 1.9309374999720603,
+      "firstFeasibleP95Ms": 5.408791000023484,
+      "maxSliceMs": 10.227833000011742,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "bestObjective": [
+        7,
+        4,
+        15,
+        16080
+      ],
+      "medianMs": 194.7673960000102,
+      "p95Ms": 197.91358300001593,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 116.69456249999348,
+      "firstFeasibleP95Ms": 118.87137499998789,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 102.5520835,
+      "p95Ms": 103.396625,
+      "maxOverrunMs": 3.3966250000000002,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 103.0254995,
+      "p95Ms": 103.411333,
+      "maxOverrunMs": 3.411332999999999,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 100.11110399999961,
+      "p95Ms": 100.96641700000328,
+      "maxOverrunMs": 0.9664170000032755,
+      "firstFeasibleMedianMs": 8.062041499999395,
+      "firstFeasibleP95Ms": 12.10399999999936,
+      "maxSliceMs": 11.54412500000035,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 10,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 102.99933299999793,
+      "p95Ms": 103.88799999999901,
+      "maxOverrunMs": 3.8879999999990105,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 402.670229,
+      "p95Ms": 403.335291,
+      "maxOverrunMs": 3.335290999999984,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 402.8882085,
+      "p95Ms": 404.099125,
+      "maxOverrunMs": 4.099125000000015,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 400.1488959999988,
+      "p95Ms": 400.42312500000116,
+      "maxOverrunMs": 0.42312500000116415,
+      "firstFeasibleMedianMs": 7.7342494999975315,
+      "firstFeasibleP95Ms": 14.166624999998021,
+      "maxSliceMs": 24.482957999993232,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 402.8346249999995,
+      "p95Ms": 403.1123329999973,
+      "maxOverrunMs": 3.1123329999973066,
+      "firstFeasibleMedianMs": 206.5033540000004,
+      "firstFeasibleP95Ms": 209.5740420000002,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 502.188,
+      "p95Ms": 504.262042,
+      "maxOverrunMs": 4.262042000000008,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 502.7023545,
+      "p95Ms": 507.139625,
+      "maxOverrunMs": 7.139625000000024,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 500.12274950000574,
+      "p95Ms": 503.1939999999886,
+      "maxOverrunMs": 3.1939999999885913,
+      "firstFeasibleMedianMs": 7.770166499991319,
+      "firstFeasibleP95Ms": 15.493457999982638,
+      "maxSliceMs": 12.186708000022918,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 502.9651664999983,
+      "p95Ms": 503.09520900000643,
+      "maxOverrunMs": 3.0952090000064345,
+      "firstFeasibleMedianMs": 206.5514375000057,
+      "firstFeasibleP95Ms": 208.61491699999897,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 2002.479,
+      "p95Ms": 2003.301875,
+      "maxOverrunMs": 3.301875000000109,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 2002.450229,
+      "p95Ms": 2003.027333,
+      "maxOverrunMs": 3.0273329999999987,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 1133.0045624999912,
+      "p95Ms": 1141.1129170000204,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 7.655603999970481,
+      "firstFeasibleP95Ms": 14.750166000041645,
+      "maxSliceMs": 12.814125000033528,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 955.1589994999958,
+      "p95Ms": 968.171875,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 206.06049999999232,
+      "firstFeasibleP95Ms": 209.31187500001397,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        32,
+        6,
+        34,
+        45360
+      ],
+      "bestObjective": [
+        30,
+        4,
+        38,
+        44430
+      ],
+      "medianMs": 102.7701665,
+      "p95Ms": 105.788792,
+      "maxOverrunMs": 5.788792000000001,
+      "firstFeasibleMedianMs": 6.1067705,
+      "firstFeasibleP95Ms": 11.93025,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        28,
+        5,
+        12,
+        10290
+      ],
+      "bestObjective": [
+        22,
+        6,
+        13,
+        14970
+      ],
+      "medianMs": 103.2398955,
+      "p95Ms": 103.673625,
+      "maxOverrunMs": 3.6736250000000013,
+      "firstFeasibleMedianMs": 6.575333499999999,
+      "firstFeasibleP95Ms": 7.314583,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 100.11806300000171,
+      "p95Ms": 100.52408400000058,
+      "maxOverrunMs": 0.5240840000005846,
+      "firstFeasibleMedianMs": 0.12268700000095123,
+      "firstFeasibleP95Ms": 0.1464170000035665,
+      "maxSliceMs": 13.400416000000405,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 10,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 102.84220850000202,
+      "p95Ms": 103.46566700000403,
+      "maxOverrunMs": 3.465667000004032,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        25,
+        5,
+        35,
+        40740
+      ],
+      "bestObjective": [
+        23,
+        6,
+        36,
+        32490
+      ],
+      "medianMs": 402.850667,
+      "p95Ms": 404.723958,
+      "maxOverrunMs": 4.723957999999982,
+      "firstFeasibleMedianMs": 5.963875,
+      "firstFeasibleP95Ms": 9.282792,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        23,
+        6,
+        17,
+        17310
+      ],
+      "bestObjective": [
+        17,
+        6,
+        21,
+        19500
+      ],
+      "medianMs": 402.9733745,
+      "p95Ms": 404.377167,
+      "maxOverrunMs": 4.377166999999986,
+      "firstFeasibleMedianMs": 6.122979000000001,
+      "firstFeasibleP95Ms": 8.481459,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 400.1062084999976,
+      "p95Ms": 400.325417,
+      "maxOverrunMs": 0.32541700000001583,
+      "firstFeasibleMedianMs": 0.12079150000135996,
+      "firstFeasibleP95Ms": 0.15649999999732245,
+      "maxSliceMs": 14.840458000006038,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 403.0655205000003,
+      "p95Ms": 403.20187499999884,
+      "maxOverrunMs": 3.201874999998836,
+      "firstFeasibleMedianMs": 208.7236460000022,
+      "firstFeasibleP95Ms": 234.61445799999638,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        24,
+        4,
+        35,
+        36060
+      ],
+      "bestObjective": [
+        21,
+        6,
+        41,
+        42480
+      ],
+      "medianMs": 502.50400049999996,
+      "p95Ms": 503.439041,
+      "maxOverrunMs": 3.4390409999999747,
+      "firstFeasibleMedianMs": 5.576854,
+      "firstFeasibleP95Ms": 6.672666,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        22,
+        6,
+        20,
+        25350
+      ],
+      "bestObjective": [
+        15,
+        6,
+        28,
+        25530
+      ],
+      "medianMs": 502.51349949999997,
+      "p95Ms": 503.635459,
+      "maxOverrunMs": 3.6354590000000258,
+      "firstFeasibleMedianMs": 5.699104500000001,
+      "firstFeasibleP95Ms": 7.410625,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 500.19627099999343,
+      "p95Ms": 500.3710410000058,
+      "maxOverrunMs": 0.3710410000057891,
+      "firstFeasibleMedianMs": 0.12062500000320142,
+      "firstFeasibleP95Ms": 0.1300420000043232,
+      "maxSliceMs": 22.76179200000479,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 503.0693750000064,
+      "p95Ms": 503.54904199999874,
+      "maxOverrunMs": 3.5490419999987353,
+      "firstFeasibleMedianMs": 207.39791700000205,
+      "firstFeasibleP95Ms": 211.91987499999232,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        16,
+        5,
+        39,
+        36990
+      ],
+      "bestObjective": [
+        14,
+        5,
+        39,
+        36300
+      ],
+      "medianMs": 2002.4153335,
+      "p95Ms": 2005.49075,
+      "maxOverrunMs": 5.4907499999999345,
+      "firstFeasibleMedianMs": 5.407937,
+      "firstFeasibleP95Ms": 11.693625,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        19,
+        6,
+        23,
+        19230
+      ],
+      "bestObjective": [
+        14,
+        6,
+        29,
+        25560
+      ],
+      "medianMs": 2002.594271,
+      "p95Ms": 2003.250333,
+      "maxOverrunMs": 3.250332999999955,
+      "firstFeasibleMedianMs": 5.8685005,
+      "firstFeasibleP95Ms": 6.314125,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 1835.388291499985,
+      "p95Ms": 1933.8031670000055,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 0.13002100001904182,
+      "firstFeasibleP95Ms": 0.28004199999850243,
+      "maxSliceMs": 16.697499999951106,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "generated48-replan",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "bestObjective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "medianMs": 890.744458000001,
+      "p95Ms": 937.0247080000117,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 205.99606299999868,
+      "firstFeasibleP95Ms": 210.19699999998556,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 401.154854,
+      "p95Ms": 401.511833,
+      "maxOverrunMs": 1.5118330000000242,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 401.496854,
+      "p95Ms": 402.451208,
+      "maxOverrunMs": 2.4512080000000083,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        17,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        17,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 400.21474999998463,
+      "p95Ms": 400.4774169999873,
+      "maxOverrunMs": 0.47741699998732656,
+      "firstFeasibleMedianMs": 4.3414580000098795,
+      "firstFeasibleP95Ms": 8.372334000072442,
+      "maxSliceMs": 10.607124999980442,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-30-202611071",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        19,
+        5,
+        0,
+        0
+      ],
+      "bestObjective": [
+        19,
+        5,
+        0,
+        0
+      ],
+      "medianMs": 348.0989994999836,
+      "p95Ms": 364.7038750000065,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 133.0604164999677,
+      "firstFeasibleP95Ms": 133.62812500004657,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 403.444729,
+      "p95Ms": 405.097458,
+      "maxOverrunMs": 5.097458000000017,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 0,
+      "incomplete": 0,
+      "infeasibleFull": 10,
+      "medianObservedLexObjective": null,
+      "bestObjective": null,
+      "medianMs": 403.572521,
+      "p95Ms": 404.615833,
+      "maxOverrunMs": 4.615833000000009,
+      "firstFeasibleMedianMs": null,
+      "firstFeasibleP95Ms": null,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        24,
+        9,
+        0,
+        0
+      ],
+      "bestObjective": [
+        24,
+        9,
+        0,
+        0
+      ],
+      "medianMs": 400.5639160000137,
+      "p95Ms": 401.31883300002664,
+      "maxOverrunMs": 1.3188330000266433,
+      "firstFeasibleMedianMs": 12.201687499997206,
+      "firstFeasibleP95Ms": 20.267208999954164,
+      "maxSliceMs": 15.89095799997449,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "heldout-60-202611072",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "bestObjective": [
+        40,
+        8,
+        0,
+        0
+      ],
+      "medianMs": 403.2196044999873,
+      "p95Ms": 403.76279099995736,
+      "maxOverrunMs": 3.7627909999573603,
+      "firstFeasibleMedianMs": 248.4120834999485,
+      "firstFeasibleP95Ms": 251.92800000007264,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 101.1819375,
+      "p95Ms": 101.448791,
+      "maxOverrunMs": 1.448791,
+      "firstFeasibleMedianMs": 3.7327709999999996,
+      "firstFeasibleP95Ms": 4.43875,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 100.829354,
+      "p95Ms": 101.539958,
+      "maxOverrunMs": 1.5399579999999986,
+      "firstFeasibleMedianMs": 3.805854,
+      "firstFeasibleP95Ms": 4.279375,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.5214795000010781,
+      "p95Ms": 1.1092499999977008,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 0.3475414999993518,
+      "firstFeasibleP95Ms": 0.9129999999968277,
+      "maxSliceMs": 0.4519159999981639,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 15.035791499996776,
+      "p95Ms": 16.85083300000042,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 4.666707999998835,
+      "firstFeasibleP95Ms": 5.403458000000683,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 400.846771,
+      "p95Ms": 401.286458,
+      "maxOverrunMs": 1.286457999999982,
+      "firstFeasibleMedianMs": 3.4914164999999997,
+      "firstFeasibleP95Ms": 4.5115,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 400.463708,
+      "p95Ms": 401.047334,
+      "maxOverrunMs": 1.047333999999978,
+      "firstFeasibleMedianMs": 3.5365625,
+      "firstFeasibleP95Ms": 4.11025,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.5075414999955683,
+      "p95Ms": 1.3479170000064187,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 0.33410449999792036,
+      "firstFeasibleP95Ms": 1.1315830000021379,
+      "maxSliceMs": 0.6222909999996773,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 15.114083499996923,
+      "p95Ms": 16.361750000003667,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 4.661249999997381,
+      "firstFeasibleP95Ms": 5.268125000002328,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 500.7020625,
+      "p95Ms": 501.089,
+      "maxOverrunMs": 1.0889999999999986,
+      "firstFeasibleMedianMs": 3.4560835,
+      "firstFeasibleP95Ms": 4.817333,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 500.5168745,
+      "p95Ms": 501.013292,
+      "maxOverrunMs": 1.0132919999999785,
+      "firstFeasibleMedianMs": 3.4414379999999998,
+      "firstFeasibleP95Ms": 4.359541,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.5502915000106441,
+      "p95Ms": 2.5963340000016615,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 0.3745000000053551,
+      "firstFeasibleP95Ms": 1.3605420000094455,
+      "maxSliceMs": 0.4378749999741558,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 14.695875499994145,
+      "p95Ms": 20.64870799999335,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 4.735979499993846,
+      "firstFeasibleP95Ms": 5.534791000012774,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 2000.3181880000002,
+      "p95Ms": 2001.378875,
+      "maxOverrunMs": 1.3788750000001073,
+      "firstFeasibleMedianMs": 3.557854,
+      "firstFeasibleP95Ms": 4.211666,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 2000.7070205,
+      "p95Ms": 2001.525459,
+      "maxOverrunMs": 1.5254589999999553,
+      "firstFeasibleMedianMs": 3.3140625,
+      "firstFeasibleP95Ms": 6.983125,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.6021250000048894,
+      "p95Ms": 1.203250000020489,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 0.4175415000063367,
+      "firstFeasibleP95Ms": 0.9638749999576248,
+      "maxSliceMs": 0.4398749999818392,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 15.889978999999585,
+      "p95Ms": 16.417791999992914,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 5.128374499996426,
+      "firstFeasibleP95Ms": 5.357124999980442,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 100.9801045,
+      "p95Ms": 101.572917,
+      "maxOverrunMs": 1.572917000000004,
+      "firstFeasibleMedianMs": 1.986167,
+      "firstFeasibleP95Ms": 2.258875,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 101.00200000000001,
+      "p95Ms": 102.01875,
+      "maxOverrunMs": 2.018749999999997,
+      "firstFeasibleMedianMs": 1.6022500000000002,
+      "firstFeasibleP95Ms": 2.741833,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.2585835000008956,
+      "p95Ms": 0.4812500000007276,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 0.052792000000408734,
+      "firstFeasibleP95Ms": 0.0644590000010794,
+      "maxSliceMs": 0.2965839999997115,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 100,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 15.614686999999321,
+      "p95Ms": 19.911958000000595,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 4.793353999999454,
+      "firstFeasibleP95Ms": 6.135250000002998,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 400.64914550000003,
+      "p95Ms": 401.561125,
+      "maxOverrunMs": 1.561125000000004,
+      "firstFeasibleMedianMs": 1.486021,
+      "firstFeasibleP95Ms": 1.86125,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 400.824521,
+      "p95Ms": 401.600959,
+      "maxOverrunMs": 1.600958999999989,
+      "firstFeasibleMedianMs": 1.416125,
+      "firstFeasibleP95Ms": 2.391417,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.24643750000177533,
+      "p95Ms": 0.267375000003085,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 0.05372900000293157,
+      "firstFeasibleP95Ms": 0.06762499999604188,
+      "maxSliceMs": 0.15458299999590963,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 400,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 15.1920835000019,
+      "p95Ms": 19.84620800000266,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 4.687499499996193,
+      "firstFeasibleP95Ms": 5.603625000003376,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 500.678083,
+      "p95Ms": 501.282875,
+      "maxOverrunMs": 1.28287499999999,
+      "firstFeasibleMedianMs": 1.313167,
+      "firstFeasibleP95Ms": 1.691416,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 500.53435449999995,
+      "p95Ms": 501.197833,
+      "maxOverrunMs": 1.1978330000000028,
+      "firstFeasibleMedianMs": 1.420042,
+      "firstFeasibleP95Ms": 2.452792,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.2731040000071516,
+      "p95Ms": 0.8036250000004657,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 0.054021000003558584,
+      "firstFeasibleP95Ms": 0.08275000000139698,
+      "maxSliceMs": 0.5164170000061858,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 500,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 15.094333499997447,
+      "p95Ms": 16.306209000002127,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 4.6769790000107605,
+      "firstFeasibleP95Ms": 5.125292000011541,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-original-LA",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 2000.4942085,
+      "p95Ms": 2001.01525,
+      "maxOverrunMs": 1.0152499999999236,
+      "firstFeasibleMedianMs": 1.261542,
+      "firstFeasibleP95Ms": 1.610083,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "timefold-tabu-joint",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 2000.547875,
+      "p95Ms": 2000.911875,
+      "maxOverrunMs": 0.9118750000000091,
+      "firstFeasibleMedianMs": 1.3498125,
+      "firstFeasibleP95Ms": 1.655417,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "v18",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 0.3755000000237487,
+      "p95Ms": 0.5665419999859296,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 0.05395850003696978,
+      "firstFeasibleP95Ms": 0.1063750000030268,
+      "maxSliceMs": 0.3277080000261776,
+      "optimalProven": 10
+    },
+    {
+      "dataset": "real13-replan",
+      "budgetMs": 2000,
+      "variant": "v19",
+      "n": 10,
+      "feasible": 10,
+      "incomplete": 0,
+      "infeasibleFull": 0,
+      "medianObservedLexObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "bestObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "medianMs": 15.370291500003077,
+      "p95Ms": 19.34145800000988,
+      "maxOverrunMs": 0,
+      "firstFeasibleMedianMs": 4.734375000029104,
+      "firstFeasibleP95Ms": 6.835958000010578,
+      "maxSliceMs": 0,
+      "optimalProven": 0
+    }
+  ],
+  "completeMatrix": true,
+  "scoreStatistic": "upper central actually observed lex vector, not componentwise medians; latency median and nearest-rank p95 from10samples; first-feasible conditional on final feasible results"
+}

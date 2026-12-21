@@ -1,0 +1,115 @@
+{
+  "phase": "v31long",
+  "rows": 18,
+  "measuredRows": 12,
+  "warmupFailures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v31",
+      "error": null,
+      "objective": null
+    }
+  ],
+  "comparisons": {
+    "constructor": {
+      "pipelineWLT": {},
+      "matchedLiveSeedWLT": {},
+      "unmatched": []
+    },
+    "v30": {
+      "pipelineWLT": {
+        "W": 4
+      },
+      "matchedLiveSeedWLT": {
+        "W": 4
+      },
+      "unmatched": []
+    },
+    "timefold-cohort-dla-2": {
+      "pipelineWLT": {
+        "L": 3,
+        "W": 1
+      },
+      "matchedLiveSeedWLT": {
+        "L": 3
+      },
+      "unmatched": [
+        {
+          "cell": [
+            "v25-observed-tight-family-scaled-1000",
+            30000,
+            0
+          ],
+          "v31Seed": [
+            474,
+            658,
+            0,
+            0
+          ],
+          "opponentSeed": null
+        }
+      ]
+    },
+    "timefold-dla": {
+      "pipelineWLT": {},
+      "matchedLiveSeedWLT": {},
+      "unmatched": []
+    },
+    "timefold-ruin-la": {
+      "pipelineWLT": {},
+      "matchedLiveSeedWLT": {},
+      "unmatched": []
+    }
+  },
+  "initializationOutsidePipelineMs": {
+    "node": 85.15587500000001,
+    "java": 272.128708
+  },
+  "sampledPeakRssKiB": {
+    "76307": 241120,
+    "76317": 264624,
+    "controller": 189472
+  },
+  "nativeTotals": {
+    "workspaceBestStarted": 60926,
+    "workspaceBestCompleted": 60926,
+    "workspaceBestInterrupted": 0,
+    "workspaceProbes": 1418888,
+    "selectedWorkspaceFactors": 60926,
+    "generatedWorkspaceFactors": 986574,
+    "rootSeeds": 15350,
+    "calendarAttempts": 3408,
+    "outerStarted": 3408,
+    "outerCompleted": 3408,
+    "outerInterrupted": 0,
+    "nestedStarted": 0,
+    "nestedCompleted": 0,
+    "nativeImprovedGoals": 159,
+    "invalidDeltas": 0
+  },
+  "failures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "budgetMs": 30000,
+      "seed": 0,
+      "variant": "timefold-cohort-dla-2",
+      "objective": null,
+      "seedObjective": null,
+      "decidingComponentVsSeed": null,
+      "seedSHA256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sameLiveSeed": false,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": null,
+      "anytime": [],
+      "certifiedAtMs": null,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {},
+      "error": null
+    }
+  ],
+  "nativeImprovedCells": 4,
+  "maxApiOverrunMs": 0,
+  "maxCleanupOverrunMs": 0
+}

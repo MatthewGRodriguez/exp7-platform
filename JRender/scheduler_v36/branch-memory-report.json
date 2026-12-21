@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "operations": 30000,
+  "samples": [
+    {
+      "k": 4999,
+      "heapUsed": 7044872,
+      "residentCells": 128
+    },
+    {
+      "k": 14999,
+      "heapUsed": 7059896,
+      "residentCells": 128
+    },
+    {
+      "k": 29999,
+      "heapUsed": 7062504,
+      "residentCells": 128
+    }
+  ],
+  "stale": "no improving unary in this fixture, explicit stale version rejection separately",
+  "diagnostics": {
+    "started": 30002,
+    "completed": 30002,
+    "interrupted": 0,
+    "errors": 0,
+    "fallbacks": 0,
+    "parentHits": 30000,
+    "parentMisses": 2,
+    "frames": 30002,
+    "deltaTasks": 58128,
+    "dependencyRechecks": 85794,
+    "dependencyReused": 195650,
+    "orderedTaskVisits": 458204,
+    "orderedSlotVisits": 1242615,
+    "slotUpdates": 245254,
+    "chunksCopied": 98709,
+    "cellBuilds": 59068,
+    "cellHits": 506807,
+    "cellEvictions": 58940,
+    "maxResidentCells": 128,
+    "invalidations": 0,
+    "effectiveHits": 0,
+    "residentCells": 128,
+    "unaryIndexTasks": 128,
+    "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+  }
+}

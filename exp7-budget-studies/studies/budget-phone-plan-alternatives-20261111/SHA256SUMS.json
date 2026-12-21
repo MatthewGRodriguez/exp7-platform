@@ -1,0 +1,134 @@
+{
+  "SPEC.md": {
+    "sha256": "cbcfc26b0a8c4eca79e0b682b2bfd4c1ca10b90a3e34c23be37d931b1fea6ee5",
+    "bytes": 9470
+  },
+  "author_designcraft.py": {
+    "sha256": "7e25bfd3210012bb77a88e394801399f824d0269f31aed430ea74ee1285db4fc",
+    "bytes": 11380
+  },
+  "budget-phone-plan-alternatives-closeup-a.png": {
+    "sha256": "ee293923b683bbbeddcfe7fdc5a677e6bd66743fe4c3c4326cf024e13cd60339",
+    "bytes": 40736
+  },
+  "budget-phone-plan-alternatives-closeup-b.png": {
+    "sha256": "55d1196f63fb5a95b6d4d5fbeea42a17c5472dde088b85b39977332053d52652",
+    "bytes": 44950
+  },
+  "budget-phone-plan-alternatives-closeup-c.png": {
+    "sha256": "a0f06edcb3f844ba61446d712143011630e7e3db6cbfe6809848247f54e20068",
+    "bytes": 80062
+  },
+  "budget-phone-plan-alternatives-native-closeup-b.png": {
+    "sha256": "5586452db8dead77fa0a765d9039770585d15742efeb46e5bfe5d7f0e705f983",
+    "bytes": 66072
+  },
+  "budget-phone-plan-alternatives-native-closeup-c.png": {
+    "sha256": "3b3efac4185a7eee72bdfec07dacfb7bee32734734cd69acd9d0595074dff98f",
+    "bytes": 117422
+  },
+  "budget-phone-plan-alternatives-native.pdf": {
+    "sha256": "55248dc6bba541b76bbee6aa9f2f345ddf624f6b723c438c72af31c52618223d",
+    "bytes": 23058
+  },
+  "budget-phone-plan-alternatives-native.png": {
+    "sha256": "8073bb989eb5499e38fc4b1217d0bf53c65f752be741fb1ac72f87590af6b547",
+    "bytes": 189717
+  },
+  "budget-phone-plan-alternatives-native@2x.png": {
+    "sha256": "e537ce336f2fdfe1cacb1033c9cfb3e1b8e23d4aaf59ae21afe16599e2cc3df9",
+    "bytes": 470496
+  },
+  "budget-phone-plan-alternatives-preview@1x.png": {
+    "sha256": "d582b10e4b4e9e792729ed0e3f83c1110ba2116f6595f0c09d26ef88570e2ccd",
+    "bytes": 80099
+  },
+  "budget-phone-plan-alternatives-preview@2x.png": {
+    "sha256": "11f6fe4ec83156c84bf08ebbb86f9fc592e58bfe56a9da705837c2abe5db0c33",
+    "bytes": 190608
+  },
+  "budget-phone-plan-alternatives-reopen.png": {
+    "sha256": "8073bb989eb5499e38fc4b1217d0bf53c65f752be741fb1ac72f87590af6b547",
+    "bytes": 189717
+  },
+  "budget-phone-plan-alternatives.designcraft": {
+    "sha256": "1dac2103837fa7cac680c6e89b984805a126051925ebf8656682b356b0748c29",
+    "bytes": 34533
+  },
+  "budget-phone-plan-alternatives.png": {
+    "sha256": "d582b10e4b4e9e792729ed0e3f83c1110ba2116f6595f0c09d26ef88570e2ccd",
+    "bytes": 80099
+  },
+  "budget-phone-plan-alternatives.svg": {
+    "sha256": "3ecf60c0340d73ce7984bda0c438ca90fdc578c758f0ef6cc057cadfc14deff4",
+    "bytes": 8039
+  },
+  "budget-phone-plan-alternatives@2x.png": {
+    "sha256": "11f6fe4ec83156c84bf08ebbb86f9fc592e58bfe56a9da705837c2abe5db0c33",
+    "bytes": 190608
+  },
+  "build_four_studies.py": {
+    "sha256": "d5be32668f7f34fc2f1ecd071e00edb6ddec6b2a3f55458348849a5fd282bc3b",
+    "bytes": 32626
+  },
+  "build_study.py": {
+    "sha256": "58d2f5043c64ac6119c42491a6d6fcb2f3ea4c4fab15bc12b9f79853c8757d0f",
+    "bytes": 283
+  },
+  "designcraft-objects.json": {
+    "sha256": "689d136444c4a5b6a9722588d7ed48761fc52e5440ed9540c9aaa498d9bf2a86",
+    "bytes": 22404
+  },
+  "font-warnings.json": {
+    "sha256": "3391f95d6ed691254d4a4489939fe43a6f753f9bcf1cfcc0fe0959e84461544e",
+    "bytes": 1094
+  },
+  "journal_common.py": {
+    "sha256": "742a6f807a106105aec6c418ed25f6b9f79c058fbe901fc0f12a98b7690e8c50",
+    "bytes": 8927
+  },
+  "metrics.json": {
+    "sha256": "85505639e1762eaac50846e1882f9d8753abb00696e9bfe7d2141df5d3b01f82",
+    "bytes": 16943
+  },
+  "native/budget-phone-plan-alternatives-native.pdf": {
+    "sha256": "55248dc6bba541b76bbee6aa9f2f345ddf624f6b723c438c72af31c52618223d",
+    "bytes": 23058
+  },
+  "native/budget-phone-plan-alternatives-native.png": {
+    "sha256": "8073bb989eb5499e38fc4b1217d0bf53c65f752be741fb1ac72f87590af6b547",
+    "bytes": 189717
+  },
+  "native/budget-phone-plan-alternatives-native@2x.png": {
+    "sha256": "e537ce336f2fdfe1cacb1033c9cfb3e1b8e23d4aaf59ae21afe16599e2cc3df9",
+    "bytes": 470496
+  },
+  "native/budget-phone-plan-alternatives-reopen.png": {
+    "sha256": "8073bb989eb5499e38fc4b1217d0bf53c65f752be741fb1ac72f87590af6b547",
+    "bytes": 189717
+  },
+  "native/budget-phone-plan-alternatives.designcraft": {
+    "sha256": "1dac2103837fa7cac680c6e89b984805a126051925ebf8656682b356b0748c29",
+    "bytes": 34533
+  },
+  "native/font-warnings.json": {
+    "sha256": "3391f95d6ed691254d4a4489939fe43a6f753f9bcf1cfcc0fe0959e84461544e",
+    "bytes": 1094
+  },
+  "native/versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  },
+  "qa-results.json": {
+    "sha256": "3b709ac9c53bfd40a42bad23bcce89d6fb5ccb7f690335b50b0d0002193b7bff",
+    "bytes": 373
+  },
+  "qa_check.py": {
+    "sha256": "985ac9330922738ad5ee72a186cc2cbf269914a61bf2d42224bcf0a1158dd597",
+    "bytes": 3928
+  },
+  "versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  }
+}

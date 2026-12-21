@@ -1,0 +1,131 @@
+{
+  "atCST": "2026-11-07T22:03:39.307992-06:00",
+  "deployment": "Always explicit audit-range: independently owned exact resource-event-range private checker replacing only full event scans, frozen FINALv47frontier/v46cert/v45/fullinline actual controls. Same GREEDY originalBest topology/actions/admission. No family/outcome/threshold dispatch. All changedpublic/final/service/caller FULLoracle; all selectedprivate same coverage.",
+  "native": "frozen v44GREEDY/v37rule4/v33; experimental DLA rejected and unchanged",
+  "opponent": "Actual frozen Timefold2.8 HighQuality dla PRIMARY, cohort-dla-2 secondary, no configuration changes/analogue move necessary for validation-only optimization.",
+  "holdoutsSHA256": "00055b09490dc9cf32825824003a8953229e73e0abfa1900c687b232984a3450",
+  "holdouts": "Observed-family validation representation only. No training or fresh-generalization claim.",
+  "plan": {
+    "warmup": [
+      {
+        "ix": 0,
+        "seed": 71,
+        "budgetMs": 500
+      },
+      {
+        "ix": 3,
+        "seed": 71,
+        "budgetMs": 1500
+      }
+    ],
+    "long": [
+      {
+        "ix": 3,
+        "seed": 41,
+        "budgetMs": 30000
+      },
+      {
+        "ix": 3,
+        "seed": 42,
+        "budgetMs": 30000
+      },
+      {
+        "ix": 3,
+        "seed": 43,
+        "budgetMs": 30000
+      }
+    ],
+    "secondary": [
+      {
+        "ix": 9,
+        "seed": 41,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 5,
+        "seed": 41,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 2,
+        "seed": 41,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 9,
+        "seed": 42,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 5,
+        "seed": 42,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 2,
+        "seed": 42,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 9,
+        "seed": 43,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 5,
+        "seed": 43,
+        "budgetMs": 1500
+      },
+      {
+        "ix": 2,
+        "seed": 43,
+        "budgetMs": 1500
+      }
+    ],
+    "arms": [
+      "audit-full",
+      "audit-incremental",
+      "audit-certified",
+      "audit-frontier",
+      "audit-range",
+      "timefold-dla",
+      "timefold-cohort-dla-2"
+    ],
+    "aggregation": "Longtight1000 primary stratum; eachsecondary family separate, no easy aggregatepadding. Allwarmups/losses/bootstrapfailures/lateoverruns explicit."
+  },
+  "runtimeSources": {
+    "scheduler_v48/profile-v47.mjs": "ef856aa980e36581035c3cf4355a530248600e8a1800d7c61fdf544f2db96f1f",
+    "scheduler_v48/extra-range-tests.mjs": "d5573afd66d845410d714c38f040f3143626cbb1d2193ea109f3b2b1639294eb",
+    "scheduler_v48/fixed-kernel-cost.mjs": "6bb073d33ca057e445c376266671202c8fc06c08b68b5358524e79dbf806f3e3",
+    "scheduler_v48/runner.mjs": "63fa9c00890932467130753f9adeb06bae80e1770d7c62da8839326c30b668d9",
+    "scheduler_v48/jvm-gate.mjs": "d26237fc22dbaee82f0a913215baa7f488525cf7c908c34345624a02b24703fd",
+    "scheduler_v48/runner-tests.mjs": "569aff4f2962878d49569681e76db1a93cf0db77fbcb91b6a82f7d350e5cccd0",
+    "scheduler_v48/profile-final.mjs": "8eee55a42f3b7230e59ea87e6fef5eae1a3a5b748150199c1ab7ff1829fe0be0",
+    "scheduler_v48/strict-tests.mjs": "0da18ca86bfae8497b48f671b829a0fbd6183c5b4a4dea201b4b168bd481003c",
+    "scheduler_v48/strict-service.mjs": "230381721e3c2d60eed8c38b00d79826a8751d8c57c241ef6b8c7339d145b15f",
+    "scheduler_v48/jvm-final-parity.mjs": "6f6800845b0817ca5152b921829aa90d9b9c61d850223e3a9996f401558fe6f7",
+    "scheduler_v48/boundary-cost.mjs": "6b12052af4db452b95590177f66d4e4a917ea0527b6127398526ebb98df9b7ea",
+    "scheduler_v48/range-tests.mjs": "e3554b919b7a58a07909ea82d1c8b7f6851829cc65d8ed9afe89f8c06b8159b9",
+    "scheduler_v48/matched-final-v47.mjs": "867b9879821af6a17af1b7e520a4c695a5f28294462f372640826d9ede764c0d",
+    "scheduler_v48/live-bench.mjs": "6e6b342a9d78c7e5418a8ac5e6c602a72ff250d0097e1ff9208ea545f1813600",
+    "scheduler_v48/live-repeat.mjs": "d129cc8facbd4d6be84482bd89ce1c1758b6c7b5e24824d8110e7d4597dfd1ea",
+    "scheduler_v48/exclusive-profiler.mjs": "b60fd51a87e6846762c5f34811176a2ee45bf362394cb10f5d29bc65dde1be1a",
+    "scheduler_v48/range-boundary-cost.mjs": "daa5f8058a6a14c4f88bcc3918374529382864091df6ad6ae9b7e68d99766aa0",
+    "scheduler_v48/matched-client.mjs": "95a8d195224716cc4496acbda7842ca270e74b686dc53c8ef8e566f11b74934c",
+    "scheduler_v48/range-checker.mjs": "e97a61ebbc30803c2f4741d048318e9501899e78eec03a0ff6be0e3e75c6c5ff"
+  },
+  "note": "Before ANY LIVE outcomes: transaction reentry/counter-headroom/checkpoint-inflight guards added; no validation/proposal/score/acceptance policy changed. Replay final fixedcost/proofs before LIVE.",
+  "gate": {
+    "ok": true,
+    "finalFixedNativeCostRatios41_42_43": [
+      1.2754858451477686,
+      1.2258787868611802,
+      1.2726827447527116
+    ],
+    "correctness": "Finalsource exhaustive250732+extra19235+runner168+strict82+actualJVM54 allpassed; scope-specific buildcloneupdateundo/checkpoint1000taskdeepJSON/stdio beforefreeze. Same4096nativework3streams+exacttrace/calendar/history counters beforeoutcomes. All failures and initial cost runs retained. No reuse of solver score/index as oracle."
+  },
+  "driverSources": {
+    "scheduler_v48/run-live.py": "3df0814750600ca65bb092767bbe698cfaefe4c4e2c6991a0538a785adcba28e",
+    "scheduler_v48/post-final.py": "06f06b87a6ed8a26a4024787429a2568266dfc7367f4cc2e72dcf8d1f6d724ad"
+  }
+}

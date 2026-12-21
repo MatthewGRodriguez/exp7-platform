@@ -1,0 +1,19 @@
+{
+  "timeCST": "2026-11-07T15:46:04.026599 CST",
+  "sha256": {
+    "native-private.mjs": "9a8877d6354fefd3ac8fc6a001c43489757f4cf26b6cef832d97c21941cada77",
+    "private-stream.mjs": "13f5ad4ff9d31cd05af18dbaeff2161a54e00d75bf66d2a593f348b99e768e4c",
+    "native-private-run.mjs": "836601166f7f0e02161cba534524745d160beb516c62c98e40735ec00334199e",
+    "jfactor-privatelex.experimental.cjs": "f55296c6261197cab2732456431f403ec484e66a9bf16edf02d60859edc7a4cc",
+    "server-private.mjs": "6545b0965b9b56b2508c8d873c42b2a512e66380ba34e7586252ed64f8d32c26",
+    "bench-private.mjs": "414ca1058f45110cac05681e0c8a00b56555a8b1472801ec6b901e542405aa75",
+    "matched-client.mjs": "d5715cf18afb5094a9263c514714a55a66fbf9c539c1288cabb3ee3dd1a5aa3d",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "native-domains.mjs": "69d89edc015125ff93cc72f835cb1038755b0666f951ec756abd9b59b4ebbaca",
+    "native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267",
+    "native-burst.mjs": "65d0ccb36f6e116f522bd6390996598974d00998fe823f196da102540dfd3f81",
+    "native-conditional.mjs": "a22a4c73a2f704d6a8b8efeac7fc1bb00d77fff4faa86a671e507a68567fdd52",
+    "bench-data.json": "c94a0bce8db749294027f865c04b0149f1b6e38e74e1099d586e74b4f5ffec98"
+  },
+  "plan": "All serial short98measured49warm,medium28measured28warm,long16measured4warm;142measured81warm,18shortmediumpaired+4long=22retain/resetpairs; allobserved; fourlongseeds; controls32/33/34,DLAprimary/cohortsecondary shortmedium;33+DLA long. No changing runtime/config after outcomes."
+}

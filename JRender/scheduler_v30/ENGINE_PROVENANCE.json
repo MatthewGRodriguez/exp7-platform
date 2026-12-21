@@ -1,0 +1,32 @@
+{
+  "originalSHA256": "c65acb90525ad8f502d785d0dc3b90dc319be0d16dbbb56b194d9023e246b87a",
+  "experimentalSHA256": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+  "rules": [
+    [
+      "if (jV > bestJ)",
+      "if (jfScoreGreater(jV, bestJ))",
+      1
+    ],
+    [
+      "if (jV > highestJFind)",
+      "if (jfScoreGreater(jV, highestJFind))",
+      2
+    ],
+    [
+      "j += highestJFind",
+      "j = jfScoreAdd(j, highestJFind)",
+      6
+    ],
+    [
+      "j = option.length > 0 ? j / option.length : 0",
+      "j = option.length > 0 ? jfScoreDivide(j, option.length) : 0",
+      1
+    ],
+    [
+      "this.j = option.length > 0 ? j / option.length : 0",
+      "this.j = option.length > 0 ? jfScoreDivide(j, option.length) : 0",
+      1
+    ]
+  ],
+  "scope": "Opt-in comparison/add/mean algebra ONLY; original numeric operations as fallback; clone/probe/simulation/commit flow unchanged."
+}

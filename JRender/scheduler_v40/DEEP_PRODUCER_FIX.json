@@ -1,0 +1,7 @@
+{
+  "atCST": "2026-11-07T18:25:23.737868 CST",
+  "reproduced": "Native expand at depth128 creates legitimate3-change coordinated child depth131; inherited raw cutoff does not upper-bound new component ancestry depth. Ownproducer resume incorrectly rejected.",
+  "fix": "Remove ONLY unsound upperbound from snapshotvalidation; stillrequire nonnegative safeinteger depth. No searchgeneration/priority/admission/objective/limits behavior changed.",
+  "evidence": "DEEP_PRODUCER_REPRODUCED.json",
+  "scope": "Allinitial+pre-depth matrices retained, full finalsource156cells rerun. Exactcomponent-cost relevantimports unchanged, onlyunused resumevalidator changed. No threshold/policytuning."
+}

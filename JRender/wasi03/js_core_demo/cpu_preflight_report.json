@@ -1,0 +1,1035 @@
+{
+  "ok": true,
+  "candidateSHA256": "de3fcc93eee923fad7244eb035aca8dc48aca94804d38e6341a75e42efc9f508",
+  "checks": 206,
+  "results": [
+    {
+      "name": "actual renderer shader supplied",
+      "ok": true
+    },
+    {
+      "name": "original proposal selftest executed",
+      "ok": true,
+      "text": "17/17 checks pass on a scratch synthetic atlas: empty batch succeeds; empty batch leaves atlas byte-identical; rejected batch names failing op and is all-or-nothing; first set takes ownership …"
+    },
+    {
+      "name": "native text measure Plan risk",
+      "ok": true
+    },
+    {
+      "name": "native wrap Plan risk",
+      "ok": true
+    },
+    {
+      "name": "native text measure café 🐟 美",
+      "ok": true
+    },
+    {
+      "name": "native wrap café 🐟 美",
+      "ok": true
+    },
+    {
+      "name": "native text measure full fixed-cell text",
+      "ok": true
+    },
+    {
+      "name": "native wrap full fixed-cell text",
+      "ok": true
+    },
+    {
+      "name": "actual frame WIT load",
+      "ok": true
+    },
+    {
+      "name": "actual frame buffer 0",
+      "ok": true
+    },
+    {
+      "name": "actual frame buffer 1",
+      "ok": true
+    },
+    {
+      "name": "actual frame buffer 2",
+      "ok": true
+    },
+    {
+      "name": "actual frame buffer 3",
+      "ok": true
+    },
+    {
+      "name": "actual frame buffer 5",
+      "ok": true
+    },
+    {
+      "name": "actual frame buffer 6",
+      "ok": true
+    },
+    {
+      "name": "original stable IDs rv-alice",
+      "ok": true
+    },
+    {
+      "name": "exact original layout JRDL rv-alice",
+      "ok": true
+    },
+    {
+      "name": "same app input geometry buffer 0 rv-alice",
+      "ok": true,
+      "bytes": 2328720
+    },
+    {
+      "name": "same app input geometry buffer 1 rv-alice",
+      "ok": true,
+      "bytes": 64
+    },
+    {
+      "name": "same app input geometry buffer 2 rv-alice",
+      "ok": true,
+      "bytes": 32
+    },
+    {
+      "name": "same app input geometry buffer 3 rv-alice",
+      "ok": true,
+      "bytes": 8
+    },
+    {
+      "name": "same app input geometry buffer 4 rv-alice",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 5 rv-alice",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 6 rv-alice",
+      "ok": true,
+      "bytes": 608
+    },
+    {
+      "name": "native hit parity rv-alice/1610612736",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/4293029129",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/861101609",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/2716174666",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/3434342541",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/2957775506",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/2261266307",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/1611376992",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/2537292258",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/1615565874",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/2252304712",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/3431001008",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/3916977143",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/2457839035",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-alice/185034098",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 0 rv-alice",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 1 rv-alice",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 2 rv-alice",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 3 rv-alice",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 4 rv-alice",
+      "ok": true
+    },
+    {
+      "name": "original stable IDs rv-bob",
+      "ok": true
+    },
+    {
+      "name": "exact original layout JRDL rv-bob",
+      "ok": true
+    },
+    {
+      "name": "same app input geometry buffer 0 rv-bob",
+      "ok": true,
+      "bytes": 2328720
+    },
+    {
+      "name": "same app input geometry buffer 1 rv-bob",
+      "ok": true,
+      "bytes": 64
+    },
+    {
+      "name": "same app input geometry buffer 2 rv-bob",
+      "ok": true,
+      "bytes": 32
+    },
+    {
+      "name": "same app input geometry buffer 3 rv-bob",
+      "ok": true,
+      "bytes": 8
+    },
+    {
+      "name": "same app input geometry buffer 4 rv-bob",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 5 rv-bob",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 6 rv-bob",
+      "ok": true,
+      "bytes": 608
+    },
+    {
+      "name": "native hit parity rv-bob/1610612736",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/4293029129",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/861101609",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/2716174666",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/3434342541",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/2957775506",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/2261266307",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/1611376992",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/2537292258",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/1615565874",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/2252304712",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/3431001008",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/3916977143",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/2457839035",
+      "ok": true
+    },
+    {
+      "name": "native hit parity rv-bob/185034098",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 0 rv-bob",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 1 rv-bob",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 2 rv-bob",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 3 rv-bob",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 4 rv-bob",
+      "ok": true
+    },
+    {
+      "name": "original stable IDs vf-cal",
+      "ok": true
+    },
+    {
+      "name": "exact original layout JRDL vf-cal",
+      "ok": true
+    },
+    {
+      "name": "same app input geometry buffer 0 vf-cal",
+      "ok": true,
+      "bytes": 1080912
+    },
+    {
+      "name": "same app input geometry buffer 1 vf-cal",
+      "ok": true,
+      "bytes": 64
+    },
+    {
+      "name": "same app input geometry buffer 2 vf-cal",
+      "ok": true,
+      "bytes": 32
+    },
+    {
+      "name": "same app input geometry buffer 3 vf-cal",
+      "ok": true,
+      "bytes": 8
+    },
+    {
+      "name": "same app input geometry buffer 4 vf-cal",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 5 vf-cal",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 6 vf-cal",
+      "ok": true,
+      "bytes": 608
+    },
+    {
+      "name": "native hit parity vf-cal/4122880539",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/1624306204",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/805306369",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/3358383646",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/1610612737",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/805306371",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/2260514186",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/3733561011",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/3241056430",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/2696147043",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/1610612738",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/3807395872",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/2733186971",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/2800444542",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-cal/2799900089",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 0 vf-cal",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 1 vf-cal",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 2 vf-cal",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 3 vf-cal",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 4 vf-cal",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 0 time 0",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 1 time 0",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 2 time 0",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 3 time 0",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 4 time 0",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 0 time 16",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 1 time 16",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 2 time 16",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 3 time 16",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 4 time 16",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 0 time 60",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 1 time 60",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 2 time 60",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 3 time 60",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 4 time 60",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 0 time 120",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 1 time 120",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 2 time 120",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 3 time 120",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 4 time 120",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 0 time 250",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 1 time 250",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 2 time 250",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 3 time 250",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 4 time 250",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 0 time 500",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 1 time 500",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 2 time 500",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 3 time 500",
+      "ok": true
+    },
+    {
+      "name": "animation buffer 4 time 500",
+      "ok": true
+    },
+    {
+      "name": "original stable IDs vf-brd",
+      "ok": true
+    },
+    {
+      "name": "exact original layout JRDL vf-brd",
+      "ok": true
+    },
+    {
+      "name": "same app input geometry buffer 0 vf-brd",
+      "ok": true,
+      "bytes": 1201104
+    },
+    {
+      "name": "same app input geometry buffer 1 vf-brd",
+      "ok": true,
+      "bytes": 64
+    },
+    {
+      "name": "same app input geometry buffer 2 vf-brd",
+      "ok": true,
+      "bytes": 32
+    },
+    {
+      "name": "same app input geometry buffer 3 vf-brd",
+      "ok": true,
+      "bytes": 8
+    },
+    {
+      "name": "same app input geometry buffer 4 vf-brd",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 5 vf-brd",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 6 vf-brd",
+      "ok": true,
+      "bytes": 608
+    },
+    {
+      "name": "native hit parity vf-brd/2537292258",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/1615565874",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/2252304712",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/2650459547",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/1701523639",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/136474306",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/1610612739",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/1787364706",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/1610612740",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/2253225858",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/2679957749",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/1610612741",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/3597869839",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/805306368",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-brd/3381838135",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 0 vf-brd",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 1 vf-brd",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 2 vf-brd",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 3 vf-brd",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 4 vf-brd",
+      "ok": true
+    },
+    {
+      "name": "original stable IDs vf-plan",
+      "ok": true
+    },
+    {
+      "name": "exact original layout JRDL vf-plan",
+      "ok": true
+    },
+    {
+      "name": "same app input geometry buffer 0 vf-plan",
+      "ok": true,
+      "bytes": 1601664
+    },
+    {
+      "name": "same app input geometry buffer 1 vf-plan",
+      "ok": true,
+      "bytes": 64
+    },
+    {
+      "name": "same app input geometry buffer 2 vf-plan",
+      "ok": true,
+      "bytes": 32
+    },
+    {
+      "name": "same app input geometry buffer 3 vf-plan",
+      "ok": true,
+      "bytes": 8
+    },
+    {
+      "name": "same app input geometry buffer 4 vf-plan",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 5 vf-plan",
+      "ok": true,
+      "bytes": 0
+    },
+    {
+      "name": "same app input geometry buffer 6 vf-plan",
+      "ok": true,
+      "bytes": 608
+    },
+    {
+      "name": "native hit parity vf-plan/1610612736",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-plan/4293029129",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-plan/861101609",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-plan/2716174666",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-plan/3434342541",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-plan/2957775506",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-plan/2261266307",
+      "ok": true
+    },
+    {
+      "name": "native hit parity vf-plan/1611376992",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 0 vf-plan",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 1 vf-plan",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 2 vf-plan",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 3 vf-plan",
+      "ok": true
+    },
+    {
+      "name": "patched geometry 4 vf-plan",
+      "ok": true
+    },
+    {
+      "name": "real circuit response",
+      "ok": true
+    },
+    {
+      "name": "original Best stays independent of Selected",
+      "ok": true
+    },
+    {
+      "name": "real calendar hit target exists",
+      "ok": true
+    },
+    {
+      "name": "native hit/event -> original JS selection",
+      "ok": true
+    },
+    {
+      "name": "original day navigation via native renderer events",
+      "ok": true
+    },
+    {
+      "name": "real board authoring hit target",
+      "ok": true
+    },
+    {
+      "name": "original board form creates real component text fields",
+      "ok": true
+    },
+    {
+      "name": "original JS TextEdit and form callback preserved",
+      "ok": true
+    },
+    {
+      "name": "original binary two-writer merge converges",
+      "ok": true
+    },
+    {
+      "name": "native layout diff actually exercised",
+      "ok": true
+    },
+    {
+      "name": "native pointer path actually exercised",
+      "ok": true
+    },
+    {
+      "name": "original calendar equal-cell/full-text audit",
+      "ok": true
+    },
+    {
+      "name": "actual app scene rv-alice",
+      "ok": true,
+      "draws": 2,
+      "nodes": 87,
+      "error": ""
+    },
+    {
+      "name": "actual app scene rv-bob",
+      "ok": true,
+      "draws": 2,
+      "nodes": 87,
+      "error": ""
+    },
+    {
+      "name": "actual app scene vf-cal",
+      "ok": true,
+      "draws": 3,
+      "nodes": 5,
+      "error": ""
+    },
+    {
+      "name": "actual app scene vf-brd",
+      "ok": true,
+      "draws": 3,
+      "nodes": 73,
+      "error": ""
+    },
+    {
+      "name": "actual app scene vf-plan",
+      "ok": true,
+      "draws": 2,
+      "nodes": 61,
+      "error": ""
+    },
+    {
+      "name": "ten original tabs remain",
+      "ok": true
+    },
+    {
+      "name": "native layout actually called",
+      "ok": true
+    },
+    {
+      "name": "native scene load actually called",
+      "ok": true
+    },
+    {
+      "name": "host GPU recorder received native bytes",
+      "ok": true
+    },
+    {
+      "name": "no network used",
+      "ok": true
+    },
+    {
+      "name": "no component errors",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "timings": [
+    {
+      "action": "initial full app",
+      "ms": 674.42075
+    },
+    {
+      "action": "tab atlas",
+      "ms": 39.86945800000001
+    },
+    {
+      "action": "tab console",
+      "ms": 47.332416999999964
+    },
+    {
+      "action": "tab sync",
+      "ms": 59.64562500000011
+    },
+    {
+      "action": "tab storage",
+      "ms": 77.6016669999999
+    },
+    {
+      "action": "tab circuit",
+      "ms": 408.247292
+    },
+    {
+      "action": "tab paths",
+      "ms": 39.055417000000034
+    },
+    {
+      "action": "tab cal",
+      "ms": 38.59745900000007
+    },
+    {
+      "action": "tab brd",
+      "ms": 60.86241700000005
+    },
+    {
+      "action": "tab plan",
+      "ms": 37.15754100000004
+    },
+    {
+      "action": "tab about",
+      "ms": 46.99466700000016
+    },
+    {
+      "action": "real circuit fire",
+      "ms": 72.31862499999988
+    },
+    {
+      "action": "native pointer calendar selection",
+      "ms": 222.82112499999994
+    },
+    {
+      "action": "native pointer open day",
+      "ms": 101.32470899999998
+    }
+  ],
+  "counters": {
+    "identity": "actual wasm32-wasip3 / jco / preview3-shim / JSPI",
+    "application": "original browser JavaScript; no Boa",
+    "calls": {
+      "font": 2,
+      "fontMetrics": 8,
+      "glyphCp": 474,
+      "memPages": 33,
+      "layout": 13,
+      "buf": 252,
+      "create": 10,
+      "dragThreshold": 10,
+      "load": 10,
+      "resize": 9,
+      "sceneFlags": 31,
+      "clean": 31,
+      "layoutPatch": 8,
+      "scroll": 10,
+      "scrollX": 10,
+      "scrollY": 10,
+      "measure": 3,
+      "wrap": 3,
+      "hit": 81,
+      "patch": 40,
+      "free": 5,
+      "pointer2": 6,
+      "eventsClear": 6,
+      "advances": 10
+    },
+    "ms": {
+      "font": 1.9039589999999862,
+      "fontMetrics": 0.4539160000000493,
+      "glyphCp": 8.076755000001867,
+      "memPages": 0.724377000000004,
+      "layout": 531.4983320000001,
+      "buf": 38.86691099999916,
+      "create": 0.748665000000301,
+      "dragThreshold": 0.35200099999985923,
+      "load": 148.14258399999994,
+      "resize": 0.6054160000003321,
+      "sceneFlags": 6.566501999999218,
+      "clean": 0.6234130000002551,
+      "layoutPatch": 696.0488739999992,
+      "scroll": 0.5271250000005239,
+      "scrollX": 0.3164569999999003,
+      "scrollY": 0.2711239999994177,
+      "measure": 0.37199999999984357,
+      "wrap": 0.4131239999999252,
+      "hit": 1.7277890000000298,
+      "patch": 28.385835999999927,
+      "free": 0.9749580000002425,
+      "pointer2": 0.460666000000856,
+      "eventsClear": 0.20587499999965075,
+      "advances": 0.8452080000001843
+    },
+    "errors": [],
+    "gpu": "UNVERIFIED until desktop QA",
+    "payload": "2d5020be3225cf4a71f61a90b9bb5adbf96677b4b97504cef476ef9f260887a4"
+  },
+  "errors": [],
+  "network": 0,
+  "views": {
+    "rv-alice": {
+      "n": 2,
+      "err": "",
+      "nodes": 87,
+      "ms": 180.7757079999999
+    },
+    "rv-bob": {
+      "n": 2,
+      "err": "",
+      "nodes": 87,
+      "ms": 173.3705
+    },
+    "vf-cal": {
+      "n": 3,
+      "err": "",
+      "nodes": 5,
+      "ms": 15.850250000000415
+    },
+    "vf-brd": {
+      "n": 3,
+      "err": "",
+      "nodes": 73,
+      "ms": 133.53795800000034
+    },
+    "vf-plan": {
+      "n": 2,
+      "err": "",
+      "nodes": 61,
+      "ms": 124.7065419999999
+    }
+  },
+  "gpu": "NOT TESTED: CPU command recorder only"
+}

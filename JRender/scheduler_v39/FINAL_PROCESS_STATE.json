@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "atCST": "2026-11-07T17:58:49.786175 CST",
+  "ownedRootPIDs": [
+    50804,
+    51326,
+    51437,
+    51529,
+    51585,
+    51861,
+    52035,
+    52163
+  ],
+  "allOwnedRootPIDsAbsent": true,
+  "allShellJobsObservedCompletedExit0": true,
+  "scope": "Only owned stage PIDs checked. No other worker touched. All retained/actualJVM subprocess services use finally close; no persistent stage service started. This finalizer is foreground synchronous and exits before export."
+}

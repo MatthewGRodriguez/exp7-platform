@@ -1,0 +1,265 @@
+{
+  "matched": {
+    "comparisons": {
+      "cache-only": {
+        "loss": 10,
+        "tie": 10
+      },
+      "constructor": {
+        "win": 10,
+        "tie": 10
+      },
+      "timefold-dla": {
+        "loss": 12,
+        "tie": 6,
+        "win": 2
+      },
+      "timefold-ruin-la": {
+        "loss": 12,
+        "tie": 6,
+        "win": 2
+      },
+      "v25": {
+        "loss": 8,
+        "tie": 11,
+        "win": 1
+      }
+    },
+    "stats": {
+      "cache-only": {
+        "n": 20,
+        "valid": 20,
+        "errors": [],
+        "maxOverrunMs": 11.416040999996767,
+        "maxRpcWallOverrunMs": 43.58933300001081,
+        "rpcMedianMs": 3023.8687494999976,
+        "maxBuildMs": 5.130666999997629,
+        "maxScoreRecheckMs": 0,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 9.679563000005146,
+        "nativeImprovementEvents": 26
+      },
+      "constructor": {
+        "n": 20,
+        "valid": 20,
+        "errors": [],
+        "maxOverrunMs": 0,
+        "maxRpcWallOverrunMs": 0,
+        "rpcMedianMs": 13.486729500007641,
+        "maxBuildMs": 5.400583000009647,
+        "maxScoreRecheckMs": 0,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 10.594771000000037,
+        "nativeImprovementEvents": 0
+      },
+      "timefold-dla": {
+        "n": 20,
+        "valid": 20,
+        "errors": [],
+        "maxOverrunMs": 17.78208300001279,
+        "maxRpcWallOverrunMs": 64.35216599999694,
+        "rpcMedianMs": 3033.405375500006,
+        "maxBuildMs": 12.40775,
+        "maxScoreRecheckMs": 11.3925,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 9.399791499994535,
+        "nativeImprovementEvents": 0
+      },
+      "timefold-ruin-la": {
+        "n": 20,
+        "valid": 20,
+        "errors": [],
+        "maxOverrunMs": 12.880207999978666,
+        "maxRpcWallOverrunMs": 54.522375000000466,
+        "rpcMedianMs": 3031.0161664999887,
+        "maxBuildMs": 11.745125,
+        "maxScoreRecheckMs": 10.594167,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 10.946457999998529,
+        "nativeImprovementEvents": 0
+      },
+      "v25": {
+        "n": 20,
+        "valid": 20,
+        "errors": [],
+        "maxOverrunMs": 9.654583000003186,
+        "maxRpcWallOverrunMs": 44.01737499999581,
+        "rpcMedianMs": 3023.154708500002,
+        "maxBuildMs": 5.561833000014303,
+        "maxScoreRecheckMs": 0,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 10.943082999998296,
+        "nativeImprovementEvents": 19
+      },
+      "v26": {
+        "n": 20,
+        "valid": 20,
+        "errors": [],
+        "maxOverrunMs": 12.406248999999661,
+        "maxRpcWallOverrunMs": 44.63891700000022,
+        "rpcMedianMs": 3025.329166499998,
+        "maxBuildMs": 5.255040999996709,
+        "maxScoreRecheckMs": 0,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 10.097833500001798,
+        "nativeImprovementEvents": 232
+      }
+    }
+  },
+  "long": {
+    "comparisons": {
+      "timefold-dla": {
+        "loss": 4
+      },
+      "timefold-ruin-la": {
+        "loss": 4
+      },
+      "v25": {
+        "loss": 4
+      }
+    },
+    "stats": {
+      "timefold-dla": {
+        "n": 4,
+        "valid": 4,
+        "errors": [],
+        "maxOverrunMs": 33.05624999999418,
+        "maxRpcWallOverrunMs": 95.68770800001221,
+        "rpcMedianMs": 30058.270770999996,
+        "maxBuildMs": 17.440042,
+        "maxScoreRecheckMs": 11.558458,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 275.74225000001024,
+        "nativeImprovementEvents": 0
+      },
+      "timefold-ruin-la": {
+        "n": 4,
+        "valid": 4,
+        "errors": [],
+        "maxOverrunMs": 14.15445799999361,
+        "maxRpcWallOverrunMs": 67.29870799998753,
+        "rpcMedianMs": 30041.2638955,
+        "maxBuildMs": 10.714708,
+        "maxScoreRecheckMs": 11.159625,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 281.6518124999857,
+        "nativeImprovementEvents": 0
+      },
+      "v25": {
+        "n": 4,
+        "valid": 4,
+        "errors": [],
+        "maxOverrunMs": 11.838374999992084,
+        "maxRpcWallOverrunMs": 45.65225000001374,
+        "rpcMedianMs": 30024.691103999998,
+        "maxBuildMs": 5.479084000049625,
+        "maxScoreRecheckMs": 0,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 279.2331665000097,
+        "nativeImprovementEvents": 12
+      },
+      "v26": {
+        "n": 4,
+        "valid": 4,
+        "errors": [],
+        "maxOverrunMs": 12.499542000019574,
+        "maxRpcWallOverrunMs": 48.69416600000113,
+        "rpcMedianMs": 30022.8963955,
+        "maxBuildMs": 5.045542000007117,
+        "maxScoreRecheckMs": 0,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 214.20147899998847,
+        "nativeImprovementEvents": 8
+      }
+    }
+  },
+  "replication": {
+    "comparisons": {
+      "constructor": {
+        "win": 9,
+        "tie": 1
+      },
+      "timefold-dla": {
+        "loss": 10
+      },
+      "timefold-ruin-la": {
+        "loss": 10
+      },
+      "v25": {
+        "loss": 8,
+        "win": 2
+      }
+    },
+    "stats": {
+      "constructor": {
+        "n": 10,
+        "valid": 10,
+        "errors": [],
+        "maxOverrunMs": 0,
+        "maxRpcWallOverrunMs": 0,
+        "rpcMedianMs": 13.555042000001777,
+        "maxBuildMs": 1.0690000000013242,
+        "maxScoreRecheckMs": 0,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 11.732895499999358,
+        "nativeImprovementEvents": 0
+      },
+      "timefold-dla": {
+        "n": 10,
+        "valid": 10,
+        "errors": [],
+        "maxOverrunMs": 20.98066699999947,
+        "maxRpcWallOverrunMs": 66.17304100000001,
+        "rpcMedianMs": 1012.7443954999999,
+        "maxBuildMs": 34.863042,
+        "maxScoreRecheckMs": 3.253083,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 11.90808350000134,
+        "nativeImprovementEvents": 0
+      },
+      "timefold-ruin-la": {
+        "n": 10,
+        "valid": 10,
+        "errors": [],
+        "maxOverrunMs": 3.7670830000004116,
+        "maxRpcWallOverrunMs": 19.962749999999687,
+        "rpcMedianMs": 1011.9980210000003,
+        "maxBuildMs": 10.657875,
+        "maxScoreRecheckMs": 2.218834,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 11.147624999997788,
+        "nativeImprovementEvents": 0
+      },
+      "v25": {
+        "n": 10,
+        "valid": 10,
+        "errors": [],
+        "maxOverrunMs": 5.8874590000013995,
+        "maxRpcWallOverrunMs": 15.058374999999614,
+        "rpcMedianMs": 1008.2516665000003,
+        "maxBuildMs": 0.9452500000006694,
+        "maxScoreRecheckMs": 0,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 11.042458499996428,
+        "nativeImprovementEvents": 19
+      },
+      "v26": {
+        "n": 10,
+        "valid": 10,
+        "errors": [],
+        "maxOverrunMs": 6.385833000007551,
+        "maxRpcWallOverrunMs": 16.356707999999344,
+        "rpcMedianMs": 1008.3326664999986,
+        "maxBuildMs": 1.0567089999999553,
+        "maxScoreRecheckMs": 0,
+        "pipelineTimeToValidDefinition": "constructorMs is upperbound for sharedpipeline validseed certificate; Java firstFeasibleMs is optimizer-local, not crosssolver time-to-valid",
+        "seedMsMedian": 10.694499500001257,
+        "nativeImprovementEvents": 17
+      }
+    }
+  },
+  "nativeProfile": {
+    "comparisons": {},
+    "stats": null
+  }
+}

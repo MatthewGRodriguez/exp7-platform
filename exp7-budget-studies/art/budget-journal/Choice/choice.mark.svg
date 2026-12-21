@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24" width="24" height="24" data-piece="Choice/choice.mark">
+  <!-- radio, check box and the preferred star, on and off -->
+  <g id="radio-on-idle">
+    <circle cx="0" cy="0" r="8" fill="var(--accent)"/>
+  </g>
+  <g id="radio-off-idle">
+    <circle cx="0" cy="0" r="7.375" fill="none" stroke="var(--captionInk)" stroke-width="1.25"/>
+  </g>
+  <g id="check-on-idle">
+    <rect x="-8" y="-8" width="16" height="16" rx="2" fill="var(--mint)"/>
+    <path d="M -4 0.5 L -1 4 L 5 -3.5" fill="none" stroke="var(--page)" stroke-width="1.6" stroke-linejoin="miter" stroke-linecap="butt" stroke-miterlimit="10"/>
+  </g>
+  <g id="check-off-idle">
+    <rect x="-7.375" y="-7.375" width="14.75" height="14.75" rx="1.375" fill="none" stroke="var(--captionInk)" stroke-width="1.25"/>
+  </g>
+  <g id="star-on-idle">
+    <path d="M 4.592425496802575e-16 -7.5 L 1.6751879690335485 -2.3056984339686006 L 7.132923872213651 -2.3176274578121054 L 2.7105110714411875 0.8806984339686 L 4.408389392193548 6.067627457812106 L 1.7451216887849785e-16 2.85 L -4.4083893921935475 6.067627457812106 L -2.7105110714411875 0.8806984339686004 L -7.132923872213652 -2.3176274578121046 L -1.6751879690335487 -2.3056984339686 Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.25" stroke-linejoin="miter" stroke-miterlimit="10"/>
+  </g>
+  <g id="star-off-idle">
+    <path d="M 4.592425496802575e-16 -7.5 L 1.6751879690335485 -2.3056984339686006 L 7.132923872213651 -2.3176274578121054 L 2.7105110714411875 0.8806984339686 L 4.408389392193548 6.067627457812106 L 1.7451216887849785e-16 2.85 L -4.4083893921935475 6.067627457812106 L -2.7105110714411875 0.8806984339686004 L -7.132923872213652 -2.3176274578121046 L -1.6751879690335487 -2.3056984339686 Z" fill="none" stroke="var(--accent)" stroke-width="1.25" stroke-linejoin="miter" stroke-miterlimit="10"/>
+  </g>
+</svg>

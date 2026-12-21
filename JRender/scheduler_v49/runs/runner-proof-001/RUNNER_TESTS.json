@@ -1,0 +1,910 @@
+{
+  "ok": true,
+  "checks": 672,
+  "pendingCases": 4,
+  "rows": [
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "objective": [
+        472,
+        664,
+        0,
+        0
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "objective": [
+        476,
+        660,
+        0,
+        0
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "objective": [
+        472,
+        679,
+        0,
+        0
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "objective": [
+        300,
+        109,
+        23,
+        990
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "objective": [
+        300,
+        109,
+        26,
+        1200
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "objective": [
+        296,
+        111,
+        29,
+        1410
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 41,
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 42,
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "selected": 64
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 43,
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "selected": 64
+    }
+  ],
+  "cuts": [
+    {
+      "mode": "baseline",
+      "cutoff": 1,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 1,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 0,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 2,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 3,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 5,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 8,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 13,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 21,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 34,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 55,
+      "pending": "offer",
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 89,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 3,
+        "stepsCompleted": 2,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 2,
+        "admissionAudits": 2,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 144,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 7,
+        "stepsCompleted": 6,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 3,
+        "admissionAudits": 3,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "cutoff": 233,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 8,
+        "stepsCompleted": 7,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 4,
+        "admissionAudits": 4,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 1,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 1,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 0,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 2,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 3,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 5,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 8,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 13,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 21,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 34,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 55,
+      "pending": "offer",
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 89,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 3,
+        "stepsCompleted": 2,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 2,
+        "admissionAudits": 2,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 144,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 6,
+        "stepsCompleted": 5,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 2,
+        "admissionAudits": 2,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "membership",
+      "cutoff": 233,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 8,
+        "stepsCompleted": 7,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 4,
+        "admissionAudits": 4,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 1,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 1,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 0,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 2,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 3,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 5,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 8,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 13,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 21,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 34,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 55,
+      "pending": "offer",
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 89,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 3,
+        "stepsCompleted": 2,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 2,
+        "admissionAudits": 2,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 144,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 7,
+        "stepsCompleted": 6,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 3,
+        "admissionAudits": 3,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "copy",
+      "cutoff": 233,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 8,
+        "stepsCompleted": 7,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 4,
+        "admissionAudits": 4,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 1,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 1,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 0,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 2,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 3,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 5,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 8,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 13,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 21,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 34,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 55,
+      "pending": "offer",
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 2,
+        "stepsCompleted": 1,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 1,
+        "admissionAudits": 1,
+        "publications": 1,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 89,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 3,
+        "stepsCompleted": 2,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 2,
+        "admissionAudits": 2,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 144,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 6,
+        "stepsCompleted": 5,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 2,
+        "admissionAudits": 2,
+        "publications": 2,
+        "yields": 0
+      }
+    },
+    {
+      "mode": "both",
+      "cutoff": 233,
+      "pending": null,
+      "counters": {
+        "segments": 2,
+        "stepsStarted": 8,
+        "stepsCompleted": 7,
+        "stepsInterrupted": 1,
+        "stepsErrors": 0,
+        "selectedAudits": 4,
+        "admissionAudits": 4,
+        "publications": 2,
+        "yields": 0
+      }
+    }
+  ],
+  "scope": "Exact64-work native decision/provenance/objective/calendar/scheduler parity vs FROZEN FINAL v48 range control before timing. Full mode same algorithm; incremental independentlyaudits every selectedframe and fulloracle ALLpublicstates. OwnproducerJSONrestart/cancel coverage/counter ledgers + malformed auditor/mode negatives."
+}

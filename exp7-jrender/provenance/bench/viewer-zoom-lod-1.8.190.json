@@ -1,0 +1,5481 @@
+{
+ "label": "headless Chrome 157 SwiftShader on the box [MEAS]; old = exp7-platform 1.8.189 (main d1a930e), new = 1.8.190 (branch viewer/zoom-lod). Interleaved runs, CPU throttle 1 and 4, two runs each. Scenarios in tools/bench/zoom-lod-prof.mjs: pinch = ctrl+wheel in then out (40 events, 16 ms apart) from 1x, 2x, 4x, 8x; wheel pan = plain wheel; drag = mouse drag (60 moves, 8 ms apart); each followed by the 1.6 s after release. Frame times are rAF deltas. SwiftShader draws on the CPU: not a GPU or Safari result [USER-HW].",
+ "runs": {
+  "new1r1": {
+   "tag": "new1r1",
+   "throttle": 1,
+   "bake": {
+    "baked": true,
+    "stats": {
+     "2": {
+      "layoutMs": 11.1,
+      "loadMs": 105.7,
+      "dlBytes": 1048576,
+      "vertexBytes": 3228048
+     },
+     "4": {
+      "layoutMs": 11.3,
+      "loadMs": 125.4,
+      "dlBytes": 1048576,
+      "vertexBytes": 4057344
+     },
+     "8": {
+      "layoutMs": 7.8,
+      "loadMs": 164.8,
+      "dlBytes": 1048576,
+      "vertexBytes": 5277936
+     },
+     "totalMs": 692.4
+    },
+    "lods": {
+     "2": {
+      "vertexBytes": 3228048
+     },
+     "4": {
+      "vertexBytes": 4057344
+     },
+     "8": {
+      "vertexBytes": 5277936
+     }
+    },
+    "mem": {
+     "gpuBytes": 19513088,
+     "gpuPeak": 19513088,
+     "wasmBytes": 36634624
+    },
+    "heap": 42514791
+   },
+   "runs": [
+    {
+     "name": "pinch 1x",
+     "frames": 122,
+     "dtP50": 16.7,
+     "dtP95": 83.3,
+     "dtMax": 133,
+     "over33": 40,
+     "over50": 18,
+     "long": 1,
+     "longSum": 57,
+     "longMax": 57,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.7,
+       "sum": 4
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 33.6,
+       "max": 33.6,
+       "sum": 34
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 54.5,
+       "max": 54.5,
+       "sum": 55
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 55.3,
+       "max": 55.3,
+       "sum": 55
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 1x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 2x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 100,
+     "over33": 39,
+     "over50": 11,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 2
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 7.8,
+       "max": 7.8,
+       "sum": 8
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 24.3,
+       "max": 24.3,
+       "sum": 24
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 25,
+       "max": 25,
+       "sum": 25
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 2x (after release)",
+     "frames": 97,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 2x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 99.9,
+     "dtMax": 117,
+     "over33": 39,
+     "over50": 25,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 2
+      }
+     },
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "wheel pan 2x (after release)",
+     "frames": 94,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 50,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "drag 2x",
+     "frames": 72,
+     "dtP50": 116.7,
+     "dtP95": 333.3,
+     "dtMax": 367,
+     "over33": 48,
+     "over50": 48,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 2
+      }
+     },
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "drag 2x (after release)",
+     "frames": 80,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 150,
+     "over33": 3,
+     "over50": 3,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "pinch 4x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 67,
+     "over33": 38,
+     "over50": 13,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 2
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 10.9,
+       "max": 10.9,
+       "sum": 11
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 27.2,
+       "max": 27.2,
+       "sum": 27
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 28.1,
+       "max": 28.1,
+       "sum": 28
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 4x (after release)",
+     "frames": 97,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 4x",
+     "frames": 117,
+     "dtP50": 16.7,
+     "dtP95": 50.1,
+     "dtMax": 67,
+     "over33": 38,
+     "over50": 6,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 3
+      }
+     },
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "wheel pan 4x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 50,
+     "over33": 1,
+     "over50": 1,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "drag 4x",
+     "frames": 70,
+     "dtP50": 100,
+     "dtP95": 216.6,
+     "dtMax": 233,
+     "over33": 47,
+     "over50": 47,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 2
+      }
+     },
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "drag 4x (after release)",
+     "frames": 85,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 200,
+     "over33": 2,
+     "over50": 1,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "pinch 8x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 50.1,
+     "dtMax": 67,
+     "over33": 39,
+     "over50": 8,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 3
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 5.9,
+       "max": 5.9,
+       "sum": 6
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 20.2,
+       "max": 20.2,
+       "sum": 20
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 21.2,
+       "max": 21.2,
+       "sum": 21
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 8x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 8x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 33.4,
+     "dtMax": 50,
+     "over33": 38,
+     "over50": 2,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 3
+      }
+     },
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "wheel pan 8x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 33,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "drag 8x",
+     "frames": 62,
+     "dtP50": 116.6,
+     "dtP95": 233.4,
+     "dtMax": 250,
+     "over33": 51,
+     "over50": 50,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 2
+      }
+     },
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "drag 8x (after release)",
+     "frames": 76,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 267,
+     "over33": 3,
+     "over50": 2,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      8
+     ]
+    }
+   ],
+   "errs": [],
+   "end": {
+    "fails": 0,
+    "mem": {
+     "gpuBytes": 38452768,
+     "gpuPeak": 38452768,
+     "wasmBytes": 36634624
+    },
+    "heap": 45218546
+   }
+  },
+  "new1r2": {
+   "tag": "new1r2",
+   "throttle": 1,
+   "bake": {
+    "baked": true,
+    "stats": {
+     "2": {
+      "layoutMs": 12.1,
+      "loadMs": 107.4,
+      "dlBytes": 1048576,
+      "vertexBytes": 3228048
+     },
+     "4": {
+      "layoutMs": 21.4,
+      "loadMs": 131.2,
+      "dlBytes": 1048576,
+      "vertexBytes": 4057344
+     },
+     "8": {
+      "layoutMs": 13.1,
+      "loadMs": 170.6,
+      "dlBytes": 1048576,
+      "vertexBytes": 5277936
+     },
+     "totalMs": 460.3
+    },
+    "lods": {
+     "2": {
+      "vertexBytes": 3228048
+     },
+     "4": {
+      "vertexBytes": 4057344
+     },
+     "8": {
+      "vertexBytes": 5277936
+     }
+    },
+    "mem": {
+     "gpuBytes": 19513088,
+     "gpuPeak": 19513088,
+     "wasmBytes": 36634624
+    },
+    "heap": 24272415
+   },
+   "runs": [
+    {
+     "name": "pinch 1x",
+     "frames": 122,
+     "dtP50": 16.7,
+     "dtP95": 83.3,
+     "dtMax": 117,
+     "over33": 39,
+     "over50": 21,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.8,
+       "sum": 5
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 13.5,
+       "max": 13.5,
+       "sum": 14
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 30.5,
+       "max": 30.5,
+       "sum": 31
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 31.3,
+       "max": 31.3,
+       "sum": 31
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 1x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 2x",
+     "frames": 125,
+     "dtP50": 16.7,
+     "dtP95": 83.3,
+     "dtMax": 100,
+     "over33": 38,
+     "over50": 12,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 3
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 9.6,
+       "max": 9.6,
+       "sum": 10
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 25.7,
+       "max": 25.7,
+       "sum": 26
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 26.3,
+       "max": 26.3,
+       "sum": 26
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 2x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 66.6,
+     "dtMax": 83,
+     "over33": 39,
+     "over50": 11,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 2
+      }
+     },
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "wheel pan 2x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 50,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "drag 2x",
+     "frames": 73,
+     "dtP50": 133.3,
+     "dtP95": 400,
+     "dtMax": 433,
+     "over33": 47,
+     "over50": 46,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 2
+      }
+     },
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "drag 2x (after release)",
+     "frames": 74,
+     "dtP50": 16.7,
+     "dtP95": 49.9,
+     "dtMax": 133,
+     "over33": 4,
+     "over50": 3,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "pinch 4x",
+     "frames": 118,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 83,
+     "over33": 38,
+     "over50": 15,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 3
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 11.8,
+       "max": 11.8,
+       "sum": 12
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 26.7,
+       "max": 26.7,
+       "sum": 27
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 27.5,
+       "max": 27.5,
+       "sum": 28
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 4x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 4x",
+     "frames": 117,
+     "dtP50": 16.7,
+     "dtP95": 50,
+     "dtMax": 67,
+     "over33": 38,
+     "over50": 5,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 2
+      }
+     },
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "wheel pan 4x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 33,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "drag 4x",
+     "frames": 72,
+     "dtP50": 116.6,
+     "dtP95": 266.6,
+     "dtMax": 283,
+     "over33": 49,
+     "over50": 49,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 1.3,
+       "sum": 3
+      }
+     },
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "drag 4x (after release)",
+     "frames": 87,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 133,
+     "over33": 2,
+     "over50": 2,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "pinch 8x",
+     "frames": 121,
+     "dtP50": 16.7,
+     "dtP95": 50,
+     "dtMax": 67,
+     "over33": 37,
+     "over50": 5,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 2
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 8.7,
+       "max": 8.7,
+       "sum": 9
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 23.5,
+       "max": 23.5,
+       "sum": 24
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 24.2,
+       "max": 24.2,
+       "sum": 24
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 8x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 67,
+     "over33": 1,
+     "over50": 1,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 8x",
+     "frames": 123,
+     "dtP50": 16.7,
+     "dtP95": 49.9,
+     "dtMax": 50,
+     "over33": 38,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 3
+      }
+     },
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "wheel pan 8x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 33,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "drag 8x",
+     "frames": 70,
+     "dtP50": 116.6,
+     "dtP95": 233.4,
+     "dtMax": 267,
+     "over33": 49,
+     "over50": 48,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 2
+      }
+     },
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "drag 8x (after release)",
+     "frames": 84,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 117,
+     "over33": 3,
+     "over50": 2,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      8
+     ]
+    }
+   ],
+   "errs": [],
+   "end": {
+    "fails": 0,
+    "mem": {
+     "gpuBytes": 38452768,
+     "gpuPeak": 38452768,
+     "wasmBytes": 36634624
+    },
+    "heap": 28512146
+   }
+  },
+  "new4r1": {
+   "tag": "new4r1",
+   "throttle": 4,
+   "bake": {
+    "baked": true,
+    "stats": {
+     "2": {
+      "layoutMs": 10.2,
+      "loadMs": 127.1,
+      "dlBytes": 1048576,
+      "vertexBytes": 3228048
+     },
+     "4": {
+      "layoutMs": 13.4,
+      "loadMs": 124.7,
+      "dlBytes": 1048576,
+      "vertexBytes": 4057344
+     },
+     "8": {
+      "layoutMs": 9.2,
+      "loadMs": 166.9,
+      "dlBytes": 1048576,
+      "vertexBytes": 5277936
+     },
+     "totalMs": 455.3
+    },
+    "lods": {
+     "2": {
+      "vertexBytes": 3228048
+     },
+     "4": {
+      "vertexBytes": 4057344
+     },
+     "8": {
+      "vertexBytes": 5277936
+     }
+    },
+    "mem": {
+     "gpuBytes": 19513088,
+     "gpuPeak": 19513088,
+     "wasmBytes": 36634624
+    },
+    "heap": 42463319
+   },
+   "runs": [
+    {
+     "name": "pinch 1x",
+     "frames": 108,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 117,
+     "over33": 39,
+     "over50": 27,
+     "long": 1,
+     "longSum": 119,
+     "longMax": 119,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.6,
+       "sum": 2
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.2,
+       "max": 3.4,
+       "sum": 15
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 50,
+       "max": 50,
+       "sum": 50
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 111.5,
+       "max": 111.5,
+       "sum": 112
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 116,
+       "max": 116,
+       "sum": 116
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 1x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 67,
+     "over33": 1,
+     "over50": 1,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 2x",
+     "frames": 124,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 133,
+     "over33": 40,
+     "over50": 22,
+     "long": 1,
+     "longSum": 140,
+     "longMax": 140,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 3
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.9,
+       "sum": 1
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.4,
+       "max": 1.6,
+       "sum": 16
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 52.5,
+       "max": 52.5,
+       "sum": 53
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 131.8,
+       "max": 131.8,
+       "sum": 132
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 136.9,
+       "max": 136.9,
+       "sum": 137
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.4,
+       "max": 0.4,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 2x",
+     "frames": 121,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 133,
+     "over33": 38,
+     "over50": 17,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.8,
+       "sum": 5
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.9,
+       "sum": 12
+      }
+     },
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "wheel pan 2x (after release)",
+     "frames": 94,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 67,
+     "over33": 1,
+     "over50": 1,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "drag 2x",
+     "frames": 75,
+     "dtP50": 133.3,
+     "dtP95": 300,
+     "dtMax": 450,
+     "over33": 51,
+     "over50": 50,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.7,
+       "sum": 3
+      }
+     },
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "drag 2x (after release)",
+     "frames": 77,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 250,
+     "over33": 2,
+     "over50": 2,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "pinch 4x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 133.3,
+     "dtMax": 183,
+     "over33": 39,
+     "over50": 39,
+     "long": 1,
+     "longSum": 149,
+     "longMax": 149,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 4
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 1.2,
+       "sum": 1
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 1.2,
+       "sum": 11
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 59.4,
+       "max": 59.4,
+       "sum": 59
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 138.3,
+       "max": 138.3,
+       "sum": 138
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 143,
+       "max": 143,
+       "sum": 143
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 4x (after release)",
+     "frames": 90,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 150,
+     "over33": 1,
+     "over50": 1,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 4x",
+     "frames": 123,
+     "dtP50": 16.7,
+     "dtP95": 83.3,
+     "dtMax": 83,
+     "over33": 39,
+     "over50": 24,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 1.2,
+       "sum": 5
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 1.2,
+       "sum": 11
+      }
+     },
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "wheel pan 4x (after release)",
+     "frames": 94,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 50,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "drag 4x",
+     "frames": 77,
+     "dtP50": 116.6,
+     "dtP95": 266.6,
+     "dtMax": 383,
+     "over33": 46,
+     "over50": 46,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 2
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.6,
+       "sum": 2
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 6
+      }
+     },
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "drag 4x (after release)",
+     "frames": 84,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 133,
+     "over33": 3,
+     "over50": 2,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "pinch 8x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 83,
+     "over33": 40,
+     "over50": 18,
+     "long": 1,
+     "longSum": 93,
+     "longMax": 93,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.6,
+       "sum": 5
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 2
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.3,
+       "max": 0.8,
+       "sum": 13
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 26.5,
+       "max": 26.5,
+       "sum": 27
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 85.8,
+       "max": 85.8,
+       "sum": 86
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 89.8,
+       "max": 89.8,
+       "sum": 90
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 8x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 8x",
+     "frames": 115,
+     "dtP50": 16.7,
+     "dtP95": 50.1,
+     "dtMax": 117,
+     "over33": 38,
+     "over50": 10,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 3
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.8,
+       "sum": 10
+      }
+     },
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "wheel pan 8x (after release)",
+     "frames": 94,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 50,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "drag 8x",
+     "frames": 74,
+     "dtP50": 116.6,
+     "dtP95": 266.6,
+     "dtMax": 317,
+     "over33": 47,
+     "over50": 47,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.5,
+       "sum": 3
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 1.8,
+       "sum": 2
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 1.9,
+       "sum": 7
+      }
+     },
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "drag 8x (after release)",
+     "frames": 88,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 117,
+     "over33": 2,
+     "over50": 1,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      8
+     ]
+    }
+   ],
+   "errs": [],
+   "end": {
+    "fails": 0,
+    "mem": {
+     "gpuBytes": 38452768,
+     "gpuPeak": 38452768,
+     "wasmBytes": 36634624
+    },
+    "heap": 21020649
+   }
+  },
+  "new4r2": {
+   "tag": "new4r2",
+   "throttle": 4,
+   "bake": {
+    "baked": true,
+    "stats": {
+     "2": {
+      "layoutMs": 6.2,
+      "loadMs": 100.8,
+      "dlBytes": 1048576,
+      "vertexBytes": 3228048
+     },
+     "4": {
+      "layoutMs": 10.4,
+      "loadMs": 139.9,
+      "dlBytes": 1048576,
+      "vertexBytes": 4057344
+     },
+     "8": {
+      "layoutMs": 7.8,
+      "loadMs": 168.9,
+      "dlBytes": 1048576,
+      "vertexBytes": 5277936
+     },
+     "totalMs": 440.7
+    },
+    "lods": {
+     "2": {
+      "vertexBytes": 3228048
+     },
+     "4": {
+      "vertexBytes": 4057344
+     },
+     "8": {
+      "vertexBytes": 5277936
+     }
+    },
+    "mem": {
+     "gpuBytes": 19513088,
+     "gpuPeak": 19513088,
+     "wasmBytes": 36634624
+    },
+    "heap": 24973591
+   },
+   "runs": [
+    {
+     "name": "pinch 1x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 100,
+     "over33": 39,
+     "over50": 12,
+     "long": 1,
+     "longSum": 95,
+     "longMax": 95,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.3,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 3.7,
+       "sum": 14
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 28.7,
+       "max": 28.7,
+       "sum": 29
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 87.8,
+       "max": 87.8,
+       "sum": 88
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 91.8,
+       "max": 91.8,
+       "sum": 92
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.3,
+       "max": 0.3,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 1x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 67,
+     "over33": 1,
+     "over50": 1,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 2x",
+     "frames": 117,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 117,
+     "over33": 38,
+     "over50": 14,
+     "long": 1,
+     "longSum": 98,
+     "longMax": 98,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.7,
+       "sum": 2
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 1.9,
+       "sum": 4
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 3.2,
+       "sum": 14
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 21.1,
+       "max": 21.1,
+       "sum": 21
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 91.3,
+       "max": 91.3,
+       "sum": 91
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 94.8,
+       "max": 94.8,
+       "sum": 95
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 2x",
+     "frames": 121,
+     "dtP50": 16.7,
+     "dtP95": 83.3,
+     "dtMax": 100,
+     "over33": 39,
+     "over50": 30,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.7,
+       "sum": 4
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.5,
+       "sum": 2
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.3,
+       "max": 1,
+       "sum": 14
+      }
+     },
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "wheel pan 2x (after release)",
+     "frames": 94,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 50,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "drag 2x",
+     "frames": 65,
+     "dtP50": 149.9,
+     "dtP95": 283.3,
+     "dtMax": 300,
+     "over33": 51,
+     "over50": 50,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 2
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 4
+      }
+     },
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "drag 2x (after release)",
+     "frames": 80,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 133,
+     "over33": 3,
+     "over50": 3,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "name": "pinch 4x",
+     "frames": 121,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 133,
+     "over33": 39,
+     "over50": 12,
+     "long": 1,
+     "longSum": 115,
+     "longMax": 115,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.3,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.3,
+       "sum": 1
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.8,
+       "sum": 8
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 40.6,
+       "max": 40.6,
+       "sum": 41
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 110,
+       "max": 110,
+       "sum": 110
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 113.7,
+       "max": 113.7,
+       "sum": 114
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 4x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 4x",
+     "frames": 122,
+     "dtP50": 16.7,
+     "dtP95": 50,
+     "dtMax": 50,
+     "over33": 39,
+     "over50": 3,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.7,
+       "sum": 3
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 1
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.8,
+       "sum": 9
+      }
+     },
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "wheel pan 4x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 50,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "drag 4x",
+     "frames": 73,
+     "dtP50": 116.6,
+     "dtP95": 250,
+     "dtMax": 267,
+     "over33": 50,
+     "over50": 48,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.3,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 1.7,
+       "sum": 4
+      }
+     },
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "drag 4x (after release)",
+     "frames": 77,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 233,
+     "over33": 3,
+     "over50": 2,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "name": "pinch 8x",
+     "frames": 121,
+     "dtP50": 16.7,
+     "dtP95": 66.6,
+     "dtMax": 117,
+     "over33": 38,
+     "over50": 15,
+     "long": 1,
+     "longSum": 93,
+     "longMax": 93,
+     "spans": {
+      "r.layout": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 4
+      },
+      "r.draw": {
+       "n": 39,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.9,
+       "sum": 12
+      },
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 28,
+       "max": 28,
+       "sum": 28
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 87.2,
+       "max": 87.2,
+       "sum": 87
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 90.3,
+       "max": 90.3,
+       "sum": 90
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.5,
+       "max": 0.5,
+       "sum": 1
+      }
+     },
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "pinch 8x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "wheel pan 8x",
+     "frames": 123,
+     "dtP50": 16.7,
+     "dtP95": 50,
+     "dtMax": 67,
+     "over33": 38,
+     "over50": 3,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 5
+      },
+      "r.draw": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.6,
+       "sum": 1
+      },
+      "vzLive": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.9,
+       "sum": 12
+      }
+     },
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "wheel pan 8x (after release)",
+     "frames": 95,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 50,
+     "over33": 1,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "drag 8x",
+     "frames": 73,
+     "dtP50": 116.6,
+     "dtP95": 249.9,
+     "dtMax": 267,
+     "over33": 47,
+     "over50": 45,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "r.layout": {
+       "n": 59,
+       "p50": 0,
+       "max": 1.1,
+       "sum": 3
+      },
+      "r.draw": {
+       "n": 59,
+       "p50": 0,
+       "max": 0.3,
+       "sum": 0
+      },
+      "vzLive": {
+       "n": 59,
+       "p50": 0,
+       "max": 1.1,
+       "sum": 5
+      }
+     },
+     "z": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "name": "drag 8x (after release)",
+     "frames": 76,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 200,
+     "over33": 3,
+     "over50": 3,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      8
+     ]
+    }
+   ],
+   "errs": [],
+   "end": {
+    "fails": 0,
+    "mem": {
+     "gpuBytes": 38452768,
+     "gpuPeak": 38452768,
+     "wasmBytes": 36634624
+    },
+    "heap": 28169318
+   }
+  },
+  "old1r1": {
+   "tag": "old1r1",
+   "throttle": 1,
+   "bake": null,
+   "runs": [
+    {
+     "name": "pinch 1x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 4
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 1x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 2x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 2
+      }
+     },
+     "z": [
+      2,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 2x (after release)",
+     "frames": 88,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 83,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 105,
+     "longMax": 105,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 11.5,
+       "max": 11.5,
+       "sum": 12
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 104.2,
+       "max": 104.2,
+       "sum": 104
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 104.7,
+       "max": 104.7,
+       "sum": 105
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 104.9,
+       "max": 104.9,
+       "sum": 105
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 2x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 3
+      }
+     },
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "drag 2x",
+     "frames": 67,
+     "dtP50": 16.7,
+     "dtP95": 83.4,
+     "dtMax": 150,
+     "over33": 19,
+     "over50": 16,
+     "long": 4,
+     "longSum": 293,
+     "longMax": 77,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 2
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 74.2,
+       "max": 75.1,
+       "sum": 290
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 74.5,
+       "max": 75.5,
+       "sum": 291
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 74.7,
+       "max": 75.6,
+       "sum": 292
+      }
+     },
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "drag 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "pinch 4x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 2
+      }
+     },
+     "z": [
+      4,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 4x (after release)",
+     "frames": 89,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 83,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 96,
+     "longMax": 96,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 7.9,
+       "max": 7.9,
+       "sum": 8
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 95.7,
+       "max": 95.7,
+       "sum": 96
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 96,
+       "max": 96,
+       "sum": 96
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 96,
+       "max": 96,
+       "sum": 96
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 4x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 1.1,
+       "sum": 3
+      }
+     },
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 4x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "drag 4x",
+     "frames": 66,
+     "dtP50": 16.7,
+     "dtP95": 66.6,
+     "dtMax": 133,
+     "over33": 18,
+     "over50": 7,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 2
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 3.9,
+       "max": 7.4,
+       "sum": 19
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 4.2,
+       "max": 8.1,
+       "sum": 20
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 4.2,
+       "max": 8.1,
+       "sum": 21
+      }
+     },
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "drag 4x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "pinch 8x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 1
+      }
+     },
+     "z": [
+      8,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 8x (after release)",
+     "frames": 89,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 83,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 99,
+     "longMax": 99,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 9.9,
+       "max": 9.9,
+       "sum": 10
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 99.3,
+       "max": 99.3,
+       "sum": 99
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 99.7,
+       "max": 99.7,
+       "sum": 100
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 99.8,
+       "max": 99.8,
+       "sum": 100
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 8x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 2
+      }
+     },
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 8x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "drag 8x",
+     "frames": 68,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 100,
+     "over33": 16,
+     "over50": 5,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 2
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 2,
+       "max": 2.8,
+       "sum": 9
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 2.4,
+       "max": 3.1,
+       "sum": 10
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 2.5,
+       "max": 3.2,
+       "sum": 10
+      }
+     },
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "drag 8x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      null
+     ]
+    }
+   ],
+   "errs": [],
+   "end": {
+    "fails": 0,
+    "mem": {
+     "gpuBytes": 19154208,
+     "gpuPeak": 22004512,
+     "wasmBytes": 13172736
+    },
+    "heap": 11061352
+   }
+  },
+  "old1r2": {
+   "tag": "old1r2",
+   "throttle": 1,
+   "bake": null,
+   "runs": [
+    {
+     "name": "pinch 1x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 2
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 1x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 2x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 2
+      }
+     },
+     "z": [
+      2,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 2x (after release)",
+     "frames": 89,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 83,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 100,
+     "longMax": 100,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 9.8,
+       "max": 9.8,
+       "sum": 10
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 100.1,
+       "max": 100.1,
+       "sum": 100
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 100.5,
+       "max": 100.5,
+       "sum": 101
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 100.6,
+       "max": 100.6,
+       "sum": 101
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 2x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 3
+      }
+     },
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "drag 2x",
+     "frames": 68,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 117,
+     "over33": 19,
+     "over50": 15,
+     "long": 4,
+     "longSum": 288,
+     "longMax": 75,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 2
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 71.1,
+       "max": 73.1,
+       "sum": 284
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 71.4,
+       "max": 73.5,
+       "sum": 285
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 71.5,
+       "max": 73.6,
+       "sum": 286
+      }
+     },
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "drag 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "pinch 4x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 3
+      }
+     },
+     "z": [
+      4,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 4x (after release)",
+     "frames": 90,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 67,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 94,
+     "longMax": 94,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 5.4,
+       "max": 5.4,
+       "sum": 5
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 94,
+       "max": 94,
+       "sum": 94
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 94.1,
+       "max": 94.1,
+       "sum": 94
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 94.2,
+       "max": 94.2,
+       "sum": 94
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 4x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 2
+      }
+     },
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 4x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "drag 4x",
+     "frames": 66,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 117,
+     "over33": 16,
+     "over50": 4,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 2
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 3.9,
+       "max": 4.2,
+       "sum": 16
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 4.3,
+       "max": 4.5,
+       "sum": 17
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 4.5,
+       "max": 4.6,
+       "sum": 18
+      }
+     },
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "drag 4x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "pinch 8x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 1
+      }
+     },
+     "z": [
+      8,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 8x (after release)",
+     "frames": 90,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 67,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 97,
+     "longMax": 97,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 9.7,
+       "max": 9.7,
+       "sum": 10
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 96.9,
+       "max": 96.9,
+       "sum": 97
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 97.2,
+       "max": 97.2,
+       "sum": 97
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 97.3,
+       "max": 97.3,
+       "sum": 97
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 8x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.2,
+       "sum": 3
+      }
+     },
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 8x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "drag 8x",
+     "frames": 65,
+     "dtP50": 16.7,
+     "dtP95": 83.4,
+     "dtMax": 100,
+     "over33": 15,
+     "over50": 8,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 2
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 2.2,
+       "max": 2.4,
+       "sum": 9
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 2.5,
+       "max": 2.8,
+       "sum": 10
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 2.6,
+       "max": 3,
+       "sum": 11
+      }
+     },
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "drag 8x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      null
+     ]
+    }
+   ],
+   "errs": [],
+   "end": {
+    "fails": 0,
+    "mem": {
+     "gpuBytes": 19154208,
+     "gpuPeak": 22004512,
+     "wasmBytes": 13172736
+    },
+    "heap": 10620689
+   }
+  },
+  "old4r1": {
+   "tag": "old4r1",
+   "throttle": 4,
+   "bake": null,
+   "runs": [
+    {
+     "name": "pinch 1x",
+     "frames": 121,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.2,
+       "max": 0.9,
+       "sum": 11
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 1x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 2x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.2,
+       "max": 0.8,
+       "sum": 12
+      }
+     },
+     "z": [
+      2,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 2x (after release)",
+     "frames": 68,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 433,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 441,
+     "longMax": 441,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 42.8,
+       "max": 42.8,
+       "sum": 43
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0.3,
+       "max": 0.3,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 439.6,
+       "max": 439.6,
+       "sum": 440
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 441.2,
+       "max": 441.2,
+       "sum": 441
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 441.4,
+       "max": 441.4,
+       "sum": 441
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 2x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.8,
+       "sum": 12
+      }
+     },
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "drag 2x",
+     "frames": 70,
+     "dtP50": 16.7,
+     "dtP95": 283.3,
+     "dtMax": 350,
+     "over33": 18,
+     "over50": 17,
+     "long": 4,
+     "longSum": 1268,
+     "longMax": 366,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 7
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 296.7,
+       "max": 357.6,
+       "sum": 1240
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 298.6,
+       "max": 359.9,
+       "sum": 1247
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 299.1,
+       "max": 360.4,
+       "sum": 1249
+      }
+     },
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "drag 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "pinch 4x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.2,
+       "max": 1,
+       "sum": 12
+      }
+     },
+     "z": [
+      4,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 4x (after release)",
+     "frames": 71,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 367,
+     "over33": 3,
+     "over50": 2,
+     "long": 1,
+     "longSum": 394,
+     "longMax": 394,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 28.2,
+       "max": 28.2,
+       "sum": 28
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0.5,
+       "max": 0.5,
+       "sum": 1
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 392.8,
+       "max": 392.8,
+       "sum": 393
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 393.6,
+       "max": 393.6,
+       "sum": 394
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 394.3,
+       "max": 394.3,
+       "sum": 394
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 4x",
+     "frames": 121,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.9,
+       "sum": 7
+      }
+     },
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 4x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "drag 4x",
+     "frames": 67,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 133,
+     "over33": 18,
+     "over50": 10,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.7,
+       "sum": 6
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0.2,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 17.4,
+       "max": 17.9,
+       "sum": 65
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 18.5,
+       "max": 18.7,
+       "sum": 69
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 19,
+       "max": 19.4,
+       "sum": 71
+      }
+     },
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "drag 4x (after release)",
+     "frames": 97,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "pinch 8x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.9,
+       "sum": 6
+      }
+     },
+     "z": [
+      8,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 8x (after release)",
+     "frames": 70,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 383,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 409,
+     "longMax": 409,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 26.2,
+       "max": 26.2,
+       "sum": 26
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 407.8,
+       "max": 407.8,
+       "sum": 408
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 408.6,
+       "max": 408.6,
+       "sum": 409
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 409.2,
+       "max": 409.2,
+       "sum": 409
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 8x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.8,
+       "sum": 9
+      }
+     },
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 8x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "drag 8x",
+     "frames": 67,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 117,
+     "over33": 16,
+     "over50": 4,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.9,
+       "sum": 7
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0.4,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 9.8,
+       "max": 10,
+       "sum": 32
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 11.3,
+       "max": 11.3,
+       "sum": 36
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 11.4,
+       "max": 11.7,
+       "sum": 36
+      }
+     },
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "drag 8x (after release)",
+     "frames": 97,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      null
+     ]
+    }
+   ],
+   "errs": [],
+   "end": {
+    "fails": 0,
+    "mem": {
+     "gpuBytes": 19154208,
+     "gpuPeak": 22004512,
+     "wasmBytes": 13172736
+    },
+    "heap": 22860092
+   }
+  },
+  "old4r2": {
+   "tag": "old4r2",
+   "throttle": 4,
+   "bake": null,
+   "runs": [
+    {
+     "name": "pinch 1x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 1,
+       "sum": 12
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 1x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 2x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.8,
+       "sum": 12
+      }
+     },
+     "z": [
+      2,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 2x (after release)",
+     "frames": 71,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 383,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 411,
+     "longMax": 411,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 34,
+       "max": 34,
+       "sum": 34
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0.3,
+       "max": 0.3,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 408.1,
+       "max": 408.1,
+       "sum": 408
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 409.9,
+       "max": 409.9,
+       "sum": 410
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 411,
+       "max": 411,
+       "sum": 411
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 2x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.9,
+       "sum": 11
+      }
+     },
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 2x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "drag 2x",
+     "frames": 68,
+     "dtP50": 16.7,
+     "dtP95": 283.3,
+     "dtMax": 317,
+     "over33": 21,
+     "over50": 21,
+     "long": 4,
+     "longSum": 1204,
+     "longMax": 305,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.8,
+       "sum": 8
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 296.6,
+       "max": 297.7,
+       "sum": 1179
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 298.7,
+       "max": 299.2,
+       "sum": 1186
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 298.7,
+       "max": 300,
+       "sum": 1188
+      }
+     },
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "drag 2x (after release)",
+     "frames": 97,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      2,
+      2,
+      null
+     ]
+    },
+    {
+     "name": "pinch 4x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.9,
+       "sum": 7
+      }
+     },
+     "z": [
+      4,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 4x (after release)",
+     "frames": 69,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 417,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 432,
+     "longMax": 432,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 52.4,
+       "max": 52.4,
+       "sum": 52
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0.1,
+       "max": 0.1,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 429.5,
+       "max": 429.5,
+       "sum": 430
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 431.5,
+       "max": 431.5,
+       "sum": 432
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 431.9,
+       "max": 431.9,
+       "sum": 432
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 4x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.9,
+       "sum": 11
+      }
+     },
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 4x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "drag 4x",
+     "frames": 66,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 133,
+     "over33": 17,
+     "over50": 6,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 0.6,
+       "sum": 5
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 18.2,
+       "max": 26.1,
+       "sum": 77
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 19.2,
+       "max": 27.8,
+       "sum": 81
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 19.2,
+       "max": 28.2,
+       "sum": 82
+      }
+     },
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "drag 4x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      4,
+      4,
+      null
+     ]
+    },
+    {
+     "name": "pinch 8x",
+     "frames": 120,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0,
+       "max": 0.9,
+       "sum": 6
+      }
+     },
+     "z": [
+      8,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "pinch 8x (after release)",
+     "frames": 70,
+     "dtP50": 16.7,
+     "dtP95": 16.8,
+     "dtMax": 367,
+     "over33": 2,
+     "over50": 2,
+     "long": 1,
+     "longSum": 383,
+     "longMax": 383,
+     "spans": {
+      "Exp7VM.layout": {
+       "n": 1,
+       "p50": 25.7,
+       "max": 25.7,
+       "sum": 26
+      },
+      "r.layout": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 1,
+       "p50": 382.2,
+       "max": 382.2,
+       "sum": 382
+      },
+      "viewerDraw": {
+       "n": 1,
+       "p50": 383.1,
+       "max": 383.1,
+       "sum": 383
+      },
+      "vzCommit": {
+       "n": 1,
+       "p50": 383.8,
+       "max": 383.8,
+       "sum": 384
+      },
+      "vzPreview": {
+       "n": 1,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "z": [
+      1,
+      1,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 8x",
+     "frames": 119,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 40,
+       "p50": 0.1,
+       "max": 0.8,
+       "sum": 11
+      }
+     },
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "wheel pan 8x (after release)",
+     "frames": 96,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "drag 8x",
+     "frames": 62,
+     "dtP50": 16.7,
+     "dtP95": 66.7,
+     "dtMax": 117,
+     "over33": 17,
+     "over50": 7,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {
+      "vzPreview": {
+       "n": 63,
+       "p50": 0,
+       "max": 1,
+       "sum": 6
+      },
+      "r.layout": {
+       "n": 4,
+       "p50": 0,
+       "max": 0.1,
+       "sum": 0
+      },
+      "r.draw": {
+       "n": 4,
+       "p50": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "View.show": {
+       "n": 4,
+       "p50": 8.1,
+       "max": 8.6,
+       "sum": 26
+      },
+      "viewerDraw": {
+       "n": 4,
+       "p50": 9.4,
+       "max": 9.5,
+       "sum": 29
+      },
+      "vzCommit": {
+       "n": 4,
+       "p50": 9.6,
+       "max": 10,
+       "sum": 31
+      }
+     },
+     "z": [
+      8,
+      8,
+      null
+     ]
+    },
+    {
+     "name": "drag 8x (after release)",
+     "frames": 97,
+     "dtP50": 16.7,
+     "dtP95": 16.7,
+     "dtMax": 17,
+     "over33": 0,
+     "over50": 0,
+     "long": 0,
+     "longSum": 0,
+     "longMax": 0,
+     "spans": {},
+     "z": [
+      8,
+      8,
+      null
+     ]
+    }
+   ],
+   "errs": [],
+   "end": {
+    "fails": 0,
+    "mem": {
+     "gpuBytes": 19154208,
+     "gpuPeak": 22004512,
+     "wasmBytes": 13172736
+    },
+    "heap": 11062812
+   }
+  }
+ }
+}

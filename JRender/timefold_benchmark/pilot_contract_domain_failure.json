@@ -1,0 +1,92 @@
+{
+  "error": "Error: java.lang.IllegalStateException: The value (1807189200000) from the planning variable (start) has been assigned to the entity (bench.Main$Assignment@5aabbb29), but it is outside of the related value range [1807275600000-1807318800000].\n    at Object.resolve (file:///Users/user-rodri/Home/Dev/JRender/timefold_benchmark/run.mjs:3:621)\n    at Interface.<anonymous> (file:///Users/user-rodri/Home/Dev/JRender/timefold_benchmark/run.mjs:3:302)\n    at Interface.emit (node:events:508:28)\n    at [_onLine] [as _onLine] (node:internal/readline/interface:465:12)\n    at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:647:22)\n    at Socket.ondata (node:internal/readline/interface:263:23)\n    at Socket.emit (node:events:508:28)\n    at addChunk (node:internal/streams/readable:559:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)\n    at Readable.push (node:internal/streams/readable:390:5)",
+  "checks": [
+    {
+      "name": "neutral/Exp7 validity parity cold real13 timefold",
+      "ok": true,
+      "neutral": [],
+      "native": []
+    },
+    {
+      "name": "objective cold real13 timefold",
+      "ok": true,
+      "returned": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "neutral": [
+        13,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Timefold score consistency cold real13",
+      "ok": true,
+      "hard": [
+        0
+      ],
+      "errors": []
+    },
+    {
+      "name": "neutral/Exp7 validity parity cold real13 shipping",
+      "ok": true,
+      "neutral": [],
+      "native": []
+    },
+    {
+      "name": "objective cold real13 shipping",
+      "ok": true,
+      "returned": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "neutral": [
+        13,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "neutral/Exp7 validity parity cold real13 matched-wall",
+      "ok": true,
+      "neutral": [],
+      "native": []
+    },
+    {
+      "name": "objective cold real13 matched-wall",
+      "ok": true,
+      "returned": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "neutral": [
+        13,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "forced Timefold score/neutral valid",
+      "ok": true,
+      "hard": [
+        0
+      ],
+      "errors": []
+    },
+    {
+      "name": "fixture expected validity valid",
+      "ok": true
+    }
+  ],
+  "runs": 0
+}

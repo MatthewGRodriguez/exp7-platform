@@ -1,0 +1,145 @@
+{
+  "banned_constructs_found": [],
+  "non_ascii_chars": [],
+  "xml_parses": true,
+  "layers": [
+    "page",
+    "header",
+    "editor",
+    "annotations"
+  ],
+  "element_counts": {
+    "text": 37,
+    "rect": 2,
+    "line": 40,
+    "circle": 0,
+    "path": 0,
+    "g": 4
+  },
+  "text_out_of_bounds": [],
+  "text_overlaps": [],
+  "contrast_min": 6.03,
+  "contrast_min_text": [
+    "Calculated payment is a study result, not a creditor quote.",
+    "#5C5B66",
+    "header"
+  ],
+  "contrast_below_4_5": [],
+  "min_font_pt": 13,
+  "type_size_issues": [],
+  "body_below_17": [],
+  "tap_targets": [
+    {
+      "name": "back-back",
+      "x": 66,
+      "y": 164,
+      "w": 180,
+      "h": 44,
+      "meets_44": true,
+      "note": "Text back control: '< Back' leaves this form."
+    },
+    {
+      "name": "save-changes",
+      "x": 276,
+      "y": 164,
+      "w": 180,
+      "h": 44,
+      "meets_44": true,
+      "note": "Save changes action, top right of the page."
+    },
+    {
+      "name": "field-creditor",
+      "x": 66,
+      "y": 332,
+      "w": 390,
+      "h": 64,
+      "meets_44": true,
+      "note": "Full-width tappable field row, 64 pt tall."
+    },
+    {
+      "name": "field-purpose",
+      "x": 66,
+      "y": 396,
+      "w": 390,
+      "h": 64,
+      "meets_44": true,
+      "note": "Full-width tappable field row, 64 pt tall."
+    },
+    {
+      "name": "field-balance",
+      "x": 66,
+      "y": 460,
+      "w": 390,
+      "h": 64,
+      "meets_44": true,
+      "note": "Full-width tappable field row, 64 pt tall."
+    },
+    {
+      "name": "field-asof",
+      "x": 66,
+      "y": 524,
+      "w": 390,
+      "h": 64,
+      "meets_44": true,
+      "note": "Full-width tappable field row, 64 pt tall."
+    },
+    {
+      "name": "field-apr",
+      "x": 66,
+      "y": 588,
+      "w": 390,
+      "h": 64,
+      "meets_44": true,
+      "note": "Full-width tappable field row, 64 pt tall."
+    },
+    {
+      "name": "field-remaining",
+      "x": 66,
+      "y": 652,
+      "w": 390,
+      "h": 64,
+      "meets_44": true,
+      "note": "Full-width tappable field row, 64 pt tall."
+    },
+    {
+      "name": "field-interval",
+      "x": 66,
+      "y": 716,
+      "w": 390,
+      "h": 64,
+      "meets_44": true,
+      "note": "Full-width tappable field row, 64 pt tall."
+    }
+  ],
+  "tap_targets_short": [],
+  "tap_target_count": 9,
+  "fold_at_844": true,
+  "page_taller_than_phone": true,
+  "phone_width_390": true,
+  "date_asof_is_wednesday": true,
+  "first_payment_is_asof_plus_interval": true,
+  "following_dates_every_n_days": true,
+  "payment_matches_formula": true,
+  "payment_string": "258.96",
+  "payment_exact": "258.9616488364013704312551180",
+  "first_weekday_ok": true,
+  "has_back": true,
+  "has_save": true,
+  "has_fold_label": true,
+  "has_calculated_label": true,
+  "has_method_caption": true,
+  "has_not_editable": true,
+  "has_illustrative": true,
+  "has_all_field_labels": true,
+  "editor_input_boxes": 0,
+  "no_input_boxes": true,
+  "money_right_aligned": true,
+  "money_column_x": [
+    436.0,
+    436.0
+  ],
+  "amount_column_aligned": true,
+  "calculated_not_tappable": true,
+  "forbidden_chrome": [],
+  "FAILS": []
+}

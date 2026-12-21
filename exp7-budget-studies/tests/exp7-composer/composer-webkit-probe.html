@@ -1,0 +1,180 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>exp7 composer webkit probe</title>
+</head>
+<body>
+<pre id="out">starting…</pre>
+<script src="composer/composer-embed.js"></script>
+<script>
+(async function () {
+  const out = [];
+  const log = (k, v) => { out.push({ k, v, t: Date.now() }); document.getElementById("out").textContent = out.map(x => x.k + ": " + JSON.stringify(x.v)).join("\n"); };
+  window.__probe = { out };
+  const port = 8978;
+  const pack = "http://127.0.0.1:" + port + "/composer/";
+  const token = "probe-" + Date.now();
+  const results = { token, origin: location.origin, href: location.href, protocol: location.protocol, methods: {} };
+
+  if (!window.Exp7ComposerEmbed || typeof window.Exp7ComposerEmbed.embed !== "function") {
+    throw new Error("Exp7ComposerEmbed missing: composer/composer-embed.js did not load (same helper as pb11)");
+  }
+
+  async function inboxTypes() {
+    try {
+      const r = await fetch("http://127.0.0.1:" + port + "/composer-result?token=" + encodeURIComponent(token), { cache: "no-store" });
+      const j = await r.json();
+      return (j.rec && j.rec.payloads || []).map(p => p && p.type);
+    } catch (e) { return ["inbox-error:" + e.message]; }
+  }
+
+  function waitMsg(iframe, typ, ms) {
+    return new Promise((resolve) => {
+      const t = setTimeout(() => resolve(null), ms);
+      function on(ev) {
+        if (ev.source !== iframe.contentWindow) return;
+        const d = ev.data || {};
+        if (d.type === typ || typ === "*") { clearTimeout(t); window.removeEventListener("message", on); resolve(d); }
+      }
+      window.addEventListener("message", on);
+    });
+  }
+
+  log("origin", location.origin + " " + location.href);
+
+  const minHTML = "<!doctype html><html><body><script>parent.postMessage({type:'probe-min-srcdoc',origin:String(location.origin),href:String(location.href)},'*');</" + "script></body></html>";
+  {
+    const f = document.createElement("iframe");
+    f.setAttribute("allow", "gpu; webgpu");
+    document.body.appendChild(f);
+    const msgP = waitMsg(f, "probe-min-srcdoc", 2500);
+    f.addEventListener("load", () => log("min-srcdoc-load", true));
+    f.srcdoc = minHTML;
+    const msg = await msgP;
+    results.methods.minimalSrcdoc = msg || { fail: "no postMessage in 2.5s" };
+    log("minimalSrcdoc", results.methods.minimalSrcdoc);
+  }
+
+  const minBlob = "<!doctype html><html><body><script>parent.postMessage({type:'probe-min-blob',origin:String(location.origin),href:String(location.href)},'*');</" + "script></body></html>";
+  {
+    const f = document.createElement("iframe");
+    f.setAttribute("allow", "gpu; webgpu");
+    document.body.appendChild(f);
+    const msgP = waitMsg(f, "probe-min-blob", 2500);
+    f.addEventListener("load", () => log("min-blob-load", true));
+    f.src = URL.createObjectURL(new Blob([minBlob], { type: "text/html" }));
+    const msg = await msgP;
+    results.methods.minimalBlob = msg || { fail: "no postMessage in 2.5s" };
+    log("minimalBlob", results.methods.minimalBlob);
+  }
+
+  {
+    const f = document.createElement("iframe");
+    f.setAttribute("allow", "gpu; webgpu");
+    document.body.appendChild(f);
+    const msgP = waitMsg(f, "probe-min-write", 2500);
+    f.src = "about:blank";
+    await new Promise((r) => f.addEventListener("load", r, { once: true }));
+    try {
+      const doc = f.contentDocument;
+      doc.open();
+      doc.write("<!doctype html><html><body><script>parent.postMessage({type:'probe-min-write',origin:String(location.origin),href:String(location.href)},'*');</" + "script></body></html>");
+      doc.close();
+    } catch (e) {
+      results.methods.minimalWrite = { fail: "write threw: " + e.message };
+    }
+    if (!results.methods.minimalWrite) {
+      const msg = await msgP;
+      results.methods.minimalWrite = msg || { fail: "no postMessage in 2.5s" };
+    }
+    log("minimalWrite", results.methods.minimalWrite);
+  }
+
+  let pre;
+  try {
+    pre = await window.Exp7ComposerEmbed.preloadPack(pack);
+    results.preload = { ok: true, files: pre.files };
+  } catch (e) {
+    results.preload = { ok: false, error: String(e && e.message || e) };
+  }
+  log("preload", results.preload);
+
+  const composerFrames = {};
+
+  if (pre && pre.html) {
+    const params = { src: pack + "exp7-jrender/src/", lean: pack + "gizmo-probe/lean-1.8.125.html", resultToken: token };
+    const html = window.Exp7ComposerEmbed.buildSrcdoc(pre.html, pack, params, pre.blobs);
+
+    async function bootWith(name, apply) {
+      const f = document.createElement("iframe");
+      f.setAttribute("allow", "gpu; webgpu");
+      f.style.width = "1560px";
+      f.style.height = "980px";
+      document.body.appendChild(f);
+      composerFrames[name] = f;
+      const readyP = waitMsg(f, "composer-ready", 30000);
+      const proofP = waitMsg(f, "composer-proof-result", 120000);
+      try { apply(f, html); } catch (e) { results.methods[name] = { fail: "apply threw: " + e.message }; log(name, results.methods[name]); return; }
+      const ready = await readyP;
+      const proof = await proofP;
+      const types = await inboxTypes();
+      let inspect = null;
+      try {
+        inspect = {
+          sameOrigin: !!f.contentDocument,
+          ready: f.contentDocument && f.contentDocument.body && f.contentDocument.body.dataset.ready,
+          status: f.contentDocument && f.contentDocument.getElementById("status") && f.contentDocument.getElementById("status").textContent.slice(0, 400),
+          errors: f.contentWindow && f.contentWindow.__composer && f.contentWindow.__composer.errors,
+          pack: f.contentWindow && f.contentWindow.__COMPOSER_PACK__,
+        };
+      } catch (e) { inspect = { err: e.message }; }
+      results.methods[name] = { ready: ready ? { type: ready.type, cap: ready.capability, error: ready.error, layers: (ready.layers||[]).length } : null, proof: proof ? { passed: proof.passed, failed: proof.failed, error: proof.error, names: (proof.results||[]).map(x => (x.pass?"PASS ":"FAIL ")+x.name) } : null, inbox: types, inspect };
+      log(name, results.methods[name]);
+    }
+
+    await bootWith("srcdoc", (f, html) => window.Exp7ComposerEmbed.applySrcdoc(f, html));
+    await bootWith("blobUrl", (f, html) => window.Exp7ComposerEmbed.applyBlobUrl(f, html));
+    await bootWith("docWrite", (f, html) => window.Exp7ComposerEmbed.applyDocWrite(f, html));
+  }
+
+  results.done = true;
+  window.__probe.results = results;
+  document.title = "probe-done " + (results.methods.srcdoc && results.methods.srcdoc.proof ? "srcdoc-proof" : "no-srcdoc-proof");
+  log("DONE", { srcdoc: !!(results.methods.srcdoc && results.methods.srcdoc.ready), blob: !!(results.methods.blobUrl && results.methods.blobUrl.ready), write: !!(results.methods.docWrite && results.methods.docWrite.ready) });
+  try {
+    await fetch("http://127.0.0.1:" + port + "/composer-result", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, payload: { type: "probe-finished", results } }) });
+  } catch (e) { log("post-finished", e.message); }
+
+  /* After proofs, watch leftover same-origin composer iframes for later live pointer
+   * interactions (begin/end/reorder) and POST them to the bridge inbox. Proofs already
+   * posted composer-composition once; this covers Matthew using the probe live. */
+  const postedLive = { n: 0 };
+  async function postLive(reason) {
+    const frames = Object.keys(composerFrames);
+    let n = 0, last = null;
+    for (const name of frames) {
+      const f = composerFrames[name];
+      try {
+        const C = f.contentWindow && f.contentWindow.__composer;
+        const inter = (C && C.interactions) || [];
+        if (inter.length) {
+          n += inter.length;
+          last = { type: "composer-live-interactions", source: name, reason: reason, count: inter.length, interactions: inter.slice(), rec: C.save && C.save() };
+        }
+      } catch (e) {}
+    }
+    if (!last || n <= postedLive.n) return;
+    postedLive.n = n;
+    window.__probe.liveInteractions = last;
+    log("live-interactions", { count: last.count, source: last.source, reason: last.reason });
+    try {
+      await fetch("http://127.0.0.1:" + port + "/composer-result", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, payload: last }) });
+    } catch (e) { log("live-post", e.message); }
+  }
+  setInterval(function () { postLive("poll"); }, 2000);
+  window.addEventListener("pointerup", function () { postLive("pointerup"); }, true);
+})().catch((e) => { document.getElementById("out").textContent += "\nFATAL " + e; window.__probe = window.__probe || {}; window.__probe.fatal = String(e && e.stack || e); });
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "timeChicago": "2026-11-07T10:23:21.342351-06:00",
+  "files": {
+    "make-holdout.py": "88e0d57d28dd60b2f5b6bbca1c78411563e93c6290979613c47c51e1f6ebca4c",
+    "new-heldout.json": "c31e21455b1fba2e360d9fd33c3e5564dbfd9fd51cc8e4e8a92a604e2ad4207b",
+    "comparison-data.json": "146100417adb666a4b119907412ab619f2bf75e58d2c29d7e9f2ca2a9b6daaac"
+  },
+  "classification": "Only v26braided160 newly structurallyheldout; other4observed. No tuning after outcomes."
+}

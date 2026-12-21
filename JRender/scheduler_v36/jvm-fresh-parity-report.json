@@ -1,0 +1,451 @@
+{
+  "ok": true,
+  "checks": 28,
+  "skippedModels": 0,
+  "rows": [
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 0,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        113,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 1,
+      "valid": false,
+      "hard": [
+        -4
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 2,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 3,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 4,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        111,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 5,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        113,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 6,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        111,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 7,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 8,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 9,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 10,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "scoreOnly": true,
+      "k": 11,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "FULL_ASSERT": true,
+      "profile": "dla",
+      "valid": true,
+      "objective": [
+        113,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 0,
+        "choiceRounds": 0,
+        "changedEntitiesGenerated": 0,
+        "attempted": 0,
+        "executeInvocations": 0,
+        "complete": 0,
+        "failed": 0
+      }
+    },
+    {
+      "model": "v34-frozen-three-key72-340071",
+      "FULL_ASSERT": true,
+      "profile": "cohort-dla-2",
+      "valid": true,
+      "objective": [
+        109,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 7.304792999999999,
+        "choiceRounds": 10,
+        "changedEntitiesGenerated": 6,
+        "attempted": 3,
+        "executeInvocations": 6,
+        "complete": 1,
+        "failed": 2
+      }
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 0,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        114,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 1,
+      "valid": false,
+      "hard": [
+        -5
+      ],
+      "objective": [
+        113,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 2,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        113,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 3,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        114,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 4,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 5,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        113,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 6,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        113,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 7,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        114,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 8,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        114,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 9,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        115,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 10,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "scoreOnly": true,
+      "k": 11,
+      "valid": false,
+      "hard": [
+        -4
+      ],
+      "objective": [
+        113,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "FULL_ASSERT": true,
+      "profile": "dla",
+      "valid": true,
+      "objective": [
+        112,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 0,
+        "choiceRounds": 0,
+        "changedEntitiesGenerated": 0,
+        "attempted": 0,
+        "executeInvocations": 0,
+        "complete": 0,
+        "failed": 0
+      }
+    },
+    {
+      "model": "v34-frozen-three-key72-340083",
+      "FULL_ASSERT": true,
+      "profile": "cohort-dla-2",
+      "valid": true,
+      "objective": [
+        111,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "generationMs": 3.8632920000000004,
+        "choiceRounds": 22,
+        "changedEntitiesGenerated": 8,
+        "attempted": 6,
+        "executeInvocations": 11,
+        "complete": 2,
+        "failed": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "measured": 124,
+  "warmup": 70,
+  "comparisons": {
+    "v36-cells": {
+      "T": 11,
+      "W": 11
+    },
+    "v33-burst": {
+      "T": 13,
+      "W": 3,
+      "L": 6
+    },
+    "v34": {
+      "W": 10,
+      "L": 8
+    },
+    "timefold-dla": {
+      "L": 16,
+      "W": 4,
+      "T": 2
+    },
+    "timefold-cohort-dla-2": {
+      "L": 9,
+      "W": 9
+    }
+  },
+  "failures": 0
+}

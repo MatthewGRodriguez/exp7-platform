@@ -1,0 +1,2619 @@
+[
+  {
+    "tasks": [
+      {
+        "id": "a",
+        "name": "a",
+        "options": [
+          {
+            "ref": "item:a_0",
+            "duration": 60,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:a_1",
+            "duration": 30,
+            "rank": 1,
+            "key": "k1",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "b",
+        "name": "b",
+        "options": [
+          {
+            "ref": "item:b_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "a",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "a"
+        ]
+      }
+    ],
+    "byId": {
+      "a": {
+        "id": "a",
+        "name": "a",
+        "options": [
+          {
+            "ref": "item:a_0",
+            "duration": 60,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:a_1",
+            "duration": 30,
+            "rank": 1,
+            "key": "k1",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "b": {
+        "id": "b",
+        "name": "b",
+        "options": [
+          {
+            "ref": "item:b_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "a",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "a"
+        ]
+      }
+    },
+    "resources": {
+      "person": {
+        "capacity": 1,
+        "availability": [
+          [
+            0,
+            3600000
+          ]
+        ]
+      }
+    },
+    "step": 30,
+    "horizon": [
+      0,
+      3600000
+    ],
+    "revision": 12,
+    "diagnostics": [],
+    "id": "calendar-oracle-0"
+  },
+  {
+    "tasks": [
+      {
+        "id": "x",
+        "name": "x",
+        "options": [
+          {
+            "ref": "item:x_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "y",
+        "name": "y",
+        "options": [
+          {
+            "ref": "item:y_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    ],
+    "byId": {
+      "x": {
+        "id": "x",
+        "name": "x",
+        "options": [
+          {
+            "ref": "item:x_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "y": {
+        "id": "y",
+        "name": "y",
+        "options": [
+          {
+            "ref": "item:y_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    },
+    "resources": {
+      "person": {
+        "capacity": 2,
+        "availability": [
+          [
+            0,
+            3600000
+          ]
+        ]
+      }
+    },
+    "step": 30,
+    "horizon": [
+      0,
+      3600000
+    ],
+    "revision": 12,
+    "diagnostics": [],
+    "id": "calendar-oracle-1"
+  },
+  {
+    "tasks": [
+      {
+        "id": "x",
+        "name": "x",
+        "options": [
+          {
+            "ref": "item:x_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "y",
+        "name": "y",
+        "options": [
+          {
+            "ref": "item:y_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    ],
+    "byId": {
+      "x": {
+        "id": "x",
+        "name": "x",
+        "options": [
+          {
+            "ref": "item:x_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "y": {
+        "id": "y",
+        "name": "y",
+        "options": [
+          {
+            "ref": "item:y_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    },
+    "resources": {
+      "person": {
+        "capacity": 2,
+        "availability": [
+          [
+            1800000,
+            3600000
+          ]
+        ]
+      }
+    },
+    "step": 30,
+    "horizon": [
+      0,
+      3600000
+    ],
+    "revision": 12,
+    "diagnostics": [],
+    "id": "calendar-oracle-2"
+  },
+  {
+    "tasks": [
+      {
+        "id": "x",
+        "name": "x",
+        "options": [
+          {
+            "ref": "item:x_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": {
+          "enabled": true,
+          "start": 0,
+          "ref": "item:x_0"
+        },
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "y",
+        "name": "y",
+        "options": [
+          {
+            "ref": "item:y_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    ],
+    "byId": {
+      "x": {
+        "id": "x",
+        "name": "x",
+        "options": [
+          {
+            "ref": "item:x_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": {
+          "enabled": true,
+          "start": 0,
+          "ref": "item:x_0"
+        },
+        "previous": null,
+        "orderDeps": []
+      },
+      "y": {
+        "id": "y",
+        "name": "y",
+        "options": [
+          {
+            "ref": "item:y_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    },
+    "resources": {
+      "person": {
+        "capacity": 2,
+        "availability": [
+          [
+            1800000,
+            3600000
+          ]
+        ]
+      }
+    },
+    "step": 30,
+    "horizon": [
+      0,
+      3600000
+    ],
+    "revision": 12,
+    "diagnostics": [],
+    "id": "calendar-oracle-3"
+  },
+  {
+    "tasks": [
+      {
+        "id": "u",
+        "name": "u",
+        "options": [
+          {
+            "ref": "item:u_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [
+              "item:v#k1"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:u_1",
+            "duration": 30,
+            "rank": 1,
+            "key": "k1",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "v"
+        ]
+      },
+      {
+        "id": "v",
+        "name": "v",
+        "options": [
+          {
+            "ref": "item:v_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [
+              "item:u#k1"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:v_1",
+            "duration": 30,
+            "rank": 1,
+            "key": "k1",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "u"
+        ]
+      }
+    ],
+    "byId": {
+      "u": {
+        "id": "u",
+        "name": "u",
+        "options": [
+          {
+            "ref": "item:u_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [
+              "item:v#k1"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:u_1",
+            "duration": 30,
+            "rank": 1,
+            "key": "k1",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "v"
+        ]
+      },
+      "v": {
+        "id": "v",
+        "name": "v",
+        "options": [
+          {
+            "ref": "item:v_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [
+              "item:u#k1"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:v_1",
+            "duration": 30,
+            "rank": 1,
+            "key": "k1",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "u"
+        ]
+      }
+    },
+    "resources": {
+      "person": {
+        "capacity": 1,
+        "availability": [
+          [
+            0,
+            3600000
+          ]
+        ]
+      }
+    },
+    "step": 30,
+    "horizon": [
+      0,
+      3600000
+    ],
+    "revision": 12,
+    "diagnostics": [],
+    "id": "calendar-oracle-4"
+  },
+  {
+    "tasks": [
+      {
+        "id": "t0",
+        "name": "t0",
+        "options": [
+          {
+            "ref": "item:t0_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "t1",
+        "name": "t1",
+        "options": [
+          {
+            "ref": "item:t1_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "t2",
+        "name": "t2",
+        "options": [
+          {
+            "ref": "item:t2_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    ],
+    "byId": {
+      "t0": {
+        "id": "t0",
+        "name": "t0",
+        "options": [
+          {
+            "ref": "item:t0_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "t1": {
+        "id": "t1",
+        "name": "t1",
+        "options": [
+          {
+            "ref": "item:t1_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "t2": {
+        "id": "t2",
+        "name": "t2",
+        "options": [
+          {
+            "ref": "item:t2_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    },
+    "resources": {
+      "person": {
+        "capacity": 3,
+        "availability": [
+          [
+            0,
+            1800000
+          ]
+        ]
+      }
+    },
+    "step": 30,
+    "horizon": [
+      0,
+      1800000
+    ],
+    "revision": 12,
+    "diagnostics": [],
+    "id": "calendar-oracle-5"
+  },
+  {
+    "tasks": [
+      {
+        "id": "t0",
+        "name": "t0",
+        "options": [
+          {
+            "ref": "item:t0_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "t1",
+        "name": "t1",
+        "options": [
+          {
+            "ref": "item:t1_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "t2",
+        "name": "t2",
+        "options": [
+          {
+            "ref": "item:t2_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "t3",
+        "name": "t3",
+        "options": [
+          {
+            "ref": "item:t3_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    ],
+    "byId": {
+      "t0": {
+        "id": "t0",
+        "name": "t0",
+        "options": [
+          {
+            "ref": "item:t0_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "t1": {
+        "id": "t1",
+        "name": "t1",
+        "options": [
+          {
+            "ref": "item:t1_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "t2": {
+        "id": "t2",
+        "name": "t2",
+        "options": [
+          {
+            "ref": "item:t2_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "t3": {
+        "id": "t3",
+        "name": "t3",
+        "options": [
+          {
+            "ref": "item:t3_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    },
+    "resources": {
+      "person": {
+        "capacity": 4,
+        "availability": [
+          [
+            0,
+            1800000
+          ]
+        ]
+      }
+    },
+    "step": 30,
+    "horizon": [
+      0,
+      1800000
+    ],
+    "revision": 12,
+    "diagnostics": [],
+    "id": "calendar-oracle-6"
+  },
+  {
+    "tasks": [
+      {
+        "id": "t0",
+        "name": "t0",
+        "options": [
+          {
+            "ref": "item:t0_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "t1",
+        "name": "t1",
+        "options": [
+          {
+            "ref": "item:t1_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "t2",
+        "name": "t2",
+        "options": [
+          {
+            "ref": "item:t2_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "t3",
+        "name": "t3",
+        "options": [
+          {
+            "ref": "item:t3_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "t4",
+        "name": "t4",
+        "options": [
+          {
+            "ref": "item:t4_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    ],
+    "byId": {
+      "t0": {
+        "id": "t0",
+        "name": "t0",
+        "options": [
+          {
+            "ref": "item:t0_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "t1": {
+        "id": "t1",
+        "name": "t1",
+        "options": [
+          {
+            "ref": "item:t1_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "t2": {
+        "id": "t2",
+        "name": "t2",
+        "options": [
+          {
+            "ref": "item:t2_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "t3": {
+        "id": "t3",
+        "name": "t3",
+        "options": [
+          {
+            "ref": "item:t3_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      "t4": {
+        "id": "t4",
+        "name": "t4",
+        "options": [
+          {
+            "ref": "item:t4_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    },
+    "resources": {
+      "person": {
+        "capacity": 5,
+        "availability": [
+          [
+            0,
+            1800000
+          ]
+        ]
+      }
+    },
+    "step": 30,
+    "horizon": [
+      0,
+      1800000
+    ],
+    "revision": 12,
+    "diagnostics": [],
+    "id": "calendar-oracle-7"
+  },
+  {
+    "tasks": [
+      {
+        "id": "rank",
+        "name": "rank",
+        "options": [
+          {
+            "ref": "item:rank_0",
+            "duration": 30,
+            "rank": 1099511627776,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rank_1",
+            "duration": 30,
+            "rank": 1099511627775,
+            "key": "k1",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": {
+          "ref": "item:rank_0",
+          "start": 2061584302080000
+        },
+        "orderDeps": []
+      },
+      {
+        "id": "other",
+        "name": "other",
+        "options": [
+          {
+            "ref": "item:other_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    ],
+    "byId": {
+      "rank": {
+        "id": "rank",
+        "name": "rank",
+        "options": [
+          {
+            "ref": "item:rank_0",
+            "duration": 30,
+            "rank": 1099511627776,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rank_1",
+            "duration": 30,
+            "rank": 1099511627775,
+            "key": "k1",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": {
+          "ref": "item:rank_0",
+          "start": 2061584302080000
+        },
+        "orderDeps": []
+      },
+      "other": {
+        "id": "other",
+        "name": "other",
+        "options": [
+          {
+            "ref": "item:other_0",
+            "duration": 30,
+            "rank": 0,
+            "key": "k0",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            0,
+            3600000
+          ]
+        ],
+        "deadline": null,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      }
+    },
+    "resources": {
+      "person": {
+        "capacity": 2,
+        "availability": [
+          [
+            0,
+            3600000
+          ]
+        ]
+      }
+    },
+    "step": 30,
+    "horizon": [
+      0,
+      3600000
+    ],
+    "revision": 12,
+    "diagnostics": [],
+    "id": "calendar-oracle-8"
+  },
+  {
+    "id": "unseen-parallel-capacity16-micro-oracle",
+    "tasks": [
+      {
+        "id": "n0",
+        "name": "parallel stage 1",
+        "options": [
+          {
+            "ref": "item:n0_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n0_2",
+            "key": "k2",
+            "rank": 2,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n0_0",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      },
+      {
+        "id": "n1",
+        "name": "parallel stage 2",
+        "options": [
+          {
+            "ref": "item:n1_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n1_2",
+            "key": "k2",
+            "rank": 2,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n1_1",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      }
+    ],
+    "resources": {
+      "person": {
+        "capacity": 3,
+        "availability": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ]
+      },
+      "machine": {
+        "capacity": 2,
+        "availability": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ]
+      }
+    },
+    "horizon": [
+      1809954000000,
+      1809957600000
+    ],
+    "step": 30,
+    "revision": 0,
+    "diagnostics": [],
+    "syntheticFamily": "parallel",
+    "byId": {
+      "n0": {
+        "id": "n0",
+        "name": "parallel stage 1",
+        "options": [
+          {
+            "ref": "item:n0_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n0_2",
+            "key": "k2",
+            "rank": 2,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n0_0",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      },
+      "n1": {
+        "id": "n1",
+        "name": "parallel stage 2",
+        "options": [
+          {
+            "ref": "item:n1_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n1_2",
+            "key": "k2",
+            "rank": 2,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n1_1",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      }
+    }
+  },
+  {
+    "id": "unseen-fragmented-deadlines12-micro-oracle",
+    "tasks": [
+      {
+        "id": "n0",
+        "name": "fragmented stage 1",
+        "options": [
+          {
+            "ref": "item:n0_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n0_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n0_0",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      },
+      {
+        "id": "n1",
+        "name": "fragmented stage 2",
+        "options": [
+          {
+            "ref": "item:n1_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n1_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n1_1",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      }
+    ],
+    "resources": {
+      "person": {
+        "capacity": 2,
+        "availability": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ]
+      },
+      "machine": {
+        "capacity": 1,
+        "availability": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ]
+      }
+    },
+    "horizon": [
+      1809954000000,
+      1809957600000
+    ],
+    "step": 30,
+    "revision": 0,
+    "diagnostics": [],
+    "syntheticFamily": "fragmented",
+    "byId": {
+      "n0": {
+        "id": "n0",
+        "name": "fragmented stage 1",
+        "options": [
+          {
+            "ref": "item:n0_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n0_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n0_0",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      },
+      "n1": {
+        "id": "n1",
+        "name": "fragmented stage 2",
+        "options": [
+          {
+            "ref": "item:n1_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n1_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n1_1",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      }
+    }
+  },
+  {
+    "id": "unseen-diamond-conditional20-micro-oracle",
+    "tasks": [
+      {
+        "id": "n0",
+        "name": "diamond stage 1",
+        "options": [
+          {
+            "ref": "item:n0_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n0_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n0_0",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      },
+      {
+        "id": "n1",
+        "name": "diamond stage 2",
+        "options": [
+          {
+            "ref": "item:n1_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 60,
+            "needs": [
+              "item:n0#k0"
+            ],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n1_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 30,
+            "needs": [
+              "item:n0#k1"
+            ],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [
+          "item:n0"
+        ],
+        "predecessor": null,
+        "orderDeps": [
+          "n0"
+        ],
+        "userPick": null,
+        "pref": "item:n1_1",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      }
+    ],
+    "resources": {
+      "person": {
+        "capacity": 2,
+        "availability": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ]
+      },
+      "machine": {
+        "capacity": 1,
+        "availability": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ]
+      }
+    },
+    "horizon": [
+      1809954000000,
+      1809957600000
+    ],
+    "step": 30,
+    "revision": 0,
+    "diagnostics": [],
+    "syntheticFamily": "diamond",
+    "byId": {
+      "n0": {
+        "id": "n0",
+        "name": "diamond stage 1",
+        "options": [
+          {
+            "ref": "item:n0_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n0_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n0_0",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      },
+      "n1": {
+        "id": "n1",
+        "name": "diamond stage 2",
+        "options": [
+          {
+            "ref": "item:n1_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 60,
+            "needs": [
+              "item:n0#k0"
+            ],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n1_1",
+            "key": "k1",
+            "rank": 1,
+            "duration": 30,
+            "needs": [
+              "item:n0#k1"
+            ],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [
+          "item:n0"
+        ],
+        "predecessor": null,
+        "orderDeps": [
+          "n0"
+        ],
+        "userPick": null,
+        "pref": "item:n1_1",
+        "previous": null,
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      }
+    }
+  },
+  {
+    "id": "unseen-pinned-rolling16-micro-oracle",
+    "tasks": [
+      {
+        "id": "n0",
+        "name": "rolling stage 1",
+        "options": [
+          {
+            "ref": "item:n0_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n0_1",
+            "key": "k1",
+            "rank": 0,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n0_0",
+        "previous": {
+          "ref": "item:n0_1",
+          "start": 1809954000000
+        },
+        "pin": {
+          "enabled": true,
+          "start": 1809954000000,
+          "ref": "item:n0_1"
+        },
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      },
+      {
+        "id": "n1",
+        "name": "rolling stage 2",
+        "options": [
+          {
+            "ref": "item:n1_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:n1_1",
+            "key": "k1",
+            "rank": 0,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n1_0",
+        "previous": {
+          "ref": "item:n1_1",
+          "start": 1809954000000
+        },
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      }
+    ],
+    "resources": {
+      "person": {
+        "capacity": 2,
+        "availability": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ]
+      },
+      "machine": {
+        "capacity": 1,
+        "availability": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ]
+      }
+    },
+    "horizon": [
+      1809954000000,
+      1809957600000
+    ],
+    "step": 30,
+    "revision": 0,
+    "diagnostics": [],
+    "syntheticFamily": "rolling",
+    "byId": {
+      "n0": {
+        "id": "n0",
+        "name": "rolling stage 1",
+        "options": [
+          {
+            "ref": "item:n0_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "machine": 1
+            }
+          },
+          {
+            "ref": "item:n0_1",
+            "key": "k1",
+            "rank": 0,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n0_0",
+        "previous": {
+          "ref": "item:n0_1",
+          "start": 1809954000000
+        },
+        "pin": {
+          "enabled": true,
+          "start": 1809954000000,
+          "ref": "item:n0_1"
+        },
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      },
+      "n1": {
+        "id": "n1",
+        "name": "rolling stage 2",
+        "options": [
+          {
+            "ref": "item:n1_0",
+            "key": "k0",
+            "rank": 0,
+            "duration": 30,
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:n1_1",
+            "key": "k1",
+            "rank": 0,
+            "duration": 60,
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "orderDeps": [],
+        "userPick": null,
+        "pref": "item:n1_0",
+        "previous": {
+          "ref": "item:n1_1",
+          "start": 1809954000000
+        },
+        "pin": null,
+        "windows": [
+          [
+            1809954000000,
+            1809957600000
+          ]
+        ],
+        "deadline": null
+      }
+    }
+  }
+]

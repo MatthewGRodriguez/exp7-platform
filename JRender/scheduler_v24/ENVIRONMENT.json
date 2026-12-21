@@ -1,0 +1,18 @@
+{
+  "timeChicago": "2026-11-07T09:43:05.497686-06:00",
+  "hardware": "Apple M3",
+  "cores": "8",
+  "memoryBytes": "8589934592",
+  "node": "v24.13.0",
+  "java": "java version \"22.0.2\" 2024-07-16\nJava(TM) SE Runtime Environment (build 22.0.2+9-70)\nJava HotSpot(TM) 64-Bit Server VM (build 22.0.2+9-70, mixed mode, sharing)",
+  "baseCommit": "c04cdcacc52bf30cffc52ef1820d7a903577b586",
+  "engineSHA256": "c65acb90525ad8f502d785d0dc3b90dc319be0d16dbbb56b194d9023e246b87a",
+  "solverSourceSHA256": "73e08dd87da2e44e4b6c548cc64ba57ca8d8593415f1ce063e39579b18a905bb",
+  "nativeAdapterSHA256": "6b0f4de1d73fbf0aa403134b9b599d77351adae0cfde541887a71c0f8db0061e",
+  "processState": {
+    "19302": "completed absent",
+    "19312": "completed absent",
+    "19612": "completed absent",
+    "19622": "completed absent"
+  }
+}

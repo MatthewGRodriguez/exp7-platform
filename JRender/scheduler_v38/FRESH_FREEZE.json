@@ -1,0 +1,12 @@
+{
+  "atCST": "2026-11-07T17:09:55.334258 CST",
+  "sha256": "dc203498c553b1db4be2c8fc0a670e738330d00de357d40e50b9b65ef431fedb",
+  "ids": [
+    "v38-frozen-bipartite4key96-381007",
+    "v38-frozen-forkjoinquant128-381019",
+    "v38-frozen-multistagewindow96-381031",
+    "v38-frozen-chainchange128-381047"
+  ],
+  "beforeAnyFreshConstructorOrSolver": true,
+  "structures": "4keybipartiteprerequisites; forkjoinfixedprecedence+quantity2; multistagesplitwindows; chainconditionaldisruption. Fourlimitedstructural holdouts not universalrepresentative. Mechanisms frozen separately, no tuning permitted."
+}

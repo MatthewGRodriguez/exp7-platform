@@ -1,0 +1,1261 @@
+{
+  "canvas": {
+    "w": 522,
+    "h": 1296,
+    "title": "Budget phone debt entry"
+  },
+  "swatches": [
+    {
+      "name": "Desk",
+      "color": "#F3F3F5"
+    },
+    {
+      "name": "Page",
+      "color": "#FFFFFF"
+    },
+    {
+      "name": "PageEdge",
+      "color": "#D6D6DC"
+    },
+    {
+      "name": "Ink",
+      "color": "#24232B"
+    },
+    {
+      "name": "Ink2",
+      "color": "#4D4C57"
+    },
+    {
+      "name": "Ink3",
+      "color": "#5C5B66"
+    },
+    {
+      "name": "Rule",
+      "color": "#DCDCE3"
+    },
+    {
+      "name": "RuleSoft",
+      "color": "#ECECF1"
+    },
+    {
+      "name": "Divider",
+      "color": "#E3E3EA"
+    },
+    {
+      "name": "Wash",
+      "color": "#ECEAF3"
+    },
+    {
+      "name": "Accent",
+      "color": "#7D74A8"
+    },
+    {
+      "name": "MintFill",
+      "color": "#DDF0E6"
+    },
+    {
+      "name": "MintInk",
+      "color": "#1E5640"
+    }
+  ],
+  "layers": [
+    "Page",
+    "Header",
+    "Debt entry",
+    "Study annotations"
+  ],
+  "layer_ids": [
+    "page",
+    "header",
+    "editor",
+    "annotations"
+  ],
+  "objects": [
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        0,
+        0,
+        522,
+        1296
+      ],
+      "fill": "#F3F3F5",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        66,
+        148,
+        456,
+        1248
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        24.45,
+        232.078125,
+        50.75
+      ],
+      "text": "Phone debt entry",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        54.4,
+        438.625,
+        72.5
+      ],
+      "text": "One portrait journal page. The form continues past the fold.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        76.1,
+        360.125,
+        92.5
+      ],
+      "text": "Illustrative data - sample household, not real finances.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        94.1,
+        380.171875,
+        110.5
+      ],
+      "text": "Calculated payment is a study result, not a creditor quote.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        122.4,
+        198.453125,
+        140.5
+      ],
+      "text": "Full-page debt entry",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        173.78,
+        134.59375,
+        194.33
+      ],
+      "text": "< Back",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        335.3125,
+        173.78,
+        438.0,
+        194.33
+      ],
+      "text": "Save changes",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        208
+      ],
+      "b": [
+        436,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        224.45,
+        188.875,
+        250.75
+      ],
+      "text": "Add a debt",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        254.4,
+        313.03125,
+        272.5
+      ],
+      "text": "Amount still owed on the as-of date.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        276.1,
+        376.875,
+        292.5
+      ],
+      "text": "Illustrative data - sample household, not real finances",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        294.1,
+        178.8125,
+        310.5
+      ],
+      "text": "Amounts in USD.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        332
+      ],
+      "b": [
+        436,
+        332
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        353.2,
+        139.3125,
+        371.3
+      ],
+      "text": "Creditor",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        313.265625,
+        351.78,
+        438.0,
+        372.33
+      ],
+      "text": "City Credit Union",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        396
+      ],
+      "b": [
+        436,
+        396
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        417.2,
+        140.046875,
+        435.3
+      ],
+      "text": "Purpose",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        372.609375,
+        415.78,
+        438.0,
+        436.33
+      ],
+      "text": "Used car",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        460
+      ],
+      "b": [
+        436,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        481.2,
+        175.46875,
+        499.3
+      ],
+      "text": "Balance owed",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        372.15625,
+        479.78,
+        438.0,
+        500.33
+      ],
+      "text": "8,400.00",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        524
+      ],
+      "b": [
+        436,
+        524
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        545.1999999999999,
+        151.109375,
+        563.3
+      ],
+      "text": "As-of date",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        208.765625,
+        543.7800000000001,
+        438.0,
+        564.33
+      ],
+      "text": "Wednesday, November 11, 2026",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        588
+      ],
+      "b": [
+        436,
+        588
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        609.1999999999999,
+        137.703125,
+        627.3
+      ],
+      "text": "APR (%)",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        404.390625,
+        607.7800000000001,
+        438.0,
+        628.33
+      ],
+      "text": "6.99",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        652
+      ],
+      "b": [
+        436,
+        652
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        673.1999999999999,
+        216.609375,
+        691.3
+      ],
+      "text": "Payments remaining",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        417.09375,
+        671.7800000000001,
+        438.0,
+        692.33
+      ],
+      "text": "36",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        716
+      ],
+      "b": [
+        436,
+        716
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        737.1999999999999,
+        240.53125,
+        755.3
+      ],
+      "text": "Days between payments",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        417.09375,
+        735.7800000000001,
+        438.0,
+        756.33
+      ],
+      "text": "30",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        780
+      ],
+      "b": [
+        436,
+        780
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        792.7,
+        165.828125,
+        813.25
+      ],
+      "text": "Calculated",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        818
+      ],
+      "b": [
+        436,
+        818
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        853.1999999999999,
+        196.15625,
+        871.3
+      ],
+      "text": "Payment amount",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        385.609375,
+        851.7800000000001,
+        438.0,
+        872.33
+      ],
+      "text": "258.96",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        892
+      ],
+      "b": [
+        436,
+        892
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        898.4,
+        408.109375,
+        916.5
+      ],
+      "text": "This amount is calculated. It is not an editable field.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        920.1,
+        283.703125,
+        936.5
+      ],
+      "text": "Calculation method to be confirmed",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "annotations",
+      "rect": [
+        84,
+        966.1,
+        252.609375,
+        982.5
+      ],
+      "text": "844 pt fold - content continues",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        86,
+        992
+      ],
+      "b": [
+        94,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        100,
+        992
+      ],
+      "b": [
+        108,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        114,
+        992
+      ],
+      "b": [
+        122,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        128,
+        992
+      ],
+      "b": [
+        136,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        142,
+        992
+      ],
+      "b": [
+        150,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        156,
+        992
+      ],
+      "b": [
+        164,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        170,
+        992
+      ],
+      "b": [
+        178,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        184,
+        992
+      ],
+      "b": [
+        192,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        198,
+        992
+      ],
+      "b": [
+        206,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        212,
+        992
+      ],
+      "b": [
+        220,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        226,
+        992
+      ],
+      "b": [
+        234,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        240,
+        992
+      ],
+      "b": [
+        248,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        254,
+        992
+      ],
+      "b": [
+        262,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        268,
+        992
+      ],
+      "b": [
+        276,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        282,
+        992
+      ],
+      "b": [
+        290,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        296,
+        992
+      ],
+      "b": [
+        304,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        310,
+        992
+      ],
+      "b": [
+        318,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        324,
+        992
+      ],
+      "b": [
+        332,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        338,
+        992
+      ],
+      "b": [
+        346,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        352,
+        992
+      ],
+      "b": [
+        360,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        366,
+        992
+      ],
+      "b": [
+        374,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        380,
+        992
+      ],
+      "b": [
+        388,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        394,
+        992
+      ],
+      "b": [
+        402,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        408,
+        992
+      ],
+      "b": [
+        416,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        422,
+        992
+      ],
+      "b": [
+        430,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1029.2,
+        205.203125,
+        1047.3
+      ],
+      "text": "First payment date",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        248.390625,
+        1027.78,
+        438.0,
+        1048.33
+      ],
+      "text": "Friday, December 11, 2026",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        1068
+      ],
+      "b": [
+        436,
+        1068
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1076.4,
+        211.203125,
+        1094.5
+      ],
+      "text": "Then every 30 days.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1115.2,
+        247.265625,
+        1133.3
+      ],
+      "text": "Sunday, January 10, 2027",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        1144
+      ],
+      "b": [
+        436,
+        1144
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1151.2,
+        249.890625,
+        1169.3
+      ],
+      "text": "Tuesday, February 9, 2027",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        1180
+      ],
+      "b": [
+        436,
+        1180
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1187.2,
+        245.921875,
+        1205.3
+      ],
+      "text": "Thursday, March 11, 2027",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        1216
+      ],
+      "b": [
+        436,
+        1216
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    }
+  ],
+  "native_font": {
+    "family": "Source Sans 3",
+    "regular": "Regular",
+    "semibold": "Semibold",
+    "note": "DesignCraft on the Mac has Source Sans 3, not Source Sans Pro. The live-text SVG uses Source Sans Pro to match the approved Home study."
+  }
+}

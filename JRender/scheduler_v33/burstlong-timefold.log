@@ -1,0 +1,35 @@
+ACTUAL_TIMEFOLD 2.8.0 JVM 22.0.2 initialized_ms=33.368333
+[Timer-0] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (119), best score ([0]hard/[-476/-666/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 98).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (1000), genuine variable count (2000), approximate value count (15000), approximate problem scale (2.004472 × 10^1556).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (122), best score ([0]hard/[-476/-666/0/0]soft), move evaluation speed (0/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+[Timer-1] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (61), best score ([0]hard/[-476/-666/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 98).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (1000), genuine variable count (2000), approximate value count (15000), approximate problem scale (2.004472 × 10^1556).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (61), best score ([0]hard/[-476/-666/0/0]soft), move evaluation speed (0/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (49), best score ([0]hard/[-474/-658/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 0).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (1000), genuine variable count (2000), approximate value count (15000), approximate problem scale (2.004472 × 10^1556).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (80), environment mode (NO_ASSERT), best score ([0]hard/[-474/-658/0/0]soft), move evaluation speed (0/sec), step total (0).
+[Timer-2] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (28512), environment mode (NO_ASSERT), best score ([0]hard/[-298/-660/0/0]soft), move evaluation speed (71799/sec), step total (20184).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (28512), best score ([0]hard/[-298/-660/0/0]soft), move evaluation speed (71525/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (21), best score ([0]hard/[-474/-658/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 0).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (1000), genuine variable count (2000), approximate value count (15000), approximate problem scale (2.004472 × 10^1556).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (34), environment mode (NO_ASSERT), best score ([0]hard/[-474/-658/0/0]soft), move evaluation speed (0/sec), step total (0).
+[Timer-3] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (28578), environment mode (NO_ASSERT), best score ([0]hard/[-388/-649/0/0]soft), move evaluation speed (9404/sec), step total (12307).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (28580), best score ([0]hard/[-388/-649/0/0]soft), move evaluation speed (9387/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (39), best score ([0]hard/[-476/-663/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 1).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (1000), genuine variable count (2000), approximate value count (15000), approximate problem scale (2.004472 × 10^1556).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (64), environment mode (NO_ASSERT), best score ([0]hard/[-476/-663/0/0]soft), move evaluation speed (0/sec), step total (0).
+[Timer-4] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (28485), environment mode (NO_ASSERT), best score ([0]hard/[-308/-643/0/0]soft), move evaluation speed (59086/sec), step total (17515).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (28486), best score ([0]hard/[-308/-643/0/0]soft), move evaluation speed (58912/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (25), best score ([0]hard/[-476/-663/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 1).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (1000), genuine variable count (2000), approximate value count (15000), approximate problem scale (2.004472 × 10^1556).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (39), environment mode (NO_ASSERT), best score ([0]hard/[-476/-663/0/0]soft), move evaluation speed (0/sec), step total (0).
+[Timer-5] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (28543), environment mode (NO_ASSERT), best score ([0]hard/[-394/-650/0/0]soft), move evaluation speed (7787/sec), step total (10520).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (28543), best score ([0]hard/[-394/-650/0/0]soft), move evaluation speed (7771/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).

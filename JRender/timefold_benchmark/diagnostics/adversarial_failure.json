@@ -1,0 +1,165 @@
+{
+  "name": "joint/constraint oracle joint-ranked-duration timefold",
+  "data": {
+    "objective": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "oracle": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "hard": [
+      -1
+    ],
+    "assignment": {
+      "a": {
+        "resources": {
+          "person": 1
+        },
+        "start": 1807164000000,
+        "ref": "item:stay_harbor",
+        "id": "a",
+        "end": 1807167600000
+      },
+      "b": {
+        "resources": {
+          "person": 1
+        },
+        "start": 1807160400000,
+        "ref": "item:packing",
+        "id": "b",
+        "end": 1807164000000
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "oracle feasible joint-ranked-duration",
+      "ok": true
+    },
+    {
+      "name": "joint/constraint oracle joint-ranked-duration exp7",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "assignment": {
+        "a": {
+          "id": "a",
+          "ref": "item:stay_harbor",
+          "start": 1807160400000,
+          "end": 1807164000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "b": {
+          "id": "b",
+          "ref": "item:packing",
+          "start": 1807164000000,
+          "end": 1807167600000,
+          "resources": {
+            "person": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "oracle optimum actual Timefold score joint-ranked-duration",
+      "ok": true,
+      "forced": {
+        "dataset": "joint-ranked-duration",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:stay_harbor",
+            "id": "a",
+            "end": 1807164000000
+          },
+          "b": {
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:packing",
+            "id": "b",
+            "end": 1807167600000
+          }
+        },
+        "buildMs": 9.534917,
+        "solveMs": 0.539958,
+        "scoreCheckMs": 0.189041,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 40570432
+      }
+    },
+    {
+      "name": "joint/constraint oracle joint-ranked-duration timefold",
+      "ok": false,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        -1
+      ],
+      "assignment": {
+        "a": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807164000000,
+          "ref": "item:stay_harbor",
+          "id": "a",
+          "end": 1807167600000
+        },
+        "b": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807160400000,
+          "ref": "item:packing",
+          "id": "b",
+          "end": 1807164000000
+        }
+      }
+    }
+  ]
+}

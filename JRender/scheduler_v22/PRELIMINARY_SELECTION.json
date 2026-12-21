@@ -1,0 +1,64 @@
+{
+  "timeChicago": "2026-11-07T08:13:15.204045-06:00",
+  "profile": "dla",
+  "batchSize": 8,
+  "rule": "One global config per implementation; training case-wise Borda feasibility/lex points against same implementation alternatives; errors then mean RPC then name tie break. NOT hindsight heldout best-of portfolio.7TF/2Exp7 configs,6 measured training runs/config, equal1000ms each.",
+  "scores": {
+    "timefold-dla": {
+      "points": 29.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1005.7994374999998
+    },
+    "timefold-ffd-la": {
+      "points": 24.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1005.4527498333322
+    },
+    "timefold-joint-la": {
+      "points": 24.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1005.5222571666676
+    },
+    "timefold-joint-tabu": {
+      "points": 20.5,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1009.0923401666665
+    },
+    "timefold-ruin-la": {
+      "points": 9.0,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1007.1988750000019
+    },
+    "timefold-salted-la": {
+      "points": 7,
+      "valid": 6,
+      "errors": 0,
+      "meanRpcMs": 1005.1990278333333
+    },
+    "timefold-strategic-tabu": {
+      "points": 11.0,
+      "valid": 5,
+      "errors": 0,
+      "meanRpcMs": 1007.4656246666658
+    },
+    "v22-b2": {
+      "points": 1.0,
+      "valid": 2,
+      "errors": 0,
+      "meanRpcMs": 335.09280549999977
+    },
+    "v22-b8": {
+      "points": 1.0,
+      "valid": 2,
+      "errors": 0,
+      "meanRpcMs": 334.4641528333341
+    }
+  },
+  "trainingSHA256": "5998143a24e6973e952dafb27cf2c6cd1487faee8e029cf511b0c1699ae4a62c",
+  "trainingRawSHA256": "d18ab64e7ced0f4e36b490829404adae23039b3cd8d6ac54a09d958046aa69d5"
+}

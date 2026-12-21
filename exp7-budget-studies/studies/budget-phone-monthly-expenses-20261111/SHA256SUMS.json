@@ -1,0 +1,134 @@
+{
+  "SPEC.md": {
+    "sha256": "585ef9283c92ad0d2c154cc1ec607f637974ca3c24fd59cc035839a7d3b42a40",
+    "bytes": 9948
+  },
+  "author_designcraft.py": {
+    "sha256": "7e25bfd3210012bb77a88e394801399f824d0269f31aed430ea74ee1285db4fc",
+    "bytes": 11380
+  },
+  "budget-phone-monthly-expenses-closeup-page.png": {
+    "sha256": "b37135de08973495f4fe2e536d43bcc8d728bdb2b1f5b266552f19b66d883c5b",
+    "bytes": 110439
+  },
+  "budget-phone-monthly-expenses-closeup-top.png": {
+    "sha256": "b3689829b18c5e0e69d1a22bebb00f8623397849ad1027bb42ad32c05fef8228",
+    "bytes": 81325
+  },
+  "budget-phone-monthly-expenses-closeup-total.png": {
+    "sha256": "df1a3b2fa4a6fb626e2d141c1e52f9744815aa585a4f954825ab853552c12c94",
+    "bytes": 46100
+  },
+  "budget-phone-monthly-expenses-native-closeup-page.png": {
+    "sha256": "16ca06bd3f83a00b0cc79349f628be785facc8edfcb97c6a4f3fe8d2e418ebc1",
+    "bytes": 158867
+  },
+  "budget-phone-monthly-expenses-native-closeup-top.png": {
+    "sha256": "56def984a803da6dccc744332aaf6ce37600a00fef00563e0cf828e2a56e108a",
+    "bytes": 116827
+  },
+  "budget-phone-monthly-expenses-native-closeup-total.png": {
+    "sha256": "ae4a925390b4196ddb088fcb0e784d617f77aefececa912c53bb15e3dc0f821c",
+    "bytes": 63857
+  },
+  "budget-phone-monthly-expenses-native.pdf": {
+    "sha256": "0c5be4745ab5ce2f34a5a328001f9dfb14aa9ec763d3ab7a34770977edc266c6",
+    "bytes": 22391
+  },
+  "budget-phone-monthly-expenses-native.png": {
+    "sha256": "71809dc824e2ec56d356658af0715c8791a9683629a51576cc3a94286dc841d7",
+    "bytes": 128680
+  },
+  "budget-phone-monthly-expenses-native@2x.png": {
+    "sha256": "2832500acc92c2dec2552418765fa62ff3ac98c253a1ab7bba6f9f7ef60af6c3",
+    "bytes": 307354
+  },
+  "budget-phone-monthly-expenses-preview@1x.png": {
+    "sha256": "5f2840c942af1ae70367b340564fbfa74c54d7184f06f8a9e2a4b249e3cd40ae",
+    "bytes": 61650
+  },
+  "budget-phone-monthly-expenses-preview@2x.png": {
+    "sha256": "28bd2795df9882d3a48991beac460c4079040207c91d8bfbef0363f1cdf00adb",
+    "bytes": 149134
+  },
+  "budget-phone-monthly-expenses-reopen.png": {
+    "sha256": "71809dc824e2ec56d356658af0715c8791a9683629a51576cc3a94286dc841d7",
+    "bytes": 128680
+  },
+  "budget-phone-monthly-expenses.designcraft": {
+    "sha256": "c6bff8fc4ba19725e0723d9ca705bb42ad0a566afcc75609673f26c150ab02f6",
+    "bytes": 31069
+  },
+  "budget-phone-monthly-expenses.png": {
+    "sha256": "5f2840c942af1ae70367b340564fbfa74c54d7184f06f8a9e2a4b249e3cd40ae",
+    "bytes": 61650
+  },
+  "budget-phone-monthly-expenses.svg": {
+    "sha256": "52b3dba6357cce90ba26fc5053133128b524a710e4bd175c297956adddf11330",
+    "bytes": 5101
+  },
+  "budget-phone-monthly-expenses@2x.png": {
+    "sha256": "28bd2795df9882d3a48991beac460c4079040207c91d8bfbef0363f1cdf00adb",
+    "bytes": 149134
+  },
+  "build_study.py": {
+    "sha256": "30af352de99b2f893904f136d5018b2b241a482ace4c3442d9983ca439178065",
+    "bytes": 10181
+  },
+  "designcraft-objects.json": {
+    "sha256": "658f1deaad90bc7d8ee78b1c67fb286b8592670dd76912f19e8a9aa4a559ee5e",
+    "bytes": 14814
+  },
+  "font-warnings.json": {
+    "sha256": "74d1491b31ff045fb93c7418e5bb49e2669c5703965d9c58c0d911bbdfdba27e",
+    "bytes": 1094
+  },
+  "journal_common.py": {
+    "sha256": "742a6f807a106105aec6c418ed25f6b9f79c058fbe901fc0f12a98b7690e8c50",
+    "bytes": 8927
+  },
+  "metrics.json": {
+    "sha256": "89fd9cd78e9e03c2990e8fa28888236728f4359c4aed2c7464bb73c74e6f134b",
+    "bytes": 12685
+  },
+  "native/budget-phone-monthly-expenses-native.pdf": {
+    "sha256": "0c5be4745ab5ce2f34a5a328001f9dfb14aa9ec763d3ab7a34770977edc266c6",
+    "bytes": 22391
+  },
+  "native/budget-phone-monthly-expenses-native.png": {
+    "sha256": "71809dc824e2ec56d356658af0715c8791a9683629a51576cc3a94286dc841d7",
+    "bytes": 128680
+  },
+  "native/budget-phone-monthly-expenses-native@2x.png": {
+    "sha256": "2832500acc92c2dec2552418765fa62ff3ac98c253a1ab7bba6f9f7ef60af6c3",
+    "bytes": 307354
+  },
+  "native/budget-phone-monthly-expenses-reopen.png": {
+    "sha256": "71809dc824e2ec56d356658af0715c8791a9683629a51576cc3a94286dc841d7",
+    "bytes": 128680
+  },
+  "native/budget-phone-monthly-expenses.designcraft": {
+    "sha256": "c6bff8fc4ba19725e0723d9ca705bb42ad0a566afcc75609673f26c150ab02f6",
+    "bytes": 31069
+  },
+  "native/font-warnings.json": {
+    "sha256": "74d1491b31ff045fb93c7418e5bb49e2669c5703965d9c58c0d911bbdfdba27e",
+    "bytes": 1094
+  },
+  "native/versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  },
+  "qa-results.json": {
+    "sha256": "09e301e9febad184033b79b0657fef65a05aa31e5990e2b2f79af022e2f06c1a",
+    "bytes": 443
+  },
+  "qa_check.py": {
+    "sha256": "985ac9330922738ad5ee72a186cc2cbf269914a61bf2d42224bcf0a1158dd597",
+    "bytes": 3928
+  },
+  "versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  }
+}

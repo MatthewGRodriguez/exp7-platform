@@ -1,0 +1,132 @@
+{
+  "ok": true,
+  "checks": 6004,
+  "coldProbeMs": 0.62662499999999,
+  "lastWarmProbeMs": 0.009624999999999773,
+  "samples": [
+    {
+      "probes": 100,
+      "heapMB": 5.424949645996094,
+      "elapsedMs": 0.01620900000000347,
+      "probeBackendWork": {
+        "dispatch": {
+          "started": 100,
+          "completed": 100,
+          "interrupted": 0,
+          "errors": 0,
+          "overlayStarted": 100,
+          "overlayCompleted": 100,
+          "branchStarted": 0,
+          "branchCompleted": 0,
+          "featureReads": 100
+        },
+        "assessment": {
+          "domainBuilds": 4,
+          "unaryValues": 8,
+          "assessments": 100,
+          "certificates": 0,
+          "occupancyBuilds": 1,
+          "staleInvalidations": 0,
+          "capacityIncidences": 0,
+          "assessedValid": 100,
+          "assessedInvalid": 0,
+          "reasonCounts": {},
+          "binarySupportChecks": 0,
+          "supportBuildStarted": 0,
+          "supportBuildCompleted": 0,
+          "supportBuildInterrupted": 0,
+          "supportCacheHits": 0,
+          "supportCandidatesPruned": 0,
+          "supportResidentValues": 0,
+          "maxSupportResidentValues": 0,
+          "assessmentsInterrupted": 0,
+          "assessmentErrors": 0
+        },
+        "note": "Cumulative probe-backend counters, caller charges actual elapsed; independent from calendar commit counters"
+      }
+    },
+    {
+      "probes": 1000,
+      "heapMB": 5.5218963623046875,
+      "elapsedMs": 0.011125000000021146,
+      "probeBackendWork": {
+        "dispatch": {
+          "started": 1000,
+          "completed": 1000,
+          "interrupted": 0,
+          "errors": 0,
+          "overlayStarted": 1000,
+          "overlayCompleted": 1000,
+          "branchStarted": 0,
+          "branchCompleted": 0,
+          "featureReads": 1000
+        },
+        "assessment": {
+          "domainBuilds": 4,
+          "unaryValues": 8,
+          "assessments": 1000,
+          "certificates": 0,
+          "occupancyBuilds": 1,
+          "staleInvalidations": 0,
+          "capacityIncidences": 0,
+          "assessedValid": 1000,
+          "assessedInvalid": 0,
+          "reasonCounts": {},
+          "binarySupportChecks": 0,
+          "supportBuildStarted": 0,
+          "supportBuildCompleted": 0,
+          "supportBuildInterrupted": 0,
+          "supportCacheHits": 0,
+          "supportCandidatesPruned": 0,
+          "supportResidentValues": 0,
+          "maxSupportResidentValues": 0,
+          "assessmentsInterrupted": 0,
+          "assessmentErrors": 0
+        },
+        "note": "Cumulative probe-backend counters, caller charges actual elapsed; independent from calendar commit counters"
+      }
+    },
+    {
+      "probes": 3000,
+      "heapMB": 5.5305938720703125,
+      "elapsedMs": 0.009624999999999773,
+      "probeBackendWork": {
+        "dispatch": {
+          "started": 3000,
+          "completed": 3000,
+          "interrupted": 0,
+          "errors": 0,
+          "overlayStarted": 3000,
+          "overlayCompleted": 3000,
+          "branchStarted": 0,
+          "branchCompleted": 0,
+          "featureReads": 3000
+        },
+        "assessment": {
+          "domainBuilds": 4,
+          "unaryValues": 8,
+          "assessments": 3000,
+          "certificates": 0,
+          "occupancyBuilds": 1,
+          "staleInvalidations": 0,
+          "capacityIncidences": 0,
+          "assessedValid": 3000,
+          "assessedInvalid": 0,
+          "reasonCounts": {},
+          "binarySupportChecks": 0,
+          "supportBuildStarted": 0,
+          "supportBuildCompleted": 0,
+          "supportBuildInterrupted": 0,
+          "supportCacheHits": 0,
+          "supportCandidatesPruned": 0,
+          "supportResidentValues": 0,
+          "maxSupportResidentValues": 0,
+          "assessmentsInterrupted": 0,
+          "assessmentErrors": 0
+        },
+        "note": "Cumulative probe-backend counters, caller charges actual elapsed; independent from calendar commit counters"
+      }
+    }
+  ],
+  "scope": "3000new ephemeralhandles share per-context derivedWeakMap nativeassessment; no nativeversiongrowth, finiteGC diagnosticnotuniversalproof. Actualcoldandwarmprobe workcharged/measured; these are NOT completed nativecalendar commits or solverquality."
+}

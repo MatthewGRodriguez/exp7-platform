@@ -1,0 +1,4 @@
+GLOBAL ROOT AGENDA CONTROL 4 [
+  [ 'hardened-global-control', [ 1, 0, 0, 0 ], [ [Object], [Object] ] ],
+  [ 'root-global', [ 1, 0, 0, 0 ], [ [Object], [Object] ] ]
+]

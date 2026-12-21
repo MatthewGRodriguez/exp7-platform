@@ -1,0 +1,21 @@
+{
+  "predictor": "actualeditcardinality only",
+  "thresholdCandidates": [
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "trainingObservedIndices": [
+    0,
+    3,
+    5,
+    9,
+    10
+  ],
+  "selection": "equal-family geometricmean of median elapsed/reference, smallest ratio; must<=0.90 and no family ratio>1.10 else reject early; no per-case deployment selection",
+  "qualityPolicy": "unchangedv33; no fresh outcomes until one global rule frozen",
+  "cap": "if rejected use remainingstage for separate native coverage diagnosis; do not retune more thresholds",
+  "timingDisclosure": "Criteria file written before inspecting computed aggregate ratios, after training had run; NOT a prospective preregistration of training data. Deployment willfreeze before fresh outcomes."
+}

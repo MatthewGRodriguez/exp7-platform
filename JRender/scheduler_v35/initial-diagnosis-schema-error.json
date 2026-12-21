@@ -1,0 +1,42 @@
+{
+  "conditional": {
+    "v33-burst": {
+      "selected": 3110,
+      "invalid": 863,
+      "edit64": 151,
+      "editsTotal": 79514,
+      "committed": 0,
+      "validNonImproving": 2247,
+      "valid": 2247
+    },
+    "v34": {
+      "selected": 2960,
+      "invalid": 720,
+      "edit64": 122,
+      "editsTotal": 76944,
+      "committed": 0,
+      "validNonImproving": 2240,
+      "valid": 2240
+    }
+  },
+  "long": {
+    "v33-burst": {
+      "selected": 65105,
+      "invalid": 59789,
+      "edit64": 0,
+      "editsTotal": 311961,
+      "committed": 0,
+      "validNonImproving": 5316,
+      "valid": 5316
+    },
+    "v34": {
+      "selected": 46261,
+      "invalid": 42375,
+      "edit64": 0,
+      "editsTotal": 258965,
+      "committed": 0,
+      "validNonImproving": 3886,
+      "valid": 3886
+    }
+  }
+}

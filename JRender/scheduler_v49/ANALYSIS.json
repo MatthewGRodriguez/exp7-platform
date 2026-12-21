@@ -1,0 +1,286 @@
+{
+  "atCST": "2026-11-07T22:43:32.740728-06:00",
+  "verdict": "REJECT deployment qualification, retain v48workingnative. Predeclared globalboth candidate median failed1.05 gate; no percase/armhindsight, no capacity/thresholdtuning, no expensiveLIVE matrix or claimedqualitywin. Hostplatformtests concurrentpossible so not an impossibilityor clean intrinsiccausal estimate.",
+  "predeclaredGate": 1.05,
+  "longOriginalOverBothRatios41_42_43": [
+    1.023138544644286,
+    1.0027439217800844,
+    1.120701219230078
+  ],
+  "longMedian": 1.023138544644286,
+  "cells": [
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "steps": 4096,
+      "objective": [
+        416,
+        651,
+        0,
+        0
+      ],
+      "sameDecisionDigest": "17bda64a98226706689be9103647fc034b685c2b730ffc6eeef60e97611aa808",
+      "armCallerMs": {
+        "actual-final-v48": 4373.121959,
+        "baseline": 4324.231334,
+        "membership": 5628.762084,
+        "copy": 4632.527,
+        "both": 4274.222667000002
+      },
+      "originalOverBothRatio": 1.023138544644286,
+      "ownedComponentCosts": {
+        "baseline": {
+          "compileMs": 0,
+          "ownedCopyMs": 137.73022400008267
+        },
+        "membership": {
+          "compileMs": 6.14205200001561,
+          "ownedCopyMs": 197.03539099998852
+        },
+        "copy": {
+          "compileMs": 0,
+          "ownedCopyMs": 35.80313799995747
+        },
+        "both": {
+          "compileMs": 4.051261999993585,
+          "ownedCopyMs": 29.40191899974525
+        }
+      }
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "steps": 4096,
+      "objective": [
+        413,
+        652,
+        0,
+        0
+      ],
+      "sameDecisionDigest": "4e843d49f8d20d05bf1b10242f7384591b6122b0f7a8fadb266890cf018b8719",
+      "armCallerMs": {
+        "baseline": 4675.465916999998,
+        "membership": 4847.765791000002,
+        "copy": 5055.912666999997,
+        "both": 4336.660791999995,
+        "actual-final-v48": 4348.560250000002
+      },
+      "originalOverBothRatio": 1.0027439217800844,
+      "ownedComponentCosts": {
+        "baseline": {
+          "compileMs": 0,
+          "ownedCopyMs": 129.33624499935104
+        },
+        "membership": {
+          "compileMs": 4.024694999985513,
+          "ownedCopyMs": 140.5222250000479
+        },
+        "copy": {
+          "compileMs": 0,
+          "ownedCopyMs": 29.37295699981769
+        },
+        "both": {
+          "compileMs": 3.677668999931484,
+          "ownedCopyMs": 26.072950000234414
+        }
+      }
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "steps": 4096,
+      "objective": [
+        409,
+        657,
+        0,
+        0
+      ],
+      "sameDecisionDigest": "af06519f1d1204d2b7ceae165e0325e00d5bdf06204d010a0b612ed0cdbc577b",
+      "armCallerMs": {
+        "membership": 4144.716666,
+        "copy": 3964.457208,
+        "both": 3928.580167,
+        "actual-final-v48": 4402.764583000004,
+        "baseline": 5082.856583000001
+      },
+      "originalOverBothRatio": 1.120701219230078,
+      "ownedComponentCosts": {
+        "membership": {
+          "compileMs": 3.313088999952015,
+          "ownedCopyMs": 124.96449299986853
+        },
+        "copy": {
+          "compileMs": 0,
+          "ownedCopyMs": 25.073580000389484
+        },
+        "both": {
+          "compileMs": 3.0137549999708426,
+          "ownedCopyMs": 25.275897999825247
+        },
+        "baseline": {
+          "compileMs": 0,
+          "ownedCopyMs": 175.82051799957117
+        }
+      }
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "steps": 512,
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "sameDecisionDigest": "d16bd3b60b9b7487549c2f80bbaee108e9593b9a37564540a0827d7748e99dc2",
+      "armCallerMs": {
+        "copy": 1502.0933749999967,
+        "both": 1438.7492920000077,
+        "actual-final-v48": 1383.920499999993,
+        "baseline": 1408.9686669999937,
+        "membership": 1459.5466250000027
+      },
+      "originalOverBothRatio": 0.9618913508386182,
+      "ownedComponentCosts": {
+        "copy": {
+          "compileMs": 0,
+          "ownedCopyMs": 2.296229000290623
+        },
+        "both": {
+          "compileMs": 0.2911690000182716,
+          "ownedCopyMs": 2.0952000002143905
+        },
+        "baseline": {
+          "compileMs": 0,
+          "ownedCopyMs": 8.15043800015701
+        },
+        "membership": {
+          "compileMs": 0.22529900014342275,
+          "ownedCopyMs": 9.054386000294471
+        }
+      }
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "steps": 512,
+      "objective": [
+        203,
+        109,
+        148,
+        7650
+      ],
+      "sameDecisionDigest": "7485050cb56f78b5e09027a93efc2641027f03870d8dde35bb0587c54eb1cbce",
+      "armCallerMs": {
+        "both": 493.9397920000047,
+        "actual-final-v48": 484.7203750000044,
+        "baseline": 442.5837909999973,
+        "membership": 441.87774999999965,
+        "copy": 411.13099999999395
+      },
+      "originalOverBothRatio": 0.9813349376800156,
+      "ownedComponentCosts": {
+        "both": {
+          "compileMs": 0.360292000012123,
+          "ownedCopyMs": 3.8205629998410586
+        },
+        "baseline": {
+          "compileMs": 0,
+          "ownedCopyMs": 16.39537499927974
+        },
+        "membership": {
+          "compileMs": 0.30083499987085816,
+          "ownedCopyMs": 16.893061999435304
+        },
+        "copy": {
+          "compileMs": 0,
+          "ownedCopyMs": 3.4102669994026655
+        }
+      }
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "seed": 41,
+      "steps": 512,
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "sameDecisionDigest": "67f50b9e7d8db8ac661e5b590c537e1a2b4eca46738e5624764bc0663695754f",
+      "armCallerMs": {
+        "actual-final-v48": 399.5083339999983,
+        "baseline": 370.5707919999986,
+        "membership": 362.7601250000007,
+        "copy": 340.5620829999971,
+        "both": 345.7795000000042
+      },
+      "originalOverBothRatio": 1.155384671445223,
+      "ownedComponentCosts": {
+        "baseline": {
+          "compileMs": 0,
+          "ownedCopyMs": 11.728467000299133
+        },
+        "membership": {
+          "compileMs": 0.5490369999606628,
+          "ownedCopyMs": 11.812842000173987
+        },
+        "copy": {
+          "compileMs": 0,
+          "ownedCopyMs": 2.3278330001194263
+        },
+        "both": {
+          "compileMs": 0.6243330000143033,
+          "ownedCopyMs": 2.431227999404655
+        }
+      }
+    }
+  ],
+  "remainingPublicValidationObservations": [
+    {
+      "seed": 41,
+      "selectedSteps": 4096,
+      "changedPublicFullOracleScopeMs": 367.2635399999981,
+      "changedPublicFullOracleCalls": 41,
+      "certificateFullOracleCalls": 42,
+      "certificateFullOracleMs": 358.8645019999949,
+      "eligibleStageFullOracleCalls": 41,
+      "eligibleStageFullOracleMs": 352.77770899999905,
+      "scope": "Explicit separate fullvalidation owners/copies; counts alone DO NOT prove safe proofsharing. Nextstage must prove exactpayload/model/version identity before anycontractchange."
+    },
+    {
+      "seed": 42,
+      "selectedSteps": 4096,
+      "changedPublicFullOracleScopeMs": 456.96791499997926,
+      "changedPublicFullOracleCalls": 44,
+      "certificateFullOracleCalls": 45,
+      "certificateFullOracleMs": 429.25470599998516,
+      "eligibleStageFullOracleCalls": 44,
+      "eligibleStageFullOracleMs": 384.62203400000726,
+      "scope": "Explicit separate fullvalidation owners/copies; counts alone DO NOT prove safe proofsharing. Nextstage must prove exactpayload/model/version identity before anycontractchange."
+    }
+  ],
+  "transportDerivedActualAccounting": [
+    {
+      "variant": "audit-range",
+      "actualCumulativeCallerMsThroughSecondReturn": 365.779126,
+      "producerCumulativeChargedMs": 325.06500099999994,
+      "currentReturnTailNotInProducerMs": 40.71412500000008,
+      "nextResumeMustUseActualCallerCharge": 365.779126,
+      "scope": "No silentfree tail: producer cannot charge its own postreturn work; strictcaller actual isauthoritative. Boundary diagnostic zerosearch, not a quality/speedwin."
+    },
+    {
+      "variant": "audit-owned-probe",
+      "actualCumulativeCallerMsThroughSecondReturn": 295.89529300000004,
+      "producerCumulativeChargedMs": 254.06354299999998,
+      "currentReturnTailNotInProducerMs": 41.831750000000056,
+      "nextResumeMustUseActualCallerCharge": 295.89529300000004,
+      "scope": "No silentfree tail: producer cannot charge its own postreturn work; strictcaller actual isauthoritative. Boundary diagnostic zerosearch, not a quality/speedwin."
+    }
+  ],
+  "rows": 30,
+  "policyOrNativeDecisionChanges": false,
+  "newTimefoldQualityComparison": false
+}

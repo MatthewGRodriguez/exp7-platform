@@ -1,0 +1,1922 @@
+{
+  "ok": true,
+  "checks": 479,
+  "rows": [
+    {
+      "name": "fixture independent feasible 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a0/0",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a0/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a0/420000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a1/0",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a1/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a1/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a1/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a1/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a1/300000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/a/a1/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b0/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b0/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b0/420000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b1/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b1/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b1/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b1/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b1/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/b/b1/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c0/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c0/60000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c0/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c0/420000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c1/60000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c1/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c1/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c1/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c1/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 0/c/c1/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 0",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 0",
+      "ok": true
+    },
+    {
+      "name": "factor no live mutation 0",
+      "ok": true
+    },
+    {
+      "name": "all probe counters 0",
+      "ok": true
+    },
+    {
+      "name": "fixture independent feasible 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a0/0",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a0/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a0/420000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a1/0",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a1/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a1/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a1/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a1/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a1/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/a/a1/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b0/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b0/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b0/420000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b1/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b1/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b1/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b1/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b1/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/b/b1/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c0/0",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c0/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c0/420000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 1",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 1",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c1/60000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c1/120000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c1/180000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c1/240000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c1/300000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 1/c/c1/360000",
+      "ok": true
+    },
+    {
+      "name": "factor no live mutation 1",
+      "ok": true
+    },
+    {
+      "name": "all probe counters 1",
+      "ok": true
+    },
+    {
+      "name": "fixture independent feasible 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a0/0",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a0/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a0/420000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a1/60000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a1/120000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a1/180000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a1/240000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a1/300000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/a/a1/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b0/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b0/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b0/420000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b1/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b1/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b1/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b1/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b1/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/b/b1/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c0/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c0/60000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c0/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c0/420000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c1/60000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c1/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c1/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c1/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c1/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 2/c/c1/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 2",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 2",
+      "ok": true
+    },
+    {
+      "name": "factor no live mutation 2",
+      "ok": true
+    },
+    {
+      "name": "all probe counters 2",
+      "ok": true
+    },
+    {
+      "name": "fixture independent feasible 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a0/0",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a0/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a0/420000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a1/0",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a1/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a1/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a1/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a1/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a1/300000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/a/a1/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/b/b0/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/b/b0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/b/b0/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/b/b0/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/b/b0/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/b/b1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/b/b1/240000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/b/b1/300000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/c/c0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/c/c0/180000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/c/c0/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/c/c0/420000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/c/c1/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 3/c/c1/360000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 3",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 3",
+      "ok": true
+    },
+    {
+      "name": "factor no live mutation 3",
+      "ok": true
+    },
+    {
+      "name": "all probe counters 3",
+      "ok": true
+    },
+    {
+      "name": "fixture independent feasible 4",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a0/0",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 4",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 4",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a0/60000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a0/120000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a0/180000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a0/240000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a0/300000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a0/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a0/420000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a1/60000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a1/120000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a1/180000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a1/240000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a1/300000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/a/a1/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b0/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b0/60000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 4",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 4",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b0/120000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b0/180000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b0/240000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b0/300000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b0/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b0/420000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b1/0",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b1/60000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b1/120000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b1/180000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b1/240000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b1/300000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/b/b1/360000",
+      "ok": true
+    },
+    {
+      "name": "root-only fixed-choice exhaustive existence 4/c/c0/120000",
+      "ok": true
+    },
+    {
+      "name": "independent full temporal replay 4",
+      "ok": true
+    },
+    {
+      "name": "root stays exactly fixed 4",
+      "ok": true
+    },
+    {
+      "name": "factor no live mutation 4",
+      "ok": true
+    },
+    {
+      "name": "all probe counters 4",
+      "ok": true
+    },
+    {
+      "name": "native closure actually selected and commits16task transaction",
+      "ok": true
+    },
+    {
+      "name": "composed edit bound explicit",
+      "ok": true
+    },
+    {
+      "name": "joint alternatives chosen natively, not fixed by temporal propagator",
+      "ok": true
+    },
+    {
+      "name": "JSON native/closure cumulative counters",
+      "ok": true
+    },
+    {
+      "name": "clones/restarts no external alias",
+      "ok": true
+    },
+    {
+      "name": "factor Clone has independent cache/counters",
+      "ok": true
+    },
+    {
+      "name": "interrupted projection no live mutation 1",
+      "ok": true
+    },
+    {
+      "name": "exact interrupted projection counter 1",
+      "ok": true
+    },
+    {
+      "name": "cancel followed by full retry 1",
+      "ok": true
+    },
+    {
+      "name": "interrupted projection no live mutation 4",
+      "ok": true
+    },
+    {
+      "name": "exact interrupted projection counter 4",
+      "ok": true
+    },
+    {
+      "name": "cancel followed by full retry 4",
+      "ok": true
+    },
+    {
+      "name": "interrupted projection no live mutation 10",
+      "ok": true
+    },
+    {
+      "name": "exact interrupted projection counter 10",
+      "ok": true
+    },
+    {
+      "name": "cancel followed by full retry 10",
+      "ok": true
+    },
+    {
+      "name": "interrupted projection no live mutation 30",
+      "ok": true
+    },
+    {
+      "name": "exact interrupted projection counter 30",
+      "ok": true
+    },
+    {
+      "name": "cancel followed by full retry 30",
+      "ok": true
+    },
+    {
+      "name": "interrupted projection no live mutation 80",
+      "ok": true
+    },
+    {
+      "name": "exact interrupted projection counter 80",
+      "ok": true
+    },
+    {
+      "name": "cancel followed by full retry 80",
+      "ok": true
+    },
+    {
+      "name": "reentry rejected",
+      "ok": true
+    },
+    {
+      "name": "reentry leaves outer projection consistent",
+      "ok": true
+    },
+    {
+      "name": "changed graph/calendar fingerprint rejects stale snapshot",
+      "ok": true
+    },
+    {
+      "name": "exhausted cumulative budget NO new native Best",
+      "ok": true
+    },
+    {
+      "name": "all administrative restart cost charged",
+      "ok": true
+    },
+    {
+      "name": "independent genuinely infeasible temporal oracle",
+      "ok": true
+    }
+  ]
+}

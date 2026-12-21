@@ -1,0 +1,184 @@
+{
+  "oracle2": {
+    "best": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "bestAssign": {
+      "tiny0": {
+        "id": "tiny0",
+        "ref": "item:stay_harbor",
+        "start": 1807160400000,
+        "end": 1807164000000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny1": {
+        "id": "tiny1",
+        "ref": "item:stay_harbor",
+        "start": 1807164000000,
+        "end": 1807167600000,
+        "resources": {
+          "person": 1
+        }
+      }
+    },
+    "leaves": 112,
+    "nodes": 131,
+    "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning",
+    "elapsedMs": 2.3408340000000862
+  },
+  "oracle3": {
+    "best": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "bestAssign": {
+      "tiny0": {
+        "id": "tiny0",
+        "ref": "item:stay_harbor",
+        "start": 1807160400000,
+        "end": 1807164000000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny1": {
+        "id": "tiny1",
+        "ref": "item:stay_harbor",
+        "start": 1807164000000,
+        "end": 1807167600000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny2": {
+        "id": "tiny2",
+        "ref": "item:stay_harbor",
+        "start": 1807167600000,
+        "end": 1807171200000,
+        "resources": {
+          "person": 1
+        }
+      }
+    },
+    "leaves": 560,
+    "nodes": 691,
+    "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning",
+    "elapsedMs": 6.004084000000148
+  },
+  "oracle4": {
+    "best": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "bestAssign": {
+      "tiny0": {
+        "id": "tiny0",
+        "ref": "item:stay_harbor",
+        "start": 1807160400000,
+        "end": 1807164000000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny1": {
+        "id": "tiny1",
+        "ref": "item:stay_harbor",
+        "start": 1807164000000,
+        "end": 1807167600000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny2": {
+        "id": "tiny2",
+        "ref": "item:stay_harbor",
+        "start": 1807167600000,
+        "end": 1807171200000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny3": {
+        "id": "tiny3",
+        "ref": "item:stay_harbor",
+        "start": 1807171200000,
+        "end": 1807174800000,
+        "resources": {
+          "person": 1
+        }
+      }
+    },
+    "leaves": 720,
+    "nodes": 1411,
+    "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning",
+    "elapsedMs": 28.00429099999974
+  },
+  "oracle5": {
+    "best": [
+      5,
+      0,
+      0,
+      0
+    ],
+    "bestAssign": {
+      "tiny0": {
+        "id": "tiny0",
+        "ref": "item:stay_harbor",
+        "start": 1807160400000,
+        "end": 1807164000000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny1": {
+        "id": "tiny1",
+        "ref": "item:stay_harbor",
+        "start": 1807164000000,
+        "end": 1807167600000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny2": {
+        "id": "tiny2",
+        "ref": "item:stay_harbor",
+        "start": 1807167600000,
+        "end": 1807171200000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny3": {
+        "id": "tiny3",
+        "ref": "item:stay_harbor",
+        "start": 1807171200000,
+        "end": 1807174800000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "tiny4": {
+        "id": "tiny4",
+        "ref": "item:stay_harbor",
+        "start": 1807174800000,
+        "end": 1807178400000,
+        "resources": {
+          "person": 1
+        }
+      }
+    },
+    "leaves": 256,
+    "nodes": 1667,
+    "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning",
+    "elapsedMs": 68.21383400000013
+  }
+}

@@ -1,0 +1,406 @@
+{
+  "ok": true,
+  "scope": "isolated300ms cumulative module/caller charged work; NOT full IPC pipeline quality benchmark. Runtime validation/cache/frontier reconstruction administratively noncancellable; overrun disclosed, no Best allowed once budget exhausted. Each next segment charges previous caller encode/decode. Last external serialize measured separately.",
+  "rows": [
+    {
+      "segment": 0,
+      "accounting": {
+        "activeMs": 53.482500000000016,
+        "callerChargedMs": 0,
+        "segments": 1,
+        "snapshotEncodingMs": 0.5832920000000001,
+        "totalBudgetMs": 300,
+        "allowedThisSegmentMs": 50,
+        "segmentElapsedMs": 53.482500000000016,
+        "budgetOverrunMs": 0,
+        "scope": "cumulative active module runtime + explicit caller chargedPrefixMs incl rebuild/audit/callback and one own snapshot encoding; external IPC/validation charged separately by pipeline; no hard realtime"
+      },
+      "callerEncodeDecodeMs": 1.3079999999999927,
+      "compileMs": 25.903125000000003,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "workspaceBestCompleted": 5,
+      "outerCompleted": 0,
+      "domains": {
+        "domainBuilds": 4,
+        "unaryValues": 132,
+        "assessments": 70,
+        "certificates": 244,
+        "occupancyBuilds": 1,
+        "staleInvalidations": 0,
+        "capacityIncidences": 2553,
+        "assessedValid": 0,
+        "assessedInvalid": 70,
+        "reasonCounts": {
+          "precedence": 70,
+          "capacity": 70
+        },
+        "binarySupportChecks": 390,
+        "supportBuildStarted": 10,
+        "supportBuildCompleted": 10,
+        "supportBuildInterrupted": 0,
+        "supportCacheHits": 5,
+        "supportCandidatesPruned": 138,
+        "supportResidentValues": 192,
+        "maxSupportResidentValues": 192,
+        "assessmentsInterrupted": 0,
+        "assessmentErrors": 0
+      },
+      "heapUsed": 35867752
+    },
+    {
+      "segment": 1,
+      "accounting": {
+        "activeMs": 106.44795800000003,
+        "callerChargedMs": 1.3079999999999927,
+        "segments": 2,
+        "snapshotEncodingMs": 1.1807500000000175,
+        "totalBudgetMs": 300,
+        "allowedThisSegmentMs": 50,
+        "segmentElapsedMs": 51.65745800000002,
+        "budgetOverrunMs": 0,
+        "scope": "cumulative active module runtime + explicit caller chargedPrefixMs incl rebuild/audit/callback and one own snapshot encoding; external IPC/validation charged separately by pipeline; no hard realtime"
+      },
+      "callerEncodeDecodeMs": 1.162083999999993,
+      "compileMs": 21.047541999999993,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "workspaceBestCompleted": 22,
+      "outerCompleted": 0,
+      "domains": {
+        "domainBuilds": 21,
+        "unaryValues": 693,
+        "assessments": 484,
+        "certificates": 1773,
+        "occupancyBuilds": 2,
+        "staleInvalidations": 0,
+        "capacityIncidences": 21334,
+        "assessedValid": 0,
+        "assessedInvalid": 484,
+        "reasonCounts": {
+          "precedence": 484,
+          "capacity": 481
+        },
+        "binarySupportChecks": 1788,
+        "supportBuildStarted": 34,
+        "supportBuildCompleted": 34,
+        "supportBuildInterrupted": 0,
+        "supportCacheHits": 27,
+        "supportCandidatesPruned": 390,
+        "supportResidentValues": 540,
+        "maxSupportResidentValues": 540,
+        "assessmentsInterrupted": 0,
+        "assessmentErrors": 0
+      },
+      "heapUsed": 29649400
+    },
+    {
+      "segment": 2,
+      "accounting": {
+        "activeMs": 158.629084,
+        "callerChargedMs": 2.4700839999999857,
+        "segments": 3,
+        "snapshotEncodingMs": 1.7965829999999983,
+        "totalBudgetMs": 300,
+        "allowedThisSegmentMs": 50,
+        "segmentElapsedMs": 51.019041999999985,
+        "budgetOverrunMs": 0,
+        "scope": "cumulative active module runtime + explicit caller chargedPrefixMs incl rebuild/audit/callback and one own snapshot encoding; external IPC/validation charged separately by pipeline; no hard realtime"
+      },
+      "callerEncodeDecodeMs": 1.1331670000000145,
+      "compileMs": 20.946999999999974,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "workspaceBestCompleted": 38,
+      "outerCompleted": 0,
+      "domains": {
+        "domainBuilds": 49,
+        "unaryValues": 1617,
+        "assessments": 928,
+        "certificates": 3577,
+        "occupancyBuilds": 3,
+        "staleInvalidations": 0,
+        "capacityIncidences": 44976,
+        "assessedValid": 0,
+        "assessedInvalid": 928,
+        "reasonCounts": {
+          "precedence": 928,
+          "capacity": 923
+        },
+        "binarySupportChecks": 3609,
+        "supportBuildStarted": 64,
+        "supportBuildCompleted": 64,
+        "supportBuildInterrupted": 0,
+        "supportCacheHits": 49,
+        "supportCandidatesPruned": 714,
+        "supportResidentValues": 666,
+        "maxSupportResidentValues": 666,
+        "assessmentsInterrupted": 0,
+        "assessmentErrors": 0
+      },
+      "heapUsed": 36630776
+    },
+    {
+      "segment": 3,
+      "accounting": {
+        "activeMs": 210.86220900000004,
+        "callerChargedMs": 3.603251,
+        "segments": 4,
+        "snapshotEncodingMs": 2.4680419999999685,
+        "totalBudgetMs": 300,
+        "allowedThisSegmentMs": 50,
+        "segmentElapsedMs": 51.099958000000015,
+        "budgetOverrunMs": 0,
+        "scope": "cumulative active module runtime + explicit caller chargedPrefixMs incl rebuild/audit/callback and one own snapshot encoding; external IPC/validation charged separately by pipeline; no hard realtime"
+      },
+      "callerEncodeDecodeMs": 1.185165999999981,
+      "compileMs": 19.736999999999966,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "workspaceBestCompleted": 56,
+      "outerCompleted": 0,
+      "domains": {
+        "domainBuilds": 77,
+        "unaryValues": 2541,
+        "assessments": 1380,
+        "certificates": 5442,
+        "occupancyBuilds": 4,
+        "staleInvalidations": 0,
+        "capacityIncidences": 68533,
+        "assessedValid": 0,
+        "assessedInvalid": 1380,
+        "reasonCounts": {
+          "precedence": 1372,
+          "capacity": 1365
+        },
+        "binarySupportChecks": 5757,
+        "supportBuildStarted": 97,
+        "supportBuildCompleted": 97,
+        "supportBuildInterrupted": 0,
+        "supportCacheHits": 70,
+        "supportCandidatesPruned": 1047,
+        "supportResidentValues": 756,
+        "maxSupportResidentValues": 756,
+        "assessmentsInterrupted": 0,
+        "assessmentErrors": 0
+      },
+      "heapUsed": 42623624
+    },
+    {
+      "segment": 4,
+      "accounting": {
+        "activeMs": 264.013417,
+        "callerChargedMs": 4.788416999999981,
+        "segments": 5,
+        "snapshotEncodingMs": 3.145999999999958,
+        "totalBudgetMs": 300,
+        "allowedThisSegmentMs": 50,
+        "segmentElapsedMs": 51.966042000000016,
+        "budgetOverrunMs": 0,
+        "scope": "cumulative active module runtime + explicit caller chargedPrefixMs incl rebuild/audit/callback and one own snapshot encoding; external IPC/validation charged separately by pipeline; no hard realtime"
+      },
+      "callerEncodeDecodeMs": 1.2754999999999654,
+      "compileMs": 17.844249999999988,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "workspaceBestCompleted": 75,
+      "outerCompleted": 0,
+      "domains": {
+        "domainBuilds": 105,
+        "unaryValues": 3465,
+        "assessments": 1847,
+        "certificates": 7109,
+        "occupancyBuilds": 5,
+        "staleInvalidations": 0,
+        "capacityIncidences": 90081,
+        "assessedValid": 0,
+        "assessedInvalid": 1847,
+        "reasonCounts": {
+          "precedence": 1831,
+          "capacity": 1819
+        },
+        "binarySupportChecks": 7743,
+        "supportBuildStarted": 127,
+        "supportBuildCompleted": 127,
+        "supportBuildInterrupted": 0,
+        "supportCacheHits": 94,
+        "supportCandidatesPruned": 1363,
+        "supportResidentValues": 674,
+        "maxSupportResidentValues": 756,
+        "assessmentsInterrupted": 0,
+        "assessmentErrors": 0
+      },
+      "heapUsed": 46566016
+    },
+    {
+      "segment": 5,
+      "accounting": {
+        "activeMs": 301.05812599999996,
+        "callerChargedMs": 6.063916999999947,
+        "segments": 6,
+        "snapshotEncodingMs": 3.7824170000000095,
+        "totalBudgetMs": 300,
+        "allowedThisSegmentMs": 34.71108300000003,
+        "segmentElapsedMs": 35.76920899999999,
+        "budgetOverrunMs": 1.0581259999999588,
+        "scope": "cumulative active module runtime + explicit caller chargedPrefixMs incl rebuild/audit/callback and one own snapshot encoding; external IPC/validation charged separately by pipeline; no hard realtime"
+      },
+      "callerEncodeDecodeMs": 1.3928750000000036,
+      "compileMs": 17.870416999999975,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "workspaceBestCompleted": 85,
+      "outerCompleted": 0,
+      "domains": {
+        "domainBuilds": 125,
+        "unaryValues": 4125,
+        "assessments": 2133,
+        "certificates": 8162,
+        "occupancyBuilds": 6,
+        "staleInvalidations": 0,
+        "capacityIncidences": 103919,
+        "assessedValid": 0,
+        "assessedInvalid": 2133,
+        "reasonCounts": {
+          "precedence": 2117,
+          "capacity": 2103
+        },
+        "binarySupportChecks": 9189,
+        "supportBuildStarted": 156,
+        "supportBuildCompleted": 156,
+        "supportBuildInterrupted": 0,
+        "supportCacheHits": 103,
+        "supportCandidatesPruned": 1681,
+        "supportResidentValues": 639,
+        "maxSupportResidentValues": 756,
+        "assessmentsInterrupted": 0,
+        "assessmentErrors": 0
+      },
+      "heapUsed": 44075168
+    },
+    {
+      "segment": 6,
+      "accounting": {
+        "activeMs": 322.87720899999994,
+        "callerChargedMs": 7.45679199999995,
+        "segments": 7,
+        "snapshotEncodingMs": 4.486541999999986,
+        "totalBudgetMs": 300,
+        "allowedThisSegmentMs": 0,
+        "segmentElapsedMs": 20.426207999999974,
+        "budgetOverrunMs": 22.877208999999937,
+        "scope": "cumulative active module runtime + explicit caller chargedPrefixMs incl rebuild/audit/callback and one own snapshot encoding; external IPC/validation charged separately by pipeline; no hard realtime"
+      },
+      "callerEncodeDecodeMs": 1.221208000000047,
+      "compileMs": 19.458582999999976,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "workspaceBestCompleted": 85,
+      "outerCompleted": 0,
+      "domains": {
+        "domainBuilds": 138,
+        "unaryValues": 4554,
+        "assessments": 2197,
+        "certificates": 8395,
+        "occupancyBuilds": 7,
+        "staleInvalidations": 0,
+        "capacityIncidences": 107743,
+        "assessedValid": 0,
+        "assessedInvalid": 2197,
+        "reasonCounts": {
+          "precedence": 2181,
+          "capacity": 2166
+        },
+        "binarySupportChecks": 9584,
+        "supportBuildStarted": 165,
+        "supportBuildCompleted": 165,
+        "supportBuildInterrupted": 0,
+        "supportCacheHits": 103,
+        "supportCandidatesPruned": 1816,
+        "supportResidentValues": 162,
+        "maxSupportResidentValues": 756,
+        "assessmentsInterrupted": 0,
+        "assessmentErrors": 0
+      },
+      "heapUsed": 66634904
+    },
+    {
+      "segment": 7,
+      "accounting": {
+        "activeMs": 344.924667,
+        "callerChargedMs": 8.677999999999997,
+        "segments": 8,
+        "snapshotEncodingMs": 5.23562499999997,
+        "totalBudgetMs": 300,
+        "allowedThisSegmentMs": 0,
+        "segmentElapsedMs": 20.826250000000016,
+        "budgetOverrunMs": 44.924667,
+        "scope": "cumulative active module runtime + explicit caller chargedPrefixMs incl rebuild/audit/callback and one own snapshot encoding; external IPC/validation charged separately by pipeline; no hard realtime"
+      },
+      "callerEncodeDecodeMs": 1.2230000000000132,
+      "compileMs": 19.692000000000007,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "workspaceBestCompleted": 85,
+      "outerCompleted": 0,
+      "domains": {
+        "domainBuilds": 151,
+        "unaryValues": 4983,
+        "assessments": 2261,
+        "certificates": 8628,
+        "occupancyBuilds": 8,
+        "staleInvalidations": 0,
+        "capacityIncidences": 111567,
+        "assessedValid": 0,
+        "assessedInvalid": 2261,
+        "reasonCounts": {
+          "precedence": 2245,
+          "capacity": 2229
+        },
+        "binarySupportChecks": 9979,
+        "supportBuildStarted": 174,
+        "supportBuildCompleted": 174,
+        "supportBuildInterrupted": 0,
+        "supportCacheHits": 103,
+        "supportCandidatesPruned": 1951,
+        "supportResidentValues": 162,
+        "maxSupportResidentValues": 756,
+        "assessmentsInterrupted": 0,
+        "assessmentErrors": 0
+      },
+      "heapUsed": 56650976
+    }
+  ]
+}

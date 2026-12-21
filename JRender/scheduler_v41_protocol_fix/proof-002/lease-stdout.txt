@@ -1,0 +1,14 @@
+LEASE PARITY 370 8 [
+  {
+    name: 'frozenUnsafeFacade',
+    error: 'Stale/foreign state',
+    objective: undefined,
+    improved: undefined
+  },
+  {
+    name: 'fixedFacade',
+    error: null,
+    objective: [ 0, 0, 0, 0 ],
+    improved: true
+  }
+]

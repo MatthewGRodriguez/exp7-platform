@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "checks": 568,
+  "rows": [
+    {
+      "id": "calendar-oracle-0",
+      "group": [
+        "a",
+        "b"
+      ],
+      "count": "1",
+      "fibers": 1,
+      "schemaBytes": 31
+    },
+    {
+      "id": "calendar-oracle-1",
+      "group": [
+        "x",
+        "y"
+      ],
+      "count": "4",
+      "fibers": 3,
+      "schemaBytes": 31
+    },
+    {
+      "id": "calendar-oracle-2",
+      "group": [
+        "x",
+        "y"
+      ],
+      "count": "1",
+      "fibers": 1,
+      "schemaBytes": 31
+    },
+    {
+      "id": "calendar-oracle-4",
+      "group": [
+        "u",
+        "v"
+      ],
+      "count": "4",
+      "fibers": 1,
+      "schemaBytes": 31
+    },
+    {
+      "id": "calendar-oracle-5",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "count": "1",
+      "fibers": 1,
+      "schemaBytes": 38
+    },
+    {
+      "id": "calendar-oracle-8",
+      "group": [
+        "rank",
+        "other"
+      ],
+      "count": "8",
+      "fibers": 3,
+      "schemaBytes": 38
+    },
+    {
+      "id": "fourtask-open-boundary-needed-unit-only",
+      "group": [
+        "b",
+        "a"
+      ],
+      "count": "2",
+      "fibers": 2,
+      "schemaBytes": 31
+    }
+  ],
+  "signatureOracle": {
+    "templates": 18,
+    "fibers": 6
+  },
+  "scope": "Exact internal counts, deferredsignature sufficiency, alloutside tiny completioncompatibility, modelcache reuse, atomiccancel/reentry/JSON, originalBest privatecomposition proof; NOT autonomous searchadvantage"
+}

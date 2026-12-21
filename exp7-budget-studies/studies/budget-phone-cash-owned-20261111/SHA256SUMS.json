@@ -1,0 +1,138 @@
+{
+  "SPEC.md": {
+    "sha256": "0f680d3495ac1d97d01feaad62c1fd8b92ec129e1e41b939dd3d890e5886a380",
+    "bytes": 10355
+  },
+  "author_designcraft.py": {
+    "sha256": "7e25bfd3210012bb77a88e394801399f824d0269f31aed430ea74ee1285db4fc",
+    "bytes": 11380
+  },
+  "budget-phone-cash-owned-closeup-both.png": {
+    "sha256": "26e758d0fc8f9609ebd83466df392e3c4dffd306e4bbcbd0476f3bf7f30332de",
+    "bytes": 136266
+  },
+  "budget-phone-cash-owned-closeup-entry.png": {
+    "sha256": "4391e09c4cc3604d1881eff861e11328239911aa8cb75da83e2f290d0151c850",
+    "bytes": 63895
+  },
+  "budget-phone-cash-owned-closeup-list.png": {
+    "sha256": "0983bafcf25eeadc64af9684761e9634394333d9dc31d2263606067d4f88f959",
+    "bytes": 73542
+  },
+  "budget-phone-cash-owned-native-closeup-both.png": {
+    "sha256": "b9d84bb7cb649b26185c3aac300911dc5fd7cb2feee1f63e2ddd56770952460b",
+    "bytes": 214619
+  },
+  "budget-phone-cash-owned-native-closeup-entry.png": {
+    "sha256": "d7c1117161a7c54b05b0be98f57ea15e9157e128a83d36da3d35031ec9cf18db",
+    "bytes": 89497
+  },
+  "budget-phone-cash-owned-native-closeup-list.png": {
+    "sha256": "cf6d495f55feeff1c6fe99f42abb2a3e9a6f52666ea821fb114814e30e68fe0b",
+    "bytes": 111209
+  },
+  "budget-phone-cash-owned-native.pdf": {
+    "sha256": "c47566ed20095acd1c0c43f0ee445f9c9f5c102d2959623ea99bed98f98fd36a",
+    "bytes": 22611
+  },
+  "budget-phone-cash-owned-native.png": {
+    "sha256": "e6067eedc24c2611a4385564599b7ce6c08c0c0d2f17f19db092dda7c2fb2a19",
+    "bytes": 158484
+  },
+  "budget-phone-cash-owned-native@2x.png": {
+    "sha256": "e49956e353913ecbfb57244e8511247f3a6accc564a23991e549e39893c8f34e",
+    "bytes": 384712
+  },
+  "budget-phone-cash-owned-preview@1x.png": {
+    "sha256": "44bec7e3dd002a1e3bf33d3ddffec6cbac941c694d837beb956a7b5c62dcc919",
+    "bytes": 71857
+  },
+  "budget-phone-cash-owned-preview@2x.png": {
+    "sha256": "2f353af13e1c96acd5736840d405faa6a4680e23012e9ebf1d98a55048c66417",
+    "bytes": 167769
+  },
+  "budget-phone-cash-owned-reopen.png": {
+    "sha256": "e6067eedc24c2611a4385564599b7ce6c08c0c0d2f17f19db092dda7c2fb2a19",
+    "bytes": 158484
+  },
+  "budget-phone-cash-owned.designcraft": {
+    "sha256": "063a8044560d0b1bcb2e68f28c21ee128e4516bbf02e2bdcb3d51a93c278dc4e",
+    "bytes": 36847
+  },
+  "budget-phone-cash-owned.png": {
+    "sha256": "44bec7e3dd002a1e3bf33d3ddffec6cbac941c694d837beb956a7b5c62dcc919",
+    "bytes": 71857
+  },
+  "budget-phone-cash-owned.svg": {
+    "sha256": "3cc2bb09ab26ba11aa77be84c9fc3a84ace586ce61ecf9cc6b12e1e89c131485",
+    "bytes": 5618
+  },
+  "budget-phone-cash-owned@2x.png": {
+    "sha256": "2f353af13e1c96acd5736840d405faa6a4680e23012e9ebf1d98a55048c66417",
+    "bytes": 167769
+  },
+  "build_four_studies.py": {
+    "sha256": "f44c7e13a53b40118f724f191ad900a330b75fc2cfaa35f9dd34d916a1506d30",
+    "bytes": 37748
+  },
+  "build_study.py": {
+    "sha256": "1774081b79d40cb502c3e6393912570764195b7b1d1ca5224f0426544973b14f",
+    "bytes": 283
+  },
+  "designcraft-objects.json": {
+    "sha256": "b44f721e2c01c1e17e523d44312b6df6a8bf0ce59cb353be5158a2c38ad5ffea",
+    "bytes": 15929
+  },
+  "font-warnings.json": {
+    "sha256": "a8f7a53b5078c4433d854655e08cf438ba95a31b57ee61184eef2b62f3d4f74b",
+    "bytes": 1094
+  },
+  "journal_common.py": {
+    "sha256": "ba777068e7a9573b5aee007ca3cc6643d7e6f6f5561d44b9b86a27ff754dc8d9",
+    "bytes": 9284
+  },
+  "metrics.json": {
+    "sha256": "f4d320f9716cd638b8dbe32bf5518d6f8f7bc795599788037dbc88c558b8cd4f",
+    "bytes": 13695
+  },
+  "native/budget-phone-cash-owned-native.pdf": {
+    "sha256": "c47566ed20095acd1c0c43f0ee445f9c9f5c102d2959623ea99bed98f98fd36a",
+    "bytes": 22611
+  },
+  "native/budget-phone-cash-owned-native.png": {
+    "sha256": "e6067eedc24c2611a4385564599b7ce6c08c0c0d2f17f19db092dda7c2fb2a19",
+    "bytes": 158484
+  },
+  "native/budget-phone-cash-owned-native@2x.png": {
+    "sha256": "e49956e353913ecbfb57244e8511247f3a6accc564a23991e549e39893c8f34e",
+    "bytes": 384712
+  },
+  "native/budget-phone-cash-owned-reopen.png": {
+    "sha256": "e6067eedc24c2611a4385564599b7ce6c08c0c0d2f17f19db092dda7c2fb2a19",
+    "bytes": 158484
+  },
+  "native/budget-phone-cash-owned.designcraft": {
+    "sha256": "063a8044560d0b1bcb2e68f28c21ee128e4516bbf02e2bdcb3d51a93c278dc4e",
+    "bytes": 36847
+  },
+  "native/font-warnings.json": {
+    "sha256": "a8f7a53b5078c4433d854655e08cf438ba95a31b57ee61184eef2b62f3d4f74b",
+    "bytes": 1094
+  },
+  "native/versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  },
+  "qa-results.json": {
+    "sha256": "3aa9037691ded3bb80ffe7f2328d0863b81acd3dda2704c27cdcbad6d9e48f43",
+    "bytes": 445
+  },
+  "qa_check.py": {
+    "sha256": "985ac9330922738ad5ee72a186cc2cbf269914a61bf2d42224bcf0a1158dd597",
+    "bytes": 3928
+  },
+  "versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  }
+}

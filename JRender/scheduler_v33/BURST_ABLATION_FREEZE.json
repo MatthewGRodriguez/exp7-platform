@@ -1,0 +1,15 @@
+{
+  "timeCST": "2026-11-07T15:03:00.102397 CST",
+  "driverSHA256": "6aca42f438cf3dcd4203e5aeecd91d91552f312a6ea0eed33266c9a94f44a693",
+  "runtimeSHA256": {
+    "native-burst.mjs": "65d0ccb36f6e116f522bd6390996598974d00998fe823f196da102540dfd3f81",
+    "server-burst.mjs": "d003d2eadec6e7878e005457374f2c17ad74e8361c9c20ad74d460beb50e789f",
+    "bench-burst.mjs": "56e0573d5dac7b4facb86344758a1b72e6be03c22c77d23d16125b211ba0fc9c",
+    "native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267",
+    "native-domains.mjs": "69d89edc015125ff93cc72f835cb1038755b0666f951ec756abd9b59b4ebbaca",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "matched-client.mjs": "d5715cf18afb5094a9263c514714a55a66fbf9c539c1288cabb3ee3dd1a5aa3d",
+    "comparison-data.json": "8f6daa00055644ae332f967d511647ca5d98aae2c03e16338b79b708a889e2d3"
+  },
+  "plan": "ADDITIONAL paired scheduler-only quality ablation on identical actual prefix:33oldyield/33burst4ms/strongDLA,128/1000/connected1605sseed0. No algorithm/source/quantum change, no previously observed burst outcome used. Original main170cells stays separate; allcases observed/training. Adding missing paired scheduler control not percase config selection."
+}

@@ -1,0 +1,119 @@
+{
+ "format": "exp7-composer-proof/1",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Safari/605.1.15",
+ "dpr": 1,
+ "at": "2026-11-26T22:02:45.615Z",
+ "ms": 523,
+ "passed": 27,
+ "failed": 0,
+ "results": [
+  {
+   "name": "rotate30: hit() on the live Calendar matches the untransformed view through the inverse map at 7640 points (3411 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "rotate30: GPU clip: 30603 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "rotate30: the view paints inside its quad (13647 of 14769 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "scale2: hit() on the live Calendar matches the untransformed view through the inverse map at 13986 points (4691 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "scale2: GPU clip: 18345 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "scale2: the view paints inside its quad (24796 of 27300 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "skew: hit() on the live Calendar matches the untransformed view through the inverse map at 6616 points (2726 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "skew: GPU clip: 32519 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "skew: the view paints inside its quad (11747 of 12849 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "perspective: hit() on the live Calendar matches the untransformed view through the inverse map at 7981 points (3845 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "perspective: GPU clip: 29798 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "perspective: the view paints inside its quad (14504 of 15590 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "rotate135: hit() on the live Calendar matches the untransformed view through the inverse map at 6246 points (2776 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "rotate135: GPU clip: 33172 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "rotate135: the view paints inside its quad (11275 of 12270 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "corner drag is proportional by default (aspect kept)",
+   "pass": true
+  },
+  {
+   "name": "commit retessellates at the new scale (groupScale 2.50, 127 nodes, vertex bytes 1935888 -> 3521088)",
+   "pass": true
+  },
+  {
+   "name": "Shift + corner scales freely",
+   "pass": true
+  },
+  {
+   "name": "rotate zone just outside a corner; Shift snaps to 15 deg (got 15.000)",
+   "pass": true
+  },
+  {
+   "name": "Esc puts back the last committed pose",
+   "pass": true
+  },
+  {
+   "name": "Cmd+Shift + top edge skews (top moves, bottom stays)",
+   "pass": true
+  },
+  {
+   "name": "Cmd + corner distorts (only that corner moves)",
+   "pass": true
+  },
+  {
+   "name": "Cmd+Opt+Shift + corner: perspective (its side mate moves the other way)",
+   "pass": true
+  },
+  {
+   "name": "the perspective pose is projective (h6 or h7 not 0)",
+   "pass": true
+  },
+  {
+   "name": "save -> move everything -> reload gives the same pixels byte for byte (5865600 bytes; 1349059 differed while moved)",
+   "pass": true
+  },
+  {
+   "name": "a tap on the live Expense board (act:new) reaches its handler and relayouts (H 1228 -> 1440, taps 1)",
+   "pass": true
+  },
+  {
+   "name": "no page errors",
+   "pass": true
+  }
+ ]
+}

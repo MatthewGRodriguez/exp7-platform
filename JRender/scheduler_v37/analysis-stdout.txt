@@ -1,0 +1,25 @@
+{
+  "measured": 156,
+  "warmup": 89,
+  "comparisons": {
+    "v36-branch": {
+      "T": 24,
+      "W": 8
+    },
+    "v33-burst": {
+      "T": 16,
+      "W": 12,
+      "L": 4
+    },
+    "timefold-dla": {
+      "L": 17,
+      "W": 13,
+      "T": 2
+    },
+    "timefold-cohort-dla-2": {
+      "L": 12,
+      "W": 16
+    }
+  },
+  "failures": 0
+}

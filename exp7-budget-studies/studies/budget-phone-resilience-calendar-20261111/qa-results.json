@@ -1,0 +1,91 @@
+{
+  "banned_constructs_found": [],
+  "non_ascii_chars": [],
+  "xml_parses": true,
+  "layers": [
+    "page",
+    "header",
+    "calendar",
+    "annotations"
+  ],
+  "element_counts": {
+    "text": 67,
+    "rect": 42,
+    "line": 151,
+    "circle": 27,
+    "path": 0,
+    "g": 4
+  },
+  "text_out_of_bounds": [],
+  "text_overlaps": [],
+  "contrast_min": 6.03,
+  "contrast_min_text": [
+    "Colors are computed automatically. There is no what-if control.",
+    "#5C5B66",
+    "header"
+  ],
+  "contrast_below_4_5": [],
+  "tint_contrast": {
+    "green": {
+      "ink": 13.09,
+      "ink3": 5.62
+    },
+    "yellow": {
+      "ink": 13.44,
+      "ink3": 5.77
+    },
+    "red": {
+      "ink": 12.81,
+      "ink3": 5.5
+    }
+  },
+  "tint_contrast_ok": true,
+  "min_font_pt": 13,
+  "type_size_issues": [],
+  "in_month_numeral_count": 30,
+  "in_month_numerals_are_17": true,
+  "tap_targets_short": [],
+  "tap_target_count": 33,
+  "phone_width_390": true,
+  "page_is_844": true,
+  "no_fold_because_fits": true,
+  "cell_w": 55.714285714285715,
+  "cell_h": 56,
+  "cell_at_least_44": true,
+  "nov1_is_sunday": true,
+  "nov11_is_wednesday": true,
+  "nov20_is_friday": true,
+  "five_weeks": true,
+  "grid_starts_nov1": true,
+  "trailing_dec5": true,
+  "today_marked": true,
+  "selected_is_nov20": true,
+  "cell_count": 30,
+  "yellow_days": [
+    13,
+    20,
+    25
+  ],
+  "red_days": [
+    28
+  ],
+  "levels_match": true,
+  "today_cell": true,
+  "selected_cell": true,
+  "has_back": true,
+  "no_save": true,
+  "has_month": true,
+  "has_prev_next": true,
+  "has_weekdays": true,
+  "has_legend": true,
+  "has_legend_titles": true,
+  "has_selected_readout": true,
+  "has_illustrative": true,
+  "has_no_what_if": true,
+  "has_automatic": true,
+  "computed_automatically": true,
+  "out_of_month_numeral_count": 5,
+  "out_of_month_are_15": true,
+  "forbidden_chrome": [],
+  "FAILS": []
+}

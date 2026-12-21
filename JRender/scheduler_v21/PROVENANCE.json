@@ -1,0 +1,77 @@
+{
+  "timeChicago": "2026-11-07T07:54:27.516803-06:00",
+  "sourceFreezeVerified": true,
+  "compactNativeCompilerUnchanged": true,
+  "originalEngineSHA256": "c65acb90525ad8f502d785d0dc3b90dc319be0d16dbbb56b194d9023e246b87a",
+  "actualTimefoldJarSHA256": "64f3b1bd4fa65807b799a87beddb8d7ff46cd1b16b2e78f8f5bd1f1f008788d4",
+  "actualTimefoldMainClassSHA256": "0738e2cffa8b8b2f526376f7463e613d755ad59ebc585cc992a07a5ad4d12d69",
+  "node": "v24.13.0",
+  "java": "java version \"22.0.2\" 2024-07-16\nJava(TM) SE Runtime Environment (build 22.0.2+9-70)\nJava HotSpot(TM) 64-Bit Server VM (build 22.0.2+9-70, mixed mode, sharing)\n",
+  "hardware": "Apple M3\n8\n8589934592",
+  "runtimeSummary": {
+    "v18": {
+      "feasible": 340,
+      "n": 340,
+      "maxOverrunMs": 1.3955830000340939,
+      "worstProfile": [
+        "generated48-replan",
+        2000,
+        9
+      ],
+      "maxSolveMs": 2001.395583000034,
+      "maxHeapBytes": 82433128
+    },
+    "v20": {
+      "feasible": 340,
+      "n": 340,
+      "maxOverrunMs": 5.511500000022352,
+      "worstProfile": [
+        "heldout-30-202611071",
+        400,
+        4
+      ],
+      "maxSolveMs": 2003.7545000000391,
+      "maxHeapBytes": 86230024
+    },
+    "v21": {
+      "feasible": 340,
+      "n": 340,
+      "maxOverrunMs": 3.1031659999862313,
+      "worstProfile": [
+        "generated48",
+        2000,
+        6
+      ],
+      "maxSolveMs": 2003.1031659999862,
+      "maxHeapBytes": 84020144
+    },
+    "timefold-original-LA": {
+      "feasible": 232,
+      "n": 340,
+      "maxOverrunMs": 32.35462499999994,
+      "worstProfile": [
+        "real13",
+        2000,
+        5
+      ],
+      "maxSolveMs": 2032.354625,
+      "maxHeapBytes": 124144400
+    },
+    "timefold-tabu-joint": {
+      "feasible": 238,
+      "n": 340,
+      "maxOverrunMs": 16.144792000000052,
+      "worstProfile": [
+        "real13",
+        500,
+        9
+      ],
+      "maxSolveMs": 2013.851708,
+      "maxHeapBytes": 121119312
+    }
+  },
+  "nativeFirstImprovedComponentCounts": {
+    "0": 72,
+    "3": 15
+  }
+}
