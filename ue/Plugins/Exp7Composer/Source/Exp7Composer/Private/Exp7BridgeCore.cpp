@@ -411,6 +411,18 @@ namespace exp7bridge
 		return Out;
 	}
 
+	Outcome Folder::Remove(Kind InKind, const std::string& Id) const
+	{
+		Outcome Out = Ready();
+		if (!Out.Ok()) { return Out; }
+		if (!IsId(Id)) { return Fail(404, "no such draft"); }
+		const fs::path Path = (InKind == Kind::View ? PathOf(RootPath) : PathOf(RootPath) / "apps") / PathOf(Id + ".json");
+		if (!IsFile(Path)) { return Fail(404, "no such draft"); }
+		std::error_code Ec;
+		if (!fs::remove(Path, Ec) || Ec) { return Fail(500, "the draft could not be removed: " + Id); }
+		return Outcome();
+	}
+
 	Bytes Folder::ReadArt(const std::string& View, const std::string& Layer, const std::string& Run, const std::string& Path) const
 	{
 		Bytes Out;

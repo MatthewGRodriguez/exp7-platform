@@ -57,7 +57,7 @@ function buildCore(C) {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'exp7-uecore-')), 'core_harness');
   const cxx = process.env.CXX || 'c++';
   const r = spawnSync(cxx, ['-std=c++20', '-O1', '-Wall', '-Wextra', '-Werror', '-fno-exceptions', '-I' + SRC,
-    path.join(HERE, 'ue/core_harness.cpp'), path.join(SRC, 'Exp7BridgeCore.cpp'), '-o', out], { encoding: 'utf8' });
+    path.join(HERE, 'ue/core_harness.cpp'), path.join(SRC, 'Exp7BridgeCore.cpp'), path.join(SRC, 'Exp7BridgeServe.cpp'), '-o', out], { encoding: 'utf8' });
   C.ok('the core builds alone with ' + cxx + ' (standard C++20, no exceptions, every warning an error)', r.status === 0, (r.stderr || '') + (r.error ? String(r.error) : ''));
   if (r.status !== 0) return null;
   return (folder, args, input) => {

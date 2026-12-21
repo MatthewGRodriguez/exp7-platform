@@ -18,7 +18,9 @@ public class Exp7Composer : ModuleRules
 		{
 			"Core",
 			"CoreUObject",
+			"HTTPServer",
 			"Json",
+			"Sockets",
 			"ToolsetRegistry",
 		});
 	}

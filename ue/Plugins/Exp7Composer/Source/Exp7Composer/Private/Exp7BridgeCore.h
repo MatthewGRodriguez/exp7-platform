@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace exp7bridge
@@ -35,6 +36,8 @@ namespace exp7bridge
 		std::string Why;
 		bool Ok() const { return Status == 200; }
 	};
+
+	class Folder;
 
 	struct DraftEntry
 	{
@@ -71,6 +74,42 @@ namespace exp7bridge
 
 	const char* DraftFormat(Kind InKind);
 
+	// ---- the bridge itself (exp7-bridge/1 over HTTP), as the bridge script answers it; the editor serves it on 127.0.0.1:47807 ----
+	constexpr int Port = 47807;
+
+	// Makes FOLDER and FOLDER/apps if they are not there, and reads the bridge code from FOLDER/.exp7-bridge-code, making it
+	// first (four random bytes as XXXX-XXXX, the file readable by its owner only) when there is none, as the bridge script does.
+	// A code file that is not a bridge code fails, saying to delete it, and nothing is served.
+	Outcome PrepareFolder(const std::string& RootUtf8, std::string& OutCode);
+
+	bool IsCode(const std::string& Value);   // ^[0-9A-F]{4}-[0-9A-F]{4}$
+
+	// Whether Data is JSON (as Python's json.loads reads it: UTF-8, NaN and Infinity allowed, a repeated key's last value
+	// wins) whose value is an object with "format" the string Format and "id" the string Id.
+	bool IsJsonObjectFor(const std::string& Data, const char* Format, const std::string& Id);
+
+	struct HttpRequest
+	{
+		std::string Method;               // GET, PUT, DELETE, OPTIONS, ...
+		std::string Target;               // the path as sent, with any query
+		bool HasHost = false;     std::string Host;
+		bool HasCode = false;     std::string Code;     // X-Exp7-Bridge
+		bool HasOrigin = false;   std::string Origin;
+		bool HasLength = false;   std::string Length;   // Content-Length
+		std::string Body;
+	};
+
+	struct HttpResponse
+	{
+		int Status = 200;
+		std::vector<std::pair<std::string, std::string>> Headers;   // besides Content-Length
+		std::string Body;
+		bool Close = false;
+	};
+
+	// One request, answered as the bridge script answers it (same statuses, bodies and CORS headers).
+	HttpResponse Serve(const Folder& InFolder, const std::string& Code, const HttpRequest& Request);
+
 	// A drafts folder: Root is FOLDER (UTF-8), as given to the bridge script with --dir.
 	class Folder
 	{
@@ -88,6 +127,10 @@ namespace exp7bridge
 		// Data must already be a draft of DraftFormat(InKind) for Id (the caller reads the JSON); this checks the rest,
 		// as the bridge's PUT does, and writes it whole (a .tmp file, then a rename).
 		Written Write(Kind InKind, const std::string& Id, const std::string& Data) const;
+
+		// Removes a draft, as the bridge's DELETE does when the person removes a view or deletes an app in the composer. Only
+		// the editor-served bridge calls it; the toolset has no delete.
+		Outcome Remove(Kind InKind, const std::string& Id) const;
 
 		// An art file at FOLDER/art/View/Layer/Run/Path, Path being parts joined by '/'.
 		Bytes ReadArt(const std::string& View, const std::string& Layer, const std::string& Run, const std::string& Path) const;
