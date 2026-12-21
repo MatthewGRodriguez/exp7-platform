@@ -2237,5 +2237,49 @@ Break.Subscribe(Broken)
       /A date Field's value is a day \(an int\), a day written YYYY-MM-DD or "" \(none yet\); it has a Pick a day button/.test(dst) && /always has today in its scope/.test(dst) && /its facts never give a field named today/.test(dst)
       && /"day" \(2026-12-20\), "longday" \(Sunday, December 20, 2026\) or "shortday" \(Sun, Dec 20\)/.test(dst));
   }
+  /* 1.8.203 (Matthew 2026-12-20: "Money formatting", a gap the cash list made in the composer showed: its rows read 42.1):
+   * three formatters that take an amount, rounded to the cent: money (1,234.50, Budget's journal look), dollars ($1,234.50)
+   * and signed (+1,234.50). Made-up app, made-up data. */
+  { const sh3 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const recs = () => F.records().map(r => r.code + ' ' + r.context + ' ' + r.detail);
+    C.ok('1.8.203: the lean says 1.8.203 or later, and an app\'s formatters are money, dollars and signed beside the day ones',
+      +/const SHELL_VERSION="1\.8\.(\d+)"/.exec(sh3)[1] >= 203 && Object.keys(CO.APP_FMT).join() === 'money,dollars,signed,day,longday,shortday' && CO.MONEY_MAX === 9e13);
+    const mt = [[42.1, '42.10', '$42.10', '+42.10'], [0, '0.00', '$0.00', '0.00'], [-0, '0.00', '$0.00', '0.00'], [1234.5, '1,234.50', '$1,234.50', '+1,234.50'], [-1234.5, '-1,234.50', '-$1,234.50', '-1,234.50'],
+      [1.005, '1.01', '$1.01', '+1.01'], [0.1 + 0.2, '0.30', '$0.30', '+0.30'], [-0.004, '0.00', '$0.00', '0.00'], [-0.005, '-0.01', '-$0.01', '-0.01'], [999.995, '1,000.00', '$1,000.00', '+1,000.00'],
+      [1234567.891, '1,234,567.89', '$1,234,567.89', '+1,234,567.89'], [9e13, '90,000,000,000,000.00', '$90,000,000,000,000.00', '+90,000,000,000,000.00'], [12, '12.00', '$12.00', '+12.00']];
+    const mbad = mt.filter(([v, a, b, c]) => CO.moneyText(v, 'money') !== a || CO.moneyText(v, 'dollars') !== b || CO.moneyText(v, 'signed') !== c);
+    C.ok('1.8.203: moneyText rounds to the cent from the amount\'s own digits (1.005 is 1.01, 0.1 + 0.2 is 0.30), groups thousands, and puts no minus on an amount that rounds to no cents',
+      mbad.length === 0, JSON.stringify(mbad.map(([v]) => [v, CO.moneyText(v, 'money'), CO.moneyText(v, 'dollars'), CO.moneyText(v, 'signed')])));
+    const nots = [9e13 + 1, -9e13 - 1, NaN, Infinity, '12', '', null, true, [1], { n: 1 }].map(v => CO.moneyText(v, 'money'));
+    C.ok('...and gives nothing for a number past 90,000,000,000,000 either way (bound: every cent exact), not a number, text, nothing, or a style it does not know',
+      nots.every(x => x === null) && CO.moneyText(5, 'usd') === null && CO.moneyText(5) === null, JSON.stringify(nots));
+    let cbad = [];
+    for (let c = -250000; c <= 250000; c += 7) { const v = c / 100, a = Math.abs(c), want = (c < 0 ? '-' : '') + String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + String(a % 100).padStart(2, '0');
+      if (CO.moneyText(v, 'money') !== want) cbad.push(c); }
+    C.ok('...every 7th cent from -2,500.00 to 2,500.00 (an amount written to the cent reads back as written)', cbad.length === 0, cbad.slice(0, 5).join());
+    /* in an app: a cash list whose rows and total show money */
+    const FM = 'entry := struct{name:string, amount:float}\natlas := struct{entries:?[]entry, big:?float}\nfacts := struct{rows:[]entry, total:float, big:float, word:string}\nEntries()<reads>:[]entry =\n  if (L := Atlas.entries?):\n    L\n  else:\n    array{}\n'
+      + 'Total()<reads>:float =\n  var T:float = 0.0\n  for (E : Entries()):\n    set T += E.amount\n  T\nBig()<reads>:float =\n  if (B := Atlas.big?):\n    B\n  else:\n    0.0\nFacts()<reads>:facts = facts{rows := Entries(), total := Total(), big := Big(), word := "12"}\n';
+    const ml = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'cash', name: 'Cash', language: L.version(), owns: ['entries', 'big'], using: [], uses: [], views: ['home'], circuit: FM, base: null }] }), mc = ml.apps.cash.circuit;
+    const mscr = ps => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, parts: ps } } });
+    F.clear(); const mf = CO.appScreens('cash', mscr([{ each: 'rows', as: 'r', parts: [{ c: 'Line', key: 'row', start: { $: 'r.name' }, end: { $: 'r.amount', fmt: 'dollars' } }] },
+      { c: 'Line', key: 'total', start: 'Total', end: { $: 'total', fmt: 'money' } }, { c: 'Note', key: 'change', text: { $: 'total', fmt: 'signed' } },
+      { c: 'Note', key: 'word', text: { $: 'word', fmt: 'money' } }, { c: 'Note', key: 'big', text: { $: 'big', fmt: 'dollars' } }]));
+    const ma = { entries: [{ name: 'Groceries', amount: 42.1 }, { name: 'Refund', amount: -12.5 }, { name: 'Rent', amount: 1250 }], big: 1e14 };
+    const mp = CO.appParts('cash', mc, mf, 'home', ma), mr = F.records();
+    C.ok('1.8.203: in an app, rows show their amounts as dollars ($42.10, -$12.50, $1,250.00), the total as money (1,279.60) and signed (+1,279.60)',
+      mf !== F.FAIL && JSON.stringify(mp.filter(p => p.c === 'Line').map(p => [p.start, p.end])) === JSON.stringify([['Groceries', '$42.10'], ['Refund', '-$12.50'], ['Rent', '$1,250.00'], ['Total', '1,279.60']])
+      && mp.some(p => p.key === 'change' && p.text === '+1,279.60'), JSON.stringify([mp, recs()]));
+    C.ok('...a money formatter given text ("12"), or an amount past its bound, leaves that part out alone, saying why; the rest show',
+      !mp.some(p => p.key === 'word' || p.key === 'big') && mr.length === 2 && mr.some(r => r.context === 'userapp:cash:home:word' && /the formatter money takes an amount \(a number no larger than 90,000,000,000,000\.00 either way\), not "12"/.test(r.detail))
+      && mr.some(r => r.context === 'userapp:cash:home:big' && /the formatter dollars takes an amount/.test(r.detail)), JSON.stringify(recs()));
+    for (const w of [390, 1240]) {
+      const sm = await show({ id: 'cash', name: 'Cash', views: ['home'], names: {}, view: 'home', v: { name: 'Home', layers: [] }, why: null, art: {}, groups: null, parts: mp }, w);
+      C.ok('1.8.203 at ' + w + ': the list draws its money as written, with nothing failing', !sm.failed && sm.records.length === 0 && ['$42.10', '-$12.50', '$1,250.00', '1,279.60', '+1,279.60'].every(t => texts(sm.L).includes(t)), JSON.stringify(sm.failed ? sm.records : texts(sm.L)));
+    }
+    const mst = CO.steps().replace(/\s+/g, ' ');
+    C.ok('1.8.203: the prompt tells the agent about the money formatters and to show every amount through one, never as the number alone',
+      /"money" \(1,234\.50\), "dollars" \(\$1,234\.50\) or "signed" \(\+1,234\.50, a minus below zero\)/.test(mst) && /Show every amount through one of these, never as the number alone \(42\.1\)/.test(mst));
+  }
   return C;
 }

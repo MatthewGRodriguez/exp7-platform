@@ -981,3 +981,13 @@
   `userAppPick` run alone with stand-ins [MOCK] (open on the held day's month or today's, Previous and Next month, a day written
   in and fired, no event, closing, a Field not shown, a day that is not one); what was typed kept across a draw; the prompt.
   Two older checks now say "text, number or date". `provenance/manifest.json` from the 1.8.202 commit.
+
+## 2026-12-20 — 1.8.203: money formatting in an app made with the composer (tests)
+
+- Matthew, 2026-12-20: "Money formatting", the gap the cash list showed (its rows read 42.1). Every app has the formatters
+  `money` (1,234.50), `dollars` ($1,234.50) and `signed` (+1,234.50), rounded to the cent from the amount's own digits.
+- `tests/layer-composer.mjs` (a 1.8.203 block, 9 checks): the formatters' names; a table of amounts (42.1, 0, -0, 1.005, 0.1 + 0.2,
+  -0.004, -0.005, 999.995, thousands, the bound) in all three; nothing for a number past the bound, text, nothing or a style
+  it does not know; every 7th cent from -2,500.00 to 2,500.00 reads back as written; a made-up cash list's rows, total and
+  signed total, a value that is text or past the bound left out alone saying why; drawn at 390 and 1240; the prompt.
+  `provenance/manifest.json` from fork commit `4552dee`.
