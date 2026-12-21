@@ -19,7 +19,7 @@
     if (!(w > 0 && h > 0 && dpr > 0) || !dl) throw Error('give dl, w, h and dpr in the address');
     const get = async (p) => { const r = await fetch(p); if (!r.ok) throw Error(p + ': ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
     const c = document.getElementById('c'); c.style.width = w + 'px'; c.style.height = h + 'px';
-    const R = await JRender.Renderer.init({ canvas: c, wasm: get('../../src/jrender.wasm'), clear: [0, 0, 0, 1], readback: true });
+    const R = await JRender.Renderer.init({ canvas: c, wasm: await get('../../src/jrender.wasm'), clear: [0, 0, 0, 1], readback: true });
     const fonts = ['jr-font.jrf', 'jr-font-bold.jrf', 'jr-font-ss3.jrf', 'jr-font-ss3-semibold.jrf'];   // the order the UE widget loads them
     for (let i = 0; i < fonts.length; i++) if (R.core.font(await get('../../src/fonts/' + fonts[i])) !== i) throw Error('font ' + fonts[i] + ' did not load as font ' + i);
     R.resize(w, h, dpr);
