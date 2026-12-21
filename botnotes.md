@@ -613,6 +613,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (1.8.202: dates, gap 4 of the cash list)
+
+- Matthew, 2026-12-20, his words: "Gap 4, dates". Versions read first: `ue6-main` is 1.8.201 (fork PR #7, `bb45c7e`), so this is 1.8.202. Exp7 files only; no engine or licence file changed. Composer 11 and language 15 stay; the paused file is unchanged.
+- A Field may be of kind `date`: its box takes a day written YYYY-MM-DD and gives its event the day, an int as `Day[S]` gives (handlers take an `int`; a Button that takes it too). Its value is a day, a day written YYYY-MM-DD or `""`; anything else leaves it out alone, saying why. Pick a day beside it opens a month of the composer pack's `DayCell` art (seven columns sharing the width, today and the held day marked, Previous and Next month); a day pressed is written in and fires the Field's event, as Enter would.
+- Every app has `today` in its scope (the person's own date) and three day formatters: `day` (2026-12-20), `longday` (Sunday, December 20, 2026), `shortday` (Sun, Dec 20). What was typed now stays in its box across a draw until a change is kept, so a refused number can be fixed instead of typed again.
+- Chrome on his Mac, a made-up cash list at 390 wide with real clicks: today shown, a day picked a month back and a month on, a refused day and amount kept in their boxes, a leap day, rows showing `shortday`, kept across a reopen and backed up. It found two things, both fixed before the PRs: the held day's check mark covered its number in narrow cells, and the month's header wrapped with Previous month alone above the month.
+- Tests: full jrender suite, 31 layers, 0 failed; composer layer 618 checks (28 new). Safari and iPhone checks for dates are part 6 of `docs/user-hw-1.8.200.md`.
+- Out of this release: a circuit writing a day out in words itself (would need year or month built-ins, language 16). Next gaps: Budget's owned data names, money formatting (the row shows 42.1, not $42.10).
 ### 2026-12-20 CT, Claude (composer integration with UE6, step 1: the bridge as an Unreal MCP toolset)
 
 - Matthew, 2026-12-20, his words: "Let's also start on the composer integration", after "since we are forking unreal we can assume it's a requirement for the platforms that can use the composer app, not a requirement for the platforms that run exp7". Step 1 as the research entry below proposed. **No Exp7 release:** the lean is unchanged, so this takes no version number (gap 4 keeps the next one).
