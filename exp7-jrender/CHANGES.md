@@ -1085,3 +1085,13 @@
 - `tests/layer-composer.mjs` (a 1.8.207 block, 5 checks): at 390 and 1240, the art and its shadow made before it, narrower than
   the layer, the two buttons centred on one line down the card, the label inside, the hit the button alone; a layer whose only
   part is a Button unchanged; the same height in placeBox and placedNeed.
+
+## 2026-12-21 — 1.8.208: a press that did nothing says why (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the fifth gap Streaks showed (a refused press said
+  nothing). The shell's `userAppFire` takes the part's label and, whenever a press changes nothing, sets the line under the
+  parts to "LABEL did nothing: WHY.", with each refusing handler's recorded reason.
+- `tests/layer-composer.mjs` (a 1.8.208 block, 3 checks): the shell's fire says why on each of its five ways to change nothing
+  and the label is passed by a Field, a Button that sends values and a picked day; a refusing handler recorded under
+  `circuit:NAME:EVENT:LINE` with the reason the line shows. Older checks updated: a press whose data is not kept now draws
+  once, to say why; the fire calls carry the label.

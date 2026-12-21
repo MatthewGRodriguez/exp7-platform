@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.207 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.208 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -103,6 +103,11 @@ should sit inside its margins, clear of its rules, the same as in Chrome at 390.
 ## 11. Buttons on a layer (1.8.207)
 In Mac Safari and iPhone Safari, open an app of your own with two Buttons on a card among other lines (any made-up one): each
 should look like a button, centred, and a tap beside a button (on the card but off the button) should do nothing.
+
+## 12. A press that did nothing (1.8.208)
+In Mac Safari and iPhone Safari, open an app of your own with a Button its circuit can refuse (for example Done today pressed
+twice on one day): the line under the parts should say "Done today did nothing: ..." with the reason, and go away after a press
+that works.
 
 ## What to send back
 

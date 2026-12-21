@@ -15050,7 +15050,7 @@ function userAppFields(u){const V=UA.vm,C=window.Exp7Composer,F=window.Exp7Fail;
    value:UA.typed[f],placeholder:p.kind==="date"?p.label+" (YYYY-MM-DD)":p.label,label:p.label,oninput:v=>{UA.typed[f]=v},onsubmit:()=>{if(!Object.prototype.hasOwnProperty.call(p,"fires"))return;const t=C.typed(p,UA.typed[f]),id=UA.id;
     if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
      F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return}
-    userAppFire(p.fires,t.args)}})});
+    userAppFire(p.fires,t.args,p.label)}})});
  guardTextFieldPointer()}
 /* 1.8.197: a Button that sends values was pressed (its place among the parts): its with pairs and what was typed into the
    Fields it takes (Exp7Composer.pressArgs), then its event fires with them; a taken Field's text that is not its kind fires
@@ -15060,7 +15060,7 @@ function userAppPress(i){const C=window.Exp7Composer,F=window.Exp7Fail,p=UA.part
  const t=C.pressArgs(p,UA.parts,texts);
  if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
   F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return}
- return userAppFire(p.fires,t.args)}
+ return userAppFire(p.fires,t.args,p.label)}
 /* 1.8.202: a date Field's Pick a day (userapp:pick:PLACE) opens its month (the day it holds, or today's) or closes it;
    Previous and Next month move it; a day pressed (userapp:pickday:DAY) is written into the Field as YYYY-MM-DD and the month
    closes; a Field with an event fires it with that day, as Enter would. A press for a Field that is no longer shown, or a day
@@ -15076,7 +15076,7 @@ function userAppPick(a){const C=window.Exp7Composer,F=window.Exp7Fail;
   UA.typed[f]=text;if(!Object.prototype.hasOwnProperty.call(p,"fires")){userAppDraw();return true}
   const t=C.typed(p,text),id=UA.id;if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
    F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return true}
-  userAppFire(p.fires,t.args);return true}
+  userAppFire(p.fires,t.args,p.label);return true}
  return false}
 function userAppAct(a){if(typeof a!=="string")return;if(/^userapp:pick/.test(a)){userAppPick(a);return}const f=/^userapp:fire:([A-Z][A-Za-z0-9_]{0,39})$/.exec(a);if(f)return userAppFire(f[1],{});
  const bk=/^userapp:backup:(restore|replace|copy|code)$/.exec(a);if(bk)return ubAct(bk[1]);
@@ -15231,22 +15231,30 @@ async function userAppKeepAs(id,key,atlas){const pk=window.Exp7Codec.stored.pack
    { ARG: what was typed }). The app's
    circuit's handlers for event run, with args, on a copy of its data (Exp7Lang.propose);
    their ops are applied to the copy and the copy is kept, all of them or none: an op that does not apply, or a copy that is
-   not kept, changes nothing (rolled back), recorded. An event no handler takes changes nothing, recorded. One press at a time. */
-async function userAppFire(ev,args){const F=window.Exp7Fail,Lg=window.Exp7Lang,r=AA.result,id=UA.id,a=r&&id&&Object.prototype.hasOwnProperty.call(r.apps,id)?r.apps[id]:null;
+   not kept, changes nothing (rolled back), recorded. An event no handler takes changes nothing, recorded. One press at a time.
+   1.8.208 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the fifth gap Streaks showed: a press the
+   circuit refused said nothing in the app): a press that changes nothing says why in the muted line under the parts (UA.said),
+   named by its label (label, the part's own; a Button found by its event when none is given): "Done today did nothing: ...",
+   with each refusing handler's reason as the circuit recorded it (line, column and fault). The next press that works clears it. */
+async function userAppFire(ev,args,label){const F=window.Exp7Fail,Lg=window.Exp7Lang,r=AA.result,id=UA.id,a=r&&id&&Object.prototype.hasOwnProperty.call(r.apps,id)?r.apps[id]:null;
+ const byEv=(Array.isArray(UA.parts)?UA.parts:[]).find(x=>x&&x.c==="Button"&&x.fires===ev),said=why=>{UA.said=(typeof label==="string"&&label?label:byEv?byEv.label:ev)+" did nothing: "+why+".";userAppDraw()};
  if(!a||a.builtIn||a.base!==null)return;
- if(UA.firing){rec("userapp_fire","fail",{app:id,event:ev,why:"another press is still being kept"});return}
- if(UA.atlas===null){rec("userapp_fire","fail",{app:id,event:ev,why:UA.dataWhy||"its data has not been read"});return}
+ if(UA.firing){rec("userapp_fire","fail",{app:id,event:ev,why:"another press is still being kept"});said("another press is still being kept, so press it again");return}
+ if(UA.atlas===null){const w=UA.dataWhy?UA.dataWhy:"its data has not been read";rec("userapp_fire","fail",{app:id,event:ev,why:w});said(w);return}
  /* 1.8.200: the press runs on the kept atlas; once the new data is kept on this computer, the kept copy takes the same ops */
- const K=userAppKept(a);if(!K){rec("userapp_fire","fail",{app:id,event:ev,why:"its data could not be kept for its circuit"});return}
- UA.firing=true;const rev=UA.rev;
+ const K=userAppKept(a);if(!K){rec("userapp_fire","fail",{app:id,event:ev,why:"its data could not be kept for its circuit"});said("its data could not be kept for its circuit");return}
+ UA.firing=true;const rev=UA.rev,n0=F.records().length;
  try{const next=JSON.parse(JSON.stringify(UA.atlas));
   const got=F.context("userapp:"+id+":fire:"+ev,()=>{const p=K.propose(ev,args);if(p===F.FAIL)return F.FAIL;
     if(!p.done)return F.with("CIRCUIT_FAILED",{app:id,detail:p.failed?"every handler of "+ev+" failed, so nothing changed":"no handler of its circuit takes "+ev});
     const put=Lg.apply(next);for(const op of p.ops)if(!put(op))return F.with("CIRCUIT_FAILED",{app:id,detail:"an op of "+ev+" did not apply, so nothing changed"});
     return p},f=>F.record(f));
-  if(got===F.FAIL){rec("userapp_fire","fail",{app:id,event:ev});return}
+  if(got===F.FAIL){rec("userapp_fire","fail",{app:id,event:ev});
+   /* 1.8.208: each handler that refused it, as recorded (circuit:NAME:EVENT:LINE), else what the press's own failure says */
+   const hr=new RegExp("^circuit:[^:]+:"+ev+":[0-9]+$"),fs=F.records().slice(n0),hs=fs.filter(x=>hr.test(String(x.context))).map(x=>String(x.detail)),own=fs.filter(x=>x.context==="userapp:"+id+":fire:"+ev).map(x=>String(x.detail));
+   said(hs.length?"its circuit refused it ("+hs.join("; ")+")":own.length?own[own.length-1]:"its circuit refused it");return}
   if(!(await userAppKeep(id,next))){rec("userapp_fire","fail",{app:id,event:ev,why:"its data was not kept on this computer, so nothing changed"});
-   F.context("userapp:"+id+":keep",()=>F.with("DATA_MISSING",{app:id,detail:"its data was not kept on this computer"}),f=>F.record(f));return}
+   F.context("userapp:"+id+":keep",()=>F.with("DATA_MISSING",{app:id,detail:"its data was not kept on this computer"}),f=>F.record(f));said("its data was not kept on this computer, so nothing changed");return}
   if(UA.id!==id||UA.rev!==rev)return;UA.atlas=next;UA.rev++;UA.none=false;F.context("userapp:"+id+":kept",()=>K.adopt(next,got.ops),f=>F.record(f));UA.typed={};UA.typedFor={};UA.said=null;if(!UA.trial)ubQueue(id,next);rec("userapp_fire","pass",{app:id,event:ev,ops:got.ops.length,failed:got.failed})}
  finally{UA.firing=false}
  userAppDraw()}
@@ -15432,7 +15440,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.207",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.208",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which

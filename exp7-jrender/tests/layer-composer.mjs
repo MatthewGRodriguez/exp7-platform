@@ -1503,7 +1503,7 @@ Break.Subscribe(Broken)
     C.ok('...an event no handler takes changes nothing and keeps nothing, recorded', out.ok && JSON.stringify(v.none.atlas) === '{"glasses":2}' && v.none.kept.length === 0 && v.none.recs.join() === 'userapp_fire:fail'
       && v.none.fails.some(x => /^userapp:water:fire:Nobody:no handler of its circuit takes Nobody$/.test(x)), JSON.stringify(v.none));
     C.ok('...a handler that fails (it reads glasses before there are any) proposes nothing: nothing changes or is kept, recorded', out.ok && JSON.stringify(v.broke.atlas) === '{}' && v.broke.kept.length === 0 && v.broke.recs.join() === 'userapp_fire:fail', JSON.stringify(v.broke));
-    C.ok('...data that is not kept on this computer changes nothing on screen (rolled back), recorded, and nothing is drawn', out.ok && JSON.stringify(v.notKept.atlas) === '{}' && v.notKept.log.length === 0
+    C.ok('...data that is not kept on this computer changes nothing on screen (rolled back), recorded, and (1.8.208) is drawn once, only to say why', out.ok && JSON.stringify(v.notKept.atlas) === '{}' && v.notKept.log.length === 1
       && v.notKept.recs.join() === 'userapp_fire:fail:its data was not kept on this computer, so nothing changed' && v.notKept.fails.includes('userapp:water:keep'), JSON.stringify(v.notKept));
     C.ok('...with its data unread a press fires nothing and says why; a second press while one is being kept fires nothing', out.ok && v.noData.kept.length === 0 && v.noData.recs.join() === 'userapp_fire:fail:its database on this computer could not be opened'
       && v.busy.kept.length === 0 && v.busy.recs.join() === 'userapp_fire:fail', JSON.stringify([v.noData, v.busy]));
@@ -1757,7 +1757,7 @@ Break.Subscribe(Broken)
       /A Field is a box to type into: value is what it shows/.test(fst) && /kind is "text", "number" or "date" and arg names a parameter, both written out; Enter fires its event with one argument, arg, what was typed: text as a string \(at most 200 characters\), a number as a float, a date as an int, the day \(as Day\[S\] gives\)/.test(fst) && /Every handler of that event takes exactly that one parameter, a string, a float or an int/.test(fst));
     const fshell = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
     C.ok('the shell lays a live text field over each Field\'s box; Enter gives what was typed to Exp7Composer.typed and fires its event with those args, or says why and fires nothing; a Button fires with none',
-      /function userAppFields\(u\)\{/.test(fshell) && /userAppFields\(u\);if\(u\.v\)userAppArt/.test(fshell) && /const t=C\.typed\(p,UA\.typed\[f\]\)/.test(fshell) && /userAppFire\(p\.fires,t\.args\)/.test(fshell)
+      /function userAppFields\(u\)\{/.test(fshell) && /userAppFields\(u\);if\(u\.v\)userAppArt/.test(fshell) && /const t=C\.typed\(p,UA\.typed\[f\]\)/.test(fshell) && /userAppFire\(p\.fires,t\.args(,p\.label)?\)/.test(fshell)
       && /if\(t\.why\)\{UA\.said=t\.why;/.test(fshell) && /if\(f\)return userAppFire\(f\[1\],\{\}\)/.test(fshell) && /const p=K\.propose\(ev,args\)/.test(fshell)); }
 
   /* 1.8.197 (the second gap the cash list made in the composer showed: Buttons pass no values): a Button may have with, a list
@@ -1824,7 +1824,7 @@ Break.Subscribe(Broken)
     const lsh2 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
     C.ok('the shell: userapp:press:N presses the Button at that place, sends what Exp7Composer.pressArgs gives or says why; a Field with no fires does nothing on Enter',
       /const b=\/\^userapp:press:\(\[0-9\]\{1,4\}\)\$\/\.exec\(a\);if\(b\)return userAppPress\(\+b\[1\]\);/.test(lsh2) && /function userAppPress\(i\)\{/.test(lsh2) && /const t=C\.pressArgs\(p,UA\.parts,texts\);/.test(lsh2)
-      && /return userAppFire\(p\.fires,t\.args\)\}/.test(lsh2) && /onsubmit:\(\)=>\{if\(!Object\.prototype\.hasOwnProperty\.call\(p,"fires"\)\)return;/.test(lsh2)); }
+      && /return userAppFire\(p\.fires,t\.args(,p\.label)?\)\}/.test(lsh2) && /onsubmit:\(\)=>\{if\(!Object\.prototype\.hasOwnProperty\.call\(p,"fires"\)\)return;/.test(lsh2)); }
 
   /* 1.8.198 (Matthew 2026-12-20: "Point at ue6-main"): exp7-platform is now a fork of Unreal Engine whose default branch is
    * ue6-main, with no main, so every launcher reads exp7-platform/release.json on ue6-main. The launchers sit beside the lean
@@ -2442,6 +2442,25 @@ Break.Subscribe(Broken)
     const vsrc = W.__blocks.find(b => b.key === 'exp7-vm' || /function placeBox\(pl, key, owner\)/.test(b.code)).code;
     C.ok('1.8.207: a placed Button takes a button\'s height and a gap among the lines (placedBtnH), in placeBox and in placedNeed alike', /function placedBtnH\(\) \{ return Math\.round\(T\.btnH \* D\) \+ 8 \* D; \}/.test(vsrc)
       && (vsrc.match(/l\.t === 'btn' \? placedBtnH\(\)/g) || []).length === 2);
+  }
+
+  /* 1.8.208 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the fifth gap Streaks showed: a press the
+   * circuit refused said nothing in the app): the shell's userAppFire says why in the line under the parts, named by the part's
+   * label, with each refusing handler's reason as the circuit recorded it. Made-up circuit. */
+  { const sh8 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const fireSrc = (/async function userAppFire\(ev,args,label\)\{[\s\S]*?\n finally\{UA\.firing=false\}/.exec(sh8) || [''])[0];
+    C.ok('1.8.208: the lean says 1.8.208 or later; userAppFire takes the label, and every way a press changes nothing says why (said): a press still being kept, data not read or not kept for its circuit, every handler refusing it, its data not kept',
+      +/const SHELL_VERSION="1\.8\.(\d+)"/.exec(sh8)[1] >= 208 && !!fireSrc && (fireSrc.match(/said\(/g) || []).length === 5 && /UA\.said=\(typeof label==="string"&&label\?label:byEv\?byEv\.label:ev\)\+" did nothing: "\+why\+"\."/.test(fireSrc)
+      && /said\(hs\.length\?"its circuit refused it \("\+hs\.join\("; "\)\+"\)":own\.length\?own\[own\.length-1\]:"its circuit refused it"\)/.test(fireSrc)
+      && /const byEv=\(Array\.isArray\(UA\.parts\)\?UA\.parts:\[\]\)\.find\(x=>x&&x\.c==="Button"&&x\.fires===ev\)/.test(fireSrc), fireSrc.slice(0, 300));
+    C.ok('...a Field\'s Enter, a Button that sends values and a picked day pass the part\'s label', /userAppFire\(p\.fires,t\.args,p\.label\)\}\}\)\}\);/.test(sh8) && /return userAppFire\(p\.fires,t\.args,p\.label\)\}/.test(sh8) && /userAppFire\(p\.fires,t\.args,p\.label\);return true\}/.test(sh8)
+      && !/userAppFire\(p\.fires,t\.args\)/.test(sh8));
+    /* what the shell reads: a refusing handler is recorded under circuit:NAME:EVENT:LINE with its reason, as the shell's pattern takes it */
+    const DC = 'habit := struct{name:string, last:int}\natlas := struct{habits:[string]habit}\nDoneToday(Id:string, Today:int)<transacts><decides>:void =\n  H := Atlas.habits[Id]\n  H.last < Today\n  set Atlas.habits[Id].last = Today\nDone.Subscribe(DoneToday)\n';
+    const dl = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'streaks', name: 'Streaks', language: L.version(), owns: ['habits'], using: [], uses: [], views: ['home'], circuit: DC, base: null }] }), dc = dl.apps.streaks.circuit;
+    F.clear(); const dp = L.propose(dc, 'Done', { Id: 'h1', Today: 5 }, { habits: { h1: { name: 'Walk', last: 5 } } }), hr = new RegExp('^circuit:[^:]+:Done:[0-9]+$'), hs = F.records().filter(x => hr.test(String(x.context)));
+    C.ok('...a handler that refuses a press (Done today twice in a day) is recorded under circuit:NAME:EVENT:LINE with its line, column and reason, which is what the line under the parts shows',
+      dp !== F.FAIL && !dp.done && hs.length === 1 && /^line 5, col \d+: FALSE, the comparison is false$/.test(hs[0].detail), JSON.stringify([dp, F.records()]));
   }
   return C;
 }

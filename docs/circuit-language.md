@@ -1847,6 +1847,18 @@ labels round them.
 - In a layer that shrinks its parts to fit, a Button shrinks with the rest by the same factor; in one that grows (1.8.205) it
   keeps its size.
 
+**A press that did nothing says why (1.8.208).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The fifth
+gap Streaks showed: pressing Done today a second time in a day was refused by the circuit and recorded, but the app showed nothing,
+so it looked as if the press was lost.
+
+- A press of an app's Button, Enter in its Field, or a day picked for a date Field, that **changes nothing** now says why in
+  the muted line under the parts (the line a Field's wrong text already used), named by the part's label:
+  `Done today did nothing: its circuit refused it (line 44, col 10: FALSE, the comparison is false).`
+- The reasons it gives: each handler that refused the press, as the circuit recorded it (`circuit:NAME:EVENT:LINE`, its line,
+  column and fault); no handler taking the event; an op that did not apply; its data not read, or not kept on this computer;
+  a press while the last one is still being kept.
+- The next press that works clears the line. What a press does, its records and its rollback are unchanged.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
