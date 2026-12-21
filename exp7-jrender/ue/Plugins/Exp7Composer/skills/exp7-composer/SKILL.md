@@ -9,8 +9,10 @@ This skill is the composer's own setup prompt for composer 11 (below, word for w
 Unreal editor first:
 
 - The editor is the bridge. It serves the composer on 127.0.0.1:47807 itself (the console command exp7.Composer.Bridge status
-  says whether it does). Steps 1 and 2 below (python3 and the bridge script) are the editor's part: skip them. Do not save,
-  start or stop exp7-bridge.py, and do not stop anything on port 47807.
+  says whether it does). Steps 1 and 2 below (python3 and the bridge script) are the editor's part: skip them. Do not
+  start or stop exp7-bridge.py as a bridge, and do not stop anything on port 47807. Save it as ~/Exp7/exp7-bridge.py only
+  to run its --watch (step 5), which reads the drafts folder and never serves; if the editor keeps the drafts in another
+  folder, give it with --dir.
 - The bridge code is in the editor's log (Bridge code: XXXX-XXXX) and in the drafts folder's .exp7-bridge-code. Tell the
   person the code, as step 3 below says.
 - Read and write the drafts and art with the Exp7Composer tools (Exp7Composer.Bridge, ListDrafts, ReadDraft, WriteDraft,
@@ -67,7 +69,11 @@ The bridge only links the composer to the drafts on this computer. It never read
    and never run a stage before the one before it is approved.
    Keep going by yourself: while a run has a stage left, check the drafts every few seconds. When the person approves a
    stage, start the next one; when they ask for changes, make the stage again with their change and set it again. Never
-   stop to wait for the person to tell you in your chat to carry on. If something you cannot choose stops a stage (a tool
+   stop to wait for the person to tell you in your chat to carry on. To wait, run python3 ~/Exp7/exp7-bridge.py --watch
+   after you set a stage or an app result (and whenever you start): it returns as soon as the drafts leave you work
+   ({ "waiting": [...] }, each a view, layer, run and stage with why next or asked, or an app and run with why brief or
+   asked), so do that work and run it again; it exits 3 with nothing after 540 seconds, and then you run it again. Stop
+   only when the person says to. It only reads the drafts folder: it runs beside the bridge. If something you cannot choose stops a stage (a tool
    it needs will not run), set the stage with one plain line saying what stops it and no files.
 6. The art. The Views stage's files are the layer's art: 1 to 32 files, each .svg, .png, .webp, .json, at most
    2 MiB, kept in the run's folder. When the person approves that stage, the platform reads them through the bridge,

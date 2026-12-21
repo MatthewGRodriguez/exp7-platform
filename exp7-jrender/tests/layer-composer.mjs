@@ -2543,5 +2543,46 @@ Break.Subscribe(Broken)
     C.ok('...a screens file that names a platform or art component fails with why; a screens component still passes', /a TopBar, which is a component for art and the platform, not a part of a screens file/.test(W.Exp7Screens.propsWhy(sfOf('TopBar')))
       && /a Gizmo, which is a component for art/.test(W.Exp7Screens.propsWhy(sfOf('Gizmo'))) && W.Exp7Screens.propsWhy({ pieces: {}, screens: { home: { parts: [{ c: 'Note', key: 'n', text: 'x' }] } } }) === '');
   }
+  /* 1.8.212 (Matthew 2026-12-21, "I should not need to brief the agent that I approved"): the bridge script's --watch waits
+   * until the drafts leave the agent work and tells it once; the prompt tells the agent to run it; a stage waiting on the
+   * agent says the agent picks it up by itself. Made-up drafts in a made-up folder. */
+  { const { spawnSync } = await import('node:child_process');
+    const wd = mkdtempSync(join(tmpdir(), 'exp7-watch-')), wpy = join(wd, 'exp7-bridge.py'), wdr = join(wd, 'drafts');
+    writeFileSync(wpy, CO.script()); mkdirSync(join(wdr, 'apps'), { recursive: true });
+    const H = c => c.repeat(64), stg = c => ({ input: H(c), result: { text: 't', files: [] } });
+    const run = (stages, approved, asked) => ({ id: 'run1', brief: 'b', stages, approved, asked });
+    const put = (r) => writeFileSync(join(wdr, 'view1.json'), JSON.stringify({ format: 'exp7-view-draft/5', id: 'view1', name: 'V', layers: [{ id: 'layer1', name: 'L', box: { x: 0, y: 0, w: 10, h: 10, turn: 0 }, depth: 1, run: r }] }));
+    const W8 = (n) => Array(8).fill(null).map((x, i) => i < n ? H('a') : null);
+    const watch = (secs) => { const r = spawnSync('python3', [wpy, '--watch', '--wait', String(secs), '--dir', wdr], { encoding: 'utf8', timeout: 20000 }); let v = null; try { v = JSON.parse(r.stdout); } catch (e) { v = null; } return { code: r.status, v, err: r.stderr }; };
+    put(run([stg('a')].concat(Array(7).fill(null)), W8(1), null));
+    const w1 = watch(2);
+    C.ok('1.8.212: --watch tells the agent at once that the stage after an approved one is its to do (exit 0)', w1.code === 0 && !!w1.v && w1.v.waiting.length === 1
+      && JSON.stringify(w1.v.waiting[0]) === JSON.stringify({ view: 'view1', layer: 'layer1', run: 'run1', stage: 2, why: 'next' }), JSON.stringify(w1));
+    const w2 = watch(1);
+    C.ok('...told once: watching again with nothing new waits and exits 3 with nothing, saying so', w2.code === 3 && !!w2.v && w2.v.waiting.length === 0 && /nothing new waits on you in 1 seconds/.test(w2.err), JSON.stringify(w2));
+    put(run([stg('a'), stg('b')].concat(Array(6).fill(null)), W8(1), { stage: 1, text: 'Warmer' }));
+    const w3 = watch(2);
+    C.ok('...a change the person asks for is told, with its words', w3.code === 0 && w3.v.waiting.length === 1 && w3.v.waiting[0].why === 'asked' && w3.v.waiting[0].text === 'Warmer' && w3.v.waiting[0].stage === 2, JSON.stringify(w3));
+    put(run([stg('a'), stg('c')].concat(Array(6).fill(null)), W8(1), { stage: 1, text: 'Warmer' }));
+    const w4 = watch(1);
+    C.ok('...the ask the agent has answered is not told again while the draft still holds it', w4.code === 3 && w4.v.waiting.length === 0, JSON.stringify(w4));
+    put(run([stg('a'), stg('c')].concat(Array(6).fill(null)), W8(2), null));
+    writeFileSync(join(wdr, 'apps', 'app1.json'), JSON.stringify({ format: 'exp7-app-draft/4', id: 'app1', name: 'A', run: { id: 'run1', brief: 'b', section: null, from: {}, asked: null, result: null } }));
+    writeFileSync(join(wdr, 'broken.json'), '{ not json');
+    const w5 = watch(2), why5 = w5.v ? w5.v.waiting.map(x => (x.view || x.app) + ':' + x.why + (x.stage ? x.stage : '')).sort().join() : '';
+    C.ok('...approving the next stage and an app brief are each told; a draft that is not JSON is left out alone', w5.code === 0 && why5 === 'app1:brief,view1:next3', JSON.stringify(w5));
+    writeFileSync(join(wdr, 'apps', 'app1.json'), JSON.stringify({ format: 'exp7-app-draft/4', id: 'app1', name: 'A', run: { id: 'run1', brief: 'b', section: null, from: {}, asked: { round: 1, text: 'Bigger' }, result: { round: 0 } } }));
+    const w6 = watch(2);
+    C.ok('...an app ask above the result\'s round is told', w6.code === 0 && w6.v.waiting.length === 1 && w6.v.waiting[0].app === 'app1' && w6.v.waiting[0].round === 1, JSON.stringify(w6));
+    const w7 = spawnSync('python3', [wpy, '--watch', '--wait', '0', '--dir', wdr], { encoding: 'utf8' });
+    C.ok('...--wait is 1 to 3600 seconds, else it stops and says so', w7.status === 1 && /--wait is 1 to 3600 seconds/.test(w7.stderr));
+    rmSync(wd, { recursive: true, force: true });
+    const pw = CO.steps().replace(/\s+/g, ' ');
+    C.ok('1.8.212: the prompt tells the agent to run --watch after each stage or app result and never to wait to be told', /run python3 ~\/Exp7\/exp7-bridge\.py --watch after you set a stage or an app result/.test(pw) && /it exits 3 with nothing after 540 seconds, and then you run it again/.test(pw)
+      && /Never stop to wait for the person to tell you in your chat to carry on/.test(pw));
+    const ws = CO.start(); CO.act(ws, 'composer:dismiss'); ws.fields.view = 'V'; CO.act(ws, 'composer:newview'); ws.fields.layer = 'L'; CO.act(ws, 'composer:add'); CO.act(ws, 'composer:open:layer1'); ws.fields.brief = 'A card'; CO.act(ws, 'composer:brief');
+    const gw = await lay(ws, 390);
+    C.ok('...a stage waiting on the agent says the agent picks it up by itself', !gw.failed && texts(gw.L).filter(t => t === 'Your agent picks this up by itself: there is no need to tell it.').length === 1);
+  }
   return C;
 }

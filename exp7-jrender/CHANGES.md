@@ -1130,3 +1130,16 @@
 - `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md` (`tools/ue/make_skill.mjs`) and `ue/fixtures/composer-setup-390.dl`
   (`ue/tools/capture_view.mjs`) made again from this lean: the prompt had changed since 1.8.205, and `ueskill` and `ueview`
   failed on 1.8.205 to 1.8.210; they pass again.
+
+## 2026-12-21 — 1.8.212: approvals reach the agent by itself (tests)
+
+- Matthew, 2026-12-21: "I should not need to brief the agent that I approved". The bridge script's `--watch` waits (polling
+  the drafts folder once a second, at most `--wait` seconds) until the drafts leave the agent work it has not told of, and
+  prints it; the prompt's step 5 tells the agent to run it after each stage or app result; a stage waiting on the agent says
+  it picks it up by itself.
+- `tests/layer-composer.mjs` (a 1.8.212 block, 9 checks): the real script on a made-up folder: the stage after an approved
+  one, told once; an ask told with its words and not again once answered; the next approval and an app brief together; a
+  broken draft left out; an app ask above the result's round; `--wait 0` refused; the prompt's lines; the stage's line.
+- `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md` (`tools/ue/make_skill.mjs`, which now lets the editor's agent save
+  the script only for `--watch`), the fork's `Engine/Plugins/Experimental/ToolsetRegistry/skills/exp7-composer/SKILL.md`
+  (left at 1.8.204 by 1.8.205 to 1.8.211) and `ue/fixtures/composer-setup-390.dl` made again from this lean.

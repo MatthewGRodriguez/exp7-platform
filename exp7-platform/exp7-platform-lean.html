@@ -10636,7 +10636,12 @@ window.x7 = window.x7 || function (t) {
 # fails alone and the bridge keeps serving; a bridge that can't start (the port is taken, the folder can't be made, the
 # code file is not one) stops with a line saying why.
 #   python3 exp7-bridge.py [--dir FOLDER]     (FOLDER defaults to ~/Exp7/drafts)
-import argparse, hashlib, hmac, json, os, re, secrets, sys
+#   python3 exp7-bridge.py --watch [--wait SECONDS] [--dir FOLDER]
+#     (1.8.212) waits until the drafts leave the agent work: a stage the person approved (the next one is the agent's), a
+#     change they asked for, a new brief, or an app brief or ask. It prints { "waiting": [...] } and exits 0 as soon as
+#     there is some it has not told of before, or prints { "waiting": [] } and exits 3 after SECONDS (default 540, 1 to
+#     3600). It only reads FOLDER (and keeps what it told of in FOLDER/.exp7-watch-seen.json); it never serves.
+import argparse, hashlib, hmac, json, os, re, secrets, sys, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 COMPOSER = 11                    # the composer version this bridge is for; the composer refuses any other
@@ -10815,10 +10820,94 @@ def handler(folder, code):
     return Bridge
 
 
+def read_json(path):
+    """A draft file as JSON, or None when it can't be read or is not JSON (that file is left out, the rest carry on)."""
+    try:
+        if os.path.getsize(path) > MAX_FILE:
+            return None
+        with open(path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def waiting(folder):
+    """The work the drafts leave the agent, each { key, ... }: a view run whose first stage not approved has nothing
+    written (next) or a change asked for it (asked), and an app run with no result (brief) or an ask above its result's
+    round (asked)."""
+    out = []
+    names = sorted(n for n in os.listdir(folder) if n.endswith('.json'))[:MAX_DRAFTS]
+    for name in names:
+        v = read_json(os.path.join(folder, name))
+        if not isinstance(v, dict) or v.get('format') != 'exp7-view-draft/5' or not isinstance(v.get('layers'), list):
+            continue
+        for l in v['layers']:
+            r = l.get('run') if isinstance(l, dict) else None
+            if not isinstance(r, dict) or not isinstance(r.get('stages'), list) or not isinstance(r.get('approved'), list):
+                continue
+            k = next((i for i, a in enumerate(r['approved']) if a is None), None)
+            if k is None or k >= len(r['stages']):
+                continue
+            q = r.get('asked')
+            if isinstance(q, dict) and q.get('stage') == k and isinstance(q.get('text'), str):
+                out.append({'key': '|'.join(['view', str(v.get('id')), str(l.get('id')), str(r.get('id')), str(k), 'asked', q['text']]),
+                            'view': v.get('id'), 'layer': l.get('id'), 'run': r.get('id'), 'stage': k + 1, 'why': 'asked', 'text': q['text']})
+            elif r['stages'][k] is None:
+                out.append({'key': '|'.join(['view', str(v.get('id')), str(l.get('id')), str(r.get('id')), str(k), 'next']),
+                            'view': v.get('id'), 'layer': l.get('id'), 'run': r.get('id'), 'stage': k + 1, 'why': 'next'})
+    apps = os.path.join(folder, 'apps')
+    for name in (sorted(n for n in os.listdir(apps) if n.endswith('.json'))[:MAX_DRAFTS] if os.path.isdir(apps) else []):
+        v = read_json(os.path.join(apps, name))
+        r = v.get('run') if isinstance(v, dict) and v.get('format') == 'exp7-app-draft/4' else None
+        if not isinstance(r, dict):
+            continue
+        res, q = r.get('result'), r.get('asked')
+        got = res.get('round') if isinstance(res, dict) and isinstance(res.get('round'), int) else None
+        if isinstance(q, dict) and isinstance(q.get('round'), int) and (got is None or got < q['round']):
+            out.append({'key': '|'.join(['app', str(v.get('id')), str(r.get('id')), 'asked', str(q['round'])]),
+                        'app': v.get('id'), 'run': r.get('id'), 'why': 'asked', 'round': q['round'], 'text': q.get('text')})
+        elif res is None:
+            out.append({'key': '|'.join(['app', str(v.get('id')), str(r.get('id')), 'brief']), 'app': v.get('id'), 'run': r.get('id'), 'why': 'brief'})
+    return out
+
+
+def watch(folder, wait):
+    """--watch: wait for work the drafts leave the agent that it has not been told of, at most wait seconds."""
+    if not os.path.isdir(folder):
+        stop(folder + ' is not a drafts folder')
+    seen_path = os.path.join(folder, '.exp7-watch-seen.json')
+    seen = read_json(seen_path)
+    seen = set(x for x in seen if isinstance(x, str)) if isinstance(seen, list) else set()
+    end = time.monotonic() + wait
+    while True:
+        now = waiting(folder)
+        keys = set(x['key'] for x in now)
+        seen &= keys                                  # what no longer waits is forgotten, so it is told again if it comes back
+        new = [x for x in now if x['key'] not in seen]
+        if new or time.monotonic() >= end:
+            seen |= set(x['key'] for x in new)
+            tmp = seen_path + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as f:
+                json.dump(sorted(seen)[:256], f)
+            os.replace(tmp, seen_path)
+            print(json.dumps({'waiting': [{k: x[k] for k in x if k != 'key'} for x in new]}), flush=True)
+            if not new:
+                print('nothing new waits on you in %d seconds' % wait, file=sys.stderr)
+            sys.exit(0 if new else 3)
+        time.sleep(1)
+
+
 def main():
     p = argparse.ArgumentParser(description='Exp7 bridge for composer %d' % COMPOSER)
     p.add_argument('--dir', default=os.path.join(os.path.expanduser('~'), 'Exp7', 'drafts'))
-    folder = os.path.abspath(p.parse_args().dir)
+    p.add_argument('--watch', action='store_true')
+    p.add_argument('--wait', type=int, default=540)
+    a = p.parse_args()
+    folder = os.path.abspath(a.dir)
+    if a.watch:
+        if not 1 <= a.wait <= 3600:
+            stop('--wait is 1 to 3600 seconds')
+        return watch(folder, a.wait)
     os.makedirs(os.path.join(folder, 'apps'), exist_ok=True)
     code = bridge_code(folder)
     try:
@@ -11674,7 +11763,11 @@ if __name__ == '__main__':
       '   and never run a stage before the one before it is approved.',
       '   Keep going by yourself: while a run has a stage left, check the drafts every few seconds. When the person approves a',
       '   stage, start the next one; when they ask for changes, make the stage again with their change and set it again. Never',
-      '   stop to wait for the person to tell you in your chat to carry on. If something you cannot choose stops a stage (a tool',
+      '   stop to wait for the person to tell you in your chat to carry on. To wait, run python3 ~/Exp7/exp7-bridge.py --watch',
+      '   after you set a stage or an app result (and whenever you start): it returns as soon as the drafts leave you work',
+      '   ({ "waiting": [...] }, each a view, layer, run and stage with why next or asked, or an app and run with why brief or',
+      '   asked), so do that work and run it again; it exits 3 with nothing after 540 seconds, and then you run it again. Stop',
+      '   only when the person says to. It only reads the drafts folder: it runs beside the bridge. If something you cannot choose stops a stage (a tool',
       '   it needs will not run), set the stage with one plain line saying what stops it and no files.',
       '6. The art. The ' + STAGES[STAGES.length - 1].name + ' stage\'s files are the layer\'s art: 1 to ' + FILES + ' files, each .' + REPO.TYPES.join(', .') + ', at most',
       '   2 MiB, kept in the run\'s folder. When the person approves that stage, the platform reads them through the bridge,',
@@ -12517,6 +12610,8 @@ if __name__ == '__main__':
           if (sh) kids.push(sh); });
       }
       if (x === 'changes') { var q = st.asks[st.view][l.id]; kids.push(X.text('ask', 'You asked: ' + q.text, 'muted')); }
+      /* 1.8.212 (Matthew 2026-12-21, "I should not need to brief the agent that I approved"): the agent's bridge watch picks it up */
+      if (x === 'agent' || x === 'changes') kids.push(X.text('self', 'Your agent picks this up by itself: there is no need to tell it.', 'muted'));
       if (x === 'review') kids.push(X.row('do', [X.btn('approve', 'Approve', 'composer:approve:' + k, { kind: 'primary' }), X.btn('changes', 'Ask for changes', 'composer:changes:' + k)]),
         X.field('ask', 'ask', 'What should change?', { fill: true, v: st.fields.ask }));
       out.push(X.col('g' + k, kids, { role: 'row' }));
@@ -15527,7 +15622,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.211",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.212",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which

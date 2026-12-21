@@ -1897,6 +1897,22 @@ app". The seventh gap Streaks showed: the prompt's components list named every c
   why, so the composer does not offer it.
 - The UE editor skill (`SKILL.md`, the prompt word for word) and the captured composer setup view are made again from this lean.
 
+**Approvals reach the agent by itself (1.8.212).** Matthew, 2026-12-21, while the agent waited after his approval of a
+References stage: "I should not need to brief the agent that I approved".
+
+- **--watch.** `python3 ~/Exp7/exp7-bridge.py --watch [--wait SECONDS]` only reads the drafts folder (it runs beside the
+  bridge, or beside the editor's bridge) and returns as soon as the drafts leave the agent work: a view run's first stage
+  not approved with nothing written (next), a change asked for it (asked), an app run with no result (brief) or an ask
+  above its result's round (asked). It prints `{ "waiting": [...] }` and exits 0; after SECONDS (default 540, 1 to 3600)
+  with nothing new it prints `{ "waiting": [] }` and exits 3.
+- **Told once.** What it told of is kept in `FOLDER/.exp7-watch-seen.json`; what no longer waits is forgotten, so an ask the
+  agent has answered is not told again while the draft still holds it, and the same ask made again later is.
+- **Strict fail and carry on.** A draft that is not JSON or not a draft is left out alone; a `--wait` out of bounds stops
+  with a line saying why.
+- The setup prompt tells the agent to run it after it sets a stage or an app result, and again after each return; a stage
+  waiting on the agent says the agent picks it up by itself. The UE skill says the editor's agent may save the script only
+  to run `--watch`.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
