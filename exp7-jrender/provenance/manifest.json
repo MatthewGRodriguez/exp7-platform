@@ -2,11 +2,11 @@
   "source": {
     "repo": "MatthewGRodriguez/exp7-platform",
     "file": "exp7-platform/exp7-platform-lean.html",
-    "sha": "a09be2cdaa6cf3344f36a7c573132ce7a6b829e7",
-    "release_version": "1.8.204",
-    "release_sha256": "31ba01d2d20cffc2b85d1d9eaf344c04ea3976a3df3f04e55786b1c011a1e4d7",
-    "html_bytes": 2619523,
-    "html_sha256": "31ba01d2d20cffc2b85d1d9eaf344c04ea3976a3df3f04e55786b1c011a1e4d7"
+    "sha": "8c7b03f22701b314347a6f5fc1d94adeb8a1a02a",
+    "release_version": "1.8.205",
+    "release_sha256": "5c49529df6707bd7f366b6e85d9c1426824cf535798dc526eebe41234ef9d3ba",
+    "html_bytes": 2627335,
+    "html_sha256": "5c49529df6707bd7f366b6e85d9c1426824cf535798dc526eebe41234ef9d3ba"
   },
   "boot": {
     "embedded_jr_wasm_calls": 1,
@@ -39,8 +39,8 @@
         "context": "ec4f(c.rgb, c.a * i.a * edge);',       '}'     ].join('\\n');     this.mod = dev.createShaderModule({ code: code });     this.bgl = dev.creat"
       },
       {
-        "line": 7401,
-        "offset": 1589520,
+        "line": 7409,
+        "offset": 1590589,
         "context": "y]) m[key] = dev.createComputePipeline({ layout: 'auto', compute: { module: dev.createShaderModule({ code: code }), entryPoint: 'main' } });"
       }
     ],
