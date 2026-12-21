@@ -1,43 +1,47 @@
 ---
 name: exp7-composer
-description: Work on the Exp7 composer's view drafts, app drafts and art (composer 11) from inside the Unreal editor, through the Exp7Composer tools. Use when the person asks you to make or change an Exp7 view or app in the composer.
+description: Work on the Exp7 composer's view drafts, app drafts and art (composer 13) from inside the Unreal editor, through the Exp7Composer tools. Use when the person asks you to make or change an Exp7 view or app in the composer.
 ---
 
-# Exp7 composer 11 in the Unreal editor
+# Exp7 composer 13 in the Unreal editor
 
-This skill is the composer's own setup prompt for composer 11 (below, word for word), with what is different inside the
+This skill is the composer's own setup prompt for composer 13 (below, word for word), with what is different inside the
 Unreal editor first:
 
 - The editor is the bridge. It serves the composer on 127.0.0.1:47807 itself (the console command exp7.Composer.Bridge status
-  says whether it does). Steps 1 and 2 below (python3 and the bridge script) are the editor's part: skip them. Do not save,
-  start or stop exp7-bridge.py, and do not stop anything on port 47807.
+  says whether it does). Steps 1 and 2 below (python3 and the bridge script) are the editor's part: skip them. Do not
+  start or stop exp7-bridge.py as a bridge, and do not stop anything on port 47807. Save it as ~/Exp7/exp7-bridge.py only
+  to run its --watch (step 5), which reads the drafts folder and never serves; if the editor keeps the drafts in another
+  folder, give it with --dir.
 - The bridge code is in the editor's log (Bridge code: XXXX-XXXX) and in the drafts folder's .exp7-bridge-code. Tell the
   person the code, as step 3 below says.
 - Read and write the drafts and art with the Exp7Composer tools (Exp7Composer.Bridge, ListDrafts, ReadDraft, WriteDraft,
-  ReadArt, WriteArt), each with composer: 11. Call Exp7Composer.Bridge first: if its composer is not 11, stop and say so,
+  ReadArt, WriteArt), each with composer: 13. Call Exp7Composer.Bridge first: if its composer is not 13, stop and say so,
   because this skill and the editor are for another composer.
 - There is no delete. Removing a view or an app is the person's, in the composer.
 - Everything else below holds as written: what a draft is, what you may change and what the person approves.
 
 ## The composer's setup prompt
 
-Exp7 composer 11: agent setup
+Exp7 composer 13: agent setup
 
 The Exp7 composer keeps its drafts on this computer through a small bridge that you, the agent, start and keep running.
 The bridge only links the composer to the drafts on this computer. It never reads or writes the atlas repo.
 
 1. Check that you can run commands on this computer and that python3 (3.8 or later) runs. If not, say so and stop.
 2. Save the bridge script below as ~/Exp7/exp7-bridge.py and start it with python3 ~/Exp7/exp7-bridge.py, kept running in
-   the background. It is for composer 11. It keeps the drafts in ~/Exp7/drafts and listens only on 127.0.0.1:47807.
+   the background. It is for composer 13. It keeps the drafts in ~/Exp7/drafts and listens only on 127.0.0.1:47807.
    If an Exp7 bridge is already running on port 47807 (one for another composer version), stop it first: this script
    replaces it, keeps the same drafts folder and the same bridge code, and the composer connects to it by itself.
 3. It prints a bridge code (XXXX-XXXX). Tell the person the code: they type it once into the composer's Bridge code box.
-4. You may read and change the drafts there: each view is ID.json, exp7-view-draft/5, exactly { format, id, name, layers },
+4. You may read and change the drafts there: each view is ID.json, exp7-view-draft/6, exactly { format, id, name, board, layers },
+   board its artboard, exactly { w, h }: its ratio, each above 0 and at most 100 (phone portrait is 9 by 19.5). The artboard is
+   1200 units wide and 1200 x h / w high, with 12 columns of 100 units and square rows; the person sets its ratio.
    layers top first, each { id, name, box, depth }, { id, name, box, depth, run } or { id, name, box, depth, group }, names 1
    to 60 characters, at most 64 layers. A layer with a group is a copy of a group saved in the atlas repo: it has no run
    and no stages, and the composer draws the group's layers in its box. Keep its group as it is and never give it a run.
-   box is where the layer sits in its view, exactly { x, y, w, h, turn }: its top-left corner before it turns and its
-   size, in view pixels (x and y within 100000 either way, w and h above 0 and at most 100000), and turn, degrees clockwise
+   box is where the layer sits on the artboard, exactly { x, y, w, h, turn }: its top-left corner before it turns and its
+   size, in artboard units from its top-left corner (x and y within 100000 either way, w and h above 0 and at most 100000), and turn, degrees clockwise
    about its centre (above -180, at most 180). depth is where the layer is in the stack, a whole number, 1 at the bottom:
    a view's depths are 1 to K with none missing, and its layers are listed highest depth first. Layers can share a depth,
    side by side: layers on one depth never overlap (their turned boxes may touch). The person moves, scales and turns layers
@@ -67,7 +71,11 @@ The bridge only links the composer to the drafts on this computer. It never read
    and never run a stage before the one before it is approved.
    Keep going by yourself: while a run has a stage left, check the drafts every few seconds. When the person approves a
    stage, start the next one; when they ask for changes, make the stage again with their change and set it again. Never
-   stop to wait for the person to tell you in your chat to carry on. If something you cannot choose stops a stage (a tool
+   stop to wait for the person to tell you in your chat to carry on. To wait, run python3 ~/Exp7/exp7-bridge.py --watch
+   after you set a stage or an app result (and whenever you start): it returns as soon as the drafts leave you work
+   ({ "waiting": [...] }, each a view, layer, run and stage with why next or asked, or an app and run with a stage and why
+   next or asked, or why result or asked), so do that work and run it again; it exits 3 with nothing after 540 seconds, and then you run it again. Stop
+   only when the person says to. It only reads the drafts folder: it runs beside the bridge. If something you cannot choose stops a stage (a tool
    it needs will not run), set the stage with one plain line saying what stops it and no files.
 6. The art. The Views stage's files are the layer's art: 1 to 32 files, each .svg, .png, .webp, .json, at most
    2 MiB, kept in the run's folder. When the person approves that stage, the platform reads them through the bridge,
@@ -75,13 +83,27 @@ The bridge only links the composer to the drafts on this computer. It never read
 7. The live view. The composer draws each layer in its box from its art pack: one .json file among the layer's files,
    exp7-art-pack/1, with a piece for component Layer, slot layer.art, variant layer, state idle (its
    items in the piece's viewBox, fit stretch). It shows the latest stage that made files until the art is released. Nothing is drawn behind the
-   layers: leave the background out of the art unless the layer is meant to have one.
+   layers: leave the background out of the art unless the layer is meant to have one. The Layer piece may have room,
+   [top, right, bottom, left] in view pixels, each 0 or more: the space the art keeps between the layer's edge and the
+   parts an app places on it (its margin, a band its title sits above, a rule to keep clear of). Give it whenever the art
+   has an edge or a band the parts should not cover; with none, parts sit on the whole box.
 8. Apps. The person can have you change an app of theirs: an app made from their views, or an instance of a built-in
-   app. Each is an app draft, ~/Exp7/drafts/apps/ID.json, exp7-app-draft/4, exactly { format, id, name, run }, run exactly
-   { id, brief, section, from, asked, result }. The composer writes id, brief, section and from ({ circuit, owns, screens,
-   art }: the app's circuit as text, the atlas parts it owns as a list of names, and its screens file and art pack as the
-   atlas repo holds them) when the person writes a brief, and asked (null or { round, text }) when they ask for changes.
-   Never write those. result is yours: null until you write { round, text, circuit, owns, screens, art }: one plain line on
+   app. Each is an app draft, ~/Exp7/drafts/apps/ID.json, exp7-app-draft/5, exactly { format, id, name, run }, run exactly
+   { id, brief, section, from, stages, approved, asked, result }. The composer writes id, brief, section and from
+   ({ circuit, owns, screens, art }: the app's circuit as text, the atlas parts it owns as a list of names, and its screens
+   file and art pack as the atlas repo holds them) when the person writes a brief, approved (an input or null for each
+   stage) when they approve a stage, and asked (null, { stage, text } for a stage, or { round, text } for the result) when
+   they ask for changes. Never write those.
+   The app's stages come first, 4 of them, in this order, worked exactly as a layer's stages are (step 5):
+   1. Plan: what the app does: its screens, the data it keeps and what each press does.
+   2. Data: the parts of the atlas it owns and every field of them.
+   3. Circuit: its logic in the circuit language, as the result will carry it.
+   4. Screens: its screens file: the parts on its views and what each one fires.
+   Each stage is null or { input, result: { text, files } }, its files in ~/Exp7/drafts/art/ID/app/RUN (the app's id, the
+   word app, the run's id). Write each choice down in its files (plan.md, data.md, the circuit as circuit.verse, the screens
+   file as screens.json). Work only on the first stage whose approved entry is null, and never on one before the one
+   before it is approved; a stage's ask names the stage to make again. Then, once every stage is approved, the result.
+   result is yours: null until every stage is approved, then { round, text, circuit, owns, screens, art }: one plain line on
    what you changed, the whole new circuit as text, the whole list of parts it owns, the whole new screens file as an object
    and the art (below). round is the round of the ask you answer: 0 for the brief, then asked.round. Start from from, change
    only what the brief or the ask needs, and write the result only when it is whole.
@@ -126,6 +148,11 @@ The bridge only links the composer to the drafts on this computer. It never read
    when it does not; the others are drawn as the view says. So pages are overlapping layers: keep which page is open in
    the app's data, give the screen facts that say it, name each page's layer in shows, and give Buttons that fire
    events whose handlers change it. A condition that fails leaves its layer out. Name only layers the view has.
+   Layers that grow: a screen may also have grow, a list of the ids of layers of that view (1 to 64, each once, an art
+   layer or a copy of a group, not turned). Each such layer with parts on it is as tall as its parts at their own size
+   (each line still shrinks to fit its width), its art stretching with it, and the layers below it move down; the page
+   scrolls. Use it for a layer that holds a list (an each), so rows never shrink as the list grows. A layer not in grow
+   shrinks its parts to fit its box.
    An instance of a built-in: its circuit, owns, its screens file and its art pack (exp7-art-pack/1, the same pieces as a
    layer's art pack, one for each component and slot its screens draw), from.art null when it has none there. Your result
    always has the whole pack: when from.art is null, make it: a piece for every slot, variant and state of every component
@@ -146,8 +173,9 @@ The bridge only links the composer to the drafts on this computer. It never read
    every other section as it is. The section's box in the layout is the person's: never change the layout. You write
    the result as for any instance run, the whole circuit, owns, screens file and art pack. An app made from views has no
    sections: its section is always null.
-10. Components. A part in a screens file that draws is { c, key, ... }: c names a component, key names the part, and the
-   rest are the component's props. Each component takes only these props:
+10. Components (an instance of a built-in only). A part in an instance's screens file that draws is { c, key, ... }: c
+   names a component, key names the part, and the rest are the component's props. Only these components draw there, and
+   each takes only these props:
    Page: height.
    Heading: text, align.
    Note: text, role, ink, drop, step, grow, align.
@@ -180,22 +208,9 @@ The bridge only links the composer to the drafts on this computer. It never read
    TotalRow: amount, amountKey, drop, ink, label, role, rule, step.
    FocusFrame: h.
    LiveField: component, h, slots.
-   Panel: component, h, slots.
-   Button: component, h, slots.
-   Chip: component, h, slots.
-   InputBox: component, h, slots.
-   DayCell: component, h, slots.
-   DayStep: component, h, slots.
-   TableRow: component, h, slots.
-   Mark: component, h, slots.
-   DateChevron: component, h, slots.
-   FocusRing: component, h, slots.
-   Gizmo: component, h, slots.
-   TopBar: component, h, slots.
-   ChromeButton: component, h, slots.
-   Avatar: component, h, slots.
-   AppsPanel: component, h, slots.
-   AppCard: component, h, slots.
+   The other components the platform has (Panel, Button, Chip, InputBox, DayCell, DayStep, TableRow, Mark, DateChevron, FocusRing, Gizmo, TopBar, ChromeButton, Avatar, AppsPanel, AppCard) are the ones art pack pieces are made
+   for and the platform's own (its top bar, Apps picker and the composer's gizmo): they are not parts, and a screens file
+   that names one fails. An app made from views uses none of this step: its parts are only those step 8 names.
    A part with any other prop fails, and the section it is in fails with it; the composer does not offer a result that
    has one. align is where text sits across its part's box: start, center or end (start when a part has none); any other
    value fails the part the same way.

@@ -10628,7 +10628,7 @@ window.x7 = window.x7 || function (t) {
 </script>
 <script type="text/plain" id="composer-bridge" data-exp7-shared="composer-bridge">
 #!/usr/bin/env python3
-# Exp7 bridge for composer 11 (exp7-bridge/1). It links the Exp7 composer, open in a browser on this computer, to the
+# Exp7 bridge for composer 13 (exp7-bridge/1). It links the Exp7 composer, open in a browser on this computer, to the
 # view drafts kept in a folder on this computer and the app drafts kept in FOLDER/apps (an app's circuit, the parts it owns,
 # its screens and, for an instance, its art, changed by the agent), and gives the composer the art files the agent made there (FOLDER/art/VIEW/LAYER/RUN/...) to
 # send with a view. It never reads or writes the atlas repo, and listens only on this
@@ -10636,10 +10636,16 @@ window.x7 = window.x7 || function (t) {
 # fails alone and the bridge keeps serving; a bridge that can't start (the port is taken, the folder can't be made, the
 # code file is not one) stops with a line saying why.
 #   python3 exp7-bridge.py [--dir FOLDER]     (FOLDER defaults to ~/Exp7/drafts)
-import argparse, hashlib, hmac, json, os, re, secrets, sys
+#   python3 exp7-bridge.py --watch [--wait SECONDS] [--dir FOLDER]
+#     (1.8.212) waits until the drafts leave the agent work: a stage the person approved (the next one is the agent's), a
+#     change they asked for, a new brief, an app's stage the same way (composer 12), its result once every stage is
+#     approved, or an ask on its result. It prints { "waiting": [...] } and exits 0 as soon as
+#     there is some it has not told of before, or prints { "waiting": [] } and exits 3 after SECONDS (default 540, 1 to
+#     3600). It only reads FOLDER (and keeps what it told of in FOLDER/.exp7-watch-seen.json); it never serves.
+import argparse, hashlib, hmac, json, os, re, secrets, sys, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-COMPOSER = 11                    # the composer version this bridge is for; the composer refuses any other
+COMPOSER = 13                    # the composer version this bridge is for; the composer refuses any other
 PORT = 47807
 MAX_FILE = 1024 * 1024           # a draft is at most 1 MiB
 MAX_DRAFTS = 64                  # at most 64 drafts are listed, in name order (and at most 64 app drafts)
@@ -10788,7 +10794,7 @@ def handler(folder, code):
                 value = json.loads(data.decode('utf-8'))
             except ValueError:
                 return self.reply(400, {'error': 'not JSON'})
-            want = 'exp7-view-draft/5' if got[2] == 'drafts' else 'exp7-app-draft/4'
+            want = 'exp7-view-draft/6' if got[2] == 'drafts' else 'exp7-app-draft/5'
             if not isinstance(value, dict) or value.get('format') != want or value.get('id') != got[0]:
                 return self.reply(400, {'error': 'not an ' + want + ' for ' + got[0]})
             if len([n for n in os.listdir(got[3]) if n.endswith('.json')]) >= MAX_DRAFTS and not os.path.exists(got[1]):
@@ -10815,10 +10821,103 @@ def handler(folder, code):
     return Bridge
 
 
+def read_json(path):
+    """A draft file as JSON, or None when it can't be read or is not JSON (that file is left out, the rest carry on)."""
+    try:
+        if os.path.getsize(path) > MAX_FILE:
+            return None
+        with open(path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def waiting(folder):
+    """The work the drafts leave the agent, each { key, ... }: a view run whose first stage not approved has nothing
+    written (next) or a change asked for it (asked), and an app run the same way through its stages, then with no
+    result (result) or an ask above its result's round (asked)."""
+    out = []
+    names = sorted(n for n in os.listdir(folder) if n.endswith('.json'))[:MAX_DRAFTS]
+    for name in names:
+        v = read_json(os.path.join(folder, name))
+        if not isinstance(v, dict) or v.get('format') != 'exp7-view-draft/6' or not isinstance(v.get('layers'), list):
+            continue
+        for l in v['layers']:
+            r = l.get('run') if isinstance(l, dict) else None
+            if not isinstance(r, dict) or not isinstance(r.get('stages'), list) or not isinstance(r.get('approved'), list):
+                continue
+            k = next((i for i, a in enumerate(r['approved']) if a is None), None)
+            if k is None or k >= len(r['stages']):
+                continue
+            q = r.get('asked')
+            if isinstance(q, dict) and q.get('stage') == k and isinstance(q.get('text'), str):
+                out.append({'key': '|'.join(['view', str(v.get('id')), str(l.get('id')), str(r.get('id')), str(k), 'asked', q['text']]),
+                            'view': v.get('id'), 'layer': l.get('id'), 'run': r.get('id'), 'stage': k + 1, 'why': 'asked', 'text': q['text']})
+            elif r['stages'][k] is None:
+                out.append({'key': '|'.join(['view', str(v.get('id')), str(l.get('id')), str(r.get('id')), str(k), 'next']),
+                            'view': v.get('id'), 'layer': l.get('id'), 'run': r.get('id'), 'stage': k + 1, 'why': 'next'})
+    apps = os.path.join(folder, 'apps')
+    for name in (sorted(n for n in os.listdir(apps) if n.endswith('.json'))[:MAX_DRAFTS] if os.path.isdir(apps) else []):
+        v = read_json(os.path.join(apps, name))
+        r = v.get('run') if isinstance(v, dict) and v.get('format') == 'exp7-app-draft/5' else None
+        if not isinstance(r, dict) or not isinstance(r.get('stages'), list) or not isinstance(r.get('approved'), list):
+            continue
+        res, q = r.get('result'), r.get('asked')
+        k = next((i for i, a in enumerate(r['approved']) if a is None), None)
+        if k is not None and k < len(r['stages']):   # the app's stages come first (composer 12)
+            if isinstance(q, dict) and q.get('stage') == k and isinstance(q.get('text'), str):
+                out.append({'key': '|'.join(['app', str(v.get('id')), str(r.get('id')), str(k), 'asked', q['text']]),
+                            'app': v.get('id'), 'run': r.get('id'), 'stage': k + 1, 'why': 'asked', 'text': q['text']})
+            elif r['stages'][k] is None:
+                out.append({'key': '|'.join(['app', str(v.get('id')), str(r.get('id')), str(k), 'next']),
+                            'app': v.get('id'), 'run': r.get('id'), 'stage': k + 1, 'why': 'next'})
+            continue
+        got = res.get('round') if isinstance(res, dict) and isinstance(res.get('round'), int) else None
+        if isinstance(q, dict) and isinstance(q.get('round'), int) and (got is None or got < q['round']):
+            out.append({'key': '|'.join(['app', str(v.get('id')), str(r.get('id')), 'asked', str(q['round'])]),
+                        'app': v.get('id'), 'run': r.get('id'), 'why': 'asked', 'round': q['round'], 'text': q.get('text')})
+        elif res is None:
+            out.append({'key': '|'.join(['app', str(v.get('id')), str(r.get('id')), 'result']), 'app': v.get('id'), 'run': r.get('id'), 'why': 'result'})
+    return out
+
+
+def watch(folder, wait):
+    """--watch: wait for work the drafts leave the agent that it has not been told of, at most wait seconds."""
+    if not os.path.isdir(folder):
+        stop(folder + ' is not a drafts folder')
+    seen_path = os.path.join(folder, '.exp7-watch-seen.json')
+    seen = read_json(seen_path)
+    seen = set(x for x in seen if isinstance(x, str)) if isinstance(seen, list) else set()
+    end = time.monotonic() + wait
+    while True:
+        now = waiting(folder)
+        keys = set(x['key'] for x in now)
+        seen &= keys                                  # what no longer waits is forgotten, so it is told again if it comes back
+        new = [x for x in now if x['key'] not in seen]
+        if new or time.monotonic() >= end:
+            seen |= set(x['key'] for x in new)
+            tmp = seen_path + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as f:
+                json.dump(sorted(seen)[:256], f)
+            os.replace(tmp, seen_path)
+            print(json.dumps({'waiting': [{k: x[k] for k in x if k != 'key'} for x in new]}), flush=True)
+            if not new:
+                print('nothing new waits on you in %d seconds' % wait, file=sys.stderr)
+            sys.exit(0 if new else 3)
+        time.sleep(1)
+
+
 def main():
     p = argparse.ArgumentParser(description='Exp7 bridge for composer %d' % COMPOSER)
     p.add_argument('--dir', default=os.path.join(os.path.expanduser('~'), 'Exp7', 'drafts'))
-    folder = os.path.abspath(p.parse_args().dir)
+    p.add_argument('--watch', action='store_true')
+    p.add_argument('--wait', type=int, default=540)
+    a = p.parse_args()
+    folder = os.path.abspath(a.dir)
+    if a.watch:
+        if not 1 <= a.wait <= 3600:
+            stop('--wait is 1 to 3600 seconds')
+        return watch(folder, a.wait)
     os.makedirs(os.path.join(folder, 'apps'), exist_ok=True)
     code = bridge_code(folder)
     try:
@@ -10946,17 +11045,36 @@ if __name__ == '__main__':
 (function (root) {
   'use strict';
   var F = root.Exp7Fail, FAIL = F.FAIL, X = root.Exp7VM;
-  var ID = 'composer', VERSION = 11, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
+  var ID = 'composer', VERSION = 13, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
   var ROUTES = ['setup', 'layers', 'layer', 'app'];
-  /* a layer's box (1.8.157): where it sits in its view, in view pixels, and its turn in degrees. first is a new layer's box in a view
-   * with no layers (in a view with layers, a new layer covers the view's bounds). PAD is the stage's margin around the view. */
-  var BOX = Object.freeze({ max: 100000, first: Object.freeze({ x: 0, y: 0, w: 320, h: 320, turn: 0 }) }), PAD = 24, HANDLE = 8, TURN_ZONE = 26, SNAP = 15, STAGE_MAX_H = 640, THUMB = 40;
+  /* a layer's box (1.8.157): where it sits in its view, in artboard units (1.8.216), and its turn in degrees; a new layer covers
+   * the artboard. PAD is the stage's margin around the view. */
+  /* the artboard (1.8.216, composer 13; Matthew 2026-12-21: "we need a artboard that we can size relatively, the artboard will
+   * always fit within the bounds of the spot where we can place views, where we can place views can snap to the artboard grid
+   * and size will be relative to the artboard"): each view has one, set by a ratio { w, h }, phone portrait to start. It is
+   * BOARD.across units wide and across x h / w high, so a box, in those units, is placed and sized relative to the artboard:
+   * BOARD.columns columns, each across / columns units, and square rows. The stage, an app and the viewer always show the whole
+   * artboard, shrunk to fit. Each of w and h is above 0 and at most BOARD.part, and the artboard is at most BOARD.tall times as
+   * tall as it is wide, or as wide as it is tall. */
+  var BOARD = Object.freeze({ across: 1200, columns: 12, part: 100, tall: 10, first: Object.freeze({ w: 9, h: 19.5 }), presets: Object.freeze([
+    Object.freeze({ id: 'phone', name: 'Phone portrait', w: 9, h: 19.5 }), Object.freeze({ id: 'phonewide', name: 'Phone landscape', w: 19.5, h: 9 }),
+    Object.freeze({ id: 'tablet', name: 'Tablet', w: 3, h: 4 }), Object.freeze({ id: 'desktop', name: 'Desktop', w: 16, h: 9 }), Object.freeze({ id: 'square', name: 'Square', w: 1, h: 1 })]) });
+  var BOX = Object.freeze({ max: 100000 }), PAD = 24, HANDLE = 8, TURN_ZONE = 26, SNAP = 15, STAGE_MAX_H = 640, THUMB = 40;
   /* a layer's live view (1.8.157): its art pack's piece for the Layer component, drawn in the layer's box */
   var ART = Object.freeze({ component: 'Layer', slot: 'layer.art', variant: 'layer', state: 'idle' });
-  var BRIDGE = Object.freeze({ format: 'exp7-bridge/1', draft: 'exp7-view-draft/5', app: 'exp7-app-draft/4', url: 'http://127.0.0.1:47807', MAX_FILE: 1048576 });
-  var REPO = Object.freeze({ folder: 'views', art: 'art', groups: 'groups', group: 'exp7-group/1', format: 'exp7-view/5', MAX_FILE: 1048576, MAX_ART: 2097152, TYPES: Object.freeze(['svg', 'png', 'webp', 'json']) });
-  /* the positioning grid (1.8.161): a step from 1 to 10000 view pixels; lines closer than gap screen pixels are drawn every few steps */
-  var GRID = Object.freeze({ min: 1, max: 10000, gap: 8 }), NUM = /^-?[0-9]+(\.[0-9]+)?$/;
+  var BRIDGE = Object.freeze({ format: 'exp7-bridge/1', draft: 'exp7-view-draft/6', app: 'exp7-app-draft/5', url: 'http://127.0.0.1:47807', MAX_FILE: 1048576 });
+  /* 1.8.215 (composer 12, exp7-app-draft/5; Matthew 2026-12-21: "We need stages for the entire app itself alongside the layers
+   * themselves having stages", and "Build both that way"): an app's run has its own stages, as a layer's run does, each
+   * approved by the person before the next; the agent writes the app's result (circuit, owns, screens, art) only once all of
+   * them are approved, from what they wrote down. Their files are kept in the run's folder, FOLDER/art/APP/app/RUN. */
+  var APP_STAGES = Object.freeze([
+    Object.freeze({ id: 'plan', name: 'Plan', what: 'what the app does: its screens, the data it keeps and what each press does' }),
+    Object.freeze({ id: 'data', name: 'Data', what: 'the parts of the atlas it owns and every field of them' }),
+    Object.freeze({ id: 'circuit', name: 'Circuit', what: 'its logic in the circuit language, as the result will carry it' }),
+    Object.freeze({ id: 'screens', name: 'Screens', what: 'its screens file: the parts on its views and what each one fires' })]);
+  var REPO = Object.freeze({ folder: 'views', art: 'art', groups: 'groups', group: 'exp7-group/1', format: 'exp7-view/6', MAX_FILE: 1048576, MAX_ART: 2097152, TYPES: Object.freeze(['svg', 'png', 'webp', 'json']) });
+  /* the positioning grid (1.8.161): 1.8.216, the artboard's columns and square rows; lines closer than gap screen pixels are drawn every few */
+  var GRID = Object.freeze({ gap: 8 }), NUM = /^-?[0-9]+(\.[0-9]+)?$/;
   var IDS = /^[A-Za-z][A-Za-z0-9_]{0,39}$/, CODE = /^[0-9A-F]{4}-[0-9A-F]{4}$/, HASH = /^[0-9a-f]{64}$/, PATH = /^[A-Za-z0-9_][A-Za-z0-9_.\-]*(\/[A-Za-z0-9_][A-Za-z0-9_.\-]*)*$/;
   /* the art stages, in order (phase 6): what the agent makes at each, for the person to approve */
   var STAGES = Object.freeze([
@@ -11007,9 +11125,10 @@ if __name__ == '__main__':
    * held still until the drag ends), or null; shown is the stage as last drawn ({ view, frame, rect }), for the pointer. These
    * are the composer's own and are not saved (1.8.157). removed marks the views the person removed ({ VIEW: true }, 1.8.161):
    * the shell deletes their draft files and their repo files, and a draft or repo file of one is never taken back while the
-   * composer is open; dropping is the view the person asked to remove, waiting for them to say so again, or null. grid is the
-   * positioning grid's step in view pixels while it shows, or null (the composer's own, not saved). */
-  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '', x: '', y: '', grid: '20', app: '', group: '', base: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {}, left: {}, removed: {}, copied: {}, ticked: {}, groups: null, gart: {}, dropping: null, grid: null, stale: null, win: null, mine: {}, yours: {}, deleting: null, apps: {}, appLeft: {}, checks: {}, app: null, file: null }; }
+   * composer is open; dropping is the view the person asked to remove, waiting for them to say so again, or null. grid is true
+   * while the artboard's grid shows (the composer's own, not saved). boards holds each view's artboard (1.8.216), { VIEW: { w,
+   * h } }, saved in its draft and repo files. */
+  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '', x: '', y: '', ratio: '', app: '', group: '', base: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {}, left: {}, removed: {}, copied: {}, ticked: {}, groups: null, gart: {}, dropping: null, grid: false, stale: null, boards: {}, mine: {}, yours: {}, deleting: null, apps: {}, appLeft: {}, checks: {}, app: null, file: null, appApproved: {}, appAsks: {} }; }
   /* 1.8.185: a view the composer changed in place, told to its kept atlas */
   function touched(st, id) { if (st.kept && st.kept.atlas() === st.atlas) st.kept.put(['views/' + id]); }
   function viewOf(st, id) { return typeof id === 'string' && own(st.atlas.views, id) ? st.atlas.views[id] : null; }
@@ -11025,7 +11144,7 @@ if __name__ == '__main__':
   /* forget(st, vid, lid): a removed layer takes its run, approvals, asks and release with it */
   function forget(st, vid, lid) { [st.runs, st.approved, st.asks, st.done, st.released, st.art, st.copied, st.ticked].forEach(function (m) { if (own(m, vid)) delete m[vid][lid]; }); }
   /* gone(st, vid): a removed view takes its layers' runs, approvals, asks and releases with it, and is marked removed */
-  function gone(st, vid) { [st.runs, st.approved, st.asks, st.done, st.released, st.art, st.held, st.copied, st.ticked].forEach(function (m) { delete m[vid]; }); st.removed[vid] = true; }
+  function gone(st, vid) { [st.runs, st.approved, st.asks, st.done, st.released, st.art, st.held, st.copied, st.ticked, st.boards].forEach(function (m) { delete m[vid]; }); st.removed[vid] = true; }
   /* follow(st): the x and y fields show the picked layer's box, so Move starts from where it is */
   function follow(st) { var p = layerOf(st, st.pick); if (p) { st.fields.x = String(p.box.x); st.fields.y = String(p.box.y); } }
   /* approvedTo(st, vid, lid, k) -> true when stages 0 to k all hold the person's approval for this run, this brief and the
@@ -11067,10 +11186,12 @@ if __name__ == '__main__':
         to = { layer: arg, route: 'layer', file: null }; }
       else if (verb === 'file') {
         /* 1.8.210: Open on a stage's file; the shell reads it from the bridge and hands it to fileRead */
-        var fm = typeof arg === 'string' ? /^([0-9]+)_([0-9]+)$/.exec(arg) : null, fl = st.route === 'layer' ? layerOf(st, st.layer) : undefined, fr = fl ? runOf(st, st.view, fl.id) : null;
-        var fk = fm ? Number(fm[1]) : -1, fg = fr && fk >= 0 && fk < STAGES.length ? fr.stages[fk] : null, ff = fg ? fg.result.files[Number(fm[2])] : undefined;
-        if (!ff || stageState(st, st.view, fl.id, fk) === 'later') return bad('no stage file ' + arg + ' on this layer');
-        var fo = { view: st.view, layer: fl.id, run: fr.id, stage: fk, i: Number(fm[2]), name: ff.name, sha256: ff.sha256, path: '/art/' + st.view + '/' + fl.id + '/' + fr.id + '/' + ff.name };
+        /* 1.8.215: on the app screen, a stage of the app's run: its files are in FOLDER/art/APP/app/RUN */
+        var fa = st.route === 'app', fm = typeof arg === 'string' ? /^([0-9]+)_([0-9]+)$/.exec(arg) : null, fl = st.route === 'layer' ? layerOf(st, st.layer) : undefined;
+        var fv = fa ? st.app : st.view, fid = fa ? 'app' : fl ? fl.id : null, fr = fa ? appRun(st, st.app) : fl ? runOf(st, st.view, fl.id) : null, NS = fa ? APP_STAGES.length : STAGES.length;
+        var fk = fm ? Number(fm[1]) : -1, fg = fr && fk >= 0 && fk < NS ? fr.stages[fk] : null, ff = fg ? fg.result.files[Number(fm[2])] : undefined;
+        if (!ff || (fa ? appStageState(st, fv, fk) : stageState(st, fv, fid, fk)) === 'later') return bad('no stage file ' + arg + (fa ? ' in this app\'s run' : ' on this layer'));
+        var fo = { view: fv, layer: fid, run: fr.id, stage: fk, i: Number(fm[2]), name: ff.name, sha256: ff.sha256, path: '/art/' + fv + '/' + fid + '/' + fr.id + '/' + ff.name };
         if (READ.pictures.indexOf(typeOf(ff.name)) >= 0) fo.why = ff.name + ' is a picture, not text, so it is not shown here';
         else fo.reading = true;
         to = { file: fo }; }
@@ -11078,10 +11199,20 @@ if __name__ == '__main__':
       else if (verb === 'newview') {
         var vid = fresh(Object.keys(st.atlas.views).concat(Object.keys(st.left), Object.keys(st.removed)), 'view');
         if (fire(st, 'NewView', { View: vid, Name: st.fields.view }) === FAIL) return FAIL;
-        to = { view: vid, route: 'layers', layer: null, pick: null, drag: null }; tx.stage(function () { st.fields.view = ''; }); }
+        /* 1.8.216: a new view's artboard is phone portrait */
+        to = { view: vid, route: 'layers', layer: null, pick: null, drag: null }; tx.stage(function () { st.fields.view = ''; st.boards[vid] = copyBoard(BOARD.first); }); }
+      else if (verb === 'board' || verb === 'ratio') {
+        /* 1.8.216: the chosen view's artboard takes a preset's ratio (board) or the ratio typed as W:H (ratio); its layers keep
+         * their boxes, so each keeps its place and size across the artboard and only the rows change */
+        if (!boarded(st, st.view)) return bad('no view is chosen');
+        var bp = verb === 'board' ? BOARD.presets.filter(function (x) { return x.id === arg; })[0] : null, bt = st.fields.ratio.trim(), bm = /^([0-9]+(\.[0-9]+)?):([0-9]+(\.[0-9]+)?)$/.exec(bt);
+        if (verb === 'board' && !bp) return bad('no artboard ' + arg);
+        if (verb === 'ratio' && !bm) return F.with('DATA_MISSING', { app: ID, detail: 'a ratio is W:H, like 9:19.5' });
+        var nbd = bp ? { w: bp.w, h: bp.h } : { w: Number(bm[1]), h: Number(bm[3]) }, bdw = boardWhy(nbd); if (bdw !== null) return F.with('DATA_MISSING', { app: ID, detail: bdw });
+        tx.stage(function () { st.boards[st.view] = nbd; if (verb === 'ratio') st.fields.ratio = ''; }); }
       else if (verb === 'add') {
         if (!viewOf(st, st.view)) return bad('no view is chosen');
-        var lid = fresh(viewOf(st, st.view).layers.map(function (l) { return l.id; }), 'layer'), nb = newBox(viewOf(st, st.view));
+        var lid = fresh(viewOf(st, st.view).layers.map(function (l) { return l.id; }), 'layer'), nb = newBox(boarded(st, st.view));
         if (fire(st, 'NewLayer', { View: st.view, Id: lid, Name: st.fields.layer, X: nb.x, Y: nb.y, W: nb.w, H: nb.h, Turn: nb.turn }) === FAIL) return FAIL;
         to = { pick: lid }; tx.stage(function () { st.fields.layer = ''; st.fields.x = String(nb.x); st.fields.y = String(nb.y); }); }
       else if (verb === 'dropview') { if (!viewOf(st, arg)) return bad('no view ' + arg); to = { dropping: arg }; }
@@ -11104,11 +11235,8 @@ if __name__ == '__main__':
         if (!NUM.test(tx0) || !NUM.test(ty0)) return F.with('DATA_MISSING', { app: ID, detail: 'x and y are numbers, like 120 or -40.5' });
         var nbx = { x: Number(tx0), y: Number(ty0), w: P.box.w, h: P.box.h, turn: P.box.turn };
         if (put(st, P.id, nbx) === FAIL) return FAIL; }
-      else if (verb === 'grid') {
-        var gs = st.fields.grid.trim(), gn = Number(gs);
-        if (!NUM.test(gs) || !(gn >= GRID.min && gn <= GRID.max)) return F.with('DATA_MISSING', { app: ID, detail: 'a grid step is a number from ' + GRID.min + ' to ' + GRID.max });
-        to = { grid: gn }; }
-      else if (verb === 'nogrid') to = { grid: null };
+      else if (verb === 'grid') to = { grid: true };   /* 1.8.216: the artboard's grid */
+      else if (verb === 'nogrid') to = { grid: false };
       else if (verb === 'remove' || verb === 'up' || verb === 'down') {
         if (!layerOf(st, arg)) return bad('no layer ' + arg + ' in this view');
         if (fire(st, verb === 'remove' ? 'Remove' : verb === 'up' ? 'Up' : 'Down', { View: st.view, Id: arg }) === FAIL) return FAIL;
@@ -11129,7 +11257,7 @@ if __name__ == '__main__':
         if (st.pick === arg) to.pick = null;
         tx.stage(function () { forget(st, uv, arg); Object.keys(uc.art).forEach(function (id) { slot(st.copied, uv)[id] = uc.art[id]; }); }); }
       else if (verb === 'groupcopy' || verb === 'groupinst') {
-        var pv = viewOf(st, st.view); if (!pv) return bad('no view is chosen');
+        var pv = boarded(st, st.view); if (!pv) return bad('no view is chosen');
         if (appView(pv)) return F.with('DATA_MISSING', { app: ID, detail: 'an app\'s layout holds its sections and its own layers, never a group' });
         var pw = groupWhy(st, arg); if (pw !== null) return F.with('DATA_MISSING', { app: ID, detail: pw });
         var pg = groupOf(st, arg), pb = newBox(pv), pids = pv.layers.map(function (l) { return l.id; });
@@ -11155,6 +11283,19 @@ if __name__ == '__main__':
         /* a new brief starts a run from what the atlas repo holds now (composer 8, 1.8.168; its art too, composer 9, 1.8.169) */
         if (!mineOf(st, st.app)) return bad('no app is open');
         var ar = startRun(st, st.app, null); if (ar === FAIL) return FAIL; tx.stage(ar); }
+      else if (verb === 'appok' || verb === 'appredo') {
+        /* 1.8.215: Approve or Ask for changes on a stage of the open app's run */
+        var ak = Number(arg), aid0 = st.app, ar0 = appRun(st, aid0);
+        if (st.route !== 'app' || !ar0) return bad('no app run is open');
+        if (!/^[0-9]+$/.test(String(arg)) || ak >= APP_STAGES.length) return bad('no stage ' + arg);
+        if (appStageState(st, aid0, ak) !== 'review') return F.with('DATA_MISSING', { app: ID, detail: 'stage ' + (ak + 1) + ' is not waiting for your review' });
+        var ain = ar0.stages[ak].input;
+        if (verb === 'appredo') { var at0 = st.fields.ask.trim();
+          if (!at0.length || at0.length > TEXT) return F.with('DATA_MISSING', { app: ID, detail: 'say what to change, in 1 to ' + TEXT + ' characters' });
+          tx.stage(function () { st.appAsks[aid0] = { run: ar0.id, brief: ar0.brief, stage: ak, input: ain, text: at0 }; st.fields.ask = ''; }); }
+        else tx.stage(function () { var cur = appApprovedOf(st, aid0);
+          if (cur === null) cur = st.appApproved[aid0] = { run: ar0.id, brief: ar0.brief, inputs: APP_STAGES.map(function () { return null; }) };
+          cur.inputs[ak] = ain; if (own(st.appAsks, aid0) && st.appAsks[aid0].stage === ak) delete st.appAsks[aid0]; }); }
       else if (verb === 'appask' || verb === 'appbad') {
         var qs = appState(st, st.app), qr = appRun(st, st.app);
         if (qs !== 'review' && qs !== 'bad') return F.with('DATA_MISSING', { app: ID, detail: 'there is no result waiting for your review' });
@@ -11238,8 +11379,8 @@ if __name__ == '__main__':
    * result: { text, files: [{ name, sha256 }] } }); approved (the approved input of each stage, or null) and asked (the change
    * asked for, { stage, text }, or null) are written for the agent to read: the composer never takes them back from a draft. */
   function draft(st, id) {
-    var v = viewOf(st, id); if (!v) return bad('no view ' + id);
-    return { format: BRIDGE.draft, id: id, name: v.name, layers: v.layers.map(function (l) {
+    var v = boarded(st, id); if (!v) return bad('no view ' + id);
+    return { format: BRIDGE.draft, id: id, name: v.name, board: copyBoard(v.board), layers: v.layers.map(function (l) {
       var r = runOf(st, id, l.id); if (!r) return copyLayer(l);
       var q = own(st.asks, id) && own(st.asks[id], l.id) ? st.asks[id][l.id] : null;
       return Object.assign(copyLayer(l), { run: { id: r.id, brief: r.brief, stages: r.stages.map(copyStage),
@@ -11340,14 +11481,16 @@ if __name__ == '__main__':
   /* fromDraft(id, value) -> the view a draft file holds, or FAIL. Exactly these keys, none implied: format, id (the file's
    * name), name (1 to 60 characters), layers (at most 64, top first, each exactly { id, name, box, depth }, { id, name, box,
    * depth, run } or, a copy of a group (1.8.165), { id, name, box, depth, group }, no id twice, box as boxWhy says, depths as depthWhy says). */
-  function fromDraft(id, value) { return parse(id, value, BRIDGE.draft, 'a draft', 'draft'); }
+  function fromDraft(id, value) { return parse(id, value, BRIDGE.draft, 'a draft', 'draft', true); }
   /* parse(id, value, format, what, kind) -> { name, layers }, or FAIL: a draft (kind draft: also its runs) or a repo view (kind
    * repo: each layer exactly { id, name, box, depth, art }, art as artWhy says), exactly as fromDraft says */
-  function parse(id, value, format, what, kind) {
+  /* 1.8.216: a view's file (draft or repo, boarded) holds its artboard too, exactly { format, id, name, board, layers }; a group's layers have none */
+  function parse(id, value, format, what, kind, boarded) {
     var runs = kind === 'draft';
-    var d = value;
-    if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, ['format', 'id', 'name', 'layers'])) return bad(what + ' is exactly { format, id, name, layers }');
+    var d = value, want0 = boarded ? ['format', 'id', 'name', 'board', 'layers'] : ['format', 'id', 'name', 'layers'];
+    if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, want0)) return bad(what + ' is exactly { ' + want0.join(', ') + ' }');
     if (d.format !== format) return bad(what + ' is ' + format);
+    if (boarded) { var bdw = boardWhy(d.board); if (bdw !== null) return bad(bdw); }
     if (d.id !== id || !IDS.test(id)) return bad(what + '\'s id is its file\'s name');
     if (!named(d.name)) return bad('a view\'s name is 1 to ' + NAME + ' characters');
     if (!Array.isArray(d.layers) || d.layers.length > MAX) return bad('a view holds at most ' + MAX + ' layers');
@@ -11371,7 +11514,8 @@ if __name__ == '__main__':
       layers.push(c);
     }
     var dw = depthWhy(layers); if (dw !== null) return bad(dw);
-    return runs === true ? { name: d.name, layers: layers, runs: got } : { name: d.name, layers: layers };
+    var o = { name: d.name }; if (boarded) o.board = copyBoard(d.board); o.layers = layers; if (runs === true) o.runs = got;
+    return o;
   }
   /* take(st, got, gone) -> { taken: [id], left: [{ id, why }] }: the drafts the shell read ([{ id, value }] or [{ id, why }] for a
    * file it could not read) and the ids whose files are gone. Each draft is its own fail point (composer:draft:ID): one that
@@ -11381,7 +11525,7 @@ if __name__ == '__main__':
    * views: a draft past that is left out alone. */
   function take(st, got, gone) {
     var out = { taken: [], left: [] };
-    gone.forEach(function (id) { if (own(st.atlas.views, id)) { delete st.atlas.views[id]; touched(st, id); } delete st.runs[id]; delete st.left[id]; });
+    gone.forEach(function (id) { if (own(st.atlas.views, id)) { delete st.atlas.views[id]; touched(st, id); } delete st.runs[id]; delete st.boards[id]; delete st.left[id]; });
     got.forEach(function (g) {
       /* a view the person removed is not taken back from its file (the shell deletes the file) */
       if (own(st.removed, g.id)) return;
@@ -11389,9 +11533,9 @@ if __name__ == '__main__':
         if (typeof g.why === 'string') return bad(g.why);
         var v = fromDraft(g.id, g.value); if (v === FAIL) return FAIL;
         if (!own(st.atlas.views, g.id) && Object.keys(st.atlas.views).length >= MAX) return bad('the composer holds at most ' + MAX + ' views');
-        tx.stage(function () { st.atlas.views[g.id] = { name: v.name, layers: v.layers }; touched(st, g.id); st.runs[g.id] = v.runs; delete st.left[g.id]; out.taken.push(g.id); });
+        tx.stage(function () { st.atlas.views[g.id] = { name: v.name, layers: v.layers }; touched(st, g.id); st.runs[g.id] = v.runs; st.boards[g.id] = v.board; delete st.left[g.id]; out.taken.push(g.id); });
         return true;
-      }, function (f) { out.left.push({ id: g.id, why: f.detail }); if (own(st.atlas.views, g.id)) { delete st.atlas.views[g.id]; touched(st, g.id); } delete st.runs[g.id]; st.left[g.id] = f.detail; });
+      }, function (f) { out.left.push({ id: g.id, why: f.detail }); if (own(st.atlas.views, g.id)) { delete st.atlas.views[g.id]; touched(st, g.id); } delete st.runs[g.id]; delete st.boards[g.id]; st.left[g.id] = f.detail; });
     });
     if (st.view !== null && !viewOf(st, st.view)) { st.view = null; if (st.route === 'layer') st.route = 'layers'; st.layer = null; }
     if (st.layer !== null && !layerOf(st, st.layer)) { st.layer = null; if (st.route === 'layer') st.route = 'layers'; }
@@ -11400,8 +11544,8 @@ if __name__ == '__main__':
   }
   /* ---------------- the atlas repo ---------------- */
   function copyView(v) { return { name: v.name, layers: v.layers.map(copyLayer) }; }
-  /* repoView(v) -> a copy of a view as the repo holds it, each layer with its art */
-  function repoView(v) { return { name: v.name, layers: v.layers.map(function (l) { var c = copyLayer(l); if (!artless(l)) c.art = copyFiles(l.art); return c; }) }; }
+  /* repoView(v) -> a copy of a view as the repo holds it ({ name, board, layers }), each layer with its art */
+  function repoView(v) { return { name: v.name, board: copyBoard(v.board), layers: v.layers.map(function (l) { var c = copyLayer(l); if (!artless(l)) c.art = copyFiles(l.art); return c; }) }; }
   /* artPath(f) -> where an art file is kept in the atlas repo: art/SHA256.EXT */
   function artPath(f) { return REPO.art + '/' + f.sha256 + '.' + typeOf(f.name); }
   /* pending(st, vid) -> the layers of a view whose release is not in the repo yet: this computer changed them */
@@ -11415,9 +11559,9 @@ if __name__ == '__main__':
   function inRepo(st, vid) { return st.repo !== null && own(st.repo.views, vid); }
   /* fromRepo(id, value) -> the view a repo file holds, or FAIL: exp7-view/5, the same keys and bounds as a draft, each layer
    * exactly { id, name, box, depth, art } or, a copy of a group (1.8.165), { id, name, box, depth, group } */
-  function fromRepo(id, value) { return parse(id, value, REPO.format, 'a repo view', 'repo'); }
-  /* file(id, v) -> the repo file for view v: { format: exp7-view/5, id, name, layers } */
-  function file(id, v) { var c = repoView(v); return { format: REPO.format, id: id, name: c.name, layers: c.layers }; }
+  function fromRepo(id, value) { return parse(id, value, REPO.format, 'a repo view', 'repo', true); }
+  /* file(id, v) -> the repo file for view v: { format: exp7-view/6, id, name, board, layers } */
+  function file(id, v) { var c = repoView(v); return { format: REPO.format, id: id, name: c.name, board: c.board, layers: c.layers }; }
   /* established(st, vid) -> the view as the repo should hold it ({ name, layers }, each layer with its art), or null when it has
    * nothing to send. A layer released here goes with the art it released; a layer the repo holds and this computer has not
    * released keeps the repo's art (its old version runs until a new one is released); a layer neither released nor in the
@@ -11436,7 +11580,7 @@ if __name__ == '__main__':
       else if (there && !artless(there)) out.push(Object.assign(copyLayer(l), { art: copyFiles(there.art) }));
     });
     if (!rv && (!v.layers.length || out.length !== v.layers.length)) return null;
-    return { name: v.name, layers: settled(out) };
+    return { name: v.name, board: copyBoard(boardOf(st, vid)), layers: settled(out) };
   }
   /* toPush(st) -> [{ id, file, send }]: each view whose established form differs from what the repo holds; none until the repo
    * has been read (whether a view is in it is not known before). send lists the art files released here that the file names:
@@ -11529,7 +11673,8 @@ if __name__ == '__main__':
         var v = viewOf(st, g.id);
         if (!v && Object.keys(st.atlas.views).length >= MAX) return bad('the composer holds at most ' + MAX + ' views');
         var m = v ? merge(own(was, g.id) ? was[g.id] : r, v, r, pending(st, g.id)) : copyView(r); if (m === FAIL) return FAIL;
-        tx.stage(function () { now[g.id] = r; st.atlas.views[g.id] = m; touched(st, g.id); st.done[g.id] = marks(st, g.id, m, r); settle(st, g.id, r); out.taken.push(g.id); });
+        var bd = v ? boardMerge(own(was, g.id) ? was[g.id].board : r.board, boardOf(st, g.id), r.board) : copyBoard(r.board);
+        tx.stage(function () { now[g.id] = r; st.atlas.views[g.id] = m; st.boards[g.id] = bd; touched(st, g.id); st.done[g.id] = marks(st, g.id, m, r); settle(st, g.id, r); out.taken.push(g.id); });
         return true;
       }, function (f) { if (own(was, g.id)) now[g.id] = was[g.id]; out.left.push({ id: g.id, file: typeof g.file === 'string' ? g.file : g.id + '.json', why: f.detail }); });
     });
@@ -11539,6 +11684,9 @@ if __name__ == '__main__':
     if (out.left.length) st.note = { text: 'Left out from your atlas repo: ' + out.left.map(function (l) { return REPO.folder + '/' + l.file + ' (' + l.why + ')'; }).join('; ') + '.', bad: true };
     return out;
   }
+  /* boardMerge(base, local, remote) -> the artboard a view takes from its repo file (1.8.216): this computer's when it changed it
+   * since the version last read (base), else the repo's */
+  function boardMerge(base, local, remote) { return local !== null && !same(local, base) ? copyBoard(local) : copyBoard(remote); }
   /* settle(st, id, r): a release the repo's version r already holds is done (it went, here or before a reload) */
   function settle(st, id, r) { r.layers.forEach(function (l) { var rel = releasedOf(st, id, l.id), cp = copiedOf(st, id, l.id);
     if (rel && same(rel.files, l.art)) delete st.released[id][l.id]; if (cp && same(cp, l.art)) delete st.copied[id][l.id]; }); }
@@ -11554,7 +11702,8 @@ if __name__ == '__main__':
       else {
         var r = fromRepo(id, value); if (r === FAIL) return FAIL;
         var m = merge(inRepo(st, id) ? st.repo.views[id] : r, v, r, pending(st, id)); if (m === FAIL) return FAIL;
-        tx.stage(function () { st.repo.views[id] = r; st.atlas.views[id] = m; touched(st, id); st.done[id] = marks(st, id, m, r); settle(st, id, r); });
+        var bd = boardMerge(inRepo(st, id) ? st.repo.views[id].board : r.board, boardOf(st, id), r.board);
+        tx.stage(function () { st.repo.views[id] = r; st.atlas.views[id] = m; st.boards[id] = bd; touched(st, id); st.done[id] = marks(st, id, m, r); settle(st, id, r); });
       }
       return true;
     }, function () {});
@@ -11585,19 +11734,23 @@ if __name__ == '__main__':
   }
   /* decisions(st) -> { format, approved, asks, released }: the person's approvals, asks and releases, for the shell to keep in
    * the browser */
-  function decisions(st) { var c = function (o) { return JSON.parse(JSON.stringify(o)); }; return { format: 'exp7-composer-decisions/2', approved: c(st.approved), asks: c(st.asks), released: c(st.released) }; }
+  function decisions(st) { var c = function (o) { return JSON.parse(JSON.stringify(o)); }; return { format: 'exp7-composer-decisions/3', approved: c(st.approved), asks: c(st.asks), released: c(st.released), appApproved: c(st.appApproved), appAsks: c(st.appAsks) }; }
   /* restore(st, saved) -> true or FAIL (composer:decisions): what decisions() gave, as the shell kept it. Each entry must have
    * its shape; a record that does not is left out whole (no approval is guessed), and the composer says so. */
   function restore(st, saved) {
     return F.context('composer:decisions', function (tx) {
       var d = saved;
-      if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, ['format', 'approved', 'asks', 'released']) || d.format !== 'exp7-composer-decisions/2') return bad('the kept decisions are not exp7-composer-decisions/2');
+      if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, ['format', 'approved', 'asks', 'released', 'appApproved', 'appAsks']) || d.format !== 'exp7-composer-decisions/3') return bad('the kept decisions are not exp7-composer-decisions/3');
       function each(m, ok) { return m !== null && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).every(function (v) { var x = m[v]; return IDS.test(v) && x !== null && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).every(function (l) { return IDS.test(l) && ok(x[l]); }); }); }
       var okA = each(d.approved, function (a) { return a !== null && typeof a === 'object' && keys(a, ['run', 'brief', 'inputs']) && typeof a.run === 'string' && typeof a.brief === 'string' && Array.isArray(a.inputs) && a.inputs.length === STAGES.length && a.inputs.every(function (x) { return x === null || (typeof x === 'string' && HASH.test(x)); }); });
       var okQ = each(d.asks, function (q) { return q !== null && typeof q === 'object' && keys(q, ['run', 'brief', 'stage', 'input', 'text']) && typeof q.run === 'string' && typeof q.brief === 'string' && Number.isInteger(q.stage) && q.stage >= 0 && q.stage < STAGES.length && typeof q.input === 'string' && HASH.test(q.input) && typeof q.text === 'string' && q.text.length > 0 && q.text.length <= TEXT; });
       var okR = each(d.released, function (r) { return r !== null && typeof r === 'object' && keys(r, ['run', 'files']) && typeof r.run === 'string' && IDS.test(r.run) && artWhy(r.files) === null; });
-      if (!okA || !okQ || !okR) return bad('a kept approval, ask or release is not whole');
-      tx.stage(function () { st.approved = JSON.parse(JSON.stringify(d.approved)); st.asks = JSON.parse(JSON.stringify(d.asks)); st.released = JSON.parse(JSON.stringify(d.released)); });
+      /* 1.8.215: an app run's approvals and stage ask, by app id */
+      function byApp(m, ok) { return m !== null && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).every(function (k) { return IDS.test(k) && ok(m[k]); }); }
+      var okAA = byApp(d.appApproved, function (a) { return isMap(a) && keys(a, ['run', 'brief', 'inputs']) && typeof a.run === 'string' && typeof a.brief === 'string' && Array.isArray(a.inputs) && a.inputs.length === APP_STAGES.length && a.inputs.every(function (x) { return x === null || (typeof x === 'string' && HASH.test(x)); }); });
+      var okAQ = byApp(d.appAsks, function (q) { return isMap(q) && keys(q, ['run', 'brief', 'stage', 'input', 'text']) && typeof q.run === 'string' && typeof q.brief === 'string' && Number.isInteger(q.stage) && q.stage >= 0 && q.stage < APP_STAGES.length && typeof q.input === 'string' && HASH.test(q.input) && typeof q.text === 'string' && q.text.length > 0 && q.text.length <= TEXT; });
+      if (!okA || !okQ || !okR || !okAA || !okAQ) return bad('a kept approval, ask or release is not whole');
+      tx.stage(function () { st.approved = JSON.parse(JSON.stringify(d.approved)); st.asks = JSON.parse(JSON.stringify(d.asks)); st.released = JSON.parse(JSON.stringify(d.released)); st.appApproved = JSON.parse(JSON.stringify(d.appApproved)); st.appAsks = JSON.parse(JSON.stringify(d.appAsks)); });
       return true;
     }, function () { st.note = { text: 'Your approvals kept in this browser could not be read, so none are counted: approve each stage again.', bad: true }; });
   }
@@ -11617,7 +11770,7 @@ if __name__ == '__main__':
     if (verb === 'down') return 'That layer is already at the bottom.';
     if (verb === 'join') return 'That layer did not join the depth above: ' + (f.code === 'DATA_MISSING' ? f.detail : 'there is no depth above it') + '.';
     if (verb === 'xy') return 'That layer did not move: ' + f.detail + '.';
-    if (verb === 'grid') return 'The grid did not show: ' + f.detail + '.';
+    if (verb === 'board' || verb === 'ratio') return 'The artboard did not change: ' + f.detail + '.';
     if (verb === 'removeview') return 'That view was not removed: ' + f.detail + '.';
     if (verb === 'appdelete') return 'That app was not deleted: ' + f.detail + '.';
     if (verb === 'app') return 'That view was not saved as an app: ' + f.detail + '.';
@@ -11627,6 +11780,7 @@ if __name__ == '__main__':
     if (verb === 'groupcopy' || verb === 'groupinst') return 'That group was not placed: ' + (f.code === 'DATA_MISSING' ? f.detail : 'a view holds at most ' + MAX + ' layers') + '.';
     if (verb === 'brief' || verb === 'appbrief') return 'That run was not started: ' + f.detail + '.';
     if (verb === 'appask' || verb === 'appbad') return 'That was not sent to your agent: ' + f.detail + '.';
+    if (verb === 'appok' || verb === 'appredo') return 'That was not recorded: ' + f.detail + '.';
     if (verb === 'appapprove') return 'That was not approved: ' + f.detail + '.';
     if (verb === 'apptry') return 'That can\'t be tried: ' + f.detail + '.';
     if (verb === 'approve' || verb === 'changes') return 'That was not recorded: ' + f.detail + '.';
@@ -11646,12 +11800,14 @@ if __name__ == '__main__':
       '   If an Exp7 bridge is already running on port 47807 (one for another composer version), stop it first: this script',
       '   replaces it, keeps the same drafts folder and the same bridge code, and the composer connects to it by itself.',
       '3. It prints a bridge code (XXXX-XXXX). Tell the person the code: they type it once into the composer\'s Bridge code box.',
-      '4. You may read and change the drafts there: each view is ID.json, ' + BRIDGE.draft + ', exactly { format, id, name, layers },',
+      '4. You may read and change the drafts there: each view is ID.json, ' + BRIDGE.draft + ', exactly { format, id, name, board, layers },',
+      '   board its artboard, exactly { w, h }: its ratio, each above 0 and at most ' + BOARD.part + ' (phone portrait is 9 by 19.5). The artboard is',
+      '   ' + BOARD.across + ' units wide and ' + BOARD.across + ' x h / w high, with ' + BOARD.columns + ' columns of ' + column() + ' units and square rows; the person sets its ratio.',
       '   layers top first, each { id, name, box, depth }, { id, name, box, depth, run } or { id, name, box, depth, group }, names 1',
       '   to 60 characters, at most 64 layers. A layer with a group is a copy of a group saved in the atlas repo: it has no run',
       '   and no stages, and the composer draws the group\'s layers in its box. Keep its group as it is and never give it a run.',
-      '   box is where the layer sits in its view, exactly { x, y, w, h, turn }: its top-left corner before it turns and its',
-      '   size, in view pixels (x and y within ' + BOX.max + ' either way, w and h above 0 and at most ' + BOX.max + '), and turn, degrees clockwise',
+      '   box is where the layer sits on the artboard, exactly { x, y, w, h, turn }: its top-left corner before it turns and its',
+      '   size, in artboard units from its top-left corner (x and y within ' + BOX.max + ' either way, w and h above 0 and at most ' + BOX.max + '), and turn, degrees clockwise',
       '   about its centre (above -180, at most 180). depth is where the layer is in the stack, a whole number, 1 at the bottom:',
       '   a view\'s depths are 1 to K with none missing, and its layers are listed highest depth first. Layers can share a depth,',
       '   side by side: layers on one depth never overlap (their turned boxes may touch). The person moves, scales and turns layers',
@@ -11674,7 +11830,11 @@ if __name__ == '__main__':
       '   and never run a stage before the one before it is approved.',
       '   Keep going by yourself: while a run has a stage left, check the drafts every few seconds. When the person approves a',
       '   stage, start the next one; when they ask for changes, make the stage again with their change and set it again. Never',
-      '   stop to wait for the person to tell you in your chat to carry on. If something you cannot choose stops a stage (a tool',
+      '   stop to wait for the person to tell you in your chat to carry on. To wait, run python3 ~/Exp7/exp7-bridge.py --watch',
+      '   after you set a stage or an app result (and whenever you start): it returns as soon as the drafts leave you work',
+      '   ({ "waiting": [...] }, each a view, layer, run and stage with why next or asked, or an app and run with a stage and why',
+      '   next or asked, or why result or asked), so do that work and run it again; it exits 3 with nothing after 540 seconds, and then you run it again. Stop',
+      '   only when the person says to. It only reads the drafts folder: it runs beside the bridge. If something you cannot choose stops a stage (a tool',
       '   it needs will not run), set the stage with one plain line saying what stops it and no files.',
       '6. The art. The ' + STAGES[STAGES.length - 1].name + ' stage\'s files are the layer\'s art: 1 to ' + FILES + ' files, each .' + REPO.TYPES.join(', .') + ', at most',
       '   2 MiB, kept in the run\'s folder. When the person approves that stage, the platform reads them through the bridge,',
@@ -11688,10 +11848,18 @@ if __name__ == '__main__':
       '   has an edge or a band the parts should not cover; with none, parts sit on the whole box.',
       '8. Apps. The person can have you change an app of theirs: an app made from their views, or an instance of a built-in',
       '   app. Each is an app draft, ~/Exp7/drafts/apps/ID.json, ' + BRIDGE.app + ', exactly { format, id, name, run }, run exactly',
-      '   { id, brief, section, from, asked, result }. The composer writes id, brief, section and from ({ circuit, owns, screens,',
-      '   art }: the app\'s circuit as text, the atlas parts it owns as a list of names, and its screens file and art pack as the',
-      '   atlas repo holds them) when the person writes a brief, and asked (null or { round, text }) when they ask for changes.',
-      '   Never write those. result is yours: null until you write { round, text, circuit, owns, screens, art }: one plain line on',
+      '   { id, brief, section, from, stages, approved, asked, result }. The composer writes id, brief, section and from',
+      '   ({ circuit, owns, screens, art }: the app\'s circuit as text, the atlas parts it owns as a list of names, and its screens',
+      '   file and art pack as the atlas repo holds them) when the person writes a brief, approved (an input or null for each',
+      '   stage) when they approve a stage, and asked (null, { stage, text } for a stage, or { round, text } for the result) when',
+      '   they ask for changes. Never write those.',
+      '   The app\'s stages come first, ' + APP_STAGES.length + ' of them, in this order, worked exactly as a layer\'s stages are (step 5):',
+      APP_STAGES.map(function (g, k) { return '   ' + (k + 1) + '. ' + g.name + ': ' + g.what + '.'; }).join('\n'),
+      '   Each stage is null or { input, result: { text, files } }, its files in ~/Exp7/drafts/art/ID/app/RUN (the app\'s id, the',
+      '   word app, the run\'s id). Write each choice down in its files (plan.md, data.md, the circuit as circuit.verse, the screens',
+      '   file as screens.json). Work only on the first stage whose approved entry is null, and never on one before the one',
+      '   before it is approved; a stage\'s ask names the stage to make again. Then, once every stage is approved, the result.',
+      '   result is yours: null until every stage is approved, then { round, text, circuit, owns, screens, art }: one plain line on',
       '   what you changed, the whole new circuit as text, the whole list of parts it owns, the whole new screens file as an object',
       '   and the art (below). round is the round of the ask you answer: 0 for the brief, then asked.round. Start from from, change',
       '   only what the brief or the ask needs, and write the result only when it is whole.',
@@ -11827,41 +11995,49 @@ if __name__ == '__main__':
     var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
     return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
   }
-  /* newBox(v) -> a new layer's box: it covers what the view shows (its layers' reach, unturned), or BOX.first in an empty view.
-   * A reach past the bounds is not cut down: the circuit refuses the box and the add fails. */
-  function newBox(v) {
-    var r = reach(v.layers.map(function (l) { return l.box; }));
-    return r === null ? copyBox(BOX.first) : { x: round2(r[0]), y: round2(r[1]), w: round2(r[2] - r[0]), h: round2(r[3] - r[1]), turn: 0 };
+  /* boardWhy(b) -> null when b is an artboard's ratio as BOARD says: exactly { w, h }, each a number above 0 and at most
+   * BOARD.part, at most BOARD.tall times as tall as wide or as wide as tall; or what is wrong. Nothing is implied: a view with
+   * no board fails. */
+  function boardWhy(b) {
+    if (!isMap(b) || !keys(b, ['w', 'h'])) return 'an artboard is exactly { w, h }, its ratio';
+    if (!(typeof b.w === 'number' && typeof b.h === 'number' && isFinite(b.w) && isFinite(b.h) && b.w > 0 && b.h > 0 && b.w <= BOARD.part && b.h <= BOARD.part)) return 'an artboard\'s w and h are numbers above 0 and at most ' + BOARD.part;
+    if (b.h / b.w > BOARD.tall || b.w / b.h > BOARD.tall) return 'an artboard is at most ' + BOARD.tall + ' times as tall as it is wide, or as wide as it is tall';
+    return null;
   }
-  /* aspect(st, v) -> the stage's height for its width: the window the stage keeps (1.8.162), or the view's reach, kept
-   * between a wide 0.4 and a tall 1.25 */
+  function copyBoard(b) { return { w: b.w, h: b.h }; }
+  /* boardRect(b) -> [x0, y0, x1, y1]: the artboard in view units, BOARD.across wide from the origin */
+  function boardRect(b) { return [0, 0, BOARD.across, round2(BOARD.across * b.h / b.w)]; }
+  /* column() -> a column's width in view units, and a row's height (rows are square) */
+  function column() { return BOARD.across / BOARD.columns; }
+  /* boardSays(b) -> the artboard in words: its preset's name, or its ratio, then its columns and rows */
+  function boardSays(b) {
+    var p = BOARD.presets.filter(function (x) { return x.w === b.w && x.h === b.h; })[0], rows = round2(BOARD.columns * b.h / b.w);
+    return 'Artboard ' + b.w + ':' + b.h + (p ? ' (' + p.name.toLowerCase() + ')' : '') + ', ' + BOARD.columns + ' columns and ' + rows + (rows === 1 ? ' row' : ' rows') + ' of ' + column() + ' units. Sizes are kept relative to it.';
+  }
+  /* boardOf(st, vid) -> the artboard view vid has (1.8.216), or null for a view the composer does not hold */
+  function boardOf(st, vid) { return own(st.boards, vid) ? st.boards[vid] : null; }
+  /* boarded(st, vid) -> view vid with its artboard: { name, layers, board }, as the stage, the files and the apps see it */
+  function boarded(st, vid) { var v = viewOf(st, vid), b = boardOf(st, vid); return v && b ? { name: v.name, layers: v.layers, board: b } : null; }
+  /* extent(v) -> [x0, y0, x1, y1]: what a view shows. With an artboard (1.8.216) that is the whole artboard, and any layer
+   * reaching past it too, so nothing placed is lost; a view file from before composer 13 (the viewer reads them) has none and
+   * shows its layers' reach. null for a view with neither. */
+  function extent(v) {
+    var r = reach(v.layers.map(function (l) { return l.box; })); if (!own(v, 'board')) return r;
+    var a = boardRect(v.board); return r === null ? a : [Math.min(a[0], r[0]), Math.min(a[1], r[1]), Math.max(a[2], r[2]), Math.max(a[3], r[3])];
+  }
+  /* newBox(v) -> a new layer's box (1.8.216): the whole artboard, unturned */
+  function newBox(v) { var a = boardRect(v.board); return { x: a[0], y: a[1], w: a[2] - a[0], h: a[3] - a[1], turn: 0 }; }
+  /* aspect(st, v) -> the stage's height for its width: what the view shows (extent), with the stage's margin; the stage's
+   * maxH caps it, and the view is shrunk to fit whatever the stage's size (1.8.216: the window the stage kept, 1.8.162, is gone:
+   * the artboard does not move) */
   function aspect(st, v) {
-    var w = kept(st, v); if (w !== null) return Math.min(1.25, Math.max(0.4, (w[3] - w[1]) / (w[2] - w[0])));
-    var r = reach(v.layers.map(function (l) { return l.box; }));
-    return r === null ? 0.75 : Math.min(1.25, Math.max(0.4, (r[3] - r[1] + 2 * PAD) / (r[2] - r[0] + 2 * PAD)));
-  }
-  /* kept(st, v) -> the part of view space the stage shows ([x0, y0, x1, y1], 1.8.162), while the view is the same; null for
-   * another view or a view with no layers, and the stage frames the view's reach. So a layer moved, scaled or turned inside
-   * what the stage shows stays where it was put on screen and the grid stays put. 1.8.163 (Matthew: Move "should move the
-   * layer"): a layer moved past what the stage shows no longer reframes the stage on the layers (which kept the layer in the
-   * middle and moved the grid under it); the window grows to take the layer in, with a margin, and keeps what it showed, so
-   * the layer moves to where it was put and the stage only zooms out (or grows taller) as far as it must. */
-  function kept(st, v) {
-    var w = st.win, r = reach(v.layers.map(function (l) { return l.box; }));
-    if (w === null || w.view !== st.view || r === null) return null;
-    if (r[0] >= w.r[0] && r[1] >= w.r[1] && r[2] <= w.r[2] && r[3] <= w.r[3]) return w.r;
-    return [Math.min(w.r[0], r[0] - PAD), Math.min(w.r[1], r[1] - PAD), Math.max(w.r[2], r[2] + PAD), Math.max(w.r[3], r[3] + PAD)];
-  }
-  /* fitWin(w, rect) -> { s, ox, oy }: the window w shown in rect, shrunk to fit (s at most 1, never grown) and centred */
-  function fitWin(w, rect) {
-    var bw = w[2] - w[0], bh = w[3] - w[1], s = Math.min(1, rect[2] / bw, rect[3] / bh);
-    return { s: s, ox: rect[0] + (rect[2] - bw * s) / 2 - w[0] * s, oy: rect[1] + (rect[3] - bh * s) / 2 - w[1] * s };
+    var r = extent(v); return r === null ? 0.75 : (r[3] - r[1] + 2 * PAD) / (r[2] - r[0] + 2 * PAD);
   }
   /* frameOf(v, rect) -> { s, ox, oy }: a point (px, py) in view space shows at (ox + s px, oy + s py) in rect, the stage on
-   * screen: the view's reach shrunk to fit inside rect less a margin each side (PAD, or a quarter of a small stage; s at most
-   * 1, never grown) and centred. null for a view with no layers: there is nothing to frame. */
+   * screen: what the view shows (extent) shrunk to fit inside rect less a margin each side (PAD, or a quarter of a small
+   * stage; s at most 1, never grown) and centred. null for a view with nothing to show. */
   function frameOf(v, rect, fit, m0) {
-    var r = reach(v.layers.map(function (l) { return l.box; })); if (r === null) return null;
+    var r = extent(v); if (r === null) return null;
     /* 1.8.209: m0, when given (0 for a person's app shown full width), is the margin; the stage's gizmo needs PAD, an app does not */
     var m = typeof m0 === 'number' ? m0 : Math.min(PAD, rect[2] / 4, rect[3] / 4), bw = r[2] - r[0], bh = r[3] - r[1], s = Math.min(1, (rect[2] - 2 * m) / bw, (rect[3] - 2 * m) / bh);
     /* 1.8.188: fit { rect, z } (the public viewer's zoom): the scale the view had in fit.rect (the stage at zoom 1), times z, however big that is; nothing else passes fit */
@@ -11954,7 +12130,7 @@ if __name__ == '__main__':
   /* drag(st, px, py, shift) -> the drag goes on to screen point (px, py); shift frees a scale's shape or snaps a turn */
   function drag(st, px, py, shift) {
     var d = st.drag; if (d === null) return false;
-    var step = st.grid === null ? 0 : st.grid;
+    var step = st.grid ? column() : 0;
     d.box = d.part === 'move' ? moveBox(d.start, d.frame, d.from, [px, py], step) : d.part === 'corner' ? scaleBox(d.start, d.frame, d.corner, [px, py], shift, step) : turnBox(d.start, d.frame, d.from, [px, py], shift);
     return true;
   }
@@ -12234,7 +12410,8 @@ if __name__ == '__main__':
         if (own(st.left, vid) || own(st.removed, vid)) return F.with('DATA_MISSING', { app: ID, detail: 'its view is being removed from your atlas repo' });
         if (!Array.isArray(sections) || !sections.length) return F.with('DATA_MISSING', { app: ID, detail: 'the app has no sections to lay out' });
         var ks = sections.map(function (x, i) { return { id: x.section, name: x.name, box: copyBox(x.box), depth: i + 1, section: x.section }; }).reverse();
-        if (fire(st, 'AppView', { View: vid, Name: name, Ks: ks }) === FAIL) return FAIL; }
+        if (fire(st, 'AppView', { View: vid, Name: name, Ks: ks }) === FAIL) return FAIL;
+        tx.stage(function () { st.boards[vid] = copyBoard(BOARD.first); }); }
       tx.stage(function () { Object.assign(st, { view: vid, route: 'layers', layer: null, pick: null, drag: null, note: null }); });
       return true;
     }, function (f) { st.note = { text: says('applayout', f), bad: true }; });
@@ -12281,31 +12458,25 @@ if __name__ == '__main__':
       if (h === FAIL) return FAIL; out = out.concat(moved(h, M, 1)); }
     return out;
   }
-  /* gridItems(step, f, rect, S) -> the positioning grid over the stage (1.8.161): a line at each whole number of steps from the
-   * view's origin, across the stage; where the lines would be closer than GRID.gap screen pixels, every few steps instead, so
-   * the grid never fills the stage. Each line is the Gizmo's gizmo.grid piece stretched to the stage. */
-  function gridItems(step, f, rect, S) {
+  /* gridItems(b, f, rect, S, all) -> the artboard over the stage (1.8.216): its edges, and with all its grid too, a line at
+   * each of its BOARD.columns columns and each whole square row; where lines would be closer than GRID.gap screen pixels,
+   * every few instead, so the grid never fills the stage. Each line is the Gizmo's gizmo.grid piece stretched to the artboard. */
+  function gridItems(b, f, rect, S, all) {
     var A = root.Exp7Art, p = A.art(S, 'Gizmo', 'gizmo.grid', 'composer:grid'); if (p === FAIL) return FAIL;
-    var d = step * f.s * Math.max(1, Math.ceil(GRID.gap / (step * f.s))), out = [];
-    /* 1.8.162: only whole cells. The lines are the grid's lines that fit in the stage whole (a line is 1 pixel wide), and each
-     * runs from the first line across to the last, so no row or column is cut part way at an edge of the stage */
-    function lines(o, lo, len) { var at = []; for (var q = o + Math.ceil((lo + 0.5 - o) / d) * d; q + 0.5 <= lo + len; q += d) at.push(q); return at; }
-    var xs = lines(f.ox, rect[0], rect[2]), ys = lines(f.oy, rect[1], rect[3]); if (xs.length < 2 || ys.length < 2) return out;
-    var x0 = xs[0], x1 = xs[xs.length - 1], y0 = ys[0], y1 = ys[ys.length - 1];
-    for (var i = 0; i < xs.length; i++) {
-      var lx = A.fitArt(S, p, 'line', 'idle', [xs[i] - 0.5, y0 - 0.5, 1, y1 - y0 + 1], { component: 'Gizmo' }); if (lx === FAIL) return FAIL; out = out.concat(lx); }
-    for (var j = 0; j < ys.length; j++) {
-      var ly = A.fitArt(S, p, 'line', 'idle', [x0 - 0.5, ys[j] - 0.5, x1 - x0 + 1, 1], { component: 'Gizmo' }); if (ly === FAIL) return FAIL; out = out.concat(ly); }
+    var a = boardRect(b), c = column(), k = Math.max(1, Math.ceil(GRID.gap / (c * f.s))), out = [], X0 = f.ox + a[0] * f.s, Y0 = f.oy + a[1] * f.s, X1 = f.ox + a[2] * f.s, Y1 = f.oy + a[3] * f.s;
+    var xs = [X0, X1], ys = [Y0, Y1];
+    if (all) { for (var i = k; i * c < a[2] - a[0]; i += k) xs.push(X0 + i * c * f.s); for (var j = k; j * c < a[3] - a[1]; j += k) ys.push(Y0 + j * c * f.s); }
+    for (var q = 0; q < xs.length; q++) { var lx = A.fitArt(S, p, 'line', 'idle', [xs[q] - 0.5, Y0 - 0.5, 1, Y1 - Y0 + 1], { component: 'Gizmo' }); if (lx === FAIL) return FAIL; out = out.concat(lx); }
+    for (var r = 0; r < ys.length; r++) { var ly = A.fitArt(S, p, 'line', 'idle', [X0 - 0.5, ys[r] - 0.5, X1 - X0 + 1, 1], { component: 'Gizmo' }); if (ly === FAIL) return FAIL; out = out.concat(ly); }
     return out;
   }
   /* stageItems(st, v, rect, S) -> the stage: the layers bottom to top, each in its box, the grid while it shows, then the gizmo
    * on the picked layer. The frame it used is kept (st.shown) for the pointer; while a drag goes on, the frame it started with
    * is kept. */
   function stageItems(st, v, rect, S) {
-    var w = st.drag !== null ? null : kept(st, v), f = st.drag !== null ? st.drag.frame : w !== null ? fitWin(w, rect) : frameOf(v, rect), out = [];
-    st.shown = { view: st.view, frame: f, rect: rect }; if (f === null) { st.win = null; return out; }
-    /* 1.8.162: the stage keeps what it shows, so the next layout frames it the same way (a dropped layer stays put) */
-    if (st.drag === null) { var a = toView(f, rect[0], rect[1]), b = toView(f, rect[0] + rect[2], rect[1] + rect[3]); st.win = { view: st.view, r: [a[0], a[1], b[0], b[1]] }; }
+    /* 1.8.216: the stage frames the artboard (and any layer past it); while a drag goes on, the frame it started with */
+    var f = st.drag !== null ? st.drag.frame : frameOf(v, rect), out = [];
+    st.shown = { view: st.view, frame: f, rect: rect }; if (f === null) return out;
     /* 1.8.172: in an app's layout the shell draws every layer under the stage, sections and the person's own art by depth */
     var under = appView(v);
     v.layers.slice().reverse().forEach(function (l) {
@@ -12313,8 +12484,8 @@ if __name__ == '__main__':
       var b = boxNow(st, l), M = turnAbout(f.s, b.turn, [b.w / 2, b.h / 2], [f.ox + (b.x + b.w / 2) * f.s, f.oy + (b.y + b.h / 2) * f.s]);
       out = out.concat(layerItems(st, st.view, l, M, f.s, S, b));
     });
-    /* the grid is its own fail point (composer.grid): with no grid art the layers and the gizmo still show */
-    if (st.grid !== null) { var gl = F.context('composer.grid', function () { return gridItems(st.grid, f, rect, S); }, function () {}); if (gl !== FAIL) out = out.concat(gl); }
+    /* the artboard and its grid are their own fail point (composer.grid): with no grid art the layers and the gizmo still show */
+    var gl = F.context('composer.grid', function () { return gridItems(v.board, f, rect, S, st.grid); }, function () {}); if (gl !== FAIL) out = out.concat(gl);
     var p = layerOf(st, st.pick);
     /* the gizmo is its own fail point (composer.gizmo): with no gizmo art the layers still show */
     var g = p && !isHidden(st, st.view, p.id) ? F.context('composer.gizmo', function () { return gizmoItems(boxNow(st, p), f, S); }, function () {}) : [];
@@ -12361,16 +12532,20 @@ if __name__ == '__main__':
     /* Save as app (1.8.164, Matthew 2026-12-06): a view in the atlas repo becomes an app of the person's own, by a name */
     if (inRepo(st, st.view) && !appView(v)) head.push(X.row('appdo', [X.field('name', 'app', 'App name', { fill: true, v: st.fields.app }), X.btn('save', 'Save as app', 'composer:app')]));
     head.push(bases(st), mineList(st), note(st));
-    var vid = st.view, p = layerOf(st, st.pick), b = p ? boxNow(st, p) : null, K = v.layers.length ? v.layers[0].depth : 0;
+    var vid = st.view, p = layerOf(st, st.pick), b = p ? boxNow(st, p) : null, K = v.layers.length ? v.layers[0].depth : 0, bv = boarded(st, vid);
     var stage = { t: 'col', k: 'stagecol', kids: [
-      { t: 'stage', k: 'stage', aspect: aspect(st, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return stageItems(st, v, rect, S); } },
+      /* 1.8.216: the stage shows the view's artboard, shrunk to fit */
+      { t: 'stage', k: 'stage', aspect: aspect(st, bv), maxH: STAGE_MAX_H, draw: function (rect, S) { return stageItems(st, bv, rect, S); } },
+      X.text('board', boardSays(bv.board), 'muted'),
+      X.row('boards', BOARD.presets.map(function (x) { return X.btn('b:' + x.id, x.name, 'composer:board:' + x.id, { kind: 'tab', on: x.w === bv.board.w && x.h === bv.board.h }); })),
+      X.row('ratio', [X.field('ratio', 'ratio', 'Ratio, like 9:19.5', { fill: true, v: st.fields.ratio }), X.btn('set', 'Set ratio', 'composer:ratio')]),
       X.text('box', b ? p.name + ': x ' + b.x + ', y ' + b.y + ', ' + b.w + ' by ' + b.h + ', turned ' + b.turn + ' degrees' : v.layers.length ? 'Tap a layer to pick it.' : 'No layers yet. A new layer goes on top.', 'muted'),
-      /* x and y for the picked layer (1.8.161): its top-left corner before it turns, in view pixels */
+      /* x and y for the picked layer (1.8.161): its top-left corner before it turns, in artboard units (1.8.216) */
       p ? X.row('xy', [X.field('x', 'x', 'X', { fill: true, v: st.fields.x }), X.field('y', 'y', 'Y', { fill: true, v: st.fields.y }), X.btn('move', 'Move', 'composer:xy')]) : null,
       X.text('how', 'Drag a layer to move it, a corner to scale it (Shift frees its shape), just outside a corner to turn it (Shift turns in ' + SNAP + ' degree steps).', 'muted'),
-      /* the positioning grid (1.8.161): its step in view pixels; while it shows, a drag moves and scales by whole steps */
-      X.row('grid', [X.field('grid', 'grid', 'Grid step', { fill: true, v: st.fields.grid }), st.grid === null ? X.btn('show', 'Show grid', 'composer:grid') : X.btn('hide', 'Hide grid', 'composer:nogrid')]),
-      st.grid !== null ? X.text('snap', 'A ' + st.grid + ' pixel grid: moving puts a layer\'s corner on it, and scaling keeps whole steps.', 'muted') : null] };
+      /* the artboard's grid (1.8.216): while it shows, a drag moves and scales by whole columns and rows */
+      X.row('grid', [st.grid ? X.btn('hide', 'Hide grid', 'composer:nogrid') : X.btn('show', 'Show grid', 'composer:grid')]),
+      st.grid ? X.text('snap', 'The artboard\'s grid: moving puts a layer\'s corner on a line, and scaling keeps whole columns and rows.', 'muted') : null] };
     /* an app's layout (1.8.170): its sections, each laid out live in its box. 1.8.172 (Matthew 2026-12-06: "it's missing the add
      * layer button and title"): it has its Layers title and Add layer like any view; a layer added to it is the person's own art,
      * made through the stages, drawn by depth among the sections, here and when the app runs. It never holds a group. */
@@ -12481,23 +12656,281 @@ if __name__ == '__main__':
       if (typeof got.why === 'string') return F.with('DATA_MISSING', { app: ID, detail: o.name + ' could not be read from the bridge (' + got.why + ')' });
       if (Object.prototype.toString.call(got.bytes) !== '[object Uint8Array]' || got.sha256 !== o.sha256) return F.with('ART_INVALID', { app: ID, detail: o.name + ' on the bridge is not the file the stage lists (its sha256 differs)' });
       var t = utf8(got.bytes); if (t === null) return F.with('ART_INVALID', { app: ID, detail: o.name + ' is not text: it is not UTF-8, or it holds a NUL' });
+      /* 1.8.213: an .svg draws as its picture */
+      if (typeOf(o.name) === 'svg') { var sa = svgArt(t); if (typeof sa === 'string') return F.with('ART_INVALID', { app: ID, detail: o.name + ' does not draw: ' + sa }); left.svg = sa; }
       var ls = t.split(/\r?\n/); if (ls.length > 1 && ls[ls.length - 1] === '') ls.pop();
       var shown = ls.slice(0, READ.lines), cut = shown.filter(function (x) { return x.length > READ.line; }).length;
       left.lines = ls.length; left.more = ls.length - shown.length; left.cut = cut;
       left.text = shown.map(function (x) { return x.length > READ.line ? x.slice(0, READ.line) + '\u2026' : x; }).join('\n');
+      if (typeOf(o.name) === 'md') left.md = mdBlocks(left.text); /* 1.8.214: Markdown drawn */
       tx.stage(function () { st.file = left; });
       return true;
     }, function (failure) { if (ours) { left.why = failure.detail; st.file = left; } });
   }
+  /* ---------------- SVG, drawn (1.8.213) ----------------
+   * Matthew 2026-12-21: "the svg file attached needs to render when I press open". An opened .svg stage file draws as its
+   * picture, in Exp7's own drawing (no browser image): the file is read as XML and its shapes become paths and strokes in
+   * its viewBox, drawn shrunk to fit the panel's width (never grown, at most SVG_ART.maxH high), its text as text placed at
+   * its spot. What draws: svg (viewBox, or width and height), g, rect (rx), circle, ellipse, line, polyline, polygon, path
+   * (every command, arcs as curves), text (with its tspans' words), with fill, stroke, stroke-width, stroke-dasharray,
+   * opacity, fill-opacity, stroke-opacity (as attributes or in style) and transform (translate, scale, rotate, matrix);
+   * colours as #rgb, #rrggbb, rgb() or the basic names. Text draws in the composer's own ink and type, its size taken from
+   * font-size and shrunk to fit: its colour and font are not kept. Strict fail and carry on: a file that is not XML with an
+   * svg at its root, or has no size, fails (composer:file) and shows why; any other element (a gradient, a use, an image,
+   * a filter, a clip) and a shape whose paint is not one of those colours is left out alone and named in a line under the
+   * picture. Bound driven: at most SVG_ART.elements elements and SVG_ART.items drawn items. */
+  var SVG_ART = Object.freeze({ elements: 4096, items: 8192, depth: 32, maxH: 480 });
+  var SVG_NAMED = Object.freeze({ black: [0, 0, 0], white: [255, 255, 255], red: [255, 0, 0], green: [0, 128, 0], blue: [0, 0, 255], yellow: [255, 255, 0], gray: [128, 128, 128], grey: [128, 128, 128], orange: [255, 165, 0], purple: [128, 0, 128] });
+  /* xmlTree(text) -> { name, attrs, kids, text } for the root element, or a string saying why it is not XML */
+  function xmlTree(src) {
+    var i = 0, n = src.length, stack = [{ name: '#doc', attrs: {}, kids: [], text: '' }], count = 0;
+    function ent(s) { return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, function (m, e) {
+      return e === 'amp' ? '&' : e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'quot' ? '"' : e === 'apos' ? "'" : String.fromCodePoint(e.charAt(1) === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)); }); }
+    while (i < n) {
+      var lt = src.indexOf('<', i);
+      if (lt < 0) { stack[stack.length - 1].text += ent(src.slice(i)); break; }
+      if (lt > i) stack[stack.length - 1].text += ent(src.slice(i, lt));
+      if (src.startsWith('<!--', lt)) { var ce = src.indexOf('-->', lt); if (ce < 0) return 'a comment is not closed'; i = ce + 3; continue; }
+      if (src.startsWith('<![CDATA[', lt)) { var de = src.indexOf(']]>', lt); if (de < 0) return 'a CDATA section is not closed'; stack[stack.length - 1].text += src.slice(lt + 9, de); i = de + 3; continue; }
+      if (src.startsWith('<?', lt) || src.startsWith('<!', lt)) { var pe = src.indexOf('>', lt); if (pe < 0) return 'a declaration is not closed'; i = pe + 1; continue; }
+      var m = /^<(\/?)([A-Za-z_][\w:.\-]*)((?:\s+[A-Za-z_][\w:.\-]*\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/.exec(src.slice(lt, lt + 65536));
+      if (!m) return 'a tag at character ' + lt + ' is not one';
+      if (m[1]) { if (stack.length < 2) return '</' + m[2] + '> closes nothing open'; var top = stack.pop(); if (top.name !== m[2]) return '</' + m[2] + '> comes while <' + top.name + '> is open'; i = lt + m[0].length; continue; }
+      if (++count > SVG_ART.elements) return 'it has more than ' + SVG_ART.elements + ' elements';
+      var attrs = {}, re = /([A-Za-z_][\w:.\-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, a;
+      while ((a = re.exec(m[3]))) attrs[a[1]] = ent(a[2] !== undefined ? a[2] : a[3]);
+      var el = { name: m[2], attrs: attrs, kids: [], text: '' };
+      stack[stack.length - 1].kids.push(el);
+      if (!m[4]) { if (stack.length > SVG_ART.depth) return 'it nests deeper than ' + SVG_ART.depth; stack.push(el); }
+      i = lt + m[0].length;
+    }
+    if (stack.length !== 1) return '<' + stack[stack.length - 1].name + '> is not closed';
+    var roots = stack[0].kids;
+    return roots.length === 1 ? roots[0] : 'it has ' + roots.length + ' root elements';
+  }
+  function svgNum(s) { var v = typeof s === 'string' && /^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?(px)?\s*$/.test(s) ? parseFloat(s) : NaN; return isFinite(v) ? v : null; }
+  /* svgColour(s, alpha) -> #rrggbbaa, 'none', or null when it is not a colour drawn */
+  function svgColour(s, alpha) {
+    if (typeof s !== 'string') return null; var t = s.trim().toLowerCase(), r, g, b, m;
+    if (t === 'none' || t === 'transparent') return 'none';
+    if (Object.prototype.hasOwnProperty.call(SVG_NAMED, t)) { r = SVG_NAMED[t][0]; g = SVG_NAMED[t][1]; b = SVG_NAMED[t][2]; }
+    else if ((m = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(t))) { r = parseInt(m[1] + m[1], 16); g = parseInt(m[2] + m[2], 16); b = parseInt(m[3] + m[3], 16); }
+    else if ((m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(t))) { r = parseInt(m[1], 16); g = parseInt(m[2], 16); b = parseInt(m[3], 16); }
+    else if ((m = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(t))) { r = +m[1]; g = +m[2]; b = +m[3]; if (r > 255 || g > 255 || b > 255) return null; }
+    else return null;
+    var A = Math.round(Math.max(0, Math.min(1, alpha)) * 255), h = function (v) { return (v < 16 ? '0' : '') + v.toString(16); };
+    return '#' + h(r) + h(g) + h(b) + h(A);
+  }
+  function svgMul(A, B) { return [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]]; }
+  /* svgTransform(s) -> a matrix, or null when it is not one drawn */
+  function svgTransform(s) {
+    var M = [1, 0, 0, 1, 0, 0], re = /(matrix|translate|scale|rotate)\s*\(([^)]*)\)/g, m, rest = s.replace(re, '').replace(/[\s,]/g, '');
+    if (rest.length) return null;
+    while ((m = re.exec(s))) { var v = m[2].trim().split(/[\s,]+/).map(Number), T;
+      if (!v.every(isFinite)) return null;
+      if (m[1] === 'matrix') { if (v.length !== 6) return null; T = v; }
+      else if (m[1] === 'translate') { if (v.length < 1 || v.length > 2) return null; T = [1, 0, 0, 1, v[0], v.length > 1 ? v[1] : 0]; }
+      else if (m[1] === 'scale') { if (v.length < 1 || v.length > 2) return null; T = [v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0]; }
+      else { if (v.length !== 1 && v.length !== 3) return null; var c = Math.cos(v[0] * Math.PI / 180), sn = Math.sin(v[0] * Math.PI / 180), cx = v.length === 3 ? v[1] : 0, cy = v.length === 3 ? v[2] : 0;
+        T = [c, sn, -sn, c, cx - c * cx + sn * cy, cy - sn * cx - c * cy]; }
+      M = svgMul(M, T); }
+    return M;
+  }
+  /* svgPath(d) -> path commands (M, L, C, Q, Z) in the element's own space, or null when d is not a path */
+  function svgPath(d) {
+    var tk = String(d).match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g), out = [], i = 0, cx = 0, cy = 0, sx = 0, sy = 0, lc = null, lq = null, cmd = null;
+    if (!tk || !/^[Mm]$/.test(tk[0])) return null;
+    if (String(d).replace(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?|[\s,]/g, '').length) return null;
+    function num() { if (i >= tk.length || /[A-Za-z]/.test(tk[i])) return null; return parseFloat(tk[i++]); }
+    function nums(k) { var o = []; for (var j = 0; j < k; j++) { var v = num(); if (v === null) return null; o.push(v); } return o; }
+    function arc(x1, y1, rx, ry, phi, fa, fs, x2, y2) {
+      if (rx === 0 || ry === 0) { out.push(['L', x2, y2]); return; }
+      rx = Math.abs(rx); ry = Math.abs(ry); var p = phi * Math.PI / 180, cp = Math.cos(p), sp = Math.sin(p);
+      var dx = (x1 - x2) / 2, dy = (y1 - y2) / 2, x1p = cp * dx + sp * dy, y1p = -sp * dx + cp * dy, L = x1p * x1p / (rx * rx) + y1p * y1p / (ry * ry);
+      if (L > 1) { rx *= Math.sqrt(L); ry *= Math.sqrt(L); }
+      var num0 = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p, den = rx * rx * y1p * y1p + ry * ry * x1p * x1p, co = (fa === fs ? -1 : 1) * Math.sqrt(Math.max(0, num0 / den));
+      var cxp = co * rx * y1p / ry, cyp = -co * ry * x1p / rx, ccx = cp * cxp - sp * cyp + (x1 + x2) / 2, ccy = sp * cxp + cp * cyp + (y1 + y2) / 2;
+      function ang(ux, uy, vx, vy) { var a = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy); return a; }
+      var t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry), dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+      if (!fs && dt > 0) dt -= 2 * Math.PI; else if (fs && dt < 0) dt += 2 * Math.PI;
+      var segs = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2))), dd = dt / segs, kk = 4 / 3 * Math.tan(dd / 4);
+      for (var s = 0; s < segs; s++) { var a1 = t1 + s * dd, a2 = a1 + dd;
+        var e1 = [Math.cos(a1), Math.sin(a1)], e2 = [Math.cos(a2), Math.sin(a2)];
+        var P = function (x, y) { return [ccx + rx * x * cp - ry * y * sp, ccy + rx * x * sp + ry * y * cp]; };
+        var c1 = P(e1[0] - kk * e1[1], e1[1] + kk * e1[0]), c2 = P(e2[0] + kk * e2[1], e2[1] - kk * e2[0]), p2 = P(e2[0], e2[1]);
+        out.push(['C', c1[0], c1[1], c2[0], c2[1], p2[0], p2[1]]); }
+    }
+    while (i < tk.length) {
+      if (/[A-Za-z]/.test(tk[i])) cmd = tk[i++]; else if (cmd === null) return null;
+      var rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase(), ox = rel ? cx : 0, oy = rel ? cy : 0, v;
+      if (C === 'Z') { out.push(['Z']); cx = sx; cy = sy; lc = lq = null; cmd = null; continue; }
+      if (C === 'M') { if (!(v = nums(2))) return null; cx = v[0] + ox; cy = v[1] + oy; sx = cx; sy = cy; out.push(['M', cx, cy]); cmd = rel ? 'l' : 'L'; lc = lq = null; continue; }
+      if (C === 'L') { if (!(v = nums(2))) return null; cx = v[0] + ox; cy = v[1] + oy; out.push(['L', cx, cy]); lc = lq = null; continue; }
+      if (C === 'H') { if (!(v = nums(1))) return null; cx = v[0] + ox; out.push(['L', cx, cy]); lc = lq = null; continue; }
+      if (C === 'V') { if (!(v = nums(1))) return null; cy = v[0] + oy; out.push(['L', cx, cy]); lc = lq = null; continue; }
+      if (C === 'C' || C === 'S') { var k6 = C === 'C' ? 6 : 4; if (!(v = nums(k6))) return null;
+        var c1x, c1y; if (C === 'C') { c1x = v[0] + ox; c1y = v[1] + oy; v = v.slice(2); } else { c1x = lc ? 2 * cx - lc[0] : cx; c1y = lc ? 2 * cy - lc[1] : cy; }
+        var c2x = v[0] + ox, c2y = v[1] + oy; cx = v[2] + ox; cy = v[3] + oy; out.push(['C', c1x, c1y, c2x, c2y, cx, cy]); lc = [c2x, c2y]; lq = null; continue; }
+      if (C === 'Q' || C === 'T') { var qx, qy; if (C === 'Q') { if (!(v = nums(4))) return null; qx = v[0] + ox; qy = v[1] + oy; v = v.slice(2); } else { if (!(v = nums(2))) return null; qx = lq ? 2 * cx - lq[0] : cx; qy = lq ? 2 * cy - lq[1] : cy; }
+        cx = v[0] + ox; cy = v[1] + oy; out.push(['Q', qx, qy, cx, cy]); lq = [qx, qy]; lc = null; continue; }
+      if (C === 'A') { if (!(v = nums(7))) return null; var x2 = v[5] + ox, y2 = v[6] + oy; arc(cx, cy, v[0], v[1], v[2], v[3] !== 0, v[4] !== 0, x2, y2); cx = x2; cy = y2; lc = lq = null; continue; }
+      return null;
+    }
+    return out;
+  }
+  function svgShape(el) {
+    var A = el.attrs, n = function (k, d) { if (A[k] === undefined) return d; return svgNum(A[k]); }, K = ARC;
+    if (el.name === 'path') return A.d === undefined ? null : svgPath(A.d);
+    if (el.name === 'rect') { var x = n('x', 0), y = n('y', 0), w = n('width', null), h = n('height', null), rx = n('rx', null), ry = n('ry', null);
+      if ([x, y, w, h].some(function (v) { return v === null; }) || !(w > 0) || !(h > 0)) return null;
+      var r = rx !== null ? rx : ry !== null ? ry : 0; r = Math.max(0, Math.min(r, w / 2, h / 2)); var g = r * (1 - K);
+      return r === 0 ? [['M', x, y], ['L', x + w, y], ['L', x + w, y + h], ['L', x, y + h], ['Z']]
+        : [['M', x + r, y], ['L', x + w - r, y], ['C', x + w - g, y, x + w, y + g, x + w, y + r], ['L', x + w, y + h - r], ['C', x + w, y + h - g, x + w - g, y + h, x + w - r, y + h],
+          ['L', x + r, y + h], ['C', x + g, y + h, x, y + h - g, x, y + h - r], ['L', x, y + r], ['C', x, y + g, x + g, y, x + r, y], ['Z']]; }
+    if (el.name === 'circle' || el.name === 'ellipse') { var c0 = n('cx', 0), c1 = n('cy', 0), ex = el.name === 'circle' ? n('r', null) : n('rx', null), ey = el.name === 'circle' ? ex : n('ry', null);
+      if ([c0, c1, ex, ey].some(function (v) { return v === null; }) || !(ex > 0) || !(ey > 0)) return null; var kx = ex * K, ky = ey * K;
+      return [['M', c0 + ex, c1], ['C', c0 + ex, c1 + ky, c0 + kx, c1 + ey, c0, c1 + ey], ['C', c0 - kx, c1 + ey, c0 - ex, c1 + ky, c0 - ex, c1], ['C', c0 - ex, c1 - ky, c0 - kx, c1 - ey, c0, c1 - ey], ['C', c0 + kx, c1 - ey, c0 + ex, c1 - ky, c0 + ex, c1], ['Z']]; }
+    if (el.name === 'line') { var l = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return n(k, 0); }); if (l.some(function (v) { return v === null; })) return null; return [['M', l[0], l[1]], ['L', l[2], l[3]]]; }
+    if (el.name === 'polyline' || el.name === 'polygon') { var pts = String(A.points === undefined ? '' : A.points).trim().split(/[\s,]+/).map(Number);
+      if (pts.length < 4 || pts.length % 2 || !pts.every(isFinite)) return null; var o = [['M', pts[0], pts[1]]];
+      for (var q = 2; q < pts.length; q += 2) o.push(['L', pts[q], pts[q + 1]]); if (el.name === 'polygon') o.push(['Z']); return o; }
+    return null;
+  }
+  /* svgArt(text) -> { vb: [x, y, w, h], items: [path or stroke items, viewBox units, colours #rrggbbaa], texts: [{ x, y, size,
+   * align, text }], left: [{ what, count }] }, or a string saying why the file draws nothing */
+  function svgArt(src) {
+    var root0 = xmlTree(src); if (typeof root0 === 'string') return 'it is not XML: ' + root0;
+    if (root0.name !== 'svg') return 'its root element is <' + root0.name + '>, not <svg>';
+    var vb = null, v0 = root0.attrs.viewBox;
+    if (v0 !== undefined) { var vv = v0.trim().split(/[\s,]+/).map(Number); if (vv.length !== 4 || !vv.every(isFinite) || !(vv[2] > 0) || !(vv[3] > 0)) return 'its viewBox is not four numbers with a size'; vb = vv; }
+    else { var w0 = svgNum(root0.attrs.width), h0 = svgNum(root0.attrs.height); if (!(w0 > 0) || !(h0 > 0)) return 'it has no viewBox and no width and height in numbers'; vb = [0, 0, w0, h0]; }
+    var items = [], texts = [], left = {}, PAINTS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'fill-opacity', 'stroke-opacity', 'font-size', 'text-anchor'];
+    function leave(what) { left[what] = (own(left, what) ? left[what] : 0) + 1; }
+    function style(el, inh) { var s = Object.assign({}, inh); s.opacity = inh.opacity;
+      var own = {}; PAINTS.forEach(function (k) { if (el.attrs[k] !== undefined) own[k] = el.attrs[k]; });
+      if (el.attrs.style !== undefined) el.attrs.style.split(';').forEach(function (d) { var kv = d.split(':'); if (kv.length === 2 && PAINTS.indexOf(kv[0].trim()) >= 0) own[kv[0].trim()] = kv[1].trim(); });
+      Object.keys(own).forEach(function (k) { if (k === 'opacity') { var o = svgNum(own[k]); s.opacity = inh.opacity * (o === null ? 1 : Math.max(0, Math.min(1, o))); } else s[k] = own[k]; });
+      return s; }
+    function walk(el, M, inh) {
+      var s = style(el, inh), T = M;
+      if (el.attrs.transform !== undefined) { var t = svgTransform(el.attrs.transform); if (t === null) { leave('<' + el.name + '> with a transform not drawn'); return; } T = svgMul(M, t); }
+      if (el.name === 'g' || el.name === 'svg' && el === root0) { el.kids.forEach(function (k) { walk(k, T, s); }); return; }
+      if (el.name === 'title' || el.name === 'desc' || el.name === 'metadata') return;
+      if (el.name === 'text') { var words = (el.text + el.kids.map(function (k) { return k.name === 'tspan' ? k.text : ''; }).join(' ')).replace(/\s+/g, ' ').trim(); if (!words) return;
+        var tx = svgNum(el.attrs.x === undefined ? '0' : el.attrs.x.split(/[\s,]+/)[0]), ty = svgNum(el.attrs.y === undefined ? '0' : el.attrs.y.split(/[\s,]+/)[0]), fz = svgNum(s['font-size'] === undefined ? '16' : s['font-size']);
+        if (tx === null || ty === null || !(fz > 0)) { leave('<text> with a position or size not drawn'); return; }
+        var p = [T[0] * tx + T[2] * ty + T[4], T[1] * tx + T[3] * ty + T[5]], sc = Math.sqrt(Math.abs(T[0] * T[3] - T[1] * T[2])), an = s['text-anchor'];
+        texts.push({ x: p[0], y: p[1], size: fz * sc, align: an === 'middle' ? 'center' : an === 'end' ? 'end' : 'start', text: words.slice(0, 400) }); return; }
+      var cmds = ['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon'].indexOf(el.name) >= 0 ? svgShape(el) : undefined;
+      if (cmds === undefined) { leave('<' + el.name + '>'); return; }
+      if (cmds === null) { leave('<' + el.name + '> whose shape is not one'); return; }
+      var pc = cmds.map(function (c) { var o = [c[0]]; for (var j = 1; j < c.length; j += 2) o.push(T[0] * c[j] + T[2] * c[j + 1] + T[4], T[1] * c[j] + T[3] * c[j + 1] + T[5]); return o; });
+      var fo = svgNum(s['fill-opacity'] === undefined ? '1' : s['fill-opacity']), so = svgNum(s['stroke-opacity'] === undefined ? '1' : s['stroke-opacity']);
+      var fill = el.name === 'line' ? 'none' : svgColour(s.fill === undefined ? 'black' : s.fill, s.opacity * (fo === null ? 1 : fo));
+      var stroke = svgColour(s.stroke === undefined ? 'none' : s.stroke, s.opacity * (so === null ? 1 : so));
+      if (fill === null) leave('a fill that is not a plain colour'); else if (fill !== 'none') items.push(['path', pc, fill]);
+      if (stroke === null) leave('a stroke that is not a plain colour');
+      else if (stroke !== 'none') { var sw = svgNum(s['stroke-width'] === undefined ? '1' : s['stroke-width']), sc2 = Math.sqrt(Math.abs(T[0] * T[3] - T[1] * T[2]));
+        if (!(sw > 0)) leave('a stroke whose width is not drawn'); else { var o = { width: sw * sc2 }, da = s['stroke-dasharray'];
+          if (da !== undefined && da !== 'none') { var dv = da.trim().split(/[\s,]+/).map(Number); if (dv.every(function (x) { return isFinite(x) && x >= 0; }) && dv.some(function (x) { return x > 0; })) o.dash = (dv.length % 2 ? dv.concat(dv) : dv).map(function (x) { return x * sc2; }); else leave('a dash pattern not drawn'); }
+          items.push(['stroke', pc, stroke, o]); } }
+    }
+    walk(root0, [1, 0, 0, 1, 0, 0], { opacity: 1 });
+    var more = Math.max(0, items.length - SVG_ART.items);
+    return { vb: vb, items: items.slice(0, SVG_ART.items), texts: texts.slice(0, 512), left: Object.keys(left).map(function (k) { return { what: k, count: left[k] }; }).concat(more ? [{ what: 'drawn item past ' + SVG_ART.items, count: more }] : []) };
+  }
+  /* svgNode(o) -> the open .svg file's picture: a stage node as tall as the picture at its width (never grown, at most
+   * SVG_ART.maxH), its items placed and their colours resolved, its texts placed as boxes over it */
+  function svgNode(o) {
+    var a = o.svg, vb = a.vb;
+    function fit(rect) { var k = Math.min(1, rect[2] / vb[2], rect[3] / vb[3]); return { k: k, ox: rect[0] + (rect[2] - vb[2] * k) / 2 - vb[0] * k, oy: rect[1] + (rect[3] - vb[3] * k) / 2 - vb[1] * k }; }
+    return { t: 'stage', k: 'svg', aspect: vb[3] / vb[2], maxH: SVG_ART.maxH,
+      height: function (w) { return Math.min(vb[3] * Math.min(1, w / vb[2]), SVG_ART.maxH); },
+      draw: function (rect) { var f = fit(rect), M = [f.k, 0, 0, f.k, f.ox, f.oy];
+        return moved(a.items, M, f.k).map(function (it) { var o = it.slice(); o[2] = root.JRender.hex(o[2]); return o; }); },
+      places: function (rect) { var f = fit(rect), L = rect[0], R = rect[0] + rect[2];
+        return a.texts.map(function (t, i) { var x = f.ox + t.x * f.k, y = f.oy + t.y * f.k, h = t.size * f.k * 1.3, w = t.align === 'center' ? 2 * Math.min(x - L, R - x) : t.align === 'end' ? x - L : R - x;
+          if (!(w > 1) || !(h > 1)) return null;
+          return { k: 'st' + i, box: [t.align === 'center' ? x - w / 2 : t.align === 'end' ? x - w : x, y - t.size * f.k * 1.02, w, h], lines: [{ t: 'text', k: 't', text: t.text, s: 'body', align: t.align }] }; }); } };
+  }
+  /* ---------------- Markdown, drawn (1.8.214) ----------------
+   * Matthew 2026-12-21: "we need to do mark down rendering". An opened .md file draws as Markdown, not as its source:
+   * headings (# a title, ## to ###### a heading), paragraphs, lists (-, * or + with a bullet, a nested item with a dash;
+   * 1. or 1) numbered), quotes (>, in muted ink in a panel), fenced code (```) and, in the text, **bold** or __bold__,
+   * `code` (in the accent ink) and [text](address) (the text, then the address in muted ink: nothing is opened); \ before a
+   * mark keeps it. Exp7 has no italic face, so *text* and _text_ draw upright with their marks taken off. A rule (---, ***
+   * or ___) is a gap between blocks. Strict fail and carry on: what the composer does not draw (a table, HTML, a picture) is
+   * left out alone and named in a line under the text with its line number; the rest draws. Bound driven: it works on the
+   * lines the open file already shows (READ), at most MD.blocks blocks. */
+  var MD = Object.freeze({ blocks: 400 });
+  /* mdInline(s) -> { runs: [{ text, bold?, color? }], pics: n }: one line of Markdown text as runs */
+  function mdInline(s) {
+    var runs = [], pics = 0, cur = '', bold = false, i = 0;
+    function put(t, o) { if (!t.length) return; var r = { text: t }; if (o && o.bold) r.bold = true; if (o && o.color) r.color = o.color; runs.push(r); }
+    function flush() { put(cur, { bold: bold }); cur = ''; }
+    while (i < s.length) {
+      var c = s.charAt(i), two = s.substr(i, 2), m;
+      if (c === '\\' && i + 1 < s.length && /[\\`*_\[\]()#!>+\-.|{}]/.test(s.charAt(i + 1))) { cur += s.charAt(i + 1); i += 2; continue; }
+      if ((m = /^!\[[^\]]*\]\([^)]*\)/.exec(s.slice(i)))) { pics++; i += m[0].length; continue; }
+      if ((m = /^\[([^\]]+)\]\(([^)\s]+)\)/.exec(s.slice(i)))) { flush(); put(m[1], { bold: bold }); put(' (' + m[2] + ')', { color: 'muted' }); i += m[0].length; continue; }
+      if (c === '`' && (m = /^`([^`]+)`/.exec(s.slice(i)))) { flush(); put(m[1], { color: 'accent' }); i += m[0].length; continue; }
+      if (two === '**' || two === '__') { flush(); bold = !bold; i += 2; continue; }
+      if ((c === '*' || c === '_') && (m = /^([*_])(?=\S)([^*_]*\S)\1/.exec(s.slice(i)))) { cur += m[2]; i += m[0].length; continue; }
+      cur += c; i++;
+    }
+    flush();
+    return { runs: runs, pics: pics };
+  }
+  /* mdBlocks(text) -> { blocks, left, more }: the blocks Markdown text draws as, each { kind, runs } (kind h1, h2, p, li,
+   * quote; li with level and mark) or { kind: 'code', text }, at most MD.blocks (more: how many past that), and what is
+   * left out, each { what, line } (line counted from 1) */
+  function mdBlocks(text) {
+    var ls = String(text).split('\n'), blocks = [], left = [], para = null, code = null, MARKS = ['\u2022', '\u2013', '\u00b7'];
+    function inl(t, n) { var r = mdInline(t); if (r.pics) left.push({ what: r.pics === 1 ? 'a picture' : r.pics + ' pictures', line: n }); return r.runs; }
+    function end() { if (para !== null) { var r = inl(para.text, para.line); if (r.length) blocks.push({ kind: para.kind, runs: r }); para = null; } }
+    for (var k = 0; k < ls.length; k++) {
+      var L = ls[k], n = k + 1, m;
+      if (code !== null) { if (/^\s*```/.test(L)) { blocks.push({ kind: 'code', text: code.join('\n') }); code = null; } else code.push(L); continue; }
+      if (/^\s*```/.test(L)) { end(); code = []; continue; }
+      if (!L.trim()) { end(); continue; }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(L)) { end(); continue; }
+      if (/^\s*\|/.test(L)) { end(); var lt = left.length ? left[left.length - 1] : null; if (lt !== null && lt.what === 'a table' && lt.to === n - 1) lt.to = n; else left.push({ what: 'a table', line: n, to: n }); continue; }
+      if (/^\s*<(!--|\/?[A-Za-z])/.test(L)) { end(); left.push({ what: 'HTML', line: n }); continue; }
+      if ((m = /^\s*(#{1,6})\s+(.*?)\s*#*\s*$/.exec(L))) { end(); var hr = inl(m[2], n); if (hr.length) blocks.push({ kind: m[1].length === 1 ? 'h1' : 'h2', runs: hr }); continue; }
+      if ((m = /^(\s*)([-*+]|[0-9]{1,9}[.)])\s+(.*)$/.exec(L))) { end(); var lv = Math.min(2, Math.floor(m[1].replace(/\t/g, '  ').length / 2));
+        blocks.push({ kind: 'li', level: lv, mark: /[0-9]/.test(m[2]) ? m[2].replace(')', '.') : MARKS[lv], runs: inl(m[3], n) }); continue; }
+      if ((m = /^\s*>\s?(.*)$/.exec(L))) { if (para !== null && para.kind !== 'quote') end(); if (para === null) para = { kind: 'quote', text: m[1], line: n }; else para.text += ' ' + m[1]; continue; }
+      var last = blocks.length ? blocks[blocks.length - 1] : null;
+      if (para === null && last !== null && last.kind === 'li' && /^\s{2,}\S/.test(L)) { last.runs = last.runs.concat([{ text: ' ' }], inl(L.trim(), n)); continue; }
+      if (para !== null && para.kind !== 'p') end();
+      if (para === null) para = { kind: 'p', text: L.trim(), line: n }; else para.text += ' ' + L.trim();
+    }
+    end(); if (code !== null) blocks.push({ kind: 'code', text: code.join('\n') });
+    return { blocks: blocks.slice(0, MD.blocks), left: left.map(function (x) { return { what: x.what, line: x.line }; }), more: Math.max(0, blocks.length - MD.blocks) };
+  }
+  /* mdNodes(md) -> the view nodes the blocks draw as, and a line naming what is left out */
+  function mdNodes(md) {
+    var out = md.blocks.map(function (b, i) {
+      if (b.kind === 'code') return X.text('b' + i, b.text, 'code');
+      if (b.kind === 'h1') return X.text('b' + i, '', 'title', { runs: b.runs });
+      if (b.kind === 'h2') return X.text('b' + i, '', 'h', { runs: b.runs });
+      if (b.kind === 'quote') return X.col('b' + i, [X.text('q', '', 'muted', { runs: b.runs })], { role: 'detail' });
+      if (b.kind === 'li') return X.text('b' + i, '', 'body', { runs: [{ text: b.mark + ' ' }].concat(b.runs) });
+      return X.text('b' + i, '', 'body', { runs: b.runs });
+    });
+    if (md.left.length || md.more) out.push(X.text('left', 'Not drawn: ' + md.left.map(function (x) { return x.what + ' (line ' + x.line + ')'; }).concat(md.more ? [md.more + ' more blocks'] : []).join(', ') + '.', 'flag'));
+    return out;
+  }
   /* fileShown(st, k, i) -> the open file under stage k's file i, or null when it is not the one open */
   function fileShown(st, r, k, i) {
     var o = st.file;
-    if (o === null || o.view !== st.view || o.layer !== st.layer || o.run !== r.id || o.stage !== k || o.i !== i) return null;
+    if (o === null || (st.route === 'app' ? o.view !== st.app || o.layer !== 'app' : o.view !== st.view || o.layer !== st.layer) || o.run !== r.id || o.stage !== k || o.i !== i) return null;
     if (o.reading === true) return X.text('reading', 'Reading ' + o.name + ' from the bridge.', 'muted');
     if (typeof o.why === 'string') return X.text('why', o.why + '.', 'flag');
+    if (o.svg) return X.col('shown', [svgNode(o)].concat(o.svg.left.length ? [X.text('left', 'Not drawn: ' + o.svg.left.map(function (x) { return x.what + (x.count > 1 ? ' (' + x.count + ')' : ''); }).join(', ') + '.', 'flag')] : []), { role: 'section' });
     var tail = [o.more ? o.more + (o.more === 1 ? ' more line is' : ' more lines are') + ' not shown' : '', o.cut ? o.cut + (o.cut === 1 ? ' line is' : ' lines are') + ' cut at ' + READ.line + ' characters' : ''].filter(Boolean);
-    return X.col('shown', [X.text('text', o.text, 'code'),
-      X.text('lines', o.lines + (o.lines === 1 ? ' line' : ' lines') + (tail.length ? '; ' + tail.join(', ') : '') + '.', 'muted')], { role: 'section' });
+    return X.col('shown', (o.md ? mdNodes(o.md) : [X.text('text', o.text, 'code')]).concat([
+      X.text('lines', o.lines + (o.lines === 1 ? ' line' : ' lines') + (tail.length ? '; ' + tail.join(', ') : '') + '.', 'muted')]), { role: 'section' });
   }
   var SAYS = { later: 'Waits for the stage before it.', agent: 'Waiting on your agent.', changes: 'You asked for changes; waiting on your agent.', review: 'Waiting for your review.', approved: 'Approved.' };
   /* stagesOf(st, v, l) -> the brief and the stages of a layer's run, each with what the agent made and, on the stage waiting
@@ -12517,6 +12950,8 @@ if __name__ == '__main__':
           if (sh) kids.push(sh); });
       }
       if (x === 'changes') { var q = st.asks[st.view][l.id]; kids.push(X.text('ask', 'You asked: ' + q.text, 'muted')); }
+      /* 1.8.212 (Matthew 2026-12-21, "I should not need to brief the agent that I approved"): the agent's bridge watch picks it up */
+      if (x === 'agent' || x === 'changes') kids.push(X.text('self', 'Your agent picks this up by itself: there is no need to tell it.', 'muted'));
       if (x === 'review') kids.push(X.row('do', [X.btn('approve', 'Approve', 'composer:approve:' + k, { kind: 'primary' }), X.btn('changes', 'Ask for changes', 'composer:changes:' + k)]),
         X.field('ask', 'ask', 'What should change?', { fill: true, v: st.fields.ask }));
       out.push(X.col('g' + k, kids, { role: 'row' }));
@@ -12673,13 +13108,13 @@ if __name__ == '__main__':
         /* 1.8.205: with layers that grow (u.grow), the stage is as tall as the grown view needs at its width (grownView), and
          * the art and the parts are drawn from that view; gv is the grown view for the width the stage was last sized at */
         var grows = Array.isArray(u.grow) && u.grow.length > 0 && !u.fit, gv = null, vv = function () { return gv !== null ? gv : v; };
-        var stg = { t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(vv(), u.art, rect, S, u.groups, u.fit, mg); },
+        var stg = { t: 'stage', k: 'stage', aspect: aspect(null, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(vv(), u.art, rect, S, u.groups, u.fit, mg); },
           /* 1.8.199: the parts placed on its layers, each layer's box where it shows on the stage */
           places: function (rect) { var cur = vv(), f = frameOf(cur, rect, u.fit, mg); if (f === null) return [];
             return oa.on.map(function (a) { var b = cur.layers.filter(function (l) { return l.id === a.id; })[0].box, rm = roomOf(u, a.id, a.box), q0 = rm === null ? [0, 0, 0, 0] : rm; /* 1.8.206: less its art's room */
               return { k: 'on:' + a.id, box: [f.ox + (b.x + q0[3]) * f.s, f.oy + (b.y + q0[0]) * f.s, (b.w - q0[1] - q0[3]) * f.s, (b.h - q0[0] - q0[2]) * f.s], lines: a.list.map(function (q) { return placedLine(q.p, q.i); }) }; }); } };
         /* full: as tall as its width makes the view, never grown (s at most 1) */
-        var fullH = function (w, cur) { var r = reach(cur.layers.map(function (l) { return l.box; })), s0 = Math.min(1, w / (r[2] - r[0])); return Math.ceil((r[3] - r[1]) * s0); };
+        var fullH = function (w, cur) { var r = extent(cur), s0 = Math.min(1, w / (r[2] - r[0])); return Math.ceil((r[3] - r[1]) * s0); };
         if (grows || full) stg.height = function (w, need) { var g = grows ? grownView(u, oa, w, need) : null; gv = g === null ? null : g.v; return g !== null ? g.h : full ? fullH(w, v) : null; };
         kids.push(stg); stgNode = stg;
         v.layers.forEach(function (l) {
@@ -12968,7 +13403,7 @@ if __name__ == '__main__':
    * the layers below each moved down by its growth, and h the stage's height for it; need(lines) gives the placed lines'
    * height on screen (Exp7VM's placedNeed). A growth past BOX.max fails alone, recorded, and that layer keeps its box. */
   function grownView(u, oa, w, need) {
-    var v = u.v, r = reach(v.layers.map(function (l) { return l.box; })); if (r === null) return null;
+    var v = u.v, r = extent(v); if (r === null) return null;
     var m = u.full === true ? 0 : Math.min(PAD, w / 4), s = Math.min(1, (w - 2 * m) / (r[2] - r[0])); if (!(s > 0)) return null; /* 1.8.209: no margin full width */
     var add = {};
     oa.on.forEach(function (a) { if (u.grow.indexOf(a.id) < 0) return;
@@ -12983,7 +13418,7 @@ if __name__ == '__main__':
       var dy = 0; ids.forEach(function (id) { var gl = v.layers.filter(function (x) { return x.id === id; })[0]; if (gl !== l && gl.box.y + gl.box.h <= l.box.y + 1e-6) dy += add[id]; });
       var c = {}; Object.keys(l).forEach(function (k) { c[k] = l[k]; }); c.box = copyBox(l.box); c.box.y += dy; if (own(add, l.id)) c.box.h += add[l.id];
       return c; });
-    var r2 = reach(out.layers.map(function (l) { return l.box; }));
+    var r2 = extent(out);
     return { v: out, h: Math.ceil((r2[3] - r2[1]) * s + 2 * m) };
   }
   /* showsWhy(v) -> '' when v is a screen's shows: an object of at most 64 layer ids, each a condition, or why not */
@@ -13162,7 +13597,7 @@ if __name__ == '__main__':
     if (!ab.length || ab.length > BRIEF) return F.with('DATA_MISSING', { app: ID, detail: 'a brief is 1 to ' + BRIEF + ' characters' });
     if (!own(st.apps, aid) && Object.keys(st.apps).length >= MAX) return F.with('DATA_MISSING', { app: ID, detail: 'the composer holds at most ' + MAX + ' app drafts' });
     var aw = appRun(st, aid), arid = aw && /^run[0-9]+$/.test(aw.id) ? 'run' + (Number(aw.id.slice(3)) + 1) : 'run1';
-    return function () { st.apps[aid] = { name: am.name, run: { id: arid, brief: ab, section: section, from: { circuit: am.repo.record.circuit, owns: am.repo.record.owns.slice(), screens: am.repo.screens === null ? null : JSON.parse(JSON.stringify(am.repo.screens)), art: am.repo.art === null ? null : JSON.parse(JSON.stringify(am.repo.art)) }, asked: null, result: null } }; st.fields.brief = ''; };
+    return function () { st.apps[aid] = { name: am.name, run: { id: arid, brief: ab, section: section, from: { circuit: am.repo.record.circuit, owns: am.repo.record.owns.slice(), screens: am.repo.screens === null ? null : JSON.parse(JSON.stringify(am.repo.screens)), art: am.repo.art === null ? null : JSON.parse(JSON.stringify(am.repo.art)) }, stages: APP_STAGES.map(function () { return null; }), asked: null, result: null } }; st.fields.brief = ''; };
   }
   /* ---------------- a section opened from an app's layout (composer 10, 1.8.171) ----------------
    * Matthew 2026-12-06: "There needs to be a open button for each of the layers of the copy or instance when editing the
@@ -13300,28 +13735,47 @@ if __name__ == '__main__':
     if (d.id !== id || !IDS.test(id)) return bad('an app draft\'s id is its file\'s name');
     if (!named(d.name)) return bad('an app\'s name is 1 to ' + NAME + ' characters');
     var r = d.run;
-    if (!isMap(r) || !keys(r, ['id', 'brief', 'section', 'from', 'asked', 'result'])) return bad('a run is exactly { id, brief, section, from, asked, result }');
+    if (!isMap(r) || !keys(r, ['id', 'brief', 'section', 'from', 'stages', 'approved', 'asked', 'result'])) return bad('a run is exactly { id, brief, section, from, stages, approved, asked, result }');
+    /* 1.8.215: its stages, as a layer run's are; approved and a stage's ask are the composer's and are not taken from the file */
+    if (!Array.isArray(r.stages) || r.stages.length !== APP_STAGES.length) return bad('an app run has ' + APP_STAGES.length + ' stages');
+    if (!Array.isArray(r.approved) || r.approved.length !== APP_STAGES.length || !r.approved.every(function (x) { return x === null || (typeof x === 'string' && HASH.test(x)); })) return bad('approved has an input or null for each stage');
+    var stg = [];
+    for (var sk = 0; sk < r.stages.length; sk++) { var sg = r.stages[sk];
+      if (sg === null) { stg.push(null); continue; }
+      if (!isMap(sg) || !keys(sg, ['input', 'result'])) return bad('stage ' + (sk + 1) + ' is null or exactly { input, result }');
+      if (typeof sg.input !== 'string' || !HASH.test(sg.input)) return bad('stage ' + (sk + 1) + '\'s input is a sha256');
+      if (!isMap(sg.result) || !keys(sg.result, ['text', 'files'])) return bad('stage ' + (sk + 1) + '\'s result is exactly { text, files }');
+      if (typeof sg.result.text !== 'string' || sg.result.text.length > TEXT) return bad('stage ' + (sk + 1) + '\'s text is at most ' + TEXT + ' characters');
+      if (!Array.isArray(sg.result.files) || sg.result.files.length > FILES) return bad('stage ' + (sk + 1) + ' lists at most ' + FILES + ' files');
+      for (var sf = 0; sf < sg.result.files.length; sf++) { var sfw = fileWhy(sg.result.files[sf]); if (sfw !== null) return bad(sfw); }
+      stg.push(copyStage(sg)); }
+    var stageAsk = isMap(r.asked) && keys(r.asked, ['stage', 'text']);
+    if (stageAsk && (!Number.isInteger(r.asked.stage) || r.asked.stage < 0 || r.asked.stage >= APP_STAGES.length || typeof r.asked.text !== 'string' || !r.asked.text.trim().length || r.asked.text.length > TEXT))
+      return bad('a stage\'s ask is exactly { stage, text }: stage 0 to ' + (APP_STAGES.length - 1) + ', text 1 to ' + TEXT + ' characters');
     var sw = r.section === null ? null : sectionWhy(r.section); if (sw !== null) return bad(sw);
     if (typeof r.id !== 'string' || !IDS.test(r.id)) return bad('a run\'s id is a name');
     if (typeof r.brief !== 'string' || !r.brief.trim().length || r.brief.length > BRIEF) return bad('a brief is 1 to ' + BRIEF + ' characters');
     if (!isMap(r.from) || !keys(r.from, ['circuit', 'owns', 'screens', 'art']) || typeof r.from.circuit !== 'string' || !partNames(r.from.owns) || (r.from.screens !== null && !isMap(r.from.screens)) || (r.from.art !== null && !isMap(r.from.art)))
       return bad('from is exactly { circuit, owns, screens, art }: the circuit as text, the parts it owns as a list of names, the screens file as an object or null, the art pack as an object or null');
-    if (r.asked !== null && (!isMap(r.asked) || !keys(r.asked, ['round', 'text']) || !Number.isInteger(r.asked.round) || r.asked.round < 1 || typeof r.asked.text !== 'string' || !r.asked.text.trim().length || r.asked.text.length > TEXT))
+    if (r.asked !== null && !stageAsk && (!isMap(r.asked) || !keys(r.asked, ['round', 'text']) || !Number.isInteger(r.asked.round) || r.asked.round < 1 || typeof r.asked.text !== 'string' || !r.asked.text.trim().length || r.asked.text.length > TEXT))
       return bad('asked is null or exactly { round, text }: round a whole number from 1, text 1 to ' + TEXT + ' characters');
     var g = r.result;
     if (g !== null) {
       if (!isMap(g) || !keys(g, ['round', 'text', 'circuit', 'owns', 'screens', 'art'])) return bad('a result is null or exactly { round, text, circuit, owns, screens, art }');
-      if (!Number.isInteger(g.round) || g.round < 0 || g.round > (r.asked === null ? 0 : r.asked.round)) return bad('a result\'s round is the round of the ask it answers: 0 for the first, never past the last ask');
+      if (!Number.isInteger(g.round) || g.round < 0 || g.round > (r.asked === null || stageAsk ? 0 : r.asked.round)) return bad('a result\'s round is the round of the ask it answers: 0 for the first, never past the last ask');
       if (typeof g.text !== 'string' || !g.text.trim().length || g.text.length > TEXT) return bad('a result\'s text is 1 to ' + TEXT + ' characters');
       if (typeof g.circuit !== 'string' || !partNames(g.owns) || !isMap(g.screens) || (g.art !== null && !isMap(g.art))) return bad('a result\'s circuit is text, its owns a list of part names, its screens an object and its art an object or null');
     }
-    return { name: d.name, run: { id: r.id, brief: r.brief, section: r.section, from: r.from, asked: r.asked, result: g } };
+    return { name: d.name, run: { id: r.id, brief: r.brief, section: r.section, from: r.from, stages: stg, asked: stageAsk ? null : r.asked, result: g } };
   }
   /* appDraft(st, id) -> the app draft the composer writes for instance id (exp7-app-draft/3 from 1.8.171), or FAIL */
   function appDraft(st, id) {
     if (!own(st.apps, id)) return bad('no app draft ' + id);
     var a = st.apps[id], r = a.run;
-    return { format: BRIDGE.app, id: id, name: a.name, run: { id: r.id, brief: r.brief, section: r.section, from: r.from, asked: r.asked, result: r.result } };
+    var ap = appApprovedOf(st, id), q = appAskOf(st, id);
+    return { format: BRIDGE.app, id: id, name: a.name, run: { id: r.id, brief: r.brief, section: r.section, from: r.from, stages: r.stages.map(function (g) { return g === null ? null : copyStage(g); }),
+      approved: APP_STAGES.map(function (g, k) { return appApprovedTo(st, id, k) ? ap.inputs[k] : null; }),
+      asked: q !== null ? { stage: q.stage, text: q.text } : r.asked, result: r.result } };
   }
   /* appTake(st, got, gone) -> { taken, left }: the app drafts the shell read and the ids whose files are gone, as take() does
    * for views. Each is its own fail point (composer:appdraft:ID). The file wins, except the person's ask: while the run is the
@@ -13482,8 +13936,26 @@ if __name__ == '__main__':
   }
   /* appState(st, id) -> where instance id's run stands: none (no run), agent (the agent's turn: no result yet, or one for an
    * earlier ask), done (your atlas repo holds the result), review (the person's turn), bad (the result fails its checks) */
+  /* 1.8.215: an app run's stages. appApprovedOf / appAskOf: the person's approvals and stage ask for the open run, or null;
+   * appApprovedTo(st, id, k): stages 0 to k are approved, each the input the agent wrote; appStageState as stageState says */
+  function appApprovedOf(st, id) { var r = appRun(st, id), a = own(st.appApproved, id) ? st.appApproved[id] : null; return r && a && a.run === r.id && a.brief === r.brief ? a : null; }
+  function appAskOf(st, id) { var r = appRun(st, id), q = own(st.appAsks, id) ? st.appAsks[id] : null;
+    return r && q && q.run === r.id && q.brief === r.brief && r.stages[q.stage] !== null && r.stages[q.stage].input === q.input ? q : null; }
+  function appApprovedTo(st, id, k) {
+    var r = appRun(st, id), a = appApprovedOf(st, id); if (!r || !a) return false;
+    for (var i = 0; i <= k; i++) if (a.inputs[i] === null || r.stages[i] === null || a.inputs[i] !== r.stages[i].input) return false;
+    return true;
+  }
+  function appStageState(st, id, k) {
+    var r = appRun(st, id); if (!r) return 'none';
+    if (k > 0 && !appApprovedTo(st, id, k - 1)) return 'later';
+    if (appApprovedTo(st, id, k)) return 'approved';
+    if (r.stages[k] === null) return 'agent';
+    var q = appAskOf(st, id); return q !== null && q.stage === k ? 'changes' : 'review';
+  }
   function appState(st, id) {
     var r = appRun(st, id); if (!r) return 'none';
+    if (!appApprovedTo(st, id, APP_STAGES.length - 1)) return 'stages';
     if (r.result === null || (r.asked !== null && r.result.round < r.asked.round)) return 'agent';
     var m = mineOf(st, id);
     if (m && m.repo && m.repo.record && m.repo.record.circuit === r.result.circuit && m.repo.record.owns.join() === r.result.owns.join() && canonOf(m.repo.screens) === canonOf(r.result.screens) && canonOf(m.repo.art) === canonOf(r.result.art)) return 'done';
@@ -13560,7 +14032,25 @@ if __name__ == '__main__':
     return X.col('mine', [X.text('title', 'Your apps', 'h'),
       X.text('what', !BASES.length ? (ids.length ? 'Open each from Apps. Edit one to have your agent write its logic, the parts it owns and its screens; you try each change and approve it before it goes to your atlas repo.' : 'No apps of your own yet. Save a view as an app.') : ids.length ? 'Layout opens a copy or an instance as a view, its sections as layers you move, resize and turn; every copy shares one layout. Edit an instance to have your agent change its circuit, screens and art. You try each change and approve it before it goes to your atlas repo.' : 'No apps of your own yet. Make a copy or an instance of a built-in above, or save a view as an app.', 'muted')].concat(rows), { role: 'section' });
   }
-  var APPSAYS = { none: 'No brief yet', agent: 'Waiting on your agent', review: 'Waiting for your review', bad: 'Your agent\'s result does not pass its checks', done: 'In your atlas repo' };
+  /* appStagesOf(st, id, r) -> the app run's stages, each with what the agent made (its files with Open) and, on the one waiting
+   * for review, Approve and Ask for changes (1.8.215) */
+  function appStagesOf(st, id, r) {
+    return [X.text('stagesh', 'Stages', 'h')].concat(APP_STAGES.map(function (g, k) {
+      var x = appStageState(st, id, k), made = r.stages[k], kids = [X.text('name', (k + 1) + '. ' + g.name, 'body', { bold: true }), X.text('what', g.what, 'muted'), X.text('state', SAYS[x], x === 'review' ? 'h' : 'muted')];
+      if (made !== null && x !== 'later') {
+        if (made.result.text.length) kids.push(X.text('text', made.result.text));
+        made.result.files.forEach(function (f, i) { var sh = fileShown(st, r, k, i);
+          kids.push(X.row('f' + i, [X.text('name', f.name + '  ' + f.sha256.slice(0, 12), 'code'), sh ? X.btn('close', 'Close', 'composer:closefile') : X.btn('open', 'Open', 'composer:file:' + k + '_' + i)]));
+          if (sh) kids.push(sh); });
+      }
+      if (x === 'changes') kids.push(X.text('ask', 'You asked: ' + appAskOf(st, id).text, 'muted'));
+      if (x === 'agent' || x === 'changes') kids.push(X.text('self', 'Your agent picks this up by itself: there is no need to tell it.', 'muted'));
+      if (x === 'review') kids.push(X.row('do', [X.btn('approve', 'Approve', 'composer:appok:' + k, { kind: 'primary' }), X.btn('changes', 'Ask for changes', 'composer:appredo:' + k)]),
+        X.field('ask', 'ask', 'What should change?', { fill: true, v: st.fields.ask }));
+      return X.col('s' + k, kids, { role: 'row' });
+    }));
+  }
+  var APPSAYS = { none: 'No brief yet', stages: 'Its stages come first: your agent writes the app once you approve all ' + APP_STAGES.length, agent: 'Waiting on your agent', review: 'Waiting for your review', bad: 'Your agent\'s result does not pass its checks', done: 'In your atlas repo' };
   /* appScreen(st): one instance: its brief, where its run stands, the agent's result, what it changes, and Try it, Approve and
    * Ask for changes; with no bridge, the brief and the result need one and say so */
   function appScreen(st) {
@@ -13575,7 +14065,9 @@ if __name__ == '__main__':
     else if (!views && m.repo.art === null) kids.push(X.text('noart', 'It has no art in your atlas repo (packs/' + id + '.json), so it draws none. A brief to your agent can make its art.', 'flag'));
     if (r === null) kids.push(X.text('nobrief', 'Write a brief: what should change? It can be anything, its screens or its logic.', 'muted'));
     else {
-      kids.push(X.col('brief', [X.text('h', r.section === null ? 'Brief' : 'Brief for its ' + r.section.name + ' section', 'muted'), X.text('t', r.brief)], { role: 'section' }), X.text('state', APPSAYS[s] + '.', s === 'review' ? 'h' : s === 'bad' ? 'flag' : 'muted'));
+      kids.push(X.col('brief', [X.text('h', r.section === null ? 'Brief' : 'Brief for its ' + r.section.name + ' section', 'muted'), X.text('t', r.brief)], { role: 'section' }));
+      appStagesOf(st, id, r).forEach(function (n) { kids.push(n); });
+      kids.push(X.text('state', APPSAYS[s] + '.', s === 'review' ? 'h' : s === 'bad' ? 'flag' : 'muted'));
       if (r.asked !== null && s === 'agent') kids.push(X.text('ask', 'You asked: ' + r.asked.text, 'muted'));
       if (r.result !== null && s !== 'agent') {
         var res = [X.text('h', 'Your agent\'s change', 'muted'), X.text('t', r.result.text)];
@@ -13622,11 +14114,11 @@ if __name__ == '__main__':
     code: code, link: link, unlink: unlink, draft: draft, fromDraft: fromDraft, take: take,
     REPO: REPO, fromRepo: fromRepo, file: file, established: established, toPush: toPush, merge: merge, repo: repo, artPath: artPath, artWhy: artWhy,
     pushed: pushed, rebase: rebase, hold: hold, pass: pass,
-    STAGES: STAGES, fromRun: fromRun, stageState: stageState, approvedTo: approvedTo, decisions: decisions, restore: restore,
-    BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
+    STAGES: STAGES, APP_STAGES: APP_STAGES, appStageState: appStageState, appApprovedTo: appApprovedTo, fromRun: fromRun, stageState: stageState, approvedTo: approvedTo, decisions: decisions, restore: restore,
+    BOX: BOX, BOARD: BOARD, ART: ART, GRID: GRID, boardWhy: boardWhy, boardRect: boardRect, boardSays: boardSays, extent: extent, boarded: boarded, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8, artOnly: artOnly,
+    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8, artOnly: artOnly, MD: MD, mdInline: mdInline, mdBlocks: mdBlocks, mdNodes: mdNodes, SVG_ART: SVG_ART, xmlTree: xmlTree, svgColour: svgColour, svgTransform: svgTransform, svgPath: svgPath, svgArt: svgArt, svgNode: svgNode,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -15527,7 +16019,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.211",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.216",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which
@@ -15976,7 +16468,7 @@ function lvStrip(m,W,H){let n=0;const walk=x=>{if(!x||typeof x!=="object")return
    viewerParsePack, with its art pieces) made into its stored levels; of = { path, sha256 } of the view file. Throws, making nothing,
    when a level cannot be made (the mesher is slow on big views: Matthew 2026-12-15, "We will note to make our mesher faster in the future"). */
 async function lvMake(v,art,groups,name,of){await window.JRViews.core();const C=window.Exp7Composer,F=window.Exp7Fail,core=window.JRViews.__core();
- const r=C.reach(v.layers.map(l=>l.box));if(!r)throw new Error("the view has no layers");const bw=r[2]-r[0],bh=r[3]-r[1];if(!(bw>0&&bh>0))throw new Error("the view has no size");
+ const r=C.extent(v);if(!r)throw new Error("the view has no layers");const bw=r[2]-r[0],bh=r[3]-r[1];if(!(bw>0&&bh>0))throw new Error("the view has no size");
  const levels=[],files={};
  for(const D of LV.SCALES){const t0=performance.now(),W=Math.ceil(bw*D+2*LV.GAP),H=Math.ceil(bh*D+2*LV.GAP);
   const u={id:"levels",name:name||"View",views:["levels"],names:{},view:"levels",v:v,why:null,art:art,groups:groups,fit:D>1?{rect:[0,0,1e6,1e6],z:D}:null};
@@ -16075,10 +16567,12 @@ function viewerRaw(V,sha,path){return "https://raw.githubusercontent.com/"+V.own
 async function viewerGetText(url){const r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"}).then(x=>x,()=>null);
  if(!r)return{ok:false,status:0};return{ok:r.ok,status:r.status,text:await r.text()}}
 function viewerContentPath(V){if(V.path)return V.path;if(V.kind==="pack")return"packs/"+V.id+".json";return"views/"+V.id+".json"}
-/* Normalize published atlas views (exp7-view/3..5) into the composer's live { name, layers } shape for drawing only. */
+/* Normalize published atlas views (exp7-view/3..6) into the composer's live { name, layers } shape for drawing only; an
+   exp7-view/6 (1.8.216) has its artboard, { name, layers, board }, which the viewer shows whole. */
 function viewerParseView(id,raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return{why:"content is not a JSON object"};
- if(!/^exp7-view\/[345]$/.test(raw.format||""))return{why:"content format must be exp7-view/3, /4, or /5"};
+ if(!/^exp7-view\/[3456]$/.test(raw.format||""))return{why:"content format must be exp7-view/3, /4, /5 or /6"};
+ const bw=raw.format==="exp7-view/6"?window.Exp7Composer.boardWhy(raw.board):null;if(bw)return{why:bw};
  if(typeof raw.id!=="string"||raw.id!==id)return{why:"view id must match the file name"};
  if(typeof raw.name!=="string"||!raw.name.trim()||raw.name.length>60)return{why:"view name is 1 to 60 characters"};
  if(!Array.isArray(raw.layers)||raw.layers.length>64)return{why:"a view holds at most 64 layers"};
@@ -16096,7 +16590,7 @@ function viewerParseView(id,raw){
   if(!Array.isArray(l.art)||!l.art.length)return{why:"layer "+l.id+" needs art files"};
   layers.push({id:l.id,name:l.name,box:{x:box.x,y:box.y,w:box.w,h:box.h,turn:box.turn},depth:typeof l.depth==="number"?l.depth:0,art:l.art.map(f=>({name:f.name,sha256:f.sha256}))})}
  if(layers.some(l=>!l.depth)){const n=layers.length;layers.forEach((l,i)=>{if(!l.depth)l.depth=n-i})}
- return{name:raw.name,layers:layers}}
+ return raw.format==="exp7-view/6"?{name:raw.name,layers:layers,board:{w:raw.board.w,h:raw.board.h}}:{name:raw.name,layers:layers}}
 function viewerParsePack(id,raw){if(!raw||typeof raw!=="object"||raw.format!=="exp7-art-pack/1")return{why:"content format must be exp7-art-pack/1"};
  const piece=(raw.pieces||[]).filter(p=>p&&p.component==="Layer"&&p.slot==="layer.art")[0];
  const vb=piece&&Array.isArray(piece.viewBox)?piece.viewBox:[0,0,390,390];
@@ -16128,7 +16622,7 @@ async function viewerFillArt(V,view){const C=window.Exp7Composer,F=window.Exp7Fa
 /* reuse: a pan at the zoom already drawn does not lay the view out again (VZ.lay), the first pass only */
 async function viewerDraw(reuse){if(VV.drawing){VV.again=true;return true}VV.drawing=true;let ok=false,first=true;
  try{do{VV.again=false;ok=await viewerPass(first&&reuse===true);first=false}while(VV.again)}finally{VV.drawing=false}return ok}
-function viewerGeom(host){let asp=1;try{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const l of VV.v.layers){x0=Math.min(x0,l.box.x);y0=Math.min(y0,l.box.y);x1=Math.max(x1,l.box.x+l.box.w);y1=Math.max(y1,l.box.y+l.box.h)}asp=(x1-x0)/(y1-y0)}catch(e){}
+function viewerGeom(host){let asp=1;try{const r=window.Exp7Composer.extent(VV.v);asp=(r[2]-r[0])/(r[3]-r[1])}catch(e){} /* 1.8.216: the artboard, when the view has one */
  if(!(asp>0&&isFinite(asp)))asp=1;
  const vw=Math.max(1,host.clientWidth||innerWidth),vh=Math.max(1,host.clientHeight||innerHeight);
  return{asp:asp,vw:vw,vh:vh,W:Math.max(1,Math.floor(Math.min(vw,vh*asp)))}}

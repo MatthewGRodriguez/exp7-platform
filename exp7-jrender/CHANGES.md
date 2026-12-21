@@ -1130,3 +1130,59 @@
 - `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md` (`tools/ue/make_skill.mjs`) and `ue/fixtures/composer-setup-390.dl`
   (`ue/tools/capture_view.mjs`) made again from this lean: the prompt had changed since 1.8.205, and `ueskill` and `ueview`
   failed on 1.8.205 to 1.8.210; they pass again.
+
+## 2026-12-21 — 1.8.212: approvals reach the agent by itself (tests)
+
+- Matthew, 2026-12-21: "I should not need to brief the agent that I approved". The bridge script's `--watch` waits (polling
+  the drafts folder once a second, at most `--wait` seconds) until the drafts leave the agent work it has not told of, and
+  prints it; the prompt's step 5 tells the agent to run it after each stage or app result; a stage waiting on the agent says
+  it picks it up by itself.
+- `tests/layer-composer.mjs` (a 1.8.212 block, 9 checks): the real script on a made-up folder: the stage after an approved
+  one, told once; an ask told with its words and not again once answered; the next approval and an app brief together; a
+  broken draft left out; an app ask above the result's round; `--wait 0` refused; the prompt's lines; the stage's line.
+- `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md` (`tools/ue/make_skill.mjs`, which now lets the editor's agent save
+  the script only for `--watch`), the fork's `Engine/Plugins/Experimental/ToolsetRegistry/skills/exp7-composer/SKILL.md`
+  (left at 1.8.204 by 1.8.205 to 1.8.211) and `ue/fixtures/composer-setup-390.dl` made again from this lean.
+
+## 2026-12-21 — 1.8.213: SVG stage files drawn on Open (tests)
+
+- Matthew, 2026-12-21: "the svg file attached needs to render when I press open". `Exp7Composer.svgArt` reads an SVG
+  (`xmlTree`, a bounded XML reader with no DOM) into paths and strokes in its viewBox (`svgPath`, `svgTransform`,
+  `svgColour`) and its texts; `fileRead` keeps it for an .svg; `svgNode` draws it as a stage node, never grown, its texts
+  placed over it, and a line names what is left out.
+- `tests/layer-composer.mjs` (a 1.8.213 block, 10 checks): a made-up sketch read into items, colours with opacity, the
+  group's transform and dash; every path command and an arc; transforms; files that do not draw and why; the bounds; Open
+  on an .svg in the composer at 390 and 1240 with nothing recorded; a broken .svg failing with why.
+
+## 2026-12-21 — 1.8.214: Markdown drawn on Open (tests)
+
+- Matthew, 2026-12-21: "we need to do mark down rendering". `Exp7Composer.mdBlocks` reads the lines an opened .md shows into
+  blocks (`mdInline` for bold, inline code, links and escapes) and what it leaves out; `mdNodes` draws them as titles,
+  headings, runs, code and a quote panel, and names what is left out.
+- `tests/layer-composer.mjs` (a 1.8.214 block, 6 checks): blocks and their kinds, the text's runs, what is left out with its
+  line, the bound, and Open on an .md at 390 and 1240 with nothing recorded. The 1.8.210 block now opens a .txt, which still
+  shows as text.
+
+## 2026-12-21 — 1.8.215: stages for the whole app (tests)
+
+- Matthew, 2026-12-21: "We need stages for the entire app itself alongside they layers themselves having stages". Composer
+  12: `APP_STAGES`, `appStageState`, `appApprovedTo`, the `appok` and `appredo` acts and `appStagesOf` on the app screen;
+  `appState` says `stages` until all four are approved. exp7-app-draft/5 and exp7-composer-decisions/3.
+- `tests/layer-composer.mjs`: a 1.8.215 block (25 checks) for the stage flow, Open on an app stage file, kept decisions, a
+  result written early, an earlier stage written again, and the prompt; older app checks pass the four stages first
+  (`passApp`); the bridge refuses an exp7-app-draft/4 and --watch tells an app's stages, then its result.
+  `tests/layer-ue-bridge.mjs` and `tests/layer-ue-composer.mjs` write exp7-app-draft/5; `tests/layer-paused.mjs` expects composer 12.
+- The skill (both copies) and `ue/fixtures/composer-setup-390.dl` are made again for the composer 12 prompt.
+
+## 2026-12-21 — 1.8.216: a relative artboard (tests)
+
+- Matthew, 2026-12-21: "we need a artboard that we can size relatively". Composer 13: `BOARD`, `boardWhy`, `boardRect`,
+  `boardSays`, `boarded` and `extent`; `frameOf`, `aspect` and `newBox` work from the artboard; the `board` and `ratio`
+  acts; `gridItems` draws the artboard's edges and, shown, its columns and rows; `kept` and `fitWin` are gone.
+  exp7-view-draft/6 and exp7-view/6. The viewer reads exp7-view/6 and frames its artboard.
+- `tests/layer-composer.mjs`: a 1.8.216 block (24 checks) for presets, a typed ratio and its refusals, the layers view at
+  390 and 1240, the draft and repo file, a new ratio sent and merged, the grid's snap, an app and the viewer, `extent` and
+  the prompt. The 1.8.161 grid, 1.8.162 window and 1.8.163 Move checks now test the artboard's grid and frame; view files
+  carry an artboard; a new layer covers it. The bridge refuses an exp7-view-draft/5. `tests/layer-ue-bridge.mjs` and
+  `tests/layer-ue-composer.mjs` write exp7-view-draft/6; `tests/layer-paused.mjs` expects composer 13; `tests/layer-screens-data.mjs` gives Budget's layout view its artboard.
+- The skill (both copies) and `ue/fixtures/composer-setup-390.dl` are made again for the composer 13 prompt.

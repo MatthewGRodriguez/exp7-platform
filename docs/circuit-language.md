@@ -1897,6 +1897,83 @@ app". The seventh gap Streaks showed: the prompt's components list named every c
   why, so the composer does not offer it.
 - The UE editor skill (`SKILL.md`, the prompt word for word) and the captured composer setup view are made again from this lean.
 
+**Approvals reach the agent by itself (1.8.212).** Matthew, 2026-12-21, while the agent waited after his approval of a
+References stage: "I should not need to brief the agent that I approved".
+
+- **--watch.** `python3 ~/Exp7/exp7-bridge.py --watch [--wait SECONDS]` only reads the drafts folder (it runs beside the
+  bridge, or beside the editor's bridge) and returns as soon as the drafts leave the agent work: a view run's first stage
+  not approved with nothing written (next), a change asked for it (asked), an app run with no result (brief) or an ask
+  above its result's round (asked). It prints `{ "waiting": [...] }` and exits 0; after SECONDS (default 540, 1 to 3600)
+  with nothing new it prints `{ "waiting": [] }` and exits 3.
+- **Told once.** What it told of is kept in `FOLDER/.exp7-watch-seen.json`; what no longer waits is forgotten, so an ask the
+  agent has answered is not told again while the draft still holds it, and the same ask made again later is.
+- **Strict fail and carry on.** A draft that is not JSON or not a draft is left out alone; a `--wait` out of bounds stops
+  with a line saying why.
+- The setup prompt tells the agent to run it after it sets a stage or an app result, and again after each return; a stage
+  waiting on the agent says the agent picks it up by itself. The UE skill says the editor's agent may save the script only
+  to run `--watch`.
+
+**SVG stage files drawn on Open (1.8.213).** Matthew, 2026-12-21: "the svg file attached needs to render when I press open".
+
+- **Drawn by Exp7.** Open on a stage's .svg file reads it from the bridge (checked by sha256, as for any file) and draws it
+  in Exp7's own drawing, not as a browser image: its rect (with rx), circle, ellipse, line, polyline, polygon and path
+  (every command, arcs as curves) become paths and strokes in its viewBox (or width and height), with fill, stroke,
+  stroke-width, stroke-dasharray, opacity, fill-opacity and stroke-opacity (attributes or style) and the transforms of it and
+  its groups (translate, scale, rotate, matrix). Colours: #rgb, #rrggbb, rgb() and the basic names.
+- **Text** is placed over the picture at its spot, in the composer's own ink and type, its size from font-size and shrunk to
+  fit; its colour and font are not kept.
+- **Size.** The picture is as wide as the panel lets it be, shrunk to fit and never grown, at most 480 high.
+- **Strict fail and carry on.** A file that is not XML with an `<svg>` at its root, or has no size, fails (`composer:file`)
+  and says why. Any other element (a gradient, a `<use>`, an image, a filter, a clip) and a paint that is not a plain colour
+  is left out alone and named in a line under the picture. Bounds: 4096 elements, 32 deep, 8192 drawn items.
+
+**Markdown drawn on Open (1.8.214).** Matthew, 2026-12-21: "we need to do mark down rendering".
+
+- **Drawn.** Open on a stage's .md file draws it as Markdown: `#` a title, `##` to `######` a heading, paragraphs (lines
+  joined), lists (`-`, `*` or `+` with a bullet, a nested item with a dash; `1.` or `1)` numbered), quotes (`>`, muted, in a
+  panel), fenced code (```` ``` ````, as code) and, in the text, `**bold**` or `__bold__`, `` `code` `` in the accent ink and
+  `[text](address)` as the text and then the address in muted ink (nothing is opened). `\` before a mark keeps it.
+- **No italic face.** Exp7 has none, so `*text*` and `_text_` draw upright with their marks taken off. A rule (`---`) is a gap.
+- **Strict fail and carry on.** A table, HTML and a picture are left out alone and named in a line under the text with
+  their line numbers; the rest draws.
+- **Bound driven.** It works on the lines Open already shows (the first 200, 240 characters each), at most 400 blocks,
+  and says how many more there are. Other text files (.json, .txt and the rest) still show as text.
+
+**Stages for the whole app (1.8.215).** Matthew, 2026-12-21: "We need stages for the entire app itself alongside they
+layers themselves having stages", then "Build both that way".
+
+- **Four stages.** An app run has Plan (what the app does: its screens, the data it keeps and what each press does), Data
+  (the parts of the atlas it owns and every field of them), Circuit (its logic, as the result will carry it) and Screens
+  (its screens file). The agent writes each as a layer's stage is written (an input sha and a result with text and files,
+  in art/APP/app/RUN), and the person approves it or asks for changes on the app screen.
+- **The result comes last.** The agent writes the app's result only once all four are approved; a result written earlier
+  waits, and Try it has nothing until then. An earlier stage written again takes back its approval and every one after it.
+- **The composer's word.** Approvals and a stage's ask are the composer's, kept in the browser (exp7-composer-decisions/3);
+  the draft file carries them for the agent (exp7-app-draft/5) and they are never taken from it.
+- **Strict fail and carry on.** An exp7-app-draft/4 from composer 11 is not read, and the bridge refuses one. The bridge
+  script is composer 12, and --watch tells the agent an app's next stage, a stage ask, then its result.
+
+**A relative artboard (1.8.216).** Matthew, 2026-12-21: "we need a artboard that we can size relatively, the artboard
+will always fit within the bounds of the spot where we can place views, where we can place views can snap to the artboard
+grid and size will be relative to the artboard", then "Build both that way".
+
+- **One per view, set by a ratio.** A view's artboard is `{ w, h }`, each above 0 and at most 100, at most 10 times as
+  tall as it is wide or as wide as it is tall. A new view's is phone portrait, 9:19.5. The layers view offers phone
+  portrait, phone landscape (19.5:9), tablet (3:4), desktop (16:9) and square, or a ratio typed as W:H.
+- **Relative.** The artboard is 1200 units wide and 1200 x h / w high, with 12 columns of 100 units and square rows. A
+  layer's box is in those units from its top-left corner, so every layer is placed and sized relative to the artboard. A
+  new ratio keeps each box, so a layer keeps its place and size across the artboard and only the rows change. A new layer
+  covers the artboard.
+- **Always fits.** The stage, a person's app and the viewer show the whole artboard, shrunk to fit and never grown, and
+  any layer placed past it too. The stage no longer keeps the window it showed (1.8.162): the artboard does not move, so a
+  dropped layer stays where it was let go.
+- **Snaps to its grid.** The artboard's edges always show. Show grid draws its columns and rows (every few where they would
+  be closer than 8 screen pixels), and while it shows a move puts a layer's corner on a line and a scale keeps whole columns
+  and rows. The grid step field is gone.
+- **Strict fail and carry on.** A view's draft is exp7-view-draft/6 and its repo file exp7-view/6, each with its artboard;
+  one from composer 12 (no artboard) is not read, and the bridge refuses one. The viewer still reads exp7-view/3 to /5 and
+  shows their layers' reach. A group file has no artboard.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

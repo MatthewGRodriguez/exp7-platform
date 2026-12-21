@@ -84,8 +84,8 @@ function normal(r, method) {
 /* The script: a list of steps, each a request or something put in the folder first. code() is the folder's bridge code. */
 function script() {
   const H = '127.0.0.1:47807';
-  const draft = (id, more) => JSON.stringify(Object.assign({ format: 'exp7-view-draft/5', id, name: 'A view', layers: [] }, more || {}));
-  const app = id => JSON.stringify({ format: 'exp7-app-draft/4', id, run: null });
+  const draft = (id, more) => JSON.stringify(Object.assign({ format: 'exp7-view-draft/6', id, name: 'A view', layers: [] }, more || {}));
+  const app = id => JSON.stringify({ format: 'exp7-app-draft/5', id, run: null });
   const ok = (method, target, extra) => Object.assign({ method, target, host: H, code: true }, extra || {});
   const S = [];
   const add = (name, req) => S.push({ name, req });
@@ -111,11 +111,11 @@ function script() {
   add('another id inside', ok('PUT', '/drafts/view3', { body: draft('view4') }));
   add('a format that is not text', ok('PUT', '/drafts/view3', { body: '{"format":5,"id":"view3"}' }));
   add('an older format', ok('PUT', '/drafts/view3', { body: '{"format":"exp7-view-draft/4","id":"view3"}' }));
-  add('a repeated key, the last one right', ok('PUT', '/drafts/view3', { body: '{"format":"x","id":"view3","format":"exp7-view-draft/5"}' }));
-  add('a repeated key, the last one wrong', ok('PUT', '/drafts/view5', { body: '{"format":"exp7-view-draft/5","id":"view5","id":"other"}' }));
-  add('NaN inside, as json.loads takes it', ok('PUT', '/drafts/view6', { body: '{"format":"exp7-view-draft/5","id":"view6","n":NaN,"m":-Infinity}' }));
-  add('a trailing comma', ok('PUT', '/drafts/view7', { body: '{"format":"exp7-view-draft/5","id":"view7",}' }));
-  add('a raw tab inside a string', ok('PUT', '/drafts/view7', { body: '{"format":"exp7-view-draft/5","id":"view7","x":"a\tb"}' }));
+  add('a repeated key, the last one right', ok('PUT', '/drafts/view3', { body: '{"format":"x","id":"view3","format":"exp7-view-draft/6"}' }));
+  add('a repeated key, the last one wrong', ok('PUT', '/drafts/view5', { body: '{"format":"exp7-view-draft/6","id":"view5","id":"other"}' }));
+  add('NaN inside, as json.loads takes it', ok('PUT', '/drafts/view6', { body: '{"format":"exp7-view-draft/6","id":"view6","n":NaN,"m":-Infinity}' }));
+  add('a trailing comma', ok('PUT', '/drafts/view7', { body: '{"format":"exp7-view-draft/6","id":"view7",}' }));
+  add('a raw tab inside a string', ok('PUT', '/drafts/view7', { body: '{"format":"exp7-view-draft/6","id":"view7","x":"a\tb"}' }));
   add('escapes inside', ok('PUT', '/drafts/view8', { body: '{"format":"exp7\\u002dview-draft/5","id":"view8","x":"\\ud83d\\ude00\\n"}' }));
   add('bad UTF-8', ok('PUT', '/drafts/view9', { body: Buffer.from([0x7b, 0x22, 0xff, 0x22, 0x3a, 0x31, 0x7d]) }));
   add('a bad id', ok('PUT', '/drafts/1view', { body: draft('1view') }));

@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.211 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.216 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -122,6 +122,24 @@ with a line saying how many lines it has. Press Open on a .png: it should say it
 In the composer, press Agent setup: step 10 should say it is for an instance of a built-in only, and TopBar, AppsPanel and
 Gizmo should appear only in the line saying they are not parts. In the UE editor, copy the new SKILL.md in (ue/tools/setup_mac.sh)
 along with the new composer-setup-390.dl.
+
+## 16. Approvals reach the agent by itself (1.8.212)
+With your agent's bridge running, ask your agent to save the new bridge script and work a layer's stages: after it sets a
+stage, approve it in the composer and say nothing in your agent's chat. The agent should start the next stage by itself
+within a few seconds (its --watch returns). In the UE editor, copy the new SKILL.md in again (ue/tools/setup_mac.sh).
+
+## 17. SVG stage files drawn on Open (1.8.213)
+In Mac Safari, press Open on a stage's .svg file: its picture should draw under it at the panel's width (not larger than the
+file), with its text in place, and a line naming anything it leaves out.
+
+## 18. Markdown drawn on Open (1.8.214)
+In Mac Safari, press Open on a stage's .md file: its headings, lists and code should draw as Markdown, not as # and - marks.
+
+## 19. Stages for the whole app (1.8.215)
+In Mac Safari, give an app a brief: its card should list Plan, Data, Circuit and Screens, and Approve each before the app's result shows.
+
+## 20. A relative artboard (1.8.216)
+In Mac Safari, add a view and a layer, then press Desktop and Phone portrait: the whole artboard should stay on the stage, and the layer should keep its place across it.
 
 ## What to send back
 

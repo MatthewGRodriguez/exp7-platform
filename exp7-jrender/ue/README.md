@@ -12,7 +12,7 @@ test of that, on his Mac. It is a test, not a product, and it changes nothing in
     later, WGSL through Tint for the web platform).
   - Editor: Window > Exp7 view, or the console command `Exp7.OpenView`.
 - `fixtures/composer-setup-390.dl`: the composer's opening screen at 390 px, the draw list JRViews loads, captured from the
-  1.8.211 lean by `tools/capture_view.mjs` (made again 2026-12-21, after the setup prompt changed in 1.8.205 to 1.8.211). Made-up content only.
+  1.8.216 lean by `tools/capture_view.mjs` (made again 2026-12-21, after the setup prompt changed in 1.8.216). Made-up content only.
 - `native_check/`: loads that draw list into the runtime natively (no wasm) and dumps what a host draws. On Linux x86_64
   the vertices, group table, uniform and draw ranges are byte-identical to the shipped wasm's.
 - `tools/chrome_view.html`: the Chrome half of the comparison. It draws the same draw list with the JRender in `src/`, on
