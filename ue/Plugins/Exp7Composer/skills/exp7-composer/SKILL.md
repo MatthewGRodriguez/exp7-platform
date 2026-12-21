@@ -87,7 +87,8 @@ The bridge only links the composer to the drafts on this computer. It never read
    only what the brief or the ask needs, and write the result only when it is whole.
    An app made from views: its circuit is its logic, in the Exp7 circuit language. owns lists the top-level Atlas fields
    it sets (its data, kept on the person's computer, one owner for each part); a set on a part it does not own fails, so
-   list every part its circuit sets. Keep each change the size of the change: hold a collection the app adds to and takes
+   list every part its circuit sets. A paused built-in app owns nothing: while Budget is paused, its part names (items, joys,
+   components) are free for an app of the person's own, so one remade in the composer keeps Budget's names. Keep each change the size of the change: hold a collection the app adds to and takes
    from as a map ([string]T, keyed by an id) and change one entry at a time (set Atlas.items[K] = ..., set Atlas.items[K].x
    += N, set Atlas.items -= array{K}), or a list with set Atlas.list += array{...} and -= array{...}. Never set a whole
    collection again (set Atlas.list = ...) to change one entry of it: what each press sends back, and what the kept atlas

@@ -1018,3 +1018,21 @@
   server (reached through `call_tool`, tool search on): 60 passed, 0 failed. Matthew then chose to carry the module in the
   fork's own source, inside Epic's Toolset Registry plugin (fork branch `local/exp7-composer-source`, on his Mac only, not
   pushed), following Unreal Engine licensee practice; this folder stays the copy the tests check (README updated).
+
+## 2026-12-21 — the composer in the UE6 editor: one view through Unreal's renderer, the editor serves the bridge, the setup prompt as a skill (no Exp7 release)
+
+- Matthew, 2026-12-21: "Do these", the three next steps of the composer's UE6 integration (botnotes, 2026-12-21). Versions
+  read first: `ue6-main` and botnotes are at 1.8.204, composer 11. No change to the lean, `src/` or `rust/`, so no Exp7
+  version number. Each step is its own feature test; none is built in the editor yet.
+- Step 1, one composer view through Unreal's renderer against Chrome: the UE6 Slate test (`ue/Exp7UETest`, from branch
+  `claude/project-thread-8twovh`) now shows the view on opaque black and saves what it shows (`Exp7.CaptureView`);
+  `ue/tools/chrome_view.html` draws the same draw list with `src/`'s JRender and saves a PNG; `tools/ue/compare_views.mjs`
+  compares the two. The captured view is the 1.8.204 composer opening screen. Tests: `ueview`.
+- Step 2, the editor serves the bridge: `Exp7BridgeServe.cpp` answers `exp7-bridge/1` exactly as the bridge script does,
+  `Exp7ComposerBridgeServer.*` serves it on the engine's HTTP server at `127.0.0.1:47807` when the editor starts
+  (`exp7.Composer.ServeBridgeAtStart`, `exp7.Composer.Bridge start|stop|status`); a taken port is logged and the editor
+  carries on. `Folder::Remove` added for DELETE. Build.cs adds HTTPServer and Sockets. Tests: `uebridge`.
+- Step 3, the composer's setup prompt as an agent skill: `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md`, made
+  from the lean by `tools/ue/make_skill.mjs` (the 1.8.204 prompt). Tests: `ueskill`.
+- Checked on the box (Linux): uebridge 13, ueskill 8, ueview 18, uecomposer 49 passed. The engine-layer files are only
+  syntax-checked here; building and the live runs wait for Matthew's Mac.
