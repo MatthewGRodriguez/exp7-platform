@@ -10397,6 +10397,8 @@ window.x7 = window.x7 || function (t) {
     var C = root.Exp7Components;
     function list(parts) { for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
       if (own(p, 'c')) { var def = C.get(p.c); if (!def) return 'a ' + p.c + ', which is not a component';
+        /* 1.8.211: only the screens components draw in a screens file; the others are art pieces' and the platform's own */
+        if (C.budget.indexOf(p.c) < 0) return 'a ' + p.c + ', which is a component for art and the platform, not a part of a screens file';
         var ks = Object.keys(p); for (var k = 0; k < ks.length; k++) if (ks[k] !== 'c' && ks[k] !== 'key' && def.props.indexOf(ks[k]) < 0) return 'a ' + p.c + ' takes no prop ' + ks[k]; }
       else if (own(p, 'each')) w = list(p.parts);
       else if (own(p, 'if')) w = list(p.then) || (own(p, 'else') ? list(p.else) : '');
@@ -11759,9 +11761,13 @@ if __name__ == '__main__':
       '   every other section as it is. The section\'s box in the layout is the person\'s: never change the layout. You write',
       '   the result as for any instance run, the whole circuit, owns, screens file and art pack. An app made from views has no',
       '   sections: its section is always null.',
-      '10. Components. A part in a screens file that draws is { c, key, ... }: c names a component, key names the part, and the',
-      '   rest are the component\'s props. Each component takes only these props:',
-      root.Exp7Components.names().map(function (n) { return '   ' + n + ': ' + root.Exp7Components.get(n).props.join(', ') + '.'; }).join('\n'),
+      '10. Components (an instance of a built-in only). A part in an instance\'s screens file that draws is { c, key, ... }: c',
+      '   names a component, key names the part, and the rest are the component\'s props. Only these components draw there, and',
+      '   each takes only these props:',
+      root.Exp7Components.budget.map(function (n) { return '   ' + n + ': ' + root.Exp7Components.get(n).props.join(', ') + '.'; }).join('\n'),
+      '   The other components the platform has (' + artOnly().join(', ') + ') are the ones art pack pieces are made',
+      '   for and the platform\'s own (its top bar, Apps picker and the composer\'s gizmo): they are not parts, and a screens file',
+      '   that names one fails. An app made from views uses none of this step: its parts are only those step 8 names.',
       '   A part with any other prop fails, and the section it is in fails with it; the composer does not offer a result that',
       '   has one. align is where text sits across its part\'s box: start, center or end (start when a part has none); any other',
       '   value fails the part the same way.',
@@ -11779,6 +11785,10 @@ if __name__ == '__main__':
       '   (1,234.50), "dollars" ($1,234.50) or "signed" (+1,234.50, a minus below zero). Show every amount through one of these,',
       '   never as the number alone (42.1). Any other value given one fails its part.'].join('\n');
   }
+  /* artOnly() -> the components the platform registers that are not screens components (1.8.211): those art pack pieces are
+   * made for (design-core's Panel, Button, Chip and the rest) and its own chrome (design-chrome's TopBar to AppCard, the
+   * composer's Gizmo, FocusRing). A screens file never draws them. */
+  function artOnly() { var S = root.Exp7Components.budget; return root.Exp7Components.names().filter(function (n) { return S.indexOf(n) < 0; }); }
   /* prompt() -> the whole text the person copies: the steps and the bridge script, or FAIL when the script is missing */
   function prompt() { var s = script(); return s === FAIL ? FAIL : steps() + '\n\nThe bridge script (exp7-bridge.py):\n\n' + s; }
 
@@ -13616,7 +13626,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8,
+    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8, artOnly: artOnly,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -15517,7 +15527,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.210",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.211",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which

@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.210 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.211 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -117,6 +117,11 @@ fill the window's column.
 ## 14. Stage files you can open (1.8.210)
 In Mac Safari, open a layer whose stages have files and press Open on a .md or .json file: its text should show under it,
 with a line saying how many lines it has. Press Open on a .png: it should say it is a picture, not text. Close should close it.
+
+## 15. A setup prompt listing only usable components (1.8.211)
+In the composer, press Agent setup: step 10 should say it is for an instance of a built-in only, and TopBar, AppsPanel and
+Gizmo should appear only in the line saying they are not parts. In the UE editor, copy the new SKILL.md in (ue/tools/setup_mac.sh)
+along with the new composer-setup-390.dl.
 
 ## What to send back
 

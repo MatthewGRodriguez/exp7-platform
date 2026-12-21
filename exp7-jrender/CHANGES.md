@@ -1118,3 +1118,15 @@
   nothing recorded; another file's bytes not taken; a long line cut and counted; a sha256 that differs, bytes that are not
   UTF-8 and a file the bridge does not give each failing with why; a picture not read; Close, Back; files and stages that are
   not there; the shell's lines.
+
+## 2026-12-21 — 1.8.211: a setup prompt listing only usable components (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the seventh gap Streaks showed (the prompt listed the
+  platform's own components). Step 10 lists only `Exp7Components.budget`, the screens components, and names the rest
+  (`Exp7Composer.artOnly`) as not parts; `Exp7Screens.propsWhy` fails a screens file that names one.
+- `tests/layer-composer.mjs` (a 1.8.211 block, 3 checks): step 10's heading and list, the others named and an app made from views
+  sent to step 8, and propsWhy refusing TopBar and Gizmo while a Note passes. The older 1.8.176 check lists the screens
+  components.
+- `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md` (`tools/ue/make_skill.mjs`) and `ue/fixtures/composer-setup-390.dl`
+  (`ue/tools/capture_view.mjs`) made again from this lean: the prompt had changed since 1.8.205, and `ueskill` and `ueview`
+  failed on 1.8.205 to 1.8.210; they pass again.

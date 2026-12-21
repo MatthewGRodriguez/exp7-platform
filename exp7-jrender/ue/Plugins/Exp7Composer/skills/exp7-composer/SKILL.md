@@ -75,7 +75,10 @@ The bridge only links the composer to the drafts on this computer. It never read
 7. The live view. The composer draws each layer in its box from its art pack: one .json file among the layer's files,
    exp7-art-pack/1, with a piece for component Layer, slot layer.art, variant layer, state idle (its
    items in the piece's viewBox, fit stretch). It shows the latest stage that made files until the art is released. Nothing is drawn behind the
-   layers: leave the background out of the art unless the layer is meant to have one.
+   layers: leave the background out of the art unless the layer is meant to have one. The Layer piece may have room,
+   [top, right, bottom, left] in view pixels, each 0 or more: the space the art keeps between the layer's edge and the
+   parts an app places on it (its margin, a band its title sits above, a rule to keep clear of). Give it whenever the art
+   has an edge or a band the parts should not cover; with none, parts sit on the whole box.
 8. Apps. The person can have you change an app of theirs: an app made from their views, or an instance of a built-in
    app. Each is an app draft, ~/Exp7/drafts/apps/ID.json, exp7-app-draft/4, exactly { format, id, name, run }, run exactly
    { id, brief, section, from, asked, result }. The composer writes id, brief, section and from ({ circuit, owns, screens,
@@ -126,6 +129,11 @@ The bridge only links the composer to the drafts on this computer. It never read
    when it does not; the others are drawn as the view says. So pages are overlapping layers: keep which page is open in
    the app's data, give the screen facts that say it, name each page's layer in shows, and give Buttons that fire
    events whose handlers change it. A condition that fails leaves its layer out. Name only layers the view has.
+   Layers that grow: a screen may also have grow, a list of the ids of layers of that view (1 to 64, each once, an art
+   layer or a copy of a group, not turned). Each such layer with parts on it is as tall as its parts at their own size
+   (each line still shrinks to fit its width), its art stretching with it, and the layers below it move down; the page
+   scrolls. Use it for a layer that holds a list (an each), so rows never shrink as the list grows. A layer not in grow
+   shrinks its parts to fit its box.
    An instance of a built-in: its circuit, owns, its screens file and its art pack (exp7-art-pack/1, the same pieces as a
    layer's art pack, one for each component and slot its screens draw), from.art null when it has none there. Your result
    always has the whole pack: when from.art is null, make it: a piece for every slot, variant and state of every component
@@ -146,8 +154,9 @@ The bridge only links the composer to the drafts on this computer. It never read
    every other section as it is. The section's box in the layout is the person's: never change the layout. You write
    the result as for any instance run, the whole circuit, owns, screens file and art pack. An app made from views has no
    sections: its section is always null.
-10. Components. A part in a screens file that draws is { c, key, ... }: c names a component, key names the part, and the
-   rest are the component's props. Each component takes only these props:
+10. Components (an instance of a built-in only). A part in an instance's screens file that draws is { c, key, ... }: c
+   names a component, key names the part, and the rest are the component's props. Only these components draw there, and
+   each takes only these props:
    Page: height.
    Heading: text, align.
    Note: text, role, ink, drop, step, grow, align.
@@ -180,22 +189,9 @@ The bridge only links the composer to the drafts on this computer. It never read
    TotalRow: amount, amountKey, drop, ink, label, role, rule, step.
    FocusFrame: h.
    LiveField: component, h, slots.
-   Panel: component, h, slots.
-   Button: component, h, slots.
-   Chip: component, h, slots.
-   InputBox: component, h, slots.
-   DayCell: component, h, slots.
-   DayStep: component, h, slots.
-   TableRow: component, h, slots.
-   Mark: component, h, slots.
-   DateChevron: component, h, slots.
-   FocusRing: component, h, slots.
-   Gizmo: component, h, slots.
-   TopBar: component, h, slots.
-   ChromeButton: component, h, slots.
-   Avatar: component, h, slots.
-   AppsPanel: component, h, slots.
-   AppCard: component, h, slots.
+   The other components the platform has (Panel, Button, Chip, InputBox, DayCell, DayStep, TableRow, Mark, DateChevron, FocusRing, Gizmo, TopBar, ChromeButton, Avatar, AppsPanel, AppCard) are the ones art pack pieces are made
+   for and the platform's own (its top bar, Apps picker and the composer's gizmo): they are not parts, and a screens file
+   that names one fails. An app made from views uses none of this step: its parts are only those step 8 names.
    A part with any other prop fails, and the section it is in fails with it; the composer does not offer a result that
    has one. align is where text sits across its part's box: start, center or end (start when a part has none); any other
    value fails the part the same way.

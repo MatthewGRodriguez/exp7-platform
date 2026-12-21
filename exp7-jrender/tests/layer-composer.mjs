@@ -1133,8 +1133,8 @@ export async function layerComposer(load) {
       && /result is yours: null until you write \{ round, text, circuit, owns, screens, art \}/.test(CO.steps().replace(/\s+/g, ' ')) && /when from\.art is null, make it: a piece for every slot, variant and state/.test(CO.steps().replace(/\s+/g, ' '))
       && /round is the round of the ask you answer: 0 for the brief, then asked\.round/.test(CO.steps().replace(/\s+/g, ' ')) && /Never copy app drafts into the atlas repo yourself/.test(CO.steps()));
     const st10 = CO.steps().replace(/\s+/g, ' ');
-    C.ok('the prompt lists each component and the props it takes, and says align is start, center or end (1.8.176)', /10\. Components\./.test(st10)
-      && W.Exp7Components.names().every(n => st10.includes(n + ': ' + W.Exp7Components.get(n).props.join(', ') + '.')) && st10.includes('Note: text, role, ink, drop, step, grow, align.')
+    C.ok('the prompt lists each component and the props it takes, and says align is start, center or end (1.8.176)', /10\. Components \(an instance of a built-in only\)\./.test(st10)
+      && W.Exp7Components.budget.every(n => st10.includes(n + ': ' + W.Exp7Components.get(n).props.join(', ') + '.')) && st10.includes('Note: text, role, ink, drop, step, grow, align.')
       && /A part with any other prop fails, and the section it is in fails with it/.test(st10) && /align is where text sits across its part's box: start, center or end/.test(st10));
     C.ok('the prompt tells the agent about a screen\'s facts: { parts, facts }, fn and args, and what fails (1.8.178)', /11\. Facts\./.test(st10) && /\{ parts, facts \}: facts is exactly \{ fn, args \}/.test(st10)
       && /such as Budget\.Marks/.test(st10) && /fails the screen alone/.test(st10) && /does not offer a result whose facts call a function the circuit does not have/.test(st10)); }
@@ -2527,6 +2527,21 @@ Break.Subscribe(Broken)
     const sh10 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
     C.ok('1.8.210: the shell reads the open file with bridgeBytes, works out its sha256 and hands both to fileRead', /async function composerReadFile\(\)\{/.test(sh10) && /await bridgeBytes\(o\.path\)/.test(sh10)
       && /sha256:await digestHex\(b\.bytes\)/.test(sh10) && /C\.fileRead\(CM\.st,got\)/.test(sh10) && /if\(\/\^composer:file:\/\.test\(a\)&&CM\.st\.file&&CM\.st\.file\.reading===true\)composerReadFile\(\);/.test(sh10));
+  }
+  /* 1.8.211 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the seventh gap Streaks showed: the setup
+   * prompt's components list named the platform's own components, which an agent can read as offered): step 10 is for an
+   * instance only and lists only the screens components; the others are named as art's and the platform's, and a screens
+   * file that names one fails. */
+  { const p11 = CO.steps(), s10 = p11.slice(p11.indexOf('10. Components'), p11.indexOf('11. Facts')), art = CO.artOnly(), EC = W.Exp7Components;
+    C.ok('1.8.211: step 10 is for an instance of a built-in only, and lists the props of the screens components alone', /^10\. Components \(an instance of a built-in only\)\./.test(s10)
+      && EC.budget.length > 20 && EC.budget.every(n => s10.includes('   ' + n + ': ' + EC.get(n).props.join(', ') + '.')) && art.every(n => !s10.includes('   ' + n + ': ')), s10.slice(0, 300));
+    C.ok('...the platform\'s own components and the art pieces\' are named as not parts, and an app made from views is sent to step 8',
+      ['TopBar', 'ChromeButton', 'Avatar', 'AppsPanel', 'AppCard', 'Gizmo', 'FocusRing', 'Panel', 'Chip'].every(n => art.includes(n) && !EC.budget.includes(n)) && s10.includes('(' + art.join(', ') + ')')
+      && /they are not parts, and a screens file\s+that names one fails/.test(s10) && /An app made from views uses none of this step: its parts are only those step 8 names\./.test(s10)
+      && art.length + EC.budget.length === EC.names().length);
+    const sfOf = c => ({ pieces: {}, screens: { home: { parts: [{ c: c, key: 'k', component: 'TopBar', h: 44, slots: {} }] } } });
+    C.ok('...a screens file that names a platform or art component fails with why; a screens component still passes', /a TopBar, which is a component for art and the platform, not a part of a screens file/.test(W.Exp7Screens.propsWhy(sfOf('TopBar')))
+      && /a Gizmo, which is a component for art/.test(W.Exp7Screens.propsWhy(sfOf('Gizmo'))) && W.Exp7Screens.propsWhy({ pieces: {}, screens: { home: { parts: [{ c: 'Note', key: 'n', text: 'x' }] } } }) === '');
   }
   return C;
 }

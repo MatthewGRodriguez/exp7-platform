@@ -1885,6 +1885,18 @@ Streaks showed: each stage listed only its files' names and sha256s, so a stage 
 - **Strict fail.** A file the bridge does not give, whose sha256 differs from the stage's, or that is not UTF-8 text (or holds a
   NUL) fails (`composer:file`) and shows why, and none of it shows. The bridge and the setup prompt are unchanged.
 
+**A setup prompt listing only usable components (1.8.211).** Matthew, 2026-12-21: "Do all of them before we try and make our
+app". The seventh gap Streaks showed: the prompt's components list named every component the platform has, the platform's own
+(TopBar, AppsPanel, Gizmo and others) among them, which an agent can read as offered.
+
+- **Step 10, for an instance.** It says it is for an instance of a built-in only, and lists the props of the screens components
+  alone (`Exp7Components.budget`).
+- **The others named.** The other components (those art pack pieces are made for, and the platform's own top bar, Apps picker
+  and the composer's gizmo) are named as not parts. An app made from views is sent to step 8, whose five parts are all it has.
+- **Strict fail.** A screens file that names one of those components fails the composer's check (`Exp7Screens.propsWhy`) with
+  why, so the composer does not offer it.
+- The UE editor skill (`SKILL.md`, the prompt word for word) and the captured composer setup view are made again from this lean.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
