@@ -11728,7 +11728,9 @@ if __name__ == '__main__':
       '   args than it takes. An app made from views always has today in its scope: the person\'s day where they are, an int as',
       '   Day[S] gives ({ "$": "today" }, for facts args, a Button\'s with or a date Field\'s value), so its facts never give a',
       '   field named today. A value of its may have fmt, a formatter that takes a day: "day" (2026-12-20), "longday" (Sunday,',
-      '   December 20, 2026) or "shortday" (Sun, Dec 20); any other value given one fails its part.'].join('\n');
+      '   December 20, 2026) or "shortday" (Sun, Dec 20); or one that takes an amount, a number, rounded to the cent: "money"',
+      '   (1,234.50), "dollars" ($1,234.50) or "signed" (+1,234.50, a minus below zero). Show every amount through one of these,',
+      '   never as the number alone (42.1). Any other value given one fails its part.'].join('\n');
   }
   /* prompt() -> the whole text the person copies: the steps and the bridge script, or FAIL when the script is missing */
   function prompt() { var s = script(); return s === FAIL ? FAIL : steps() + '\n\nThe bridge script (exp7-bridge.py):\n\n' + s; }
@@ -12655,7 +12657,26 @@ if __name__ == '__main__':
   /* the formatters a person's app may give a value (fmt), each taking a day: day YYYY-MM-DD, longday Sunday, December 20,
    * 2026, shortday Sun, Dec 20; anything that is not a day fails the value (DATA_MISSING), and the part it is in with it */
   function dayFmt(name, f) { return function (v) { return isDay(v) ? f(dayParts(v), v) : F.with('DATA_MISSING', { detail: 'the formatter ' + name + ' takes a day (an int, as Day[S] gives), not ' + JSON.stringify(v) }); }; }
+  /* ---------------- money (1.8.203, Matthew 2026-12-20: "Money formatting") ----------------
+   * moneyText(v, style) -> an amount (a number) as money, rounded to the cent: style 'money' 1,234.50 (Budget's journal look,
+   * its screens' formatter of that name), 'dollars' $1,234.50, 'signed' +1,234.50 (a minus for less than zero, no sign for
+   * zero); null for anything that is not a number or is past MONEY_MAX either way (bound: every cent of it is exact). The
+   * cents are worked out from the amount's own 15 digits, so 1.005 is 1.01 and 0.1 + 0.2 is 0.30; an amount that rounds to
+   * no cents has no minus. */
+  var MONEY_MAX = 90000000000000, MONEY_STYLES = Object.freeze(['money', 'dollars', 'signed']);
+  function moneyText(v, style) {
+    if (typeof v !== 'number' || !isFinite(v) || Math.abs(v) > MONEY_MAX || MONEY_STYLES.indexOf(style) < 0) return null;
+    var c = Math.round(+(Math.abs(v) * 100).toPrecision(15)), neg = v < 0 && c > 0, w = String(Math.floor(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ','),
+      t = w + '.' + pad(c % 100, 2);
+    if (style === 'dollars') return (neg ? '-$' : '$') + t;
+    if (style === 'signed') return (neg ? '-' : c > 0 ? '+' : '') + t;
+    return (neg ? '-' : '') + t;
+  }
+  /* the money formatters take an amount, a number; anything else fails the value (DATA_MISSING), and its part with it */
+  function moneyFmt(name) { return function (v) { var t = moneyText(v, name); return t !== null ? t : F.with('DATA_MISSING', { detail: 'the formatter ' + name + ' takes an amount (a number' +
+    ' no larger than ' + moneyText(MONEY_MAX, 'money') + ' either way), not ' + JSON.stringify(v) }); }; }
   var APP_FMT = Object.freeze({
+    money: moneyFmt('money'), dollars: moneyFmt('dollars'), signed: moneyFmt('signed'),
     day: dayFmt('day', function (p, v) { return dayText(v); }),
     longday: dayFmt('longday', function (p) { return WEEKDAYS[p.w] + ', ' + MONTHS[p.m - 1] + ' ' + p.d + ', ' + pad(p.y, 4); }),
     shortday: dayFmt('shortday', function (p) { return WEEKDAYS[p.w].slice(0, 3) + ', ' + MONTHS[p.m - 1].slice(0, 3) + ' ' + p.d; }) });
@@ -13399,7 +13420,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy,
+    PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -15284,7 +15305,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.202",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.203",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which
