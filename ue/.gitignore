@@ -1,0 +1,11 @@
+.build/
+Exp7UETest/Binaries/
+Exp7UETest/Intermediate/
+Exp7UETest/Saved/
+Exp7UETest/DerivedDataCache/
+Exp7UETest/Plugins/Exp7JRender/Binaries/
+Exp7UETest/Plugins/Exp7JRender/Intermediate/
+Exp7UETest/Plugins/Exp7JRender/Resources/
+Exp7UETest/Plugins/Exp7JRender/Source/ThirdParty/
+Exp7UETest/*.xcworkspace
+native_check/target/

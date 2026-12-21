@@ -1018,3 +1018,41 @@
   server (reached through `call_tool`, tool search on): 60 passed, 0 failed. Matthew then chose to carry the module in the
   fork's own source, inside Epic's Toolset Registry plugin (fork branch `local/exp7-composer-source`, on his Mac only, not
   pushed), following Unreal Engine licensee practice; this folder stays the copy the tests check (README updated).
+
+## 2026-12-21 — the composer in the UE6 editor: one view through Unreal's renderer, the editor serves the bridge, the setup prompt as a skill (no Exp7 release)
+
+- Matthew, 2026-12-21: "Do these", the three next steps of the composer's UE6 integration (botnotes, 2026-12-21). Versions
+  read first: `ue6-main` and botnotes are at 1.8.204, composer 11. No change to the lean, `src/` or `rust/`, so no Exp7
+  version number. Each step is its own feature test; none is built in the editor yet.
+- Step 1, one composer view through Unreal's renderer against Chrome: the UE6 Slate test (`ue/Exp7UETest`, from branch
+  `claude/project-thread-8twovh`) now shows the view on opaque black and saves what it shows (`Exp7.CaptureView`);
+  `ue/tools/chrome_view.html` draws the same draw list with `src/`'s JRender and saves a PNG; `tools/ue/compare_views.mjs`
+  compares the two. The captured view is the 1.8.204 composer opening screen. Tests: `ueview`.
+- Step 2, the editor serves the bridge: `Exp7BridgeServe.cpp` answers `exp7-bridge/1` exactly as the bridge script does,
+  `Exp7ComposerBridgeServer.*` serves it on the engine's HTTP server at `127.0.0.1:47807` when the editor starts
+  (`exp7.Composer.ServeBridgeAtStart`, `exp7.Composer.Bridge start|stop|status`); a taken port is logged and the editor
+  carries on. `Folder::Remove` added for DELETE. Build.cs adds HTTPServer and Sockets. Tests: `uebridge`.
+- Step 3, the composer's setup prompt as an agent skill: `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md`, made
+  from the lean by `tools/ue/make_skill.mjs` (the 1.8.204 prompt). Tests: `ueskill`.
+- Checked on the box (Linux): uebridge 13, ueskill 8, ueview 18, uecomposer 49 passed. The engine-layer files are only
+  syntax-checked here; building and the live runs wait for Matthew's Mac.
+- First Mac run (2026-12-21) [MEAS]: built in the editor; uecomposer 60 passed, ueskill 12 passed (after its live check read
+  the skill through the Toolset Registry's skill tools), uebridge 9 passed 7 failed (the test ran the bridge script on 47807
+  while the editor held it), view against Chrome no match (no MSAA in Unreal, the tab 569 points tall, one row of the tab's
+  frame in the capture; colours matched to 1/255 and every shape was in place). The Mac session also fixed a crash on
+  quit (release the toolset and bridge at engine pre-exit) and the Chrome page's wasm loading.
+- Fixes after it, at Matthew's "Fix and rerun": the tests run the bridge script on a stand-in port (47817, its one PORT line
+  changed; `tests/lib/bridge_port.mjs`), so the editor keeps 47807; Unreal draws the view with 4x MSAA (a 4x target cleared
+  to transparent, resolved, laid over Slate premultiplied); `Exp7.CaptureView` saves exactly the rect the view drew into
+  and its size in points and scale beside it, for the Chrome half. The editor's 30-second wait before it can take 47807
+  again after a stop is kept (no port reuse, so two editors never share it).
+- Second Mac run (2026-12-21) [MEAS]: uecomposer 60 passed, ueskill 12 passed, uebridge 14 passed 2 failed (no Host, and a
+  PUT with no length: Unreal's HTTP server answers or fills these before Exp7's code). The MSAA view crashed Metal: a pooled
+  render-pass descriptor kept a default raster sample count of 1. At Matthew's "Fix Metal and rerun", a one-line fix in the
+  fork's MetalRHI (local commit, not pushed) stopped it; the view drew with 4x MSAA and matched Chrome but for one grey row
+  of the tab's frame (the view 569.5 points tall). At his "Fix both and rerun": the view now sits on whole pixels as Slate
+  snaps, and uebridge checks those two hand-made requests for Unreal's own answers (400; written) instead of the script's.
+- Diagnosis at Matthew's "Find the sample cause" (Mac, 2026-12-21) [MEAS]: the native runtime's vertices, group table,
+  uniform and ranges are byte-identical to the shipped wasm's on his Mac; Unreal and Chrome use Metal's default 4x sample
+  positions. The cause was the plugin's: the scene was laid out at the fractional local size (about 569.2 points) but
+  drawn into the snapped 1138-pixel rect, about 0.04% short. The scene is now sized from the snapped rect.
