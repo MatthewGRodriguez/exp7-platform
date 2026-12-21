@@ -1939,6 +1939,20 @@ References stage: "I should not need to brief the agent that I approved".
 - **Bound driven.** It works on the lines Open already shows (the first 200, 240 characters each), at most 400 blocks,
   and says how many more there are. Other text files (.json, .txt and the rest) still show as text.
 
+**Stages for the whole app (1.8.215).** Matthew, 2026-12-21: "We need stages for the entire app itself alongside they
+layers themselves having stages", then "Build both that way".
+
+- **Four stages.** An app run has Plan (what the app does: its screens, the data it keeps and what each press does), Data
+  (the parts of the atlas it owns and every field of them), Circuit (its logic, as the result will carry it) and Screens
+  (its screens file). The agent writes each as a layer's stage is written (an input sha and a result with text and files,
+  in art/APP/app/RUN), and the person approves it or asks for changes on the app screen.
+- **The result comes last.** The agent writes the app's result only once all four are approved; a result written earlier
+  waits, and Try it has nothing until then. An earlier stage written again takes back its approval and every one after it.
+- **The composer's word.** Approvals and a stage's ask are the composer's, kept in the browser (exp7-composer-decisions/3);
+  the draft file carries them for the agent (exp7-app-draft/5) and they are never taken from it.
+- **Strict fail and carry on.** An exp7-app-draft/4 from composer 11 is not read, and the bridge refuses one. The bridge
+  script is composer 12, and --watch tells the agent an app's next stage, a stage ask, then its result.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

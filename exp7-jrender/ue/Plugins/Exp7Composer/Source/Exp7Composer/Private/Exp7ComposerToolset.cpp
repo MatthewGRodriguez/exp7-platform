@@ -180,7 +180,7 @@ namespace Exp7Composer
 				P.Add(FProp{TEXT("composer"), ComposerProp()});
 				P.Add(FProp{TEXT("kind"), KindProp()});
 				P.Add(FProp{TEXT("id"), Id});
-				P.Add(FProp{TEXT("text"), Prop(TEXT("string"), TEXT("The whole draft: a JSON object whose format is exp7-view-draft/5 (a view) or exp7-app-draft/4 (an app) and whose id is this id. At most 1 MiB as UTF-8."))});
+				P.Add(FProp{TEXT("text"), Prop(TEXT("string"), TEXT("The whole draft: a JSON object whose format is exp7-view-draft/5 (a view) or exp7-app-draft/5 (an app) and whose id is this id. At most 1 MiB as UTF-8."))});
 				Tools.Add(MakeShared<FJsonValueObject>(Tool(TEXT("WriteDraft"),
 					TEXT("Writes one whole draft, as the composer's bridge takes it: the composer shows it as a draft, and the person approves every stage there. Never the atlas repo. At most 64 drafts of a kind. Removing a draft is the person's, in the composer."),
 					TEXT("write"), P, {TEXT("composer"), TEXT("kind"), TEXT("id"), TEXT("text")})));

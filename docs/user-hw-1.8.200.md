@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.214 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.215 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -134,6 +134,9 @@ file), with its text in place, and a line naming anything it leaves out.
 
 ## 18. Markdown drawn on Open (1.8.214)
 In Mac Safari, press Open on a stage's .md file: its headings, lists and code should draw as Markdown, not as # and - marks.
+
+## 19. Stages for the whole app (1.8.215)
+In Mac Safari, give an app a brief: its card should list Plan, Data, Circuit and Screens, and Approve each before the app's result shows.
 
 ## What to send back
 

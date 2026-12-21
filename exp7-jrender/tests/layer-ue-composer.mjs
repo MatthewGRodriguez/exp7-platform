@@ -140,7 +140,7 @@ export async function layerUeComposer() {
       try {
         C.ok('the folder the bridge made is ready for the core', run(folder, ['ready']).status === 200);
         const draft = (id, more) => JSON.stringify(Object.assign({ format: 'exp7-view-draft/5', id, layers: [{ id: 'l1', name: 'Café' }] }, more || {}));
-        const app = id => JSON.stringify({ format: 'exp7-app-draft/4', id, run: null });
+        const app = id => JSON.stringify({ format: 'exp7-app-draft/5', id, run: null });
         const listOf = async kind => { const r = await b.ask(kind === 'view' ? '/drafts' : '/apps'); return JSON.parse(r.body.toString('utf8')); };
         const same = async kind => { const p = await listOf(kind), c = run(folder, ['list', kind]); return c.status === 200 && JSON.stringify(p.drafts) === JSON.stringify(c.drafts) && p.left === c.left; };
         C.ok('an empty folder lists the same, view drafts and app drafts', await same('view') && await same('app'));
@@ -300,7 +300,7 @@ async function live(C, url, folder, script) {
       'no composer version': await m.call('Exp7Composer.ListDrafts', { kind: 'view' }),
       'not JSON': await m.call('Exp7Composer.WriteDraft', { composer: N, kind: 'view', id: 'uetest3', text: '{nope' }),
       'another format': await m.call('Exp7Composer.WriteDraft', { composer: N, kind: 'view', id: 'uetest3', text: JSON.stringify({ format: 'exp7-view-draft/4', id: 'uetest3' }) }),
-      'an app draft as a view': await m.call('Exp7Composer.WriteDraft', { composer: N, kind: 'view', id: 'uetest3', text: JSON.stringify({ format: 'exp7-app-draft/4', id: 'uetest3' }) }),
+      'an app draft as a view': await m.call('Exp7Composer.WriteDraft', { composer: N, kind: 'view', id: 'uetest3', text: JSON.stringify({ format: 'exp7-app-draft/5', id: 'uetest3' }) }),
       'another id': await m.call('Exp7Composer.WriteDraft', { composer: N, kind: 'view', id: 'uetest3', text: draft('uetest4') }),
       'an extra argument': await m.call('Exp7Composer.WriteDraft', { composer: N, kind: 'view', id: 'uetest3', text: draft('uetest3'), force: true }),
       'a bad kind': await m.call('Exp7Composer.ListDrafts', { composer: N, kind: 'atlas' }),

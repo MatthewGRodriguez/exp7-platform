@@ -85,7 +85,7 @@ function normal(r, method) {
 function script() {
   const H = '127.0.0.1:47807';
   const draft = (id, more) => JSON.stringify(Object.assign({ format: 'exp7-view-draft/5', id, name: 'A view', layers: [] }, more || {}));
-  const app = id => JSON.stringify({ format: 'exp7-app-draft/4', id, run: null });
+  const app = id => JSON.stringify({ format: 'exp7-app-draft/5', id, run: null });
   const ok = (method, target, extra) => Object.assign({ method, target, host: H, code: true }, extra || {});
   const S = [];
   const add = (name, req) => S.push({ name, req });

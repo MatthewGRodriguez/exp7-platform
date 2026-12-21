@@ -1,11 +1,11 @@
 ---
 name: exp7-composer
-description: Work on the Exp7 composer's view drafts, app drafts and art (composer 11) from inside the Unreal editor, through the Exp7Composer tools. Use when the person asks you to make or change an Exp7 view or app in the composer.
+description: Work on the Exp7 composer's view drafts, app drafts and art (composer 12) from inside the Unreal editor, through the Exp7Composer tools. Use when the person asks you to make or change an Exp7 view or app in the composer.
 ---
 
-# Exp7 composer 11 in the Unreal editor
+# Exp7 composer 12 in the Unreal editor
 
-This skill is the composer's own setup prompt for composer 11 (below, word for word), with what is different inside the
+This skill is the composer's own setup prompt for composer 12 (below, word for word), with what is different inside the
 Unreal editor first:
 
 - The editor is the bridge. It serves the composer on 127.0.0.1:47807 itself (the console command exp7.Composer.Bridge status
@@ -16,21 +16,21 @@ Unreal editor first:
 - The bridge code is in the editor's log (Bridge code: XXXX-XXXX) and in the drafts folder's .exp7-bridge-code. Tell the
   person the code, as step 3 below says.
 - Read and write the drafts and art with the Exp7Composer tools (Exp7Composer.Bridge, ListDrafts, ReadDraft, WriteDraft,
-  ReadArt, WriteArt), each with composer: 11. Call Exp7Composer.Bridge first: if its composer is not 11, stop and say so,
+  ReadArt, WriteArt), each with composer: 12. Call Exp7Composer.Bridge first: if its composer is not 12, stop and say so,
   because this skill and the editor are for another composer.
 - There is no delete. Removing a view or an app is the person's, in the composer.
 - Everything else below holds as written: what a draft is, what you may change and what the person approves.
 
 ## The composer's setup prompt
 
-Exp7 composer 11: agent setup
+Exp7 composer 12: agent setup
 
 The Exp7 composer keeps its drafts on this computer through a small bridge that you, the agent, start and keep running.
 The bridge only links the composer to the drafts on this computer. It never reads or writes the atlas repo.
 
 1. Check that you can run commands on this computer and that python3 (3.8 or later) runs. If not, say so and stop.
 2. Save the bridge script below as ~/Exp7/exp7-bridge.py and start it with python3 ~/Exp7/exp7-bridge.py, kept running in
-   the background. It is for composer 11. It keeps the drafts in ~/Exp7/drafts and listens only on 127.0.0.1:47807.
+   the background. It is for composer 12. It keeps the drafts in ~/Exp7/drafts and listens only on 127.0.0.1:47807.
    If an Exp7 bridge is already running on port 47807 (one for another composer version), stop it first: this script
    replaces it, keeps the same drafts folder and the same bridge code, and the composer connects to it by itself.
 3. It prints a bridge code (XXXX-XXXX). Tell the person the code: they type it once into the composer's Bridge code box.
@@ -71,8 +71,8 @@ The bridge only links the composer to the drafts on this computer. It never read
    stage, start the next one; when they ask for changes, make the stage again with their change and set it again. Never
    stop to wait for the person to tell you in your chat to carry on. To wait, run python3 ~/Exp7/exp7-bridge.py --watch
    after you set a stage or an app result (and whenever you start): it returns as soon as the drafts leave you work
-   ({ "waiting": [...] }, each a view, layer, run and stage with why next or asked, or an app and run with why brief or
-   asked), so do that work and run it again; it exits 3 with nothing after 540 seconds, and then you run it again. Stop
+   ({ "waiting": [...] }, each a view, layer, run and stage with why next or asked, or an app and run with a stage and why
+   next or asked, or why result or asked), so do that work and run it again; it exits 3 with nothing after 540 seconds, and then you run it again. Stop
    only when the person says to. It only reads the drafts folder: it runs beside the bridge. If something you cannot choose stops a stage (a tool
    it needs will not run), set the stage with one plain line saying what stops it and no files.
 6. The art. The Views stage's files are the layer's art: 1 to 32 files, each .svg, .png, .webp, .json, at most
@@ -86,11 +86,22 @@ The bridge only links the composer to the drafts on this computer. It never read
    parts an app places on it (its margin, a band its title sits above, a rule to keep clear of). Give it whenever the art
    has an edge or a band the parts should not cover; with none, parts sit on the whole box.
 8. Apps. The person can have you change an app of theirs: an app made from their views, or an instance of a built-in
-   app. Each is an app draft, ~/Exp7/drafts/apps/ID.json, exp7-app-draft/4, exactly { format, id, name, run }, run exactly
-   { id, brief, section, from, asked, result }. The composer writes id, brief, section and from ({ circuit, owns, screens,
-   art }: the app's circuit as text, the atlas parts it owns as a list of names, and its screens file and art pack as the
-   atlas repo holds them) when the person writes a brief, and asked (null or { round, text }) when they ask for changes.
-   Never write those. result is yours: null until you write { round, text, circuit, owns, screens, art }: one plain line on
+   app. Each is an app draft, ~/Exp7/drafts/apps/ID.json, exp7-app-draft/5, exactly { format, id, name, run }, run exactly
+   { id, brief, section, from, stages, approved, asked, result }. The composer writes id, brief, section and from
+   ({ circuit, owns, screens, art }: the app's circuit as text, the atlas parts it owns as a list of names, and its screens
+   file and art pack as the atlas repo holds them) when the person writes a brief, approved (an input or null for each
+   stage) when they approve a stage, and asked (null, { stage, text } for a stage, or { round, text } for the result) when
+   they ask for changes. Never write those.
+   The app's stages come first, 4 of them, in this order, worked exactly as a layer's stages are (step 5):
+   1. Plan: what the app does: its screens, the data it keeps and what each press does.
+   2. Data: the parts of the atlas it owns and every field of them.
+   3. Circuit: its logic in the circuit language, as the result will carry it.
+   4. Screens: its screens file: the parts on its views and what each one fires.
+   Each stage is null or { input, result: { text, files } }, its files in ~/Exp7/drafts/art/ID/app/RUN (the app's id, the
+   word app, the run's id). Write each choice down in its files (plan.md, data.md, the circuit as circuit.verse, the screens
+   file as screens.json). Work only on the first stage whose approved entry is null, and never on one before the one
+   before it is approved; a stage's ask names the stage to make again. Then, once every stage is approved, the result.
+   result is yours: null until every stage is approved, then { round, text, circuit, owns, screens, art }: one plain line on
    what you changed, the whole new circuit as text, the whole list of parts it owns, the whole new screens file as an object
    and the art (below). round is the round of the ask you answer: 0 for the brief, then asked.round. Start from from, change
    only what the brief or the ask needs, and write the result only when it is whole.

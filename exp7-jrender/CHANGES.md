@@ -1162,3 +1162,14 @@
 - `tests/layer-composer.mjs` (a 1.8.214 block, 6 checks): blocks and their kinds, the text's runs, what is left out with its
   line, the bound, and Open on an .md at 390 and 1240 with nothing recorded. The 1.8.210 block now opens a .txt, which still
   shows as text.
+
+## 2026-12-21 — 1.8.215: stages for the whole app (tests)
+
+- Matthew, 2026-12-21: "We need stages for the entire app itself alongside they layers themselves having stages". Composer
+  12: `APP_STAGES`, `appStageState`, `appApprovedTo`, the `appok` and `appredo` acts and `appStagesOf` on the app screen;
+  `appState` says `stages` until all four are approved. exp7-app-draft/5 and exp7-composer-decisions/3.
+- `tests/layer-composer.mjs`: a 1.8.215 block (25 checks) for the stage flow, Open on an app stage file, kept decisions, a
+  result written early, an earlier stage written again, and the prompt; older app checks pass the four stages first
+  (`passApp`); the bridge refuses an exp7-app-draft/4 and --watch tells an app's stages, then its result.
+  `tests/layer-ue-bridge.mjs` and `tests/layer-ue-composer.mjs` write exp7-app-draft/5; `tests/layer-paused.mjs` expects composer 12.
+- The skill (both copies) and `ue/fixtures/composer-setup-390.dl` are made again for the composer 12 prompt.
