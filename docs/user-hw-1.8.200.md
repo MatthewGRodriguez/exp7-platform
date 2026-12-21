@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.201 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.202 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -70,6 +70,16 @@ From 1.8.201 the paused apps' code is in `exp7-platform/exp7-paused-apps.json`, 
 3. If you have a Budget copy or instance in the composer, open its layout once with the network on: it reads the paused file
    (from GitHub at `ue6-main`, then from this computer). Then open it with the network off: it should open from this computer,
    or say why it could not.
+
+## 6. Dates (1.8.202)
+
+From 1.8.202 a Field may take a date, with Pick a day beside it ([circuit-language.md](./circuit-language.md), "Dates").
+
+1. In Mac Safari and iPhone Safari, open an app of your own with a date Field (any made-up one: a box for the day you paid,
+   and a list that shows each day with `shortday`). Type a day written YYYY-MM-DD and press Enter (Go on the iPhone keyboard);
+   then press Pick a day, move a month on and back, and press a day. The box should show that day and the list should show it.
+2. On the iPhone at 390 wide, does the month fit the width with nothing cut, and is each day easy to press?
+3. Is the day marked as today your own date (not a day off, near midnight)?
 
 ## What to send back
 

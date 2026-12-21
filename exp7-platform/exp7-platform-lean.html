@@ -6372,7 +6372,8 @@ window.x7 = window.x7 || function (t) {
       var pad = T.dayPad * D, ix = x + pad + 4, iw = Math.max(8, w - 2 * pad - 4), num = String(c.num);
       textItem(n, ix, y + pad + 11, FS - 1, c.today ? T.accent : T.ink, num, 0, true);
       if (c.badge) { var bs = FS - 3, bw2 = tw(c.badge, bs, true); textItem(n, x + w - pad - bw2 - 2, y + pad + 10, bs, c.badgeInk ? ink(c.badgeInk) : T.muted, c.badge, 0, true); }
-      if (c.sel) { var ms = FS - 2; textItem(n, x + w - pad - tw('✓', ms) - (c.badge ? tw(c.badge, FS - 3, true) + 6 : 2), y + pad + 11, ms, T.select, '✓', 0, true); }
+      /* 1.8.202: the mark is drawn only where it clears the number; a narrower cell shows it is held by its art alone */
+      if (c.sel) { var ms = FS - 2, mx = x + w - pad - tw('✓', ms) - (c.badge ? tw(c.badge, FS - 3, true) + 6 : 2); if (mx >= ix + tw(num, FS - 1, true) + 2) textItem(n, mx, y + pad + 11, ms, T.select, '✓', 0, true); }
       if (c.count) textItem(n, ix, y + pad + 19, Math.max(6, FS - 5), T.muted, c.count + (c.count === 1 ? ' item' : ' items'), 0);
       /* 1.8.52: plain lines stack; steps are boxes tinted by kind that flow side by side with a small gap and move to the next
          row only at the cell edge. Text shrinks (to 3px) until all of it fits the fixed cell; nothing is dropped or cut. */
@@ -11665,15 +11666,18 @@ if __name__ == '__main__':
       '   work too): text is a string or a number,',
       '   label is text, and fires names an event its circuit subscribes a handler to (Event.Subscribe(Handler)). A Button',
       '   fires it with no arguments on the app\'s data. A Field is a box to type into: value is what it shows (a string or a',
-      '   number, often from the facts), kind is "text" or "number" and arg names a parameter, both written out; Enter fires',
-      '   its event with one argument, arg, what was typed: text as a string (at most ' + FIELD_MAX + ' characters), a number',
-      '   as a float. Every handler of that event takes exactly that one parameter, a string or a float. A Field may leave',
+      '   number, often from the facts), kind is "text", "number" or "date" and arg names a parameter, both written out; Enter',
+      '   fires its event with one argument, arg, what was typed: text as a string (at most ' + FIELD_MAX + ' characters), a',
+      '   number as a float, a date as an int, the day (as Day[S] gives). A date Field\'s value is a day (an int), a day written',
+      '   YYYY-MM-DD or "" (none yet); it has a Pick a day button that opens a month to pick from, and a day picked is written',
+      '   into it (and fires its event, when it has one). Every handler of that event takes exactly that one parameter, a string,',
+      '   a float or an int. A Field may leave',
       '   fires out: it is then a box of a form, and Enter does nothing. A Button may also have with, a list of [ARG, value]',
       '   pairs (at most ' + WITH_MAX + '), each value worked out in the screen\'s scope, so a Button in an each says which row it',
       '   is ([["Item", { "$": "r.id" }]]), and takes, a list of the keys of Fields of its screen (each Field there once, made',
       '   by no each): pressing it fires its event with its with pairs and, for each Field it takes, that Field\'s arg what was',
       '   typed into it. Every handler of a Button\'s event takes exactly those parameters, by name (a Button with neither',
-      '   fires with none, so its handlers take nothing), and a taken Field\'s as a string or a float. A Line { key, start,',
+      '   fires with none, so its handlers take nothing), and a taken Field\'s as a string, a float or an int. A Line { key, start,',
       '   end } is one line: start at its start and end at its end, each text or a number (a name and its amount). Heading,',
       '   Note, Line, Button and Field may have on, the id of a layer of that view (an art layer or a copy of a group, not turned),',
       '   written out: the part is drawn on that layer, over its art, instead of under the art. Parts on one layer stack from',
@@ -11721,7 +11725,10 @@ if __name__ == '__main__':
       '   name. To change what a screen works out from the atlas, change that function in the circuit, or write a new one and',
       '   name it in facts. A function that fails, or gives a record with a name the scope already has, fails the screen alone;',
       '   the composer does not offer a result whose facts call a function the circuit does not have, or call it with other',
-      '   args than it takes.'].join('\n');
+      '   args than it takes. An app made from views always has today in its scope: the person\'s day where they are, an int as',
+      '   Day[S] gives ({ "$": "today" }, for facts args, a Button\'s with or a date Field\'s value), so its facts never give a',
+      '   field named today. A value of its may have fmt, a formatter that takes a day: "day" (2026-12-20), "longday" (Sunday,',
+      '   December 20, 2026) or "shortday" (Sun, Dec 20); any other value given one fails its part.'].join('\n');
   }
   /* prompt() -> the whole text the person copies: the steps and the bridge script, or FAIL when the script is missing */
   function prompt() { var s = script(); return s === FAIL ? FAIL : steps() + '\n\nThe bridge script (exp7-bridge.py):\n\n' + s; }
@@ -12518,6 +12525,22 @@ if __name__ == '__main__':
     return out;
   }
   var BACKUP_ACTS = Object.freeze({ restore: 'Restore its backup', replace: 'Replace the backup', copy: 'Copy key code' });
+  /* pickerNode(u, p, i) -> the month to pick a day from for date Field p (its place i), when the shell's u.pick is open on it
+   * (1.8.202): { i, month, sel, today }, month the first day of the month shown, sel the day the Field holds (or null) and
+   * today the person's day. The month and year with Previous and Next month (userapp:pickmonth:-1 and 1), the weekdays, then
+   * its days, each a day cell (the art pack's DayCell, today and the held day marked) whose press is userapp:pickday:DAY.
+   * Bound: 7 columns that share the width, six weeks at most; nothing is drawn for a pick that is not this Field's. */
+  function pickerNode(u, p, i) {
+    var pk = u.pick; if (pk === null || typeof pk !== 'object' || pk.i !== i || !isDay(pk.month) || dayParts(pk.month).d !== 1) return null;
+    var mp = dayParts(pk.month), first = pk.month, len = dayParts(first + 31 - dayParts(first + 31).d).d, cells = [];
+    ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(function (w, j) { cells.push({ t: 'dow', k: 'w' + j, text: w }); });
+    for (var e = 0; e < mp.w; e++) cells.push({ t: 'pad', k: 'p' + e });
+    for (var d = 0; d < len; d++) { var dv = first + d; cells.push({ t: 'day', k: 'd' + (d + 1), num: d + 1, risk: 'none', today: dv === pk.today, sel: dv === pk.sel, act: 'userapp:pickday:' + dv }); }
+    /* the month on its own line, then Previous and Next month, so the header keeps its order however narrow (1.8.202's Chrome
+     * check: on one row they wrapped at 390 with Previous month alone above the month) */
+    return X.col('picker' + i, [X.text('m', MONTHS[mp.m - 1] + ' ' + pad(mp.y, 4), 'body', { bold: true }), X.row('head', [X.btn('prev', 'Previous month', 'userapp:pickmonth:-1'),
+      X.btn('next', 'Next month', 'userapp:pickmonth:1')], { alignLast: 'end' }), { t: 'grid', k: 'days', cols: 7, cellH: 34, kids: cells }], { role: 'view' });
+  }
   /* show(u) -> the screen of a person's app, or FAIL (composer.app:ID): u is { id, name, views, names, view, v, why, art, groups, parts }:
    * the app's id, name and view ids, the view it shows, that view as the repo holds it (or null, why saying why it shows
    * nothing), its layers' live views and the atlas repo's groups (readGroups, or null); names holds the repo's names for its views. With more than one view, a tab for each
@@ -12545,7 +12568,11 @@ if __name__ == '__main__':
       }
       /* 1.8.191: the app's own parts for this view, under its art, each its own fail point (appParts); 1.8.199: those not
        * placed on a layer, and why any placed one is left out */
-      oa.flow.forEach(function (q) { kids.push(partNode(q.p, q.i)); });
+      oa.flow.forEach(function (q) { kids.push(partNode(q.p, q.i)); if (q.p.c === 'Field' && q.p.kind === 'date') { var pk = pickerNode(u, q.p, q.i); if (pk) kids.push(pk); } });
+      /* 1.8.202: a date Field placed on a layer keeps the layer's art as its look; its Pick a day is under the art */
+      oa.on.forEach(function (a) { a.list.forEach(function (q) { if (q.p.c !== 'Field' || q.p.kind !== 'date') return;
+        kids.push(X.row('pickfor' + q.i, [X.text('l', q.p.label, 'body', { bold: true }), X.btn('pick', 'Pick a day', 'userapp:pick:' + q.i)]));
+        var pk = pickerNode(u, q.p, q.i); if (pk) kids.push(pk); }); });
       oa.left.forEach(function (w, j) { kids.push(X.text('onWhy' + j, w + '.', 'muted')); });
       if (typeof u.partsWhy === 'string') kids.push(X.text('partsWhy', u.partsWhy, 'muted'));
       /* 1.8.196: why what was typed into a Field fired nothing */
@@ -12607,8 +12634,33 @@ if __name__ == '__main__':
       /* 1.8.199: on (the id of a layer of the view the part sits on), align (start, center or end) and quiet (muted text) */
       Heading: Object.freeze(['on', 'align']), Note: Object.freeze(['on', 'align', 'quiet']), Line: Object.freeze(['on', 'quiet']) }), WITH_MAX = 16,
     ALIGNS = Object.freeze(['start', 'center', 'end']),
-    EVENT = /^[A-Z][A-Za-z0-9_]{0,39}$/, FIELD_KINDS = Object.freeze(['text', 'number']), FIELD_MAX = 200,
-    NUMBER_RE = /^-?[0-9]{1,15}(\.[0-9]{1,6})?$/;
+    EVENT = /^[A-Z][A-Za-z0-9_]{0,39}$/, FIELD_KINDS = Object.freeze(['text', 'number', 'date']), FIELD_MAX = 200,
+    NUMBER_RE = /^-?[0-9]{1,15}(\.[0-9]{1,6})?$/, DAY_RE = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/;
+  /* ---------------- days (1.8.202, Matthew 2026-12-20: "Gap 4, dates") ----------------
+   * A day is what the circuit language's Day[S] gives: an int, the days since 1970-01-01 in the proleptic Gregorian calendar,
+   * 0000-01-01 to 9999-12-31 (DAY_MIN to DAY_MAX). dayOf(text) -> that day, or null when text is not a real day written
+   * YYYY-MM-DD; dayText(day) -> YYYY-MM-DD, or null for anything that is not such a day. today() -> the person's day where
+   * they are (their computer's date), worked out on each call. */
+  var DAY_MS = 86400000, MONTHS = Object.freeze(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']),
+    WEEKDAYS = Object.freeze(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
+  function utcDay(y, m, d) { var t = new Date(0); t.setUTCFullYear(y, m - 1, d); t.setUTCHours(0, 0, 0, 0); return Math.round(t.getTime() / DAY_MS); }
+  var DAY_MIN = utcDay(0, 1, 1), DAY_MAX = utcDay(9999, 12, 31);
+  function isDay(v) { return typeof v === 'number' && Math.floor(v) === v && v >= DAY_MIN && v <= DAY_MAX; }
+  function dayParts(d) { var t = new Date(d * DAY_MS); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), w: t.getUTCDay() }; }
+  function pad(n, w) { var x = String(n); while (x.length < w) x = '0' + x; return x; }
+  function dayOf(text) { var m = typeof text === 'string' ? DAY_RE.exec(text) : null; if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3], v = utcDay(y, mo, d), p = dayParts(v); return p.y === y && p.m === mo && p.d === d ? v : null; }
+  function dayText(v) { if (!isDay(v)) return null; var p = dayParts(v); return pad(p.y, 4) + '-' + pad(p.m, 2) + '-' + pad(p.d, 2); }
+  function today() { var n = new Date(); return utcDay(n.getFullYear(), n.getMonth() + 1, n.getDate()); }
+  /* the formatters a person's app may give a value (fmt), each taking a day: day YYYY-MM-DD, longday Sunday, December 20,
+   * 2026, shortday Sun, Dec 20; anything that is not a day fails the value (DATA_MISSING), and the part it is in with it */
+  function dayFmt(name, f) { return function (v) { return isDay(v) ? f(dayParts(v), v) : F.with('DATA_MISSING', { detail: 'the formatter ' + name + ' takes a day (an int, as Day[S] gives), not ' + JSON.stringify(v) }); }; }
+  var APP_FMT = Object.freeze({
+    day: dayFmt('day', function (p, v) { return dayText(v); }),
+    longday: dayFmt('longday', function (p) { return WEEKDAYS[p.w] + ', ' + MONTHS[p.m - 1] + ' ' + p.d + ', ' + pad(p.y, 4); }),
+    shortday: dayFmt('shortday', function (p) { return WEEKDAYS[p.w].slice(0, 3) + ', ' + MONTHS[p.m - 1].slice(0, 3) + ' ' + p.d; }) });
+  /* fieldText(p) -> the text a worked-out Field shows in its box: its value as it is, or a date Field's day written YYYY-MM-DD */
+  function fieldText(p) { return p.kind === 'date' && typeof p.value === 'number' ? dayText(p.value) : String(p.value); }
   /* appPartsWhy(file) -> '' when every part of a screens file (one Exp7Screens.read gives) is a part an app of the person's
    * own shows, or what is wrong */
   function appPartsWhy(file) {
@@ -12623,7 +12675,7 @@ if __name__ == '__main__':
           for (var m = 0; m < want.length; m++) if (!own(p, want[m]) && may.indexOf(want[m]) < 0) return 'a ' + p.c + ' has no ' + want[m];
           if (!own(p, 'key')) return 'a ' + p.c + ' has no key';
           if ((p.c === 'Button' || (p.c === 'Field' && own(p, 'fires'))) && (typeof p.fires !== 'string' || !EVENT.test(p.fires))) return 'a ' + p.c + ' fires an event of the app\'s circuit, written out: ' + JSON.stringify(p.fires);
-          if (p.c === 'Field' && (typeof p.kind !== 'string' || FIELD_KINDS.indexOf(p.kind) < 0)) return 'a Field\'s kind is text or number, written out: ' + JSON.stringify(p.kind);
+          if (p.c === 'Field' && (typeof p.kind !== 'string' || FIELD_KINDS.indexOf(p.kind) < 0)) return 'a Field\'s kind is text, number or date, written out: ' + JSON.stringify(p.kind);
           if (p.c === 'Field' && (typeof p.arg !== 'string' || !EVENT.test(p.arg))) return 'a Field\'s arg names a parameter of its handler, written out: ' + JSON.stringify(p.arg);
           if (p.c === 'Button') { var bw = buttonWhy(p, fields); if (bw) return bw; }
           var pw = placeWhy(p); if (pw) return pw;
@@ -12734,7 +12786,7 @@ if __name__ == '__main__':
     var shown = {}, sh = isMap(file.shows) && own(file.shows, view) ? file.shows[view] : {};
     if (!own(file.screens, view)) return { parts: [], shown: shown };
     var sc = file.screens[view], scope = F.context('userapp:' + id + ':' + view + ':facts', function () {
-      return root.Exp7Screens.facts(id, file, view, {}, {}, circuit, atlas);
+      return root.Exp7Screens.facts(id, file, view, { today: today() }, APP_FMT, circuit, atlas); /* 1.8.202: today and the day formatters */
     }, function () {});
     Object.keys(sh).forEach(function (l) {
       if (scope === FAIL) { shown[l] = false; return; }
@@ -12746,7 +12798,7 @@ if __name__ == '__main__':
     sc.parts.forEach(function (p, i) {
       var one = { pieces: file.pieces, screens: {} }; one.screens[view] = { parts: [p] };
       var got = F.context('userapp:' + id + ':' + view + ':' + (own(p, 'key') ? p.key : 'part' + i), function () {
-        var l = root.Exp7Screens.parts(id, one, view, scope, {}); if (l === FAIL) return FAIL;
+        var l = root.Exp7Screens.parts(id, one, view, scope, APP_FMT); if (l === FAIL) return FAIL;
         for (var j = 0; j < l.length; j++) { var w = partWhy(l[j]); if (w) return F.with('APP_INVALID', { app: id, screen: view, detail: w }); }
         return l;
       }, function () {});
@@ -12777,6 +12829,9 @@ if __name__ == '__main__':
       return bad ? 'a Button gives ' + bad[0] + ' ' + JSON.stringify(bad[1]) + ', which is not a string, a number, true or false' : ''; }
     /* 1.8.199: a Line's start and end are each text or a number */
     if (p.c === 'Line') return [p.start, p.end].every(function (t) { return typeof t === 'string' || (typeof t === 'number' && isFinite(t)); }) ? '' : 'a Line\'s start and end are text or numbers: ' + JSON.stringify([p.start, p.end]);
+    /* 1.8.202: a date Field's value is a day (an int), a day written YYYY-MM-DD, or "" (no day yet) */
+    if (p.c === 'Field' && p.kind === 'date' && (typeof p.label !== 'string' || p.label === '' || !(p.value === '' || isDay(p.value) || (typeof p.value === 'string' && dayOf(p.value) !== null))))
+      return typeof p.label !== 'string' || p.label === '' ? 'a Field\'s label is not text: ' + JSON.stringify(p.label) : 'a date Field\'s value is a day (an int, as Day[S] gives), a day written YYYY-MM-DD or "": ' + JSON.stringify(p.value);
     if (p.c === 'Field') return typeof p.label !== 'string' || p.label === '' ? 'a Field\'s label is not text: ' + JSON.stringify(p.label)
       : !(typeof p.value === 'string' || (typeof p.value === 'number' && isFinite(p.value))) ? 'a Field\'s value is not text or a number: ' + JSON.stringify(p.value)
       : String(p.value).length > FIELD_MAX ? 'a Field holds at most ' + FIELD_MAX + ' characters, and its value has ' + String(p.value).length : '';
@@ -12788,7 +12843,9 @@ if __name__ == '__main__':
     /* 1.8.197: a Button that sends values is the act userapp:press:PLACE, so the shell knows which one it was */
     if (p.c === 'Button') return X.btn(k, p.label, own(p, 'with') || own(p, 'takes') ? 'userapp:press:' + i : 'userapp:fire:' + p.fires);
     /* 1.8.196: a Field is its label and a box to type into; the shell lays a live text field over the box, named uf + its place */
-    if (p.c === 'Field') return X.row(k, [X.text('l', p.label, 'body', { bold: true }), X.field('f', 'uf' + i, p.label, { fill: true, v: String(p.value) })]);
+    if (p.c === 'Field') return X.row(k, [X.text('l', p.label, 'body', { bold: true }), X.field('f', 'uf' + i, p.label, { fill: true, v: fieldText(p) }),
+      /* 1.8.202: a date Field's Pick a day opens a month to pick from (pickerNode) */
+      p.kind === 'date' ? X.btn('pick', 'Pick a day', 'userapp:pick:' + i) : null]);
     /* 1.8.199: a Line is its start and, at the line's end, its end; quiet is muted text; align center or end moves the text */
     var st = p.c === 'Heading' ? 'h' : p.quiet === true ? 'muted' : 'body';
     if (p.c === 'Line') return X.row(k, [X.text('s', String(p.start), st), X.text('e', String(p.end), st)], { alignLast: 'end' });
@@ -12800,7 +12857,7 @@ if __name__ == '__main__':
     var k = 'part' + i + ':' + p.key, st = p.c === 'Heading' ? 'h' : p.quiet === true ? 'muted' : 'body';
     if (p.c === 'Button') return { t: 'btn', k: k, label: p.label, act: own(p, 'with') || own(p, 'takes') ? 'userapp:press:' + i : 'userapp:fire:' + p.fires };
     if (p.c === 'Line') return { t: 'line', k: k, start: String(p.start), end: String(p.end), s: st };
-    if (p.c === 'Field') return { t: 'field', k: k, tf: 'uf' + i, label: p.label, v: String(p.value) }; /* 1.8.200 */
+    if (p.c === 'Field') return { t: 'field', k: k, tf: 'uf' + i, label: p.label, v: fieldText(p) }; /* 1.8.200; 1.8.202 a day as YYYY-MM-DD */
     return { t: 'text', k: k, text: String(p.text), s: st, align: own(p, 'align') ? p.align : 'start' };
   }
   /* onArt(u) -> { flow, on, left }: the parts of a person's app (u.parts, worked out) that are drawn under its art (flow:
@@ -12846,6 +12903,10 @@ if __name__ == '__main__':
     var a = {};
     if (p.kind === 'number') { var t = text.trim(); if (!NUMBER_RE.test(t)) return { why: p.label + ' takes a number written out, like 12.50: ' + JSON.stringify(text) + ' is not one' };
       a[p.arg] = parseFloat(t); return { args: a }; }
+    /* 1.8.202: a date Field gives the day (an int, as Day[S] gives); its text is a real day written YYYY-MM-DD, as Pick a day writes it */
+    if (p.kind === 'date') { var dt = text.trim(), dv = dayOf(dt);
+      if (dv === null) return { why: dt === '' ? p.label + ' has no day yet: pick one, or write it YYYY-MM-DD' : p.label + ' takes a day written YYYY-MM-DD, like 2026-12-20: ' + JSON.stringify(text) + ' is not one' };
+      a[p.arg] = dv; return { args: a }; }
     a[p.arg] = text; return { args: a };
   }
   /* ---------------- an instance's circuit and screens, through the agent (composer 8, 1.8.168) ----------------
@@ -13120,10 +13181,10 @@ if __name__ == '__main__':
       for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
         if (own(p, 'c')) {
           if ((p.c === 'Button' || (p.c === 'Field' && own(p, 'fires'))) && heard.indexOf(p.fires) < 0) return 'a ' + p.c + ' fires ' + p.fires + ', and no handler of its circuit takes ' + p.fires;
-          if (p.c === 'Field' && own(p, 'fires')) { var fw = argsWhy('a Field', p.fires, [{ name: p.arg, type: p.kind === 'number' ? 'float' : 'string', kind: p.kind }], decls); if (fw) return fw; }
+          if (p.c === 'Field' && own(p, 'fires')) { var fw = argsWhy('a Field', p.fires, [{ name: p.arg, type: KIND_TYPE[p.kind], kind: p.kind }], decls); if (fw) return fw; }
           /* 1.8.197: a Button's handlers take exactly what it sends: its with names, and each taken Field's arg as its kind */
           if (p.c === 'Button') { var args = (own(p, 'with') ? p.with : []).map(function (q) { return { name: q[0], type: null }; })
-              .concat((own(p, 'takes') ? p.takes : []).map(function (k) { var f = fields[k]; return { name: f.arg, type: f.kind === 'number' ? 'float' : 'string', kind: f.kind }; }));
+              .concat((own(p, 'takes') ? p.takes : []).map(function (k) { var f = fields[k]; return { name: f.arg, type: KIND_TYPE[f.kind], kind: f.kind }; }));
             var bw = argsWhy('a Button', p.fires, args, decls); if (bw) return bw; }
         }
         else if (own(p, 'each')) w = list(p.parts, fields);
@@ -13148,6 +13209,9 @@ if __name__ == '__main__':
   /* argsWhy(what, ev, args, decls) -> '' when every handler of event ev takes exactly the parameters args names (by name, as
    * an event's arguments come), each { name, type } with type null when only the screen's scope can say it (1.8.196 for a
    * Field, 1.8.197 for a Button, which sends none, its with and the Fields it takes), or why not */
+  /* the type a Field's kind gives its handler: text a string, number a float, date an int (the day, 1.8.202) */
+  var KIND_TYPE = Object.freeze({ text: 'string', number: 'float', date: 'int' });
+  function aType(t) { return (/^[aeiou]/.test(String(t)) ? 'an ' : 'a ') + t; }
   function argsWhy(what, ev, args, decls) {
     var subs = decls.filter(function (d) { return d.kind === 'subscribe' && d.event === ev; }), want = args.map(function (a) { return a.name; });
     var gives = want.length ? want.join(', ') : 'nothing';
@@ -13158,7 +13222,7 @@ if __name__ == '__main__':
       if (takes.length !== want.length || want.some(function (nm) { return takes.indexOf(nm) < 0; }))
         return what + ' fires ' + ev + ' with ' + gives + ', and its handler ' + h.name + ' takes ' + (takes.length ? h.params.concat(h.named.map(function (x) { return '?' + x; })).join(', ') : 'nothing');
       for (var j = 0; j < args.length; j++) { var t = types[takes.indexOf(args[j].name)];
-        if (args[j].type !== null && t !== args[j].type) return 'a ' + args[j].kind + ' Field gives ' + args[j].name + ' as a ' + args[j].type + ', and ' + h.name + ' takes it as a ' + t; }
+        if (args[j].type !== null && t !== args[j].type) return 'a ' + args[j].kind + ' Field gives ' + args[j].name + ' as ' + aType(args[j].type) + ', and ' + h.name + ' takes it as ' + aType(t); }
     }
     return '';
   }
@@ -13335,7 +13399,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy,
+    PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -14771,11 +14835,11 @@ async function copyDb(from,to){const open=n=>new Promise(res=>{const q=indexedDB
  const ok=await new Promise(res=>{const t=b.transaction("kv","readwrite"),st=t.objectStore("kv");st.clear();got.keys.forEach((k,i)=>st.put(got.values[i],k));t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false)});b.close();
  return ok?{}:{why:"a copy of its data could not be made on this computer"}}
 /* a person's app (1.8.164): its view as the atlas repo holds it, its layers' live views read from the repo's art folder */
-const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false,trial:null,fields:{},typed:{},said:null,parts:[],k:null,rev:0,none:false};
+const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false,trial:null,fields:{},typed:{},typedFor:{},pick:null,said:null,parts:[],k:null,rev:0,none:false};
 function userApps(){const r=AA.result;return r?Object.keys(r.apps).map(id=>r.apps[id]).filter(a=>!a.builtIn&&a.views.length>0):[]}
 /* userAppMount(id, trial): trial (1.8.194, Try it in the composer) is null, or { circuit, file, db }: the agent's result's loaded
    circuit and screens file, run on the copy of the app's data in database db; the app's own data and files are not touched */
-async function userAppMount(id,trial){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.fields={};UA.typed={};UA.said=null;UA.parts=[];UA.firing=false;UA.trial=trial?trial:null;UA.k=null;UA.rev++;
+async function userAppMount(id,trial){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.fields={};UA.typed={};UA.typedFor={};UA.pick=null;UA.said=null;UA.parts=[];UA.firing=false;UA.trial=trial?trial:null;UA.k=null;UA.rev++;
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"App "+id,mode:"direct",appId:"user:"+id};
  setMountStatus("Mounting your app…");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("user");
  slotEl("user").innerHTML='<div class="userAppPage"><div class="userAppBox"><canvas></canvas></div></div>';UI.mountedAppId="user:"+id;
@@ -14793,7 +14857,7 @@ function userAppNow(){const C=window.Exp7Composer,F=window.Exp7Fail,r=AA.result,
  const view=a.views.indexOf(UA.view)>=0?UA.view:a.views[0],names={};UA.view=view;
  (RV.list||[]).forEach(x=>{if(x.value&&typeof x.value.name==="string")names[x.id]=x.value.name});
  if(!Object.prototype.hasOwnProperty.call(UA.art,view))UA.art[view]={};
- const u={id:a.id,name:UA.trial?a.name+" (trying a change)":a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed,said:UA.said,backup:UA.trial||!S.cfg?null:ubView(a.id)};
+ const u={id:a.id,name:UA.trial?a.name+" (trying a change)":a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed,said:UA.said,backup:UA.trial||!S.cfg?null:ubView(a.id),pick:UA.pick};
  if(RV.list===null){u.why="Your atlas repo's views have not been read yet.";return u}
  const item=RV.list.find(x=>x.id===view);if(!item){u.why="Its view "+view+" is not in your atlas repo.";return u}
  if(item.why){u.why="Its view "+view+" "+item.why+".";return u}
@@ -14823,17 +14887,19 @@ async function userAppPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=
    float. Text that is not that kind fires nothing, recorded, and a muted line under the parts says why. */
 function userAppFields(u){const V=UA.vm,C=window.Exp7Composer,F=window.Exp7Fail;UA.fields={};UA.parts=Array.isArray(u.parts)?u.parts:[];
  UA.parts.forEach((p,i)=>{if(p.c==="Field")UA.fields["uf"+i]=p});
- Object.keys(UA.typed).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(UA.fields,k))delete UA.typed[k]});
+ Object.keys(UA.typed).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(UA.fields,k)){delete UA.typed[k];delete UA.typedFor[k]}});
+ /* 1.8.202: what was typed (or picked) stays in its box across a draw while the Field shows the same value; a new value, or
+    a press that changed the app's data, gives the box its value again */
+ Object.keys(UA.fields).forEach(f=>{const vt=C.fieldText(UA.fields[f]);if(!Object.prototype.hasOwnProperty.call(UA.typed,f)||UA.typedFor[f]!==vt){UA.typed[f]=vt;UA.typedFor[f]=vt}});
  if(!V||!V.L||!V.r)return;let i=0;
  V.L.nodes.forEach(n=>{if(n.tf==="ubk"&&n.hit){const[x,y,w,h]=n.hit;
    V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...window.Exp7VM.fieldStyle(V.L.tokens),maxLength:80,value:UB.typed,placeholder:"Key code",label:"Key code",oninput:v=>{UB.typed=v},onsubmit:()=>ubAct("code")});return}
   if(!n.tf||!n.hit||!Object.prototype.hasOwnProperty.call(UA.fields,n.tf))return;const f=n.tf,p=UA.fields[f],[x,y,w,h]=n.hit;
-  UA.typed[f]=String(p.value);
   /* 1.8.200: a Field placed on a layer: its text and padding as its box was sized, and no box or border of its own (the
      layer's art is its look; the focus ring still shows) */
   const sty=n.tfArt?Object.assign({},window.Exp7VM.fieldStyle(V.L.tokens),{size:n.tfSize,pad:n.tfPad,bg:0,border:0}):window.Exp7VM.fieldStyle(V.L.tokens);
   V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...sty,maxLength:C.FIELD_MAX,
-   value:String(p.value),placeholder:p.label,label:p.label,oninput:v=>{UA.typed[f]=v},onsubmit:()=>{if(!Object.prototype.hasOwnProperty.call(p,"fires"))return;const t=C.typed(p,UA.typed[f]),id=UA.id;
+   value:UA.typed[f],placeholder:p.kind==="date"?p.label+" (YYYY-MM-DD)":p.label,label:p.label,oninput:v=>{UA.typed[f]=v},onsubmit:()=>{if(!Object.prototype.hasOwnProperty.call(p,"fires"))return;const t=C.typed(p,UA.typed[f]),id=UA.id;
     if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
      F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return}
     userAppFire(p.fires,t.args)}})});
@@ -14847,10 +14913,27 @@ function userAppPress(i){const C=window.Exp7Composer,F=window.Exp7Fail,p=UA.part
  if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
   F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return}
  return userAppFire(p.fires,t.args)}
-function userAppAct(a){if(typeof a!=="string")return;const f=/^userapp:fire:([A-Z][A-Za-z0-9_]{0,39})$/.exec(a);if(f)return userAppFire(f[1],{});
+/* 1.8.202: a date Field's Pick a day (userapp:pick:PLACE) opens its month (the day it holds, or today's) or closes it;
+   Previous and Next month move it; a day pressed (userapp:pickday:DAY) is written into the Field as YYYY-MM-DD and the month
+   closes; a Field with an event fires it with that day, as Enter would. A press for a Field that is no longer shown, or a day
+   that is not one, changes nothing. */
+function userAppPick(a){const C=window.Exp7Composer,F=window.Exp7Fail;
+ const o=/^userapp:pick:([0-9]{1,4})$/.exec(a);if(o){const i=+o[1],f="uf"+i,p=UA.fields[f];if(!p||p.kind!=="date")return true;
+  if(UA.pick&&UA.pick.i===i){UA.pick=null;userAppDraw();return true}
+  const held=C.dayOf(String(UA.typed[f]||"").trim()),t=C.today(),at=held===null?t:held;UA.pick={i,month:at-(+C.dayText(at).slice(8))+1,sel:held,today:t};userAppDraw();return true}
+ const mv=/^userapp:pickmonth:(-1|1)$/.exec(a);if(mv){if(!UA.pick)return true;const s=+mv[1],m=UA.pick.month,d=s<0?m-1:m+32,n=d-(+C.dayText(d).slice(8))+1;
+  if(C.isDay(n))UA.pick=Object.assign({},UA.pick,{month:n,today:C.today()});userAppDraw();return true}
+ const pd=/^userapp:pickday:(-?[0-9]{1,7})$/.exec(a);if(pd){if(!UA.pick)return true;const f="uf"+UA.pick.i,p=UA.fields[f],text=C.dayText(+pd[1]);UA.pick=null;
+  if(!p||p.kind!=="date"||text===null){userAppDraw();return true}
+  UA.typed[f]=text;if(!Object.prototype.hasOwnProperty.call(p,"fires")){userAppDraw();return true}
+  const t=C.typed(p,text),id=UA.id;if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
+   F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return true}
+  userAppFire(p.fires,t.args);return true}
+ return false}
+function userAppAct(a){if(typeof a!=="string")return;if(/^userapp:pick/.test(a)){userAppPick(a);return}const f=/^userapp:fire:([A-Z][A-Za-z0-9_]{0,39})$/.exec(a);if(f)return userAppFire(f[1],{});
  const bk=/^userapp:backup:(restore|replace|copy|code)$/.exec(a);if(bk)return ubAct(bk[1]);
  const b=/^userapp:press:([0-9]{1,4})$/.exec(a);if(b)return userAppPress(+b[1]);
- const m=/^userapp:view:([A-Za-z][A-Za-z0-9_]{0,39})$/.exec(a);if(!m)return;UA.view=m[1];userAppDraw()}
+ const m=/^userapp:view:([A-Za-z][A-Za-z0-9_]{0,39})$/.exec(a);if(!m)return;UA.view=m[1];UA.pick=null;userAppDraw()}
 /* 1.8.191: a person's app's data and screens (docs/circuit-language.md, "A person's app runs").
    userAppScreens(id) -> null when its atlas repo has no screens/ID.json (it shows only its art), { file } when the file is
    one of an app's screens files (Exp7Composer.appScreens), or { why } (recorded in context userapp:ID:screens when the file
@@ -15016,7 +15099,7 @@ async function userAppFire(ev,args){const F=window.Exp7Fail,Lg=window.Exp7Lang,r
   if(got===F.FAIL){rec("userapp_fire","fail",{app:id,event:ev});return}
   if(!(await userAppKeep(id,next))){rec("userapp_fire","fail",{app:id,event:ev,why:"its data was not kept on this computer, so nothing changed"});
    F.context("userapp:"+id+":keep",()=>F.with("DATA_MISSING",{app:id,detail:"its data was not kept on this computer"}),f=>F.record(f));return}
-  if(UA.id!==id||UA.rev!==rev)return;UA.atlas=next;UA.rev++;UA.none=false;F.context("userapp:"+id+":kept",()=>K.adopt(next,got.ops),f=>F.record(f));UA.said=null;if(!UA.trial)ubQueue(id,next);rec("userapp_fire","pass",{app:id,event:ev,ops:got.ops.length,failed:got.failed})}
+  if(UA.id!==id||UA.rev!==rev)return;UA.atlas=next;UA.rev++;UA.none=false;F.context("userapp:"+id+":kept",()=>K.adopt(next,got.ops),f=>F.record(f));UA.typed={};UA.typedFor={};UA.said=null;if(!UA.trial)ubQueue(id,next);rec("userapp_fire","pass",{app:id,event:ev,ops:got.ops.length,failed:got.failed})}
  finally{UA.firing=false}
  userAppDraw()}
 /* read the live views the shown view still needs, each its own fail point, then draw again */
@@ -15201,7 +15284,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.201",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.202",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which
