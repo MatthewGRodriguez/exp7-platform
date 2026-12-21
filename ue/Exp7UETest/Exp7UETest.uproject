@@ -1,0 +1,12 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "",
+	"Category": "",
+	"Description": "Exp7 test: JRender draws one Exp7 view inside UE6's own canvas (Slate). Test only, not a product.",
+	"Modules": [
+		{ "Name": "Exp7UETest", "Type": "Runtime", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "Exp7JRender", "Enabled": true }
+	]
+}
