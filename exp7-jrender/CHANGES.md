@@ -1143,3 +1143,13 @@
 - `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md` (`tools/ue/make_skill.mjs`, which now lets the editor's agent save
   the script only for `--watch`), the fork's `Engine/Plugins/Experimental/ToolsetRegistry/skills/exp7-composer/SKILL.md`
   (left at 1.8.204 by 1.8.205 to 1.8.211) and `ue/fixtures/composer-setup-390.dl` made again from this lean.
+
+## 2026-12-21 — 1.8.213: SVG stage files drawn on Open (tests)
+
+- Matthew, 2026-12-21: "the svg file attached needs to render when I press open". `Exp7Composer.svgArt` reads an SVG
+  (`xmlTree`, a bounded XML reader with no DOM) into paths and strokes in its viewBox (`svgPath`, `svgTransform`,
+  `svgColour`) and its texts; `fileRead` keeps it for an .svg; `svgNode` draws it as a stage node, never grown, its texts
+  placed over it, and a line names what is left out.
+- `tests/layer-composer.mjs` (a 1.8.213 block, 10 checks): a made-up sketch read into items, colours with opacity, the
+  group's transform and dash; every path command and an arc; transforms; files that do not draw and why; the bounds; Open
+  on an .svg in the composer at 390 and 1240 with nothing recorded; a broken .svg failing with why.

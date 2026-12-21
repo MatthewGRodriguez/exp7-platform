@@ -1913,6 +1913,20 @@ References stage: "I should not need to brief the agent that I approved".
   waiting on the agent says the agent picks it up by itself. The UE skill says the editor's agent may save the script only
   to run `--watch`.
 
+**SVG stage files drawn on Open (1.8.213).** Matthew, 2026-12-21: "the svg file attached needs to render when I press open".
+
+- **Drawn by Exp7.** Open on a stage's .svg file reads it from the bridge (checked by sha256, as for any file) and draws it
+  in Exp7's own drawing, not as a browser image: its rect (with rx), circle, ellipse, line, polyline, polygon and path
+  (every command, arcs as curves) become paths and strokes in its viewBox (or width and height), with fill, stroke,
+  stroke-width, stroke-dasharray, opacity, fill-opacity and stroke-opacity (attributes or style) and the transforms of it and
+  its groups (translate, scale, rotate, matrix). Colours: #rgb, #rrggbb, rgb() and the basic names.
+- **Text** is placed over the picture at its spot, in the composer's own ink and type, its size from font-size and shrunk to
+  fit; its colour and font are not kept.
+- **Size.** The picture is as wide as the panel lets it be, shrunk to fit and never grown, at most 480 high.
+- **Strict fail and carry on.** A file that is not XML with an `<svg>` at its root, or has no size, fails (`composer:file`)
+  and says why. Any other element (a gradient, a `<use>`, an image, a filter, a clip) and a paint that is not a plain colour
+  is left out alone and named in a line under the picture. Bounds: 4096 elements, 32 deep, 8192 drawn items.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

@@ -2584,5 +2584,44 @@ Break.Subscribe(Broken)
     const gw = await lay(ws, 390);
     C.ok('...a stage waiting on the agent says the agent picks it up by itself', !gw.failed && texts(gw.L).filter(t => t === 'Your agent picks this up by itself: there is no need to tell it.').length === 1);
   }
+  /* 1.8.213 (Matthew 2026-12-21: "the svg file attached needs to render when I press open"): an opened .svg stage file draws as
+   * its picture in Exp7's own drawing, its text placed over it; what is not drawn is named. Made-up files. */
+  { const enc = t => new TextEncoder().encode(t), hex = async u => Buffer.from(await crypto.subtle.digest('SHA-256', u)).toString('hex');
+    const sv = '<?xml version="1.0"?>\n<!-- a sketch -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100">'
+      + '<title>t</title><rect width="200" height="100" fill="#fbf7ee"/><g transform="translate(10,10)" style="stroke:#2b2722; stroke-width:2"><rect x="0" y="0" width="40" height="30" rx="6" fill="rgb(207,232,201)" stroke-dasharray="6 4"/>'
+      + '<circle cx="80" cy="15" r="15" fill="red" opacity="0.5"/><path d="M100 0 h20 v20 a10 10 0 0 1 -20 0 z" fill="none"/></g>'
+      + '<text x="100" y="90" font-size="14" text-anchor="middle">December &amp; 2026</text><linearGradient id="g"/><rect x="0" y="0" width="5" height="5" fill="url(#g)"/></svg>\n';
+    const a = CO.svgArt(sv);
+    C.ok('1.8.213: an SVG reads as its viewBox, its shapes as paths and strokes in it, its text and what is not drawn', typeof a === 'object' && JSON.stringify(a.vb) === '[0,0,200,100]'
+      && a.items.filter(i => i[0] === 'path').length === 3 && a.items.filter(i => i[0] === 'stroke').length === 3 && a.texts.length === 1 && a.texts[0].text === 'December & 2026' && a.texts[0].align === 'center'
+      && JSON.stringify(a.left) === JSON.stringify([{ what: '<linearGradient>', count: 1 }, { what: 'a fill that is not a plain colour', count: 1 }]), JSON.stringify(a));
+    const red = a.items.find(i => i[0] === 'path' && /^#ff0000/.test(i[2])), dash = a.items.find(i => i[0] === 'stroke' && i[3].dash);
+    C.ok('...colours as #rrggbbaa with opacity in them, the group\'s transform and stroke taken in, a dash kept', !!red && red[2] === '#ff000080' && red[1][0][1] === 105 && !!dash && JSON.stringify(dash[3].dash) === '[6,4]' && dash[3].width === 2
+      && CO.svgColour('#abc', 1) === '#aabbccff' && CO.svgColour('none', 1) === 'none' && CO.svgColour('hsl(0,0%,0%)', 1) === null && CO.svgColour('rgb(300,0,0)', 1) === null);
+    const arcP = CO.svgPath('M0 0 A10 10 0 0 1 20 0'), last = arcP[arcP.length - 1];
+    C.ok('...a path\'s every command: relative and absolute, H and V, S and T, and an arc as curves ending where it should', CO.svgPath('m10 10 l5 0 h5 v5 H0 V0 z').map(c => c.join(',')).join(' ') === 'M,10,10 L,15,10 L,20,10 L,20,15 L,0,15 L,0,0 Z'
+      && CO.svgPath('M0 0 C1 1 2 2 3 3 S5 5 6 6 Q7 7 8 8 T10 10').map(c => c[0]).join('') === 'MCCQQ' && arcP.length === 3 && Math.abs(last[5] - 20) < 1e-9 && Math.abs(last[6]) < 1e-9
+      && CO.svgPath('L0 0') === null && CO.svgPath('M0 0 L1') === null && CO.svgPath('M0 0 X') === null);
+    C.ok('...transforms: translate, scale, rotate about a point, matrix; anything else is not one', JSON.stringify(CO.svgTransform('translate(3,4) scale(2)')) === '[2,0,0,2,3,4]'
+      && CO.svgTransform('rotate(90 10 10)').map(v => Math.round(v)).join() === '0,1,-1,0,20,0' && CO.svgTransform('skewX(10)') === null && CO.svgTransform('matrix(1,0,0,1)') === null);
+    const bads = { 'not XML': '<svg viewBox="0 0 1 1"><g></svg>', 'no svg root': '<html></html>', 'no size': '<svg></svg>', 'a bad viewBox': '<svg viewBox="0 0 0 5"></svg>', 'two roots': '<svg width="1" height="1"/><svg width="1" height="1"/>' };
+    const bw = Object.entries(bads).map(([k, v]) => [k, CO.svgArt(v)]);
+    C.ok('...a file that is not XML with an svg at its root, or has no size, does not draw, and says why', bw.every(([k, v]) => typeof v === 'string'), JSON.stringify(bw));
+    const deep = '<svg width="1" height="1">' + '<g>'.repeat(40) + '</g>'.repeat(40) + '</svg>', many = '<svg width="1" height="1">' + '<rect width="1" height="1"/>'.repeat(CO.SVG_ART.elements + 1) + '</svg>';
+    C.ok('...bound driven: at most ' + CO.SVG_ART.depth + ' deep and ' + CO.SVG_ART.elements + ' elements', /deeper than 32/.test(CO.svgArt(deep)) && /more than 4096 elements/.test(CO.svgArt(many)));
+    /* in the composer: Open on a .svg draws it */
+    const sB = enc(sv), sH = await hex(sB), bB = enc('<svg><g></svg>'), bH = await hex(bB);
+    const o3 = CO.start(); CO.act(o3, 'composer:dismiss'); o3.fields.view = 'V'; CO.act(o3, 'composer:newview'); o3.fields.layer = 'L'; CO.act(o3, 'composer:add'); CO.act(o3, 'composer:open:layer1'); o3.fields.brief = 'b'; CO.act(o3, 'composer:brief');
+    const od = CO.draft(o3, 'view1'); od.layers[0].run.stages[0] = { input: 'a'.repeat(64), result: { text: 'r', files: [{ name: 'month-sketch.svg', sha256: sH }, { name: 'bad.svg', sha256: bH }] } }; CO.take(o3, [{ id: 'view1', value: od }], []);
+    C.ok('...Open on an .svg reads it from the bridge, not as a picture it can\'t draw', CO.act(o3, 'composer:file:0_0') === true && o3.file.reading === true);
+    C.ok('...and it draws', CO.fileRead(o3, { path: o3.file.path, bytes: sB, sha256: sH }) === true && !!o3.file.svg && o3.file.svg.items.length === 6);
+    for (const w of [390, 1240]) { const g = await lay(o3, w), stn = g.failed ? null : g.L.nodes.find(n => Array.isArray(n.stage) && n.key.endsWith('/svg')), tx = g.failed ? [] : texts(g.L);
+      const wide = stn ? stn.stage[2] : 0, k = Math.min(1, wide / 200);
+      C.ok('...at ' + w + ': the picture is as tall as its width makes it (never grown), its six items drawn, its text placed over it, and what is not drawn named; nothing is recorded',
+        !g.failed && g.records.length === 0 && !!stn && stn.items.length === 6 && Math.abs(stn.stage[3] - Math.round(100 * k)) <= 1 && g.L.nodes.some(n => n.items.some(it => (it[0] === 'rich' || it[0] === 'text') && /December & 2026/.test(JSON.stringify(it))))
+        && tx.includes('Not drawn: <linearGradient>, a fill that is not a plain colour.'), JSON.stringify(g.failed ? g.records : [stn && stn.stage, stn && stn.items.length, tx.slice(-3)])); }
+    CO.act(o3, 'composer:file:0_1'); F.clear();
+    C.ok('...an .svg that does not draw fails (composer:file) and shows why', CO.fileRead(o3, { path: o3.file.path, bytes: bB, sha256: bH }) === F.FAIL && /bad\.svg does not draw: it is not XML: <\/svg> comes while <g> is open/.test(o3.file.why) && F.records().some(x => x.context === 'composer:file'), o3.file.why);
+  }
   return C;
 }

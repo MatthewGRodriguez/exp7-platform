@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.212 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.213 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -127,6 +127,10 @@ along with the new composer-setup-390.dl.
 With your agent's bridge running, ask your agent to save the new bridge script and work a layer's stages: after it sets a
 stage, approve it in the composer and say nothing in your agent's chat. The agent should start the next stage by itself
 within a few seconds (its --watch returns). In the UE editor, copy the new SKILL.md in again (ue/tools/setup_mac.sh).
+
+## 17. SVG stage files drawn on Open (1.8.213)
+In Mac Safari, press Open on a stage's .svg file: its picture should draw under it at the panel's width (not larger than the
+file), with its text in place, and a line naming anything it leaves out.
 
 ## What to send back
 

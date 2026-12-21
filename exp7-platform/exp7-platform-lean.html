@@ -12574,6 +12574,8 @@ if __name__ == '__main__':
       if (typeof got.why === 'string') return F.with('DATA_MISSING', { app: ID, detail: o.name + ' could not be read from the bridge (' + got.why + ')' });
       if (Object.prototype.toString.call(got.bytes) !== '[object Uint8Array]' || got.sha256 !== o.sha256) return F.with('ART_INVALID', { app: ID, detail: o.name + ' on the bridge is not the file the stage lists (its sha256 differs)' });
       var t = utf8(got.bytes); if (t === null) return F.with('ART_INVALID', { app: ID, detail: o.name + ' is not text: it is not UTF-8, or it holds a NUL' });
+      /* 1.8.213: an .svg draws as its picture */
+      if (typeOf(o.name) === 'svg') { var sa = svgArt(t); if (typeof sa === 'string') return F.with('ART_INVALID', { app: ID, detail: o.name + ' does not draw: ' + sa }); left.svg = sa; }
       var ls = t.split(/\r?\n/); if (ls.length > 1 && ls[ls.length - 1] === '') ls.pop();
       var shown = ls.slice(0, READ.lines), cut = shown.filter(function (x) { return x.length > READ.line; }).length;
       left.lines = ls.length; left.more = ls.length - shown.length; left.cut = cut;
@@ -12582,12 +12584,199 @@ if __name__ == '__main__':
       return true;
     }, function (failure) { if (ours) { left.why = failure.detail; st.file = left; } });
   }
+  /* ---------------- SVG, drawn (1.8.213) ----------------
+   * Matthew 2026-12-21: "the svg file attached needs to render when I press open". An opened .svg stage file draws as its
+   * picture, in Exp7's own drawing (no browser image): the file is read as XML and its shapes become paths and strokes in
+   * its viewBox, drawn shrunk to fit the panel's width (never grown, at most SVG_ART.maxH high), its text as text placed at
+   * its spot. What draws: svg (viewBox, or width and height), g, rect (rx), circle, ellipse, line, polyline, polygon, path
+   * (every command, arcs as curves), text (with its tspans' words), with fill, stroke, stroke-width, stroke-dasharray,
+   * opacity, fill-opacity, stroke-opacity (as attributes or in style) and transform (translate, scale, rotate, matrix);
+   * colours as #rgb, #rrggbb, rgb() or the basic names. Text draws in the composer's own ink and type, its size taken from
+   * font-size and shrunk to fit: its colour and font are not kept. Strict fail and carry on: a file that is not XML with an
+   * svg at its root, or has no size, fails (composer:file) and shows why; any other element (a gradient, a use, an image,
+   * a filter, a clip) and a shape whose paint is not one of those colours is left out alone and named in a line under the
+   * picture. Bound driven: at most SVG_ART.elements elements and SVG_ART.items drawn items. */
+  var SVG_ART = Object.freeze({ elements: 4096, items: 8192, depth: 32, maxH: 480 });
+  var SVG_NAMED = Object.freeze({ black: [0, 0, 0], white: [255, 255, 255], red: [255, 0, 0], green: [0, 128, 0], blue: [0, 0, 255], yellow: [255, 255, 0], gray: [128, 128, 128], grey: [128, 128, 128], orange: [255, 165, 0], purple: [128, 0, 128] });
+  /* xmlTree(text) -> { name, attrs, kids, text } for the root element, or a string saying why it is not XML */
+  function xmlTree(src) {
+    var i = 0, n = src.length, stack = [{ name: '#doc', attrs: {}, kids: [], text: '' }], count = 0;
+    function ent(s) { return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, function (m, e) {
+      return e === 'amp' ? '&' : e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'quot' ? '"' : e === 'apos' ? "'" : String.fromCodePoint(e.charAt(1) === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)); }); }
+    while (i < n) {
+      var lt = src.indexOf('<', i);
+      if (lt < 0) { stack[stack.length - 1].text += ent(src.slice(i)); break; }
+      if (lt > i) stack[stack.length - 1].text += ent(src.slice(i, lt));
+      if (src.startsWith('<!--', lt)) { var ce = src.indexOf('-->', lt); if (ce < 0) return 'a comment is not closed'; i = ce + 3; continue; }
+      if (src.startsWith('<![CDATA[', lt)) { var de = src.indexOf(']]>', lt); if (de < 0) return 'a CDATA section is not closed'; stack[stack.length - 1].text += src.slice(lt + 9, de); i = de + 3; continue; }
+      if (src.startsWith('<?', lt) || src.startsWith('<!', lt)) { var pe = src.indexOf('>', lt); if (pe < 0) return 'a declaration is not closed'; i = pe + 1; continue; }
+      var m = /^<(\/?)([A-Za-z_][\w:.\-]*)((?:\s+[A-Za-z_][\w:.\-]*\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/.exec(src.slice(lt, lt + 65536));
+      if (!m) return 'a tag at character ' + lt + ' is not one';
+      if (m[1]) { if (stack.length < 2) return '</' + m[2] + '> closes nothing open'; var top = stack.pop(); if (top.name !== m[2]) return '</' + m[2] + '> comes while <' + top.name + '> is open'; i = lt + m[0].length; continue; }
+      if (++count > SVG_ART.elements) return 'it has more than ' + SVG_ART.elements + ' elements';
+      var attrs = {}, re = /([A-Za-z_][\w:.\-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, a;
+      while ((a = re.exec(m[3]))) attrs[a[1]] = ent(a[2] !== undefined ? a[2] : a[3]);
+      var el = { name: m[2], attrs: attrs, kids: [], text: '' };
+      stack[stack.length - 1].kids.push(el);
+      if (!m[4]) { if (stack.length > SVG_ART.depth) return 'it nests deeper than ' + SVG_ART.depth; stack.push(el); }
+      i = lt + m[0].length;
+    }
+    if (stack.length !== 1) return '<' + stack[stack.length - 1].name + '> is not closed';
+    var roots = stack[0].kids;
+    return roots.length === 1 ? roots[0] : 'it has ' + roots.length + ' root elements';
+  }
+  function svgNum(s) { var v = typeof s === 'string' && /^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?(px)?\s*$/.test(s) ? parseFloat(s) : NaN; return isFinite(v) ? v : null; }
+  /* svgColour(s, alpha) -> #rrggbbaa, 'none', or null when it is not a colour drawn */
+  function svgColour(s, alpha) {
+    if (typeof s !== 'string') return null; var t = s.trim().toLowerCase(), r, g, b, m;
+    if (t === 'none' || t === 'transparent') return 'none';
+    if (Object.prototype.hasOwnProperty.call(SVG_NAMED, t)) { r = SVG_NAMED[t][0]; g = SVG_NAMED[t][1]; b = SVG_NAMED[t][2]; }
+    else if ((m = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(t))) { r = parseInt(m[1] + m[1], 16); g = parseInt(m[2] + m[2], 16); b = parseInt(m[3] + m[3], 16); }
+    else if ((m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(t))) { r = parseInt(m[1], 16); g = parseInt(m[2], 16); b = parseInt(m[3], 16); }
+    else if ((m = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(t))) { r = +m[1]; g = +m[2]; b = +m[3]; if (r > 255 || g > 255 || b > 255) return null; }
+    else return null;
+    var A = Math.round(Math.max(0, Math.min(1, alpha)) * 255), h = function (v) { return (v < 16 ? '0' : '') + v.toString(16); };
+    return '#' + h(r) + h(g) + h(b) + h(A);
+  }
+  function svgMul(A, B) { return [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]]; }
+  /* svgTransform(s) -> a matrix, or null when it is not one drawn */
+  function svgTransform(s) {
+    var M = [1, 0, 0, 1, 0, 0], re = /(matrix|translate|scale|rotate)\s*\(([^)]*)\)/g, m, rest = s.replace(re, '').replace(/[\s,]/g, '');
+    if (rest.length) return null;
+    while ((m = re.exec(s))) { var v = m[2].trim().split(/[\s,]+/).map(Number), T;
+      if (!v.every(isFinite)) return null;
+      if (m[1] === 'matrix') { if (v.length !== 6) return null; T = v; }
+      else if (m[1] === 'translate') { if (v.length < 1 || v.length > 2) return null; T = [1, 0, 0, 1, v[0], v.length > 1 ? v[1] : 0]; }
+      else if (m[1] === 'scale') { if (v.length < 1 || v.length > 2) return null; T = [v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0]; }
+      else { if (v.length !== 1 && v.length !== 3) return null; var c = Math.cos(v[0] * Math.PI / 180), sn = Math.sin(v[0] * Math.PI / 180), cx = v.length === 3 ? v[1] : 0, cy = v.length === 3 ? v[2] : 0;
+        T = [c, sn, -sn, c, cx - c * cx + sn * cy, cy - sn * cx - c * cy]; }
+      M = svgMul(M, T); }
+    return M;
+  }
+  /* svgPath(d) -> path commands (M, L, C, Q, Z) in the element's own space, or null when d is not a path */
+  function svgPath(d) {
+    var tk = String(d).match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g), out = [], i = 0, cx = 0, cy = 0, sx = 0, sy = 0, lc = null, lq = null, cmd = null;
+    if (!tk || !/^[Mm]$/.test(tk[0])) return null;
+    if (String(d).replace(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?|[\s,]/g, '').length) return null;
+    function num() { if (i >= tk.length || /[A-Za-z]/.test(tk[i])) return null; return parseFloat(tk[i++]); }
+    function nums(k) { var o = []; for (var j = 0; j < k; j++) { var v = num(); if (v === null) return null; o.push(v); } return o; }
+    function arc(x1, y1, rx, ry, phi, fa, fs, x2, y2) {
+      if (rx === 0 || ry === 0) { out.push(['L', x2, y2]); return; }
+      rx = Math.abs(rx); ry = Math.abs(ry); var p = phi * Math.PI / 180, cp = Math.cos(p), sp = Math.sin(p);
+      var dx = (x1 - x2) / 2, dy = (y1 - y2) / 2, x1p = cp * dx + sp * dy, y1p = -sp * dx + cp * dy, L = x1p * x1p / (rx * rx) + y1p * y1p / (ry * ry);
+      if (L > 1) { rx *= Math.sqrt(L); ry *= Math.sqrt(L); }
+      var num0 = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p, den = rx * rx * y1p * y1p + ry * ry * x1p * x1p, co = (fa === fs ? -1 : 1) * Math.sqrt(Math.max(0, num0 / den));
+      var cxp = co * rx * y1p / ry, cyp = -co * ry * x1p / rx, ccx = cp * cxp - sp * cyp + (x1 + x2) / 2, ccy = sp * cxp + cp * cyp + (y1 + y2) / 2;
+      function ang(ux, uy, vx, vy) { var a = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy); return a; }
+      var t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry), dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+      if (!fs && dt > 0) dt -= 2 * Math.PI; else if (fs && dt < 0) dt += 2 * Math.PI;
+      var segs = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2))), dd = dt / segs, kk = 4 / 3 * Math.tan(dd / 4);
+      for (var s = 0; s < segs; s++) { var a1 = t1 + s * dd, a2 = a1 + dd;
+        var e1 = [Math.cos(a1), Math.sin(a1)], e2 = [Math.cos(a2), Math.sin(a2)];
+        var P = function (x, y) { return [ccx + rx * x * cp - ry * y * sp, ccy + rx * x * sp + ry * y * cp]; };
+        var c1 = P(e1[0] - kk * e1[1], e1[1] + kk * e1[0]), c2 = P(e2[0] + kk * e2[1], e2[1] - kk * e2[0]), p2 = P(e2[0], e2[1]);
+        out.push(['C', c1[0], c1[1], c2[0], c2[1], p2[0], p2[1]]); }
+    }
+    while (i < tk.length) {
+      if (/[A-Za-z]/.test(tk[i])) cmd = tk[i++]; else if (cmd === null) return null;
+      var rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase(), ox = rel ? cx : 0, oy = rel ? cy : 0, v;
+      if (C === 'Z') { out.push(['Z']); cx = sx; cy = sy; lc = lq = null; cmd = null; continue; }
+      if (C === 'M') { if (!(v = nums(2))) return null; cx = v[0] + ox; cy = v[1] + oy; sx = cx; sy = cy; out.push(['M', cx, cy]); cmd = rel ? 'l' : 'L'; lc = lq = null; continue; }
+      if (C === 'L') { if (!(v = nums(2))) return null; cx = v[0] + ox; cy = v[1] + oy; out.push(['L', cx, cy]); lc = lq = null; continue; }
+      if (C === 'H') { if (!(v = nums(1))) return null; cx = v[0] + ox; out.push(['L', cx, cy]); lc = lq = null; continue; }
+      if (C === 'V') { if (!(v = nums(1))) return null; cy = v[0] + oy; out.push(['L', cx, cy]); lc = lq = null; continue; }
+      if (C === 'C' || C === 'S') { var k6 = C === 'C' ? 6 : 4; if (!(v = nums(k6))) return null;
+        var c1x, c1y; if (C === 'C') { c1x = v[0] + ox; c1y = v[1] + oy; v = v.slice(2); } else { c1x = lc ? 2 * cx - lc[0] : cx; c1y = lc ? 2 * cy - lc[1] : cy; }
+        var c2x = v[0] + ox, c2y = v[1] + oy; cx = v[2] + ox; cy = v[3] + oy; out.push(['C', c1x, c1y, c2x, c2y, cx, cy]); lc = [c2x, c2y]; lq = null; continue; }
+      if (C === 'Q' || C === 'T') { var qx, qy; if (C === 'Q') { if (!(v = nums(4))) return null; qx = v[0] + ox; qy = v[1] + oy; v = v.slice(2); } else { if (!(v = nums(2))) return null; qx = lq ? 2 * cx - lq[0] : cx; qy = lq ? 2 * cy - lq[1] : cy; }
+        cx = v[0] + ox; cy = v[1] + oy; out.push(['Q', qx, qy, cx, cy]); lq = [qx, qy]; lc = null; continue; }
+      if (C === 'A') { if (!(v = nums(7))) return null; var x2 = v[5] + ox, y2 = v[6] + oy; arc(cx, cy, v[0], v[1], v[2], v[3] !== 0, v[4] !== 0, x2, y2); cx = x2; cy = y2; lc = lq = null; continue; }
+      return null;
+    }
+    return out;
+  }
+  function svgShape(el) {
+    var A = el.attrs, n = function (k, d) { if (A[k] === undefined) return d; return svgNum(A[k]); }, K = ARC;
+    if (el.name === 'path') return A.d === undefined ? null : svgPath(A.d);
+    if (el.name === 'rect') { var x = n('x', 0), y = n('y', 0), w = n('width', null), h = n('height', null), rx = n('rx', null), ry = n('ry', null);
+      if ([x, y, w, h].some(function (v) { return v === null; }) || !(w > 0) || !(h > 0)) return null;
+      var r = rx !== null ? rx : ry !== null ? ry : 0; r = Math.max(0, Math.min(r, w / 2, h / 2)); var g = r * (1 - K);
+      return r === 0 ? [['M', x, y], ['L', x + w, y], ['L', x + w, y + h], ['L', x, y + h], ['Z']]
+        : [['M', x + r, y], ['L', x + w - r, y], ['C', x + w - g, y, x + w, y + g, x + w, y + r], ['L', x + w, y + h - r], ['C', x + w, y + h - g, x + w - g, y + h, x + w - r, y + h],
+          ['L', x + r, y + h], ['C', x + g, y + h, x, y + h - g, x, y + h - r], ['L', x, y + r], ['C', x, y + g, x + g, y, x + r, y], ['Z']]; }
+    if (el.name === 'circle' || el.name === 'ellipse') { var c0 = n('cx', 0), c1 = n('cy', 0), ex = el.name === 'circle' ? n('r', null) : n('rx', null), ey = el.name === 'circle' ? ex : n('ry', null);
+      if ([c0, c1, ex, ey].some(function (v) { return v === null; }) || !(ex > 0) || !(ey > 0)) return null; var kx = ex * K, ky = ey * K;
+      return [['M', c0 + ex, c1], ['C', c0 + ex, c1 + ky, c0 + kx, c1 + ey, c0, c1 + ey], ['C', c0 - kx, c1 + ey, c0 - ex, c1 + ky, c0 - ex, c1], ['C', c0 - ex, c1 - ky, c0 - kx, c1 - ey, c0, c1 - ey], ['C', c0 + kx, c1 - ey, c0 + ex, c1 - ky, c0 + ex, c1], ['Z']]; }
+    if (el.name === 'line') { var l = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return n(k, 0); }); if (l.some(function (v) { return v === null; })) return null; return [['M', l[0], l[1]], ['L', l[2], l[3]]]; }
+    if (el.name === 'polyline' || el.name === 'polygon') { var pts = String(A.points === undefined ? '' : A.points).trim().split(/[\s,]+/).map(Number);
+      if (pts.length < 4 || pts.length % 2 || !pts.every(isFinite)) return null; var o = [['M', pts[0], pts[1]]];
+      for (var q = 2; q < pts.length; q += 2) o.push(['L', pts[q], pts[q + 1]]); if (el.name === 'polygon') o.push(['Z']); return o; }
+    return null;
+  }
+  /* svgArt(text) -> { vb: [x, y, w, h], items: [path or stroke items, viewBox units, colours #rrggbbaa], texts: [{ x, y, size,
+   * align, text }], left: [{ what, count }] }, or a string saying why the file draws nothing */
+  function svgArt(src) {
+    var root0 = xmlTree(src); if (typeof root0 === 'string') return 'it is not XML: ' + root0;
+    if (root0.name !== 'svg') return 'its root element is <' + root0.name + '>, not <svg>';
+    var vb = null, v0 = root0.attrs.viewBox;
+    if (v0 !== undefined) { var vv = v0.trim().split(/[\s,]+/).map(Number); if (vv.length !== 4 || !vv.every(isFinite) || !(vv[2] > 0) || !(vv[3] > 0)) return 'its viewBox is not four numbers with a size'; vb = vv; }
+    else { var w0 = svgNum(root0.attrs.width), h0 = svgNum(root0.attrs.height); if (!(w0 > 0) || !(h0 > 0)) return 'it has no viewBox and no width and height in numbers'; vb = [0, 0, w0, h0]; }
+    var items = [], texts = [], left = {}, PAINTS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'fill-opacity', 'stroke-opacity', 'font-size', 'text-anchor'];
+    function leave(what) { left[what] = (own(left, what) ? left[what] : 0) + 1; }
+    function style(el, inh) { var s = Object.assign({}, inh); s.opacity = inh.opacity;
+      var own = {}; PAINTS.forEach(function (k) { if (el.attrs[k] !== undefined) own[k] = el.attrs[k]; });
+      if (el.attrs.style !== undefined) el.attrs.style.split(';').forEach(function (d) { var kv = d.split(':'); if (kv.length === 2 && PAINTS.indexOf(kv[0].trim()) >= 0) own[kv[0].trim()] = kv[1].trim(); });
+      Object.keys(own).forEach(function (k) { if (k === 'opacity') { var o = svgNum(own[k]); s.opacity = inh.opacity * (o === null ? 1 : Math.max(0, Math.min(1, o))); } else s[k] = own[k]; });
+      return s; }
+    function walk(el, M, inh) {
+      var s = style(el, inh), T = M;
+      if (el.attrs.transform !== undefined) { var t = svgTransform(el.attrs.transform); if (t === null) { leave('<' + el.name + '> with a transform not drawn'); return; } T = svgMul(M, t); }
+      if (el.name === 'g' || el.name === 'svg' && el === root0) { el.kids.forEach(function (k) { walk(k, T, s); }); return; }
+      if (el.name === 'title' || el.name === 'desc' || el.name === 'metadata') return;
+      if (el.name === 'text') { var words = (el.text + el.kids.map(function (k) { return k.name === 'tspan' ? k.text : ''; }).join(' ')).replace(/\s+/g, ' ').trim(); if (!words) return;
+        var tx = svgNum(el.attrs.x === undefined ? '0' : el.attrs.x.split(/[\s,]+/)[0]), ty = svgNum(el.attrs.y === undefined ? '0' : el.attrs.y.split(/[\s,]+/)[0]), fz = svgNum(s['font-size'] === undefined ? '16' : s['font-size']);
+        if (tx === null || ty === null || !(fz > 0)) { leave('<text> with a position or size not drawn'); return; }
+        var p = [T[0] * tx + T[2] * ty + T[4], T[1] * tx + T[3] * ty + T[5]], sc = Math.sqrt(Math.abs(T[0] * T[3] - T[1] * T[2])), an = s['text-anchor'];
+        texts.push({ x: p[0], y: p[1], size: fz * sc, align: an === 'middle' ? 'center' : an === 'end' ? 'end' : 'start', text: words.slice(0, 400) }); return; }
+      var cmds = ['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon'].indexOf(el.name) >= 0 ? svgShape(el) : undefined;
+      if (cmds === undefined) { leave('<' + el.name + '>'); return; }
+      if (cmds === null) { leave('<' + el.name + '> whose shape is not one'); return; }
+      var pc = cmds.map(function (c) { var o = [c[0]]; for (var j = 1; j < c.length; j += 2) o.push(T[0] * c[j] + T[2] * c[j + 1] + T[4], T[1] * c[j] + T[3] * c[j + 1] + T[5]); return o; });
+      var fo = svgNum(s['fill-opacity'] === undefined ? '1' : s['fill-opacity']), so = svgNum(s['stroke-opacity'] === undefined ? '1' : s['stroke-opacity']);
+      var fill = el.name === 'line' ? 'none' : svgColour(s.fill === undefined ? 'black' : s.fill, s.opacity * (fo === null ? 1 : fo));
+      var stroke = svgColour(s.stroke === undefined ? 'none' : s.stroke, s.opacity * (so === null ? 1 : so));
+      if (fill === null) leave('a fill that is not a plain colour'); else if (fill !== 'none') items.push(['path', pc, fill]);
+      if (stroke === null) leave('a stroke that is not a plain colour');
+      else if (stroke !== 'none') { var sw = svgNum(s['stroke-width'] === undefined ? '1' : s['stroke-width']), sc2 = Math.sqrt(Math.abs(T[0] * T[3] - T[1] * T[2]));
+        if (!(sw > 0)) leave('a stroke whose width is not drawn'); else { var o = { width: sw * sc2 }, da = s['stroke-dasharray'];
+          if (da !== undefined && da !== 'none') { var dv = da.trim().split(/[\s,]+/).map(Number); if (dv.every(function (x) { return isFinite(x) && x >= 0; }) && dv.some(function (x) { return x > 0; })) o.dash = (dv.length % 2 ? dv.concat(dv) : dv).map(function (x) { return x * sc2; }); else leave('a dash pattern not drawn'); }
+          items.push(['stroke', pc, stroke, o]); } }
+    }
+    walk(root0, [1, 0, 0, 1, 0, 0], { opacity: 1 });
+    var more = Math.max(0, items.length - SVG_ART.items);
+    return { vb: vb, items: items.slice(0, SVG_ART.items), texts: texts.slice(0, 512), left: Object.keys(left).map(function (k) { return { what: k, count: left[k] }; }).concat(more ? [{ what: 'drawn item past ' + SVG_ART.items, count: more }] : []) };
+  }
+  /* svgNode(o) -> the open .svg file's picture: a stage node as tall as the picture at its width (never grown, at most
+   * SVG_ART.maxH), its items placed and their colours resolved, its texts placed as boxes over it */
+  function svgNode(o) {
+    var a = o.svg, vb = a.vb;
+    function fit(rect) { var k = Math.min(1, rect[2] / vb[2], rect[3] / vb[3]); return { k: k, ox: rect[0] + (rect[2] - vb[2] * k) / 2 - vb[0] * k, oy: rect[1] + (rect[3] - vb[3] * k) / 2 - vb[1] * k }; }
+    return { t: 'stage', k: 'svg', aspect: vb[3] / vb[2], maxH: SVG_ART.maxH,
+      height: function (w) { return Math.min(vb[3] * Math.min(1, w / vb[2]), SVG_ART.maxH); },
+      draw: function (rect) { var f = fit(rect), M = [f.k, 0, 0, f.k, f.ox, f.oy];
+        return moved(a.items, M, f.k).map(function (it) { var o = it.slice(); o[2] = root.JRender.hex(o[2]); return o; }); },
+      places: function (rect) { var f = fit(rect), L = rect[0], R = rect[0] + rect[2];
+        return a.texts.map(function (t, i) { var x = f.ox + t.x * f.k, y = f.oy + t.y * f.k, h = t.size * f.k * 1.3, w = t.align === 'center' ? 2 * Math.min(x - L, R - x) : t.align === 'end' ? x - L : R - x;
+          if (!(w > 1) || !(h > 1)) return null;
+          return { k: 'st' + i, box: [t.align === 'center' ? x - w / 2 : t.align === 'end' ? x - w : x, y - t.size * f.k * 1.02, w, h], lines: [{ t: 'text', k: 't', text: t.text, s: 'body', align: t.align }] }; }); } };
+  }
   /* fileShown(st, k, i) -> the open file under stage k's file i, or null when it is not the one open */
   function fileShown(st, r, k, i) {
     var o = st.file;
     if (o === null || o.view !== st.view || o.layer !== st.layer || o.run !== r.id || o.stage !== k || o.i !== i) return null;
     if (o.reading === true) return X.text('reading', 'Reading ' + o.name + ' from the bridge.', 'muted');
     if (typeof o.why === 'string') return X.text('why', o.why + '.', 'flag');
+    if (o.svg) return X.col('shown', [svgNode(o)].concat(o.svg.left.length ? [X.text('left', 'Not drawn: ' + o.svg.left.map(function (x) { return x.what + (x.count > 1 ? ' (' + x.count + ')' : ''); }).join(', ') + '.', 'flag')] : []), { role: 'section' });
     var tail = [o.more ? o.more + (o.more === 1 ? ' more line is' : ' more lines are') + ' not shown' : '', o.cut ? o.cut + (o.cut === 1 ? ' line is' : ' lines are') + ' cut at ' + READ.line + ' characters' : ''].filter(Boolean);
     return X.col('shown', [X.text('text', o.text, 'code'),
       X.text('lines', o.lines + (o.lines === 1 ? ' line' : ' lines') + (tail.length ? '; ' + tail.join(', ') : '') + '.', 'muted')], { role: 'section' });
@@ -13721,7 +13910,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8, artOnly: artOnly,
+    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8, artOnly: artOnly, SVG_ART: SVG_ART, xmlTree: xmlTree, svgColour: svgColour, svgTransform: svgTransform, svgPath: svgPath, svgArt: svgArt, svgNode: svgNode,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -15622,7 +15811,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.212",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.213",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which
