@@ -1715,7 +1715,7 @@ Break.Subscribe(Broken)
     C.ok('1.8.196: a Field { key, label, value, kind, fires, arg } is one of an app\'s parts; its screens file reads', ff !== F.FAIL && F.records().length === 0 && CO.PARTS.Field.join() === 'label,value,kind,fires,arg', JSON.stringify(F.records()));
     const fwhy = v => { F.clear(); const f = CO.appScreens('fields', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
     const fone = o => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { parts: [o] } } });
-    const fbad = [[fld({ kind: 'date' }), /a Field's kind is text or number, written out: "date"/], [fld({ kind: { $: 'k' } }), /kind is text or number/], [fld({ arg: 'text' }), /a Field's arg names a parameter of its handler, written out: "text"/],
+    const fbad = [[fld({ kind: 'when' }), /a Field's kind is text, number or date, written out: "when"/], [fld({ kind: { $: 'k' } }), /kind is text, number or date/], [fld({ arg: 'text' }), /a Field's arg names a parameter of its handler, written out: "text"/],
       [fld({ fires: 'named' }), /a Field fires an event of the app's circuit, written out/], [(() => { const x = fld(); delete x.value; return x; })(), /a Field has no value/], [fld({ size: 3 }), /a Field takes no prop size/]];
     const fws = fbad.map(([o, re]) => [fwhy(fone(o)), re]);
     C.ok('...a Field whose kind or arg is not written out, whose event is not, with a prop missing or one it does not take, fails the file whole and says why', fws.every(([w, re]) => re.test(w)), JSON.stringify(fws.map(x => x[0])));
@@ -1753,8 +1753,8 @@ Break.Subscribe(Broken)
       g0 === null && g1 === 'its screens: screen home: a Field fires Named with Text, and its handler SetName takes Who' && g2 === 'its screens: screen home: a number Field gives Amount as a float, and SetSaved takes it as a string'
       && g3 === 'its screens: screen home: a Field fires Gone, and no handler of its circuit takes Gone' && g4 === 'its screens: screen home: a Field fires Named with Text, and its handler SetSaved takes Amount', JSON.stringify([g0, g1, g2, g3, g4]));
     const fst = CO.steps().replace(/\s+/g, ' ');
-    C.ok('the prompt tells the agent how to write a Field: a box to type into, value, kind text or number, arg, Enter fires its event with what was typed, its handlers take exactly that parameter',
-      /A Field is a box to type into: value is what it shows/.test(fst) && /kind is "text" or "number" and arg names a parameter, both written out; Enter fires its event with one argument, arg, what was typed: text as a string \(at most 200 characters\), a number as a float/.test(fst) && /Every handler of that event takes exactly that one parameter, a string or a float/.test(fst));
+    C.ok('the prompt tells the agent how to write a Field: a box to type into, value, kind text, number or date (1.8.202), arg, Enter fires its event with what was typed, its handlers take exactly that parameter',
+      /A Field is a box to type into: value is what it shows/.test(fst) && /kind is "text", "number" or "date" and arg names a parameter, both written out; Enter fires its event with one argument, arg, what was typed: text as a string \(at most 200 characters\), a number as a float, a date as an int, the day \(as Day\[S\] gives\)/.test(fst) && /Every handler of that event takes exactly that one parameter, a string, a float or an int/.test(fst));
     const fshell = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
     C.ok('the shell lays a live text field over each Field\'s box; Enter gives what was typed to Exp7Composer.typed and fires its event with those args, or says why and fires nothing; a Button fires with none',
       /function userAppFields\(u\)\{/.test(fshell) && /userAppFields\(u\);if\(u\.v\)userAppArt/.test(fshell) && /const t=C\.typed\(p,UA\.typed\[f\]\)/.test(fshell) && /userAppFire\(p\.fires,t\.args\)/.test(fshell)
@@ -2111,5 +2111,175 @@ Break.Subscribe(Broken)
       && ['userapp:backup:code', 'userapp:backup:restore', 'userapp:backup:replace', 'userapp:backup:copy'].every(a => bsh.hits.includes(a)) && !bsh.hits.some(a => /nope/.test(a)) && bsh.L.nodes.some(n => n.tf === 'ubk'), JSON.stringify(bsh.failed ? bsh.records : bsh.hits));
   }
 
+  /* 1.8.202 (Matthew 2026-12-20: "Gap 4, dates", the fourth gap the cash list made in the composer showed): a date Field
+   * whose box takes a day written YYYY-MM-DD and gives its event the day (an int, as the language's Day[S] gives), its Pick a
+   * day month to pick from, today in every app's scope, and the formatters day, longday and shortday. Made-up app, made-up
+   * data. */
+  { const sh2 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const fn2 = n => { const m3 = new RegExp('^(?:async )?function ' + n + '\\(', 'm').exec(sh2); if (!m3) throw new Error('no ' + n + ' in the shell');
+      const rest = sh2.slice(m3.index), e = /\n(?=(?:async )?function |\/\*|const |let |addEventListener)/.exec(rest.slice(1)); return rest.slice(0, e ? e.index + 1 : rest.length); };
+    const UTC = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5), recs = () => F.records().map(r => r.code + ' ' + r.context + ' ' + r.detail);
+    C.ok('1.8.202: the lean says 1.8.202 or later, and a Field\'s kinds are text, number and date', +/const SHELL_VERSION="1\.8\.(\d+)"/.exec(sh2)[1] >= 202 && CO.FIELD_KINDS.join() === 'text,number,date');
+    /* days */
+    const dz = [CO.dayOf('1970-01-01'), CO.dayOf('2026-12-20'), CO.dayOf('2028-02-29'), CO.dayOf('2026-02-29'), CO.dayOf('2026-1-01'), CO.dayOf('2026-12-20T00'), CO.dayOf(20), CO.dayOf('0000-01-01'), CO.dayOf('9999-12-31'), CO.dayOf('2026-13-01')];
+    C.ok('1.8.202: dayOf gives the day a real date written YYYY-MM-DD names (the days since 1970-01-01, 0000-01-01 to 9999-12-31), and null for anything else',
+      dz[0] === 0 && dz[1] === UTC(2026, 12, 20) && dz[2] === UTC(2028, 2, 29) && dz.slice(3, 7).every(x => x === null) && dz[7] === -719528 && dz[8] === 2932896 && dz[9] === null, JSON.stringify(dz));
+    const cal = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'cal', name: 'Cal', language: L.version(), owns: [], using: [], uses: [], views: ['home'], base: null,
+      circuit: 'D(S:string)<computes><decides>:int = Day[S]\nT(N:int)<computes><decides>:string = DayText[N]\n' }] }).apps.cal.circuit;
+    let calBad = [];
+    for (let d = -719528; d <= 2932896; d += 977) { const t = CO.dayText(d); if (t !== L.score(cal, 'T', { N: d }, {}) || CO.dayOf(t) !== d || L.score(cal, 'D', { S: t }, {}) !== d) { F.clear(); const lt = L.score(cal, 'T', { N: d }, {}); calBad.push([d, t, lt === F.FAIL ? 'FAIL ' + F.records().map(r => r.detail).join('|') : lt].join(' ')); } }
+    for (let d = UTC(2023, 1, 1); d < UTC(2029, 1, 1); d++) { const t = CO.dayText(d); if (t !== L.score(cal, 'T', { N: d }, {}) || CO.dayOf(t) !== d) calBad.push(d); }
+    C.ok('1.8.202: dayText and dayOf agree with the language\'s DayText and Day, every 977 days from 0000-01-01 to 9999-12-31 and every day from 2023 to 2028', calBad.length === 0, calBad.slice(0, 5).join());
+    const nw = new W.Date();
+    C.ok('1.8.202: dayText gives nothing for a day past 9999-12-31, before 0000-01-01 or not a whole number; today() is the computer\'s own date',
+      CO.dayText(2932897) === null && CO.dayText(-719529) === null && CO.dayText(1.5) === null && CO.dayText('0') === null && CO.today() === UTC(nw.getFullYear(), nw.getMonth() + 1, nw.getDate()), JSON.stringify([CO.dayText(2932897), CO.dayText(-719529), CO.dayText(1.5), CO.dayText('0'), CO.today(), UTC(nw.getFullYear(), nw.getMonth() + 1, nw.getDate())]));
+    /* an app with a date Field */
+    const FD = 'atlas := struct{name:?string, on:?int}\nfacts := struct{on:int, name:string}\nOn()<reads>:int =\n  if (D := Atlas.on?):\n    D\n  else:\n    0\n'
+      + 'Name()<reads>:string =\n  if (N := Atlas.name?):\n    N\n  else:\n    ""\nFacts(Today:int)<reads>:facts = facts{on := On(), name := "{Name()} {Today}"}\n'
+      + 'SetOn(When:int)<transacts><decides>:void = { set Atlas.on = option{When} }\nPicked.Subscribe(SetOn)\n';
+    const dfld = o => Object.assign({ c: 'Field', key: 'when', label: 'Paid on', value: { $: 'on' }, kind: 'date', fires: 'Picked', arg: 'When' }, o || {});
+    const dscr = (ps, args) => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: args || { Today: { $: 'today' } } }, parts: ps } } });
+    const dl = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'cash', name: 'Cash', language: L.version(), owns: ['name', 'on'], using: [], uses: [], views: ['home'], circuit: FD, base: null }] }), dcirc = dl.apps.cash.circuit;
+    const notes = [{ c: 'Note', key: 'long', text: { $: 'on', fmt: 'longday' } }, { c: 'Note', key: 'short', text: { $: 'on', fmt: 'shortday' } }, { c: 'Note', key: 'day', text: { $: 'today', fmt: 'day' } }];
+    F.clear(); const df = CO.appScreens('cash', dscr([dfld()].concat(notes)));
+    const dp = CO.appParts('cash', dcirc, df, 'home', { on: UTC(2026, 12, 20) });
+    C.ok('1.8.202: a Field of kind date reads; its value is the day the facts give, and today (in the scope) and the day formatters work out the Notes: longday, shortday, day',
+      df !== F.FAIL && dp.length === 4 && dp[0].kind === 'date' && dp[0].value === UTC(2026, 12, 20) && dp[1].text === 'Sunday, December 20, 2026' && dp[2].text === 'Sun, Dec 20' && dp[3].text === CO.dayText(CO.today()) && F.records().length === 0, JSON.stringify([dp, recs()]));
+    const dp1 = CO.appParts('cash', dcirc, df, 'home', { on: UTC(2028, 2, 29) }), dp2 = CO.appParts('cash', dcirc, df, 'home', { on: 0 });
+    C.ok('...a leap day and 1970-01-01 too', dp1[1].text === 'Tuesday, February 29, 2028' && dp1[2].text === 'Tue, Feb 29' && dp2[1].text === 'Thursday, January 1, 1970' && CO.fieldText(dp2[0]) === '1970-01-01' && CO.fieldText(dp1[0]) === '2028-02-29', JSON.stringify([dp1, dp2]));
+    F.clear(); const tf = CO.appScreens('cash', dscr([dfld({ key: 't', value: { $: 'today' } }), { c: 'Note', key: 'n', text: { $t: ['Hi ', { $: 'name' }] } }]));
+    const tp = CO.appParts('cash', dcirc, tf, 'home', { name: 'Ann' });
+    C.ok('...the facts see today as an arg ({ "$": "today" }), and a date Field may show today', tp.length === 2 && tp[0].value === CO.today() && tp[1].text === 'Hi Ann ' + CO.today() && F.records().length === 0, JSON.stringify([tp, recs()]));
+    F.clear(); const vf = CO.appScreens('cash', dscr([dfld({ key: 'a', value: '' }), dfld({ key: 'b', value: '2026-12-20' }), dfld({ key: 'c', value: 'tomorrow' }), dfld({ key: 'd', value: 1.5 }), dfld({ key: 'e', value: '2026-02-30' }), dfld({ key: 'f', value: 2932897 }),
+      { c: 'Note', key: 'g', text: { $: 'name', fmt: 'longday' } }, { c: 'Note', key: 'h', text: { $: 'on', fmt: 'weekly' } }]));
+    const vp = CO.appParts('cash', dcirc, vf, 'home', { name: 'Ann', on: 5 }), vr = F.records();
+    C.ok('...a date Field whose value is not a day (an int), a day written YYYY-MM-DD or "" is left out alone, saying why; so is a value given a day formatter that is not a day, or a formatter the app does not give',
+      vp.length === 2 && vp[0].value === '' && vp[1].value === '2026-12-20' && CO.fieldText(vp[1]) === '2026-12-20' && vr.length === 6
+      && ['c', 'd', 'e', 'f', 'g', 'h'].every(k => vr.some(r => r.context === 'userapp:cash:home:' + k)) && vr.some(r => /a date Field's value is a day \(an int, as Day\[S\] gives\), a day written YYYY-MM-DD or "": "tomorrow"/.test(r.detail))
+      && vr.some(r => /the formatter longday takes a day/.test(r.detail)) && vr.some(r => /the formatter weekly, which the app does not give/.test(r.detail)), JSON.stringify([vp, vr]));
+    const FD2 = FD.replace('facts := struct{on:int, name:string}', 'facts := struct{on:int, name:string, today:int}').replace('name := "{Name()} {Today}"}', 'name := "{Name()} {Today}", today := Today}');
+    const dl2 = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'cash', name: 'Cash', language: L.version(), owns: ['name', 'on'], using: [], uses: [], views: ['home'], circuit: FD2, base: null }] });
+    F.clear(); const tp2 = CO.appParts('cash', dl2.apps.cash.circuit, df, 'home', {});
+    C.ok('...facts that give a field named today fail the screen, saying today is in its scope already', tp2.length === 0 && recs().some(r => /gives today, which the screen has already/.test(r)), JSON.stringify(recs()));
+    /* typed: a date Field gives the day */
+    const ty2 = [CO.typed(dp[0], '2026-12-20'), CO.typed(dp[0], ' 2028-02-29 '), CO.typed(dp[0], '2026-02-30'), CO.typed(dp[0], '12/20/2026'), CO.typed(dp[0], ''), CO.typed(dp[0], '2026-12-20x')];
+    C.ok('1.8.202: typed: a date Field gives the day a date written YYYY-MM-DD names (spaces round it dropped), as an int; anything else gives why and nothing to fire',
+      JSON.stringify(ty2.slice(0, 2)) === JSON.stringify([{ args: { When: UTC(2026, 12, 20) } }, { args: { When: UTC(2028, 2, 29) } }])
+      && ty2[2].why === 'Paid on takes a day written YYYY-MM-DD, like 2026-12-20: "2026-02-30" is not one' && /"12\/20\/2026" is not one/.test(ty2[3].why) && ty2[4].why === 'Paid on has no day yet: pick one, or write it YYYY-MM-DD' && /is not one/.test(ty2[5].why), JSON.stringify(ty2));
+    const dput = (atlas, ev, args) => { const p = L.propose(dcirc, ev, args, atlas); const n = JSON.parse(JSON.stringify(atlas)), put = L.apply(n); p.ops.forEach(o => put(o)); return n; };
+    F.clear(); const da = dput({}, 'Picked', CO.typed(dp[0], '2027-01-05').args), dp3 = CO.appParts('cash', dcirc, df, 'home', da);
+    C.ok('...picking 2027-01-05 keeps the day (an int) through the circuit, and the parts show it', da.on === UTC(2027, 1, 5) && CO.fieldText(dp3[0]) === '2027-01-05' && dp3[1].text === 'Tuesday, January 5, 2027' && F.records().length === 0, JSON.stringify([da, dp3, recs()]));
+    /* the composer checks a date Field's handler takes an int, and a Button that takes it too */
+    const ds = CO.start(); CO.act(ds, 'composer:dismiss'); CO.repo(ds, [{ id: 'home', value: { format: 'exp7-view/5', id: 'home', name: 'Home', layers: [{ id: 'one', name: 'Page', box: B0, depth: 1, art: JS('a') }] } }]);
+    const drec = { format: 'exp7-app/3', id: 'cash', name: 'Cash', language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '', base: null };
+    CO.yours(ds, [{ id: 'cash', name: 'Cash', kind: 'views' }]); CO.mine(ds, [{ id: 'cash', name: 'Cash', kind: 'views' }]); CO.act(ds, 'composer:appedit:cash');
+    CO.appRepo(ds, 'cash', { record: JSON.parse(JSON.stringify(drec)), screens: null, art: null }); ds.bridge = true; ds.fields.brief = 'A day I paid'; CO.act(ds, 'composer:appbrief');
+    const dgive = (circ, sc) => { CO.appTake(ds, [{ id: 'cash', value: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(ds, 'cash'))), { run: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(ds, 'cash').run)), { result: { round: 0, text: 'A date', circuit: circ, owns: ['name', 'on'], screens: sc, art: null } }) }) }], []); return CO.checked(ds, 'cash'); };
+    const btn = { c: 'Button', key: 'add', label: 'Keep it', fires: 'Kept', takes: ['when'] };
+    const FDB = FD + 'Keep(When:int)<transacts><decides>:void = { set Atlas.on = option{When} }\nKept.Subscribe(Keep)\n';
+    const d0 = dgive(FD, dscr([dfld()].concat(notes))), d1 = dgive(FD.replace('SetOn(When:int)', 'SetOn(When:float)').replace('on:?int}', 'on:?float}').replace('On()<reads>:int', 'On()<reads>:float').replace('    0\n', '    0.0\n').replace('facts := struct{on:int', 'facts := struct{on:float'), dscr([dfld()])),
+      d2 = dgive(FDB, dscr([dfld(), btn])), d3 = dgive(FDB.replace('Keep(When:int)', 'Keep(When:string)').replace('option{When} }\nKept', 'option{0} }\nKept'), dscr([dfld(), btn]));
+    C.ok('1.8.202: the composer passes a date Field whose handler takes an int (and a Button that takes it), and refuses one whose handler takes it as a float or a string, saying so',
+      d0 === null && d1 === 'its screens: screen home: a date Field gives When as an int, and SetOn takes it as a float' && d2 === null && d3 === 'its screens: screen home: a date Field gives When as an int, and Keep takes it as a string', JSON.stringify([d0, d1, d2, d3]));
+    /* drawn: Pick a day, and the month to pick from */
+    const du = (o) => Object.assign({ id: 'cash', name: 'Cash', views: ['home'], names: {}, view: 'home', v: { name: 'Home', layers: [] }, why: null, art: {}, groups: null, parts: dp, pick: null }, o || {});
+    const dec = { i: 0, month: UTC(2026, 12, 1), sel: UTC(2026, 12, 20), today: UTC(2026, 12, 20) }, feb = { i: 0, month: UTC(2028, 2, 1), sel: null, today: UTC(2026, 12, 20) };
+    for (const w of [390, 1240]) {
+      const s0 = await show(du(), w), s1 = await show(du({ pick: dec }), w), s2 = await show(du({ pick: feb }), w), s3 = await show(du({ pick: Object.assign({}, dec, { i: 2 }) }), w);
+      const days = sh => sh.failed ? [] : sh.L.nodes.filter(n => n.vm && n.vm.t === 'day' && n.hit), box = s1.failed ? null : s1.L.nodes.find(n => n.tf === 'uf0');
+      C.ok('1.8.202 at ' + w + ': a date Field draws its label, its box showing 2026-12-20 and Pick a day (userapp:pick:0), with no month shown until it is open',
+        !s0.failed && s0.records.length === 0 && s0.hits.includes('userapp:pick:0') && days(s0).length === 0 && !texts(s0.L).includes('December 2026') && !!box && box.vm.v === '2026-12-20', JSON.stringify(s0.failed ? s0.records : s0.hits));
+      const d1s = days(s1), mark = d1s.filter(n => n.vm.today || n.vm.sel);
+      C.ok('...open on December 2026: the month and year, under it Previous and Next month side by side, the weekdays, and 31 days to press, each userapp:pickday:DAY; the 20th is marked today and held',
+        !s1.failed && s1.records.length === 0 && texts(s1.L).includes('December 2026') && s1.hits.includes('userapp:pickmonth:-1') && s1.hits.includes('userapp:pickmonth:1') && d1s.length === 31
+        && d1s.every((n, j) => n.vm.act === 'userapp:pickday:' + (UTC(2026, 12, 1) + j) && n.vm.num === j + 1) && mark.length === 1 && mark[0].vm.num === 20 && mark[0].vm.today && mark[0].vm.sel
+        && s1.L.nodes.filter(n => n.vm && n.vm.t === 'dow').length === 7 && (() => { const hd = s1.L.nodes.find(n => n.vm && n.vm.text === 'December 2026'), pv = s1.L.nodes.find(n => n.vm && n.vm.act === 'userapp:pickmonth:-1' && n.hit), nx = s1.L.nodes.find(n => n.vm && n.vm.act === 'userapp:pickmonth:1' && n.hit);
+          return !!hd && !!pv && !!nx && pv.hit[1] > hd.items[0][2] - 4 && Math.abs(pv.hit[1] - nx.hit[1]) < 1 && pv.hit[0] < nx.hit[0] && d1s[0].hit[1] > pv.hit[1]; })(), JSON.stringify(s1.failed ? s1.records : [d1s.length, mark.map(n => n.vm)]));
+      /* the held day's check mark is drawn only where it clears the number (it did not, at 390, in the Chrome check): the number is the cell's first text, the mark a second */
+      const n20 = d1s.find(n => n.vm.num === 20), rich = n20 ? n20.items.filter(it => it[0] === 'rich') : [], tick = rich.slice(1);
+      C.ok('...the held day keeps its marked art; its check mark is drawn only where it clears the number (' + (w === 390 ? 'not at 390' : 'at 1240') + ')',
+        !!n20 && (w === 390 ? tick.length === 0 : tick.length === 1), JSON.stringify([w, n20 && n20.hit, rich.map(it => it[1])]));
+      const pads = s2.failed ? -1 : s2.L.nodes.filter(n => n.vm && n.vm.t === 'pad').length, wk = d1s.length ? d1s[0].hit[2] : 0;
+      C.ok('...February 2028: 29 days, starting on a Tuesday (two pads before the 1st), none marked; the seven columns share the width (bound)',
+        !s2.failed && days(s2).length === 29 && texts(s2.L).includes('February 2028') && days(s2).every(n => !n.vm.today && !n.vm.sel) && wk > 0 && wk * 7 <= w && Math.abs(days(s2)[0].hit[0] - days(s2)[2].hit[0]) > 0, JSON.stringify(s2.failed ? s2.records : [days(s2).length, pads]));
+      C.ok('...a pick for another place shows no month', !s3.failed && days(s3).length === 0 && !texts(s3.L).includes('December 2026'));
+    }
+    C.ok('...pickerNode draws nothing when the pick is closed, for another Field, or its month is not the first of a month', CO.pickerNode({ pick: null }, dp[0], 0) === null && CO.pickerNode({ pick: Object.assign({}, dec, { i: 1 }) }, dp[0], 0) === null
+      && CO.pickerNode({ pick: Object.assign({}, dec, { month: UTC(2026, 12, 2) }) }, dp[0], 0) === null && CO.pickerNode({ pick: dec }, dp[0], 0) !== null);
+    /* the shell: Pick a day, Previous and Next month, a day pressed */
+    const pickSrc = fn2('userAppPick');
+    const runPick = (fields, typed, pick, acts) => { const log = { draws: 0, fires: [], recs: [] }, UA2 = { fields, typed, pick, said: null, id: 'cash' };
+      const P = new Function('UA', 'window', 'userAppDraw', 'userAppFire', 'rec', pickSrc + '\nreturn userAppPick;')(UA2, { Exp7Composer: CO, Exp7Fail: F }, () => { log.draws++; }, (ev, a) => { log.fires.push([ev, a]); }, (k, s, o) => { log.recs.push([k, s, o]); });
+      const ret = acts.map(a => P(a)); return { UA: UA2, log, ret }; };
+    const today0 = CO.today(), month0 = today0 - (+CO.dayText(today0).slice(8)) + 1;
+    const r1 = runPick({ uf0: dp[0] }, { uf0: '2026-12-20' }, null, ['userapp:pick:0']);
+    const r2 = runPick({ uf0: dp[0] }, { uf0: '' }, null, ['userapp:pick:0']);
+    const r3 = runPick({ uf0: dp[0] }, { uf0: '2026-12-20' }, null, ['userapp:pick:0', 'userapp:pickmonth:1', 'userapp:pickmonth:1', 'userapp:pickmonth:-1']);
+    const r4 = runPick({ uf0: dp[0] }, { uf0: '2026-12-20' }, null, ['userapp:pick:0', 'userapp:pickday:' + UTC(2026, 12, 24)]);
+    const nofire = Object.assign({}, dp[0]); delete nofire.fires;
+    const r5 = runPick({ uf0: nofire }, { uf0: '' }, null, ['userapp:pick:0', 'userapp:pickday:' + UTC(2026, 12, 24)]);
+    const r6 = runPick({ uf0: dp[0] }, { uf0: '' }, null, ['userapp:pick:0', 'userapp:pick:0', 'userapp:pick:3', 'userapp:pickday:5', 'userapp:pickmonth:1', 'userapp:fire:X']);
+    const r7 = runPick({ uf0: dp[0] }, { uf0: '' }, null, ['userapp:pick:0', 'userapp:pickday:9999999']);
+    C.ok('1.8.202 shell: Pick a day opens the month of the day the box holds (or today\'s, when it holds none), marking it held and today; Next and Previous month move it',
+      r1.UA.pick.i === 0 && r1.UA.pick.month === UTC(2026, 12, 1) && r1.UA.pick.sel === UTC(2026, 12, 20) && r1.UA.pick.today === today0 && r1.log.draws === 1
+      && r2.UA.pick.month === month0 && r2.UA.pick.sel === null && r3.UA.pick.month === UTC(2027, 1, 1) && r3.log.draws === 4, JSON.stringify([r1.UA.pick, r2.UA.pick, r3.UA.pick]));
+    C.ok('...a day pressed is written into the box as YYYY-MM-DD, closes the month and fires the Field\'s event with that day (an int), as Enter would; with no event it only writes it',
+      r4.UA.pick === null && r4.UA.typed.uf0 === '2026-12-24' && JSON.stringify(r4.log.fires) === JSON.stringify([['Picked', { When: UTC(2026, 12, 24) }]])
+      && r5.UA.typed.uf0 === '2026-12-24' && r5.log.fires.length === 0 && r5.UA.pick === null, JSON.stringify([r4.log, r5.log]));
+    C.ok('...Pick a day again closes it; a press for a Field not shown, or a day or month while it is closed, changes nothing; a day that is not one writes nothing and fires nothing; other acts are left to userAppAct',
+      r6.UA.pick === null && r6.UA.typed.uf0 === '' && r6.log.fires.length === 0 && JSON.stringify(r6.ret) === '[true,true,true,true,true,false]' && r7.UA.typed.uf0 === '' && r7.log.fires.length === 0 && r7.UA.pick === null, JSON.stringify([r6, r7.UA]));
+    C.ok('...what was typed stays in its box across a draw while its Field shows the same value, a new value gives the box its value again, a change kept clears it, and the box takes what was typed; a view change closes the month',
+      /UA\.typedFor\[f\]!==vt\)\{UA\.typed\[f\]=vt;UA\.typedFor\[f\]=vt\}/.test(fn2('userAppFields')) && /value:UA\.typed\[f\]/.test(fn2('userAppFields')) && /UA\.typed=\{\};UA\.typedFor=\{\};UA\.said=null;if\(!UA\.trial\)ubQueue\(id,next\);/.test(fn2('userAppFire'))
+      && /if\(\/\^userapp:pick\/\.test\(a\)\)\{userAppPick\(a\);return\}/.test(fn2('userAppAct')) && /UA\.view=m\[1\];UA\.pick=null;userAppDraw\(\)/.test(fn2('userAppAct')) && /pick:UA\.pick\}/.test(sh2));
+    /* the prompt */
+    const dst = CO.steps().replace(/\s+/g, ' ');
+    C.ok('1.8.202: the prompt tells the agent about dates: a date Field\'s value and its Pick a day, today in the scope (never a fact named today), and the formatters day, longday and shortday',
+      /A date Field's value is a day \(an int\), a day written YYYY-MM-DD or "" \(none yet\); it has a Pick a day button/.test(dst) && /always has today in its scope/.test(dst) && /its facts never give a field named today/.test(dst)
+      && /"day" \(2026-12-20\), "longday" \(Sunday, December 20, 2026\) or "shortday" \(Sun, Dec 20\)/.test(dst));
+  }
+  /* 1.8.203 (Matthew 2026-12-20: "Money formatting", a gap the cash list made in the composer showed: its rows read 42.1):
+   * three formatters that take an amount, rounded to the cent: money (1,234.50, Budget's journal look), dollars ($1,234.50)
+   * and signed (+1,234.50). Made-up app, made-up data. */
+  { const sh3 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const recs = () => F.records().map(r => r.code + ' ' + r.context + ' ' + r.detail);
+    C.ok('1.8.203: the lean says 1.8.203 or later, and an app\'s formatters are money, dollars and signed beside the day ones',
+      +/const SHELL_VERSION="1\.8\.(\d+)"/.exec(sh3)[1] >= 203 && Object.keys(CO.APP_FMT).join() === 'money,dollars,signed,day,longday,shortday' && CO.MONEY_MAX === 9e13);
+    const mt = [[42.1, '42.10', '$42.10', '+42.10'], [0, '0.00', '$0.00', '0.00'], [-0, '0.00', '$0.00', '0.00'], [1234.5, '1,234.50', '$1,234.50', '+1,234.50'], [-1234.5, '-1,234.50', '-$1,234.50', '-1,234.50'],
+      [1.005, '1.01', '$1.01', '+1.01'], [0.1 + 0.2, '0.30', '$0.30', '+0.30'], [-0.004, '0.00', '$0.00', '0.00'], [-0.005, '-0.01', '-$0.01', '-0.01'], [999.995, '1,000.00', '$1,000.00', '+1,000.00'],
+      [1234567.891, '1,234,567.89', '$1,234,567.89', '+1,234,567.89'], [9e13, '90,000,000,000,000.00', '$90,000,000,000,000.00', '+90,000,000,000,000.00'], [12, '12.00', '$12.00', '+12.00']];
+    const mbad = mt.filter(([v, a, b, c]) => CO.moneyText(v, 'money') !== a || CO.moneyText(v, 'dollars') !== b || CO.moneyText(v, 'signed') !== c);
+    C.ok('1.8.203: moneyText rounds to the cent from the amount\'s own digits (1.005 is 1.01, 0.1 + 0.2 is 0.30), groups thousands, and puts no minus on an amount that rounds to no cents',
+      mbad.length === 0, JSON.stringify(mbad.map(([v]) => [v, CO.moneyText(v, 'money'), CO.moneyText(v, 'dollars'), CO.moneyText(v, 'signed')])));
+    const nots = [9e13 + 1, -9e13 - 1, NaN, Infinity, '12', '', null, true, [1], { n: 1 }].map(v => CO.moneyText(v, 'money'));
+    C.ok('...and gives nothing for a number past 90,000,000,000,000 either way (bound: every cent exact), not a number, text, nothing, or a style it does not know',
+      nots.every(x => x === null) && CO.moneyText(5, 'usd') === null && CO.moneyText(5) === null, JSON.stringify(nots));
+    let cbad = [];
+    for (let c = -250000; c <= 250000; c += 7) { const v = c / 100, a = Math.abs(c), want = (c < 0 ? '-' : '') + String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + String(a % 100).padStart(2, '0');
+      if (CO.moneyText(v, 'money') !== want) cbad.push(c); }
+    C.ok('...every 7th cent from -2,500.00 to 2,500.00 (an amount written to the cent reads back as written)', cbad.length === 0, cbad.slice(0, 5).join());
+    /* in an app: a cash list whose rows and total show money */
+    const FM = 'entry := struct{name:string, amount:float}\natlas := struct{entries:?[]entry, big:?float}\nfacts := struct{rows:[]entry, total:float, big:float, word:string}\nEntries()<reads>:[]entry =\n  if (L := Atlas.entries?):\n    L\n  else:\n    array{}\n'
+      + 'Total()<reads>:float =\n  var T:float = 0.0\n  for (E : Entries()):\n    set T += E.amount\n  T\nBig()<reads>:float =\n  if (B := Atlas.big?):\n    B\n  else:\n    0.0\nFacts()<reads>:facts = facts{rows := Entries(), total := Total(), big := Big(), word := "12"}\n';
+    const ml = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'cash', name: 'Cash', language: L.version(), owns: ['entries', 'big'], using: [], uses: [], views: ['home'], circuit: FM, base: null }] }), mc = ml.apps.cash.circuit;
+    const mscr = ps => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, parts: ps } } });
+    F.clear(); const mf = CO.appScreens('cash', mscr([{ each: 'rows', as: 'r', parts: [{ c: 'Line', key: 'row', start: { $: 'r.name' }, end: { $: 'r.amount', fmt: 'dollars' } }] },
+      { c: 'Line', key: 'total', start: 'Total', end: { $: 'total', fmt: 'money' } }, { c: 'Note', key: 'change', text: { $: 'total', fmt: 'signed' } },
+      { c: 'Note', key: 'word', text: { $: 'word', fmt: 'money' } }, { c: 'Note', key: 'big', text: { $: 'big', fmt: 'dollars' } }]));
+    const ma = { entries: [{ name: 'Groceries', amount: 42.1 }, { name: 'Refund', amount: -12.5 }, { name: 'Rent', amount: 1250 }], big: 1e14 };
+    const mp = CO.appParts('cash', mc, mf, 'home', ma), mr = F.records();
+    C.ok('1.8.203: in an app, rows show their amounts as dollars ($42.10, -$12.50, $1,250.00), the total as money (1,279.60) and signed (+1,279.60)',
+      mf !== F.FAIL && JSON.stringify(mp.filter(p => p.c === 'Line').map(p => [p.start, p.end])) === JSON.stringify([['Groceries', '$42.10'], ['Refund', '-$12.50'], ['Rent', '$1,250.00'], ['Total', '1,279.60']])
+      && mp.some(p => p.key === 'change' && p.text === '+1,279.60'), JSON.stringify([mp, recs()]));
+    C.ok('...a money formatter given text ("12"), or an amount past its bound, leaves that part out alone, saying why; the rest show',
+      !mp.some(p => p.key === 'word' || p.key === 'big') && mr.length === 2 && mr.some(r => r.context === 'userapp:cash:home:word' && /the formatter money takes an amount \(a number no larger than 90,000,000,000,000\.00 either way\), not "12"/.test(r.detail))
+      && mr.some(r => r.context === 'userapp:cash:home:big' && /the formatter dollars takes an amount/.test(r.detail)), JSON.stringify(recs()));
+    for (const w of [390, 1240]) {
+      const sm = await show({ id: 'cash', name: 'Cash', views: ['home'], names: {}, view: 'home', v: { name: 'Home', layers: [] }, why: null, art: {}, groups: null, parts: mp }, w);
+      C.ok('1.8.203 at ' + w + ': the list draws its money as written, with nothing failing', !sm.failed && sm.records.length === 0 && ['$42.10', '-$12.50', '$1,250.00', '1,279.60', '+1,279.60'].every(t => texts(sm.L).includes(t)), JSON.stringify(sm.failed ? sm.records : texts(sm.L)));
+    }
+    const mst = CO.steps().replace(/\s+/g, ' ');
+    C.ok('1.8.203: the prompt tells the agent about the money formatters and to show every amount through one, never as the number alone',
+      /"money" \(1,234\.50\), "dollars" \(\$1,234\.50\) or "signed" \(\+1,234\.50, a minus below zero\)/.test(mst) && /Show every amount through one of these, never as the number alone \(42\.1\)/.test(mst));
+  }
   return C;
 }

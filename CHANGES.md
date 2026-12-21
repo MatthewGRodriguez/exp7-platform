@@ -965,14 +965,45 @@
   viewer (view1, and the Christmas party plan zoomed with its 5 stored levels), the paused file read and Budget's scripts run,
   and load and boot against 1.8.200 (`docs/payload-audit-1.8.201.md` in exp7-platform).
 
+## 2026-12-20 — 1.8.202: dates in an app made with the composer (tests)
+
+- Matthew, 2026-12-20: "Gap 4, dates", the fourth gap the cash list made in the composer showed. A Field may be of kind `date`
+  (its box takes a day written YYYY-MM-DD and gives its event the day, an int as `Day[S]` gives), with Pick a day beside it;
+  every app has `today` in its scope and the day formatters `day`, `longday` and `shortday`.
+- `tests/layer-composer.mjs` (a 1.8.202 block, 28 checks): `dayOf` and `dayText` against the language's `Day` and `DayText`
+  every 977 days from 0000-01-01 to 9999-12-31 and every day from 2023 to 2028, the ends of the range, `today()` against the
+  page's clock; a date Field read, its value from the facts, today as a facts arg and a Field's value, the three formatters
+  (a leap day and 1970-01-01 too), values that are not days and formatters given what is not a day left out alone, facts that
+  give `today` failing the screen; `typed` for dates; a pick kept through the circuit; the composer's handler check (an int,
+  and "as an int ... as a float" otherwise); drawn at 390 and 1240: Pick a day, the month (31 days in December 2026, 29 in
+  February 2028 starting on a Tuesday, the held day and today marked, seven columns within the width, the month above
+  Previous and Next month, and the held day's check mark only where it clears its number: both found in the Chrome check); the shell's
+  `userAppPick` run alone with stand-ins [MOCK] (open on the held day's month or today's, Previous and Next month, a day written
+  in and fired, no event, closing, a Field not shown, a day that is not one); what was typed kept across a draw; the prompt.
+  Two older checks now say "text, number or date". `provenance/manifest.json` from the 1.8.202 commit.
+
+## 2026-12-20 — 1.8.203: money formatting in an app made with the composer (tests)
+
+- Matthew, 2026-12-20: "Money formatting", the gap the cash list showed (its rows read 42.1). Every app has the formatters
+  `money` (1,234.50), `dollars` ($1,234.50) and `signed` (+1,234.50), rounded to the cent from the amount's own digits.
+- `tests/layer-composer.mjs` (a 1.8.203 block, 9 checks): the formatters' names; a table of amounts (42.1, 0, -0, 1.005, 0.1 + 0.2,
+  -0.004, -0.005, 999.995, thousands, the bound) in all three; nothing for a number past the bound, text, nothing or a style
+  it does not know; every 7th cent from -2,500.00 to 2,500.00 reads back as written; a made-up cash list's rows, total and
+  signed total, a value that is text or past the bound left out alone saying why; drawn at 390 and 1240; the prompt.
+  `provenance/manifest.json` from fork commit `4552dee`.
+
 ## 2026-12-20 — the composer's agent bridge as an Unreal MCP toolset (no Exp7 release)
 
 - Matthew, 2026-12-20: "Let's also start on the composer integration" with UE6, after "since we are forking unreal we can
   assume it's a requirement for the platforms that can use the composer app, not a requirement for the platforms that run
   exp7". First step, as the research in botnotes proposed: the bridge as tools of the fork's Unreal MCP server.
 - Added `ue/Plugins/Exp7Composer`: an editor plugin with the toolset `Exp7Composer` (Bridge, ListDrafts, ReadDraft,
-  WriteDraft, ReadArt, WriteArt) on the bridge's drafts folder, for composer 11 (Exp7 1.8.201). Exp7's own code, no Epic
+  WriteDraft, ReadArt, WriteArt) on the bridge's drafts folder, for composer 11 (Exp7 1.8.201 to 1.8.203). Exp7's own code, no Epic
   code; built only inside the fork. No change to the lean, `src/` or `rust/`, so it takes no Exp7 version number.
 - Added `tests/layer-ue-composer.mjs` and `tests/ue/core_harness.cpp` (`node tests/run.mjs uecomposer`, in the default set).
-- Checked on the box (Linux, g++ 13 and clang 18; the core also with `-Wshadow -Wconversion`): 49 checks pass. The live
-  part was run only against a stand-in MCP server here. Not yet built in the UE6 editor on Matthew's Mac [OPEN].
+- Checked on the box (Linux, g++ 13 and clang 18; the core also with `-Wshadow -Wconversion`): 49 checks pass.
+- Built in the UE6 editor on Matthew's Mac (2026-12-20) [MEAS]: the module needed the engine's own C++ standard (the
+  engine's headers use C++23), so `Exp7Composer.Build.cs` no longer pins C++20. Live run through the editor's Unreal MCP
+  server (reached through `call_tool`, tool search on): 60 passed, 0 failed. Matthew then chose to carry the module in the
+  fork's own source, inside Epic's Toolset Registry plugin (fork branch `local/exp7-composer-source`, on his Mac only, not
+  pushed), following Unreal Engine licensee practice; this folder stays the copy the tests check (README updated).
