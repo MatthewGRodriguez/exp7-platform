@@ -2,11 +2,11 @@
   "source": {
     "repo": "MatthewGRodriguez/exp7-platform",
     "file": "exp7-platform/exp7-platform-lean.html",
-    "sha": "ad7bdf9b08a2b4293c9eeb59b8960ef49bbfbf3d",
-    "release_version": "1.8.211",
-    "release_sha256": "d3a271a353c0493737c96319ce9921072b1997f8519b7f754e768bb04c737066",
-    "html_bytes": 2642218,
-    "html_sha256": "d3a271a353c0493737c96319ce9921072b1997f8519b7f754e768bb04c737066"
+    "sha": "84f221db1fe1366126730c007909c672f04224af",
+    "release_version": "1.8.212",
+    "release_sha256": "f0b76af997c0f0d1cc314dd329d4f2bbd94c7f68264779b2836abf729b5e2e7e",
+    "html_bytes": 2648200,
+    "html_sha256": "f0b76af997c0f0d1cc314dd329d4f2bbd94c7f68264779b2836abf729b5e2e7e"
   },
   "boot": {
     "embedded_jr_wasm_calls": 1,
