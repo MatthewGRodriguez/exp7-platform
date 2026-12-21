@@ -854,7 +854,7 @@ export async function layerComposer(load) {
     C.ok('the app shows its view at ' + w + ': its name, the live views drawn on a stage, and a layer with none says why', !sh.failed && sh.records.length === 0 && texts(sh.L).includes('My scene')
       && !!stg && stg.items.filter(it => it[0] === 'path').length >= 1 && texts(sh.L).includes('B shows nothing: its art has no .json art pack.'), JSON.stringify(sh.records)); }
   const sh2 = await show(Object.assign({}, u, { views: ['home', 'park'], names: { home: 'Home' } }), 390);
-  C.ok('an app with two views has a tab for each, by the repo\'s name where it has one', !sh2.failed && sh2.hits.includes('userapp:view:home') && sh2.hits.includes('userapp:view:park') && sh2.L.nodes.some(n => n.vm && n.vm.text === 'Home'));
+  C.ok('an app with two views has a tab for each, by the repo\'s name where it has one', !sh2.failed && sh2.hits.includes('userapp:view:home') && sh2.hits.includes('userapp:view:park') && sh2.L.nodes.some(n => n.vm && n.vm.label === 'Home'));
   const sh3 = await show(Object.assign({}, u, { v: null, why: 'Its view home is not in your atlas repo.' }), 390);
   C.ok('an app whose view is gone shows its name and says why, with no stage', !sh3.failed && sh3.records.length === 0 && texts(sh3.L).includes('Its view home is not in your atlas repo.') && !sh3.L.nodes.some(n => Array.isArray(n.stage)));
 
@@ -1133,8 +1133,8 @@ export async function layerComposer(load) {
       && /result is yours: null until you write \{ round, text, circuit, owns, screens, art \}/.test(CO.steps().replace(/\s+/g, ' ')) && /when from\.art is null, make it: a piece for every slot, variant and state/.test(CO.steps().replace(/\s+/g, ' '))
       && /round is the round of the ask you answer: 0 for the brief, then asked\.round/.test(CO.steps().replace(/\s+/g, ' ')) && /Never copy app drafts into the atlas repo yourself/.test(CO.steps()));
     const st10 = CO.steps().replace(/\s+/g, ' ');
-    C.ok('the prompt lists each component and the props it takes, and says align is start, center or end (1.8.176)', /10\. Components\./.test(st10)
-      && W.Exp7Components.names().every(n => st10.includes(n + ': ' + W.Exp7Components.get(n).props.join(', ') + '.')) && st10.includes('Note: text, role, ink, drop, step, grow, align.')
+    C.ok('the prompt lists each component and the props it takes, and says align is start, center or end (1.8.176)', /10\. Components \(an instance of a built-in only\)\./.test(st10)
+      && W.Exp7Components.budget.every(n => st10.includes(n + ': ' + W.Exp7Components.get(n).props.join(', ') + '.')) && st10.includes('Note: text, role, ink, drop, step, grow, align.')
       && /A part with any other prop fails, and the section it is in fails with it/.test(st10) && /align is where text sits across its part's box: start, center or end/.test(st10));
     C.ok('the prompt tells the agent about a screen\'s facts: { parts, facts }, fn and args, and what fails (1.8.178)', /11\. Facts\./.test(st10) && /\{ parts, facts \}: facts is exactly \{ fn, args \}/.test(st10)
       && /such as Budget\.Marks/.test(st10) && /fails the screen alone/.test(st10) && /does not offer a result whose facts call a function the circuit does not have/.test(st10)); }
@@ -1503,7 +1503,7 @@ Break.Subscribe(Broken)
     C.ok('...an event no handler takes changes nothing and keeps nothing, recorded', out.ok && JSON.stringify(v.none.atlas) === '{"glasses":2}' && v.none.kept.length === 0 && v.none.recs.join() === 'userapp_fire:fail'
       && v.none.fails.some(x => /^userapp:water:fire:Nobody:no handler of its circuit takes Nobody$/.test(x)), JSON.stringify(v.none));
     C.ok('...a handler that fails (it reads glasses before there are any) proposes nothing: nothing changes or is kept, recorded', out.ok && JSON.stringify(v.broke.atlas) === '{}' && v.broke.kept.length === 0 && v.broke.recs.join() === 'userapp_fire:fail', JSON.stringify(v.broke));
-    C.ok('...data that is not kept on this computer changes nothing on screen (rolled back), recorded, and nothing is drawn', out.ok && JSON.stringify(v.notKept.atlas) === '{}' && v.notKept.log.length === 0
+    C.ok('...data that is not kept on this computer changes nothing on screen (rolled back), recorded, and (1.8.208) is drawn once, only to say why', out.ok && JSON.stringify(v.notKept.atlas) === '{}' && v.notKept.log.length === 1
       && v.notKept.recs.join() === 'userapp_fire:fail:its data was not kept on this computer, so nothing changed' && v.notKept.fails.includes('userapp:water:keep'), JSON.stringify(v.notKept));
     C.ok('...with its data unread a press fires nothing and says why; a second press while one is being kept fires nothing', out.ok && v.noData.kept.length === 0 && v.noData.recs.join() === 'userapp_fire:fail:its database on this computer could not be opened'
       && v.busy.kept.length === 0 && v.busy.recs.join() === 'userapp_fire:fail', JSON.stringify([v.noData, v.busy]));
@@ -1757,7 +1757,7 @@ Break.Subscribe(Broken)
       /A Field is a box to type into: value is what it shows/.test(fst) && /kind is "text", "number" or "date" and arg names a parameter, both written out; Enter fires its event with one argument, arg, what was typed: text as a string \(at most 200 characters\), a number as a float, a date as an int, the day \(as Day\[S\] gives\)/.test(fst) && /Every handler of that event takes exactly that one parameter, a string, a float or an int/.test(fst));
     const fshell = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
     C.ok('the shell lays a live text field over each Field\'s box; Enter gives what was typed to Exp7Composer.typed and fires its event with those args, or says why and fires nothing; a Button fires with none',
-      /function userAppFields\(u\)\{/.test(fshell) && /userAppFields\(u\);if\(u\.v\)userAppArt/.test(fshell) && /const t=C\.typed\(p,UA\.typed\[f\]\)/.test(fshell) && /userAppFire\(p\.fires,t\.args\)/.test(fshell)
+      /function userAppFields\(u\)\{/.test(fshell) && /userAppFields\(u\);if\(u\.v\)userAppArt/.test(fshell) && /const t=C\.typed\(p,UA\.typed\[f\]\)/.test(fshell) && /userAppFire\(p\.fires,t\.args(,p\.label)?\)/.test(fshell)
       && /if\(t\.why\)\{UA\.said=t\.why;/.test(fshell) && /if\(f\)return userAppFire\(f\[1\],\{\}\)/.test(fshell) && /const p=K\.propose\(ev,args\)/.test(fshell)); }
 
   /* 1.8.197 (the second gap the cash list made in the composer showed: Buttons pass no values): a Button may have with, a list
@@ -1824,7 +1824,7 @@ Break.Subscribe(Broken)
     const lsh2 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
     C.ok('the shell: userapp:press:N presses the Button at that place, sends what Exp7Composer.pressArgs gives or says why; a Field with no fires does nothing on Enter',
       /const b=\/\^userapp:press:\(\[0-9\]\{1,4\}\)\$\/\.exec\(a\);if\(b\)return userAppPress\(\+b\[1\]\);/.test(lsh2) && /function userAppPress\(i\)\{/.test(lsh2) && /const t=C\.pressArgs\(p,UA\.parts,texts\);/.test(lsh2)
-      && /return userAppFire\(p\.fires,t\.args\)\}/.test(lsh2) && /onsubmit:\(\)=>\{if\(!Object\.prototype\.hasOwnProperty\.call\(p,"fires"\)\)return;/.test(lsh2)); }
+      && /return userAppFire\(p\.fires,t\.args(,p\.label)?\)\}/.test(lsh2) && /onsubmit:\(\)=>\{if\(!Object\.prototype\.hasOwnProperty\.call\(p,"fires"\)\)return;/.test(lsh2)); }
 
   /* 1.8.198 (Matthew 2026-12-20: "Point at ue6-main"): exp7-platform is now a fork of Unreal Engine whose default branch is
    * ue6-main, with no main, so every launcher reads exp7-platform/release.json on ue6-main. The launchers sit beside the lean
@@ -2230,7 +2230,7 @@ Break.Subscribe(Broken)
       r6.UA.pick === null && r6.UA.typed.uf0 === '' && r6.log.fires.length === 0 && JSON.stringify(r6.ret) === '[true,true,true,true,true,false]' && r7.UA.typed.uf0 === '' && r7.log.fires.length === 0 && r7.UA.pick === null, JSON.stringify([r6, r7.UA]));
     C.ok('...what was typed stays in its box across a draw while its Field shows the same value, a new value gives the box its value again, a change kept clears it, and the box takes what was typed; a view change closes the month',
       /UA\.typedFor\[f\]!==vt\)\{UA\.typed\[f\]=vt;UA\.typedFor\[f\]=vt\}/.test(fn2('userAppFields')) && /value:UA\.typed\[f\]/.test(fn2('userAppFields')) && /UA\.typed=\{\};UA\.typedFor=\{\};UA\.said=null;if\(!UA\.trial\)ubQueue\(id,next\);/.test(fn2('userAppFire'))
-      && /if\(\/\^userapp:pick\/\.test\(a\)\)\{userAppPick\(a\);return\}/.test(fn2('userAppAct')) && /UA\.view=m\[1\];UA\.pick=null;userAppDraw\(\)/.test(fn2('userAppAct')) && /pick:UA\.pick\}/.test(sh2));
+      && /if\(\/\^userapp:pick\/\.test\(a\)\)\{userAppPick\(a\);return\}/.test(fn2('userAppAct')) && /UA\.view=m\[1\];UA\.pick=null;userAppDraw\(\)/.test(fn2('userAppAct')) && /pick:UA\.pick[,}]/.test(sh2));
     /* the prompt */
     const dst = CO.steps().replace(/\s+/g, ' ');
     C.ok('1.8.202: the prompt tells the agent about dates: a date Field\'s value and its Pick a day, today in the scope (never a fact named today), and the formatters day, longday and shortday',
@@ -2324,6 +2324,224 @@ Break.Subscribe(Broken)
     const pst = CO.steps().replace(/\s+/g, ' ');
     C.ok('1.8.204: the prompt tells the agent a paused built-in owns nothing, so an app may keep Budget\'s names (items, joys, components)',
       /A paused built-in app owns nothing: while Budget is paused, its part names \(items, joys, components\) are free for an app of the person's own/.test(pst));
+  }
+
+  /* 1.8.205 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the fourth gap Streaks, a habit app made in the
+   * composer alone, showed: a list placed on a layer only shrank as rows were added): a screen's grow names layers that grow to
+   * their parts at their own size, the layers below moving down and the view as tall as that makes it. Made-up data. */
+  { const recs = () => F.records().map(r => r.code + ' ' + r.context + ' ' + r.detail);
+    const gscr = (o) => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: Object.assign({ parts: [{ c: 'Note', key: 'n', text: 'x', on: 'rows' }] }, o || {}) } });
+    F.clear(); const gf = CO.appScreens('streaks', gscr({ grow: ['rows'] })), gon = gf === F.FAIL ? null : CO.appOn('streaks', null, gf, 'home', {});
+    C.ok('1.8.205: a screen may have grow, a list of layer ids; the screens file reads with it taken out of the screen, and appOn gives the view\'s grow',
+      gf !== F.FAIL && JSON.stringify(gf.grow) === '{"home":["rows"]}' && !('grow' in gf.screens.home) && !!gon && JSON.stringify(gon.grow) === '["rows"]' && F.records().length === 0
+      && JSON.stringify(CO.appOn('streaks', null, CO.appScreens('streaks', gscr()), 'home', {}).grow) === '[]' && CO.GROW_MAX === 64, JSON.stringify([gf, F.records()]));
+    const gwhy = v => { F.clear(); const f = CO.appScreens('streaks', gscr({ grow: v })); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
+    const gbad = [[[], /grow is a list of 1 to 64 layer ids/], ['rows', /grow is a list of 1 to 64 layer ids/], [['1rows'], /grow names layers by their ids: "1rows"/], [[{ $: 'r' }], /grow names layers by their ids/],
+      [['rows', 'rows'], /grow names rows twice/], [Array.from({ length: 65 }, (_, i) => 'l' + i), /grow is a list of 1 to 64 layer ids/]];
+    const gws = gbad.map(([v, re]) => [gwhy(v), re]);
+    C.ok('...a grow that is not a list of 1 to 64 layer ids, each once, fails the screens file whole and says why', gws.every(([w, re]) => re.test(w)), JSON.stringify(gws.map(x => x[0])));
+    /* the composer's check: grow names layers of the view, not a section, not turned */
+    const gst = CO.start(); CO.act(gst, 'composer:dismiss');
+    CO.repo(gst, [{ id: 'home', value: { format: 'exp7-view/5', id: 'home', name: 'Home', layers: [{ id: 'rows', name: 'Rows', box: { x: 0, y: 0, w: 300, h: 200, turn: 0 }, depth: 2, art: JS('rows') },
+      { id: 'tilt', name: 'Tilt', box: { x: 0, y: 300, w: 100, h: 30, turn: 10 }, depth: 1, art: JS('tilt') }] } }]);
+    const glw = g => CO.growLayersWhy(gst, { grow: g });
+    C.ok('...the composer refuses a grow naming a layer the view does not have, or a turned one, and passes one naming its layers; its check runs with the other screens checks',
+      glw({ home: ['rows'] }) === '' && glw({ home: ['nope'] }) === 'screen home grows nope, which is not a layer of home' && glw({ home: ['tilt'] }) === 'screen home grows Tilt, which is turned; only a layer that is not turned grows'
+      && glw({ park: ['rows'] }) === 'screen park grows layers of park, which is not one of your views here' && glw({}) === '' && /\|\| growLayersWhy\(st, sf\)/.test(String(CO.appState)) === false, JSON.stringify([glw({ home: ['nope'] }), glw({ home: ['tilt'] })]));
+    const lsrc = W.__blocks.find(b => b.key === 'composer').code;
+    C.ok('...the result check calls growLayersWhy beside pagesWhy', /firesWhy\(sf, l\.circuit\.decls\) \|\| pagesWhy\(st, sf\) \|\| growLayersWhy\(st, sf\)/.test(lsrc));
+    /* drawn: a top band, a rows layer, a button layer below it and a layer beside the rows that does not move */
+    const LB = (id, x, y, w, h) => ({ id: id, name: id[0].toUpperCase() + id.slice(1), box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) });
+    const gv = { name: 'Home', layers: [LB('top', 0, 0, 300, 60), LB('rows', 0, 60, 300, 200), LB('btn', 90, 280, 120, 40), LB('side', 320, 100, 40, 40)] };
+    const rowsOf = n => Array.from({ length: n }, (_, i) => ({ c: 'Line', key: 'row', start: 'Habit ' + i, end: i + ' days', on: 'rows' }));
+    const gu = (parts, grow, v) => ({ id: 'streaks', name: 'Streaks', views: ['home'], names: { home: 'Home' }, view: 'home', v: v || gv, why: null, art: {}, groups: null, parts: parts, grow: grow });
+    const partsOf = n => [{ c: 'Heading', key: 'title', text: 'Streaks', on: 'top' }].concat(rowsOf(n), [{ c: 'Button', key: 'add', label: 'Add habit', fires: 'Add', on: 'btn' }, { c: 'Note', key: 'side', text: 'S', on: 'side' }]);
+    const bsh = await show(gu([{ c: 'Note', key: 'b', text: 'Body' }]), 390), bn = bsh.failed ? null : bsh.L.nodes.find(n => n.vm && n.vm.text === 'Body'), FSz = bn ? bn.items[0][3] : 0;
+    for (const w of [390, 1240]) {
+      const a = await show(gu(partsOf(40), undefined), w), b = await show(gu(partsOf(40), ['rows']), w);
+      const nn = sh => sh.failed ? [] : sh.L.nodes, stg = sh => nn(sh).find(n => Array.isArray(n.stage)), rows = sh => nn(sh).filter(n => n.vm && /^part[0-9]+:row$/.test(n.vm.k));
+      const add = sh => nn(sh).find(n => n.vm && n.vm.k === 'part41:add'), side = sh => nn(sh).find(n => n.vm && n.vm.k === 'part42:side'), sa = stg(a), sb = stg(b), ra = rows(a), rb = rows(b);
+      const lastY = rb.length ? rb[rb.length - 1].items[0][2] : Infinity;
+      C.ok('...at ' + w + ': with rows in grow, forty rows draw at body size (not shrunk), one under the other, inside a stage taller than the one that shrinks them; the button layer below moves down under the last row; nothing is recorded',
+        !b.failed && b.records.length === 0 && rb.length === 40 && rb.every(n => n.items[0][3] === FSz) && rb.every((n, i) => i === 0 || n.items[0][2] > rb[i - 1].items[0][2]) && ra.length === 40 && ra[0].items[0][3] < FSz
+        && !!sa && !!sb && sb.stage[3] > sa.stage[3] && !!add(b) && add(b).hit[1] > lastY && add(b).hit[1] + add(b).hit[3] <= sb.stage[1] + sb.stage[3] + 0.5 && rb.every(n => n.items[0][2] <= sb.stage[1] + sb.stage[3])
+        && FSz > 0, JSON.stringify(b.failed ? b.records : [sa && sa.stage, sb && sb.stage, rb.length && rb[0].items[0][3], FSz, add(b) && add(b).hit, lastY]));
+      const sd = side(b), sdA = side(a), ttl = sh => nn(sh).find(n => n.vm && n.vm.k === 'part0:title').items[0], sc = sh => { const t = ttl(sh), d = side(sh).items[0]; return d[2] - t[2]; };
+      const fr = sh => { const r0 = nn(sh).find(n => n.vm && n.vm.k === 'part0:title').items[0], s0 = side(sh).items[0]; return (s0[1] - r0[1]); };
+      C.ok('...at ' + w + ': a layer beside the grown one (its top above the grown layer\'s bottom) does not move: from the title it is as far down and across, in proportion, as without grow',
+        !!sd && !!sdA && Math.abs(sc(b) / fr(b) - sc(a) / fr(a)) < 0.02, JSON.stringify([sd && sd.items[0], sdA && sdA.items[0], ttl(b), ttl(a)]));
+    }
+    const c2 = await show(gu(partsOf(2), ['rows']), 390), c2n = await show(gu(partsOf(2), undefined), 390), st2 = sh => sh.L.nodes.find(n => Array.isArray(n.stage)).stage;
+    C.ok('...rows that fit their layer do not grow it: two rows in grow draw exactly as without grow', !c2.failed && !c2n.failed && JSON.stringify(st2(c2)) === JSON.stringify(st2(c2n)) && c2.records.length === 0
+      && JSON.stringify(c2.L.nodes.filter(n => n.vm && /^part/.test(n.vm.k)).map(n => n.items)) === JSON.stringify(c2n.L.nodes.filter(n => n.vm && /^part/.test(n.vm.k)).map(n => n.items)));
+    /* bound: a layer that would grow past BOX.max fails alone, recorded, and is drawn at its own size as if it were not in grow */
+    const far = { name: 'Home', layers: [LB('top', 0, 0, 300, 60), LB('rows', 0, 99900, 300, 60)] };
+    const fb = await show(gu(partsOf(40).filter(p => p.on !== 'btn' && p.on !== 'side'), ['rows'], far), 390), fa = await show(gu(partsOf(40).filter(p => p.on !== 'btn' && p.on !== 'side'), undefined, far), 390);
+    C.ok('...a layer that would grow past the view\'s bound (BOX.max) fails alone, recorded (composer.app:streaks:grow:rows, BOUNDS_UNSAT), and draws as without grow', !fb.failed && fb.records.length === 1 && fb.records[0].context === 'composer.app:streaks:grow:rows'
+      && fb.records[0].code === 'BOUNDS_UNSAT' && JSON.stringify(st2(fb)) === JSON.stringify(st2(fa)), JSON.stringify(fb.records));
+    const gpr = CO.steps().replace(/\s+/g, ' ');
+    C.ok('1.8.205: the prompt tells the agent about grow (a list layer\'s rows never shrink as it grows), and the shell gives the app its grow',
+      /Layers that grow: a screen may also have grow, a list of the ids of layers of that view \(1 to 64, each once/.test(gpr) && /so rows never shrink as the list grows/.test(gpr)
+      && /u\.parts=on\.parts;u\.grow=on\.grow;/.test((W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || ''));
+  }
+
+  /* 1.8.206 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the second gap Streaks showed: parts on a
+   * layer sat flush to its edges, and its art could not say where they go): a Layer piece's room, [top, right, bottom, left] in
+   * view pixels, keeps the parts placed on the layer inside the box less its room; a layer that grows keeps it. Made-up data. */
+  { const pcR = room => Object.assign({ component: 'Layer', slot: 'layer.art', pack: 'p', version: 1, viewBox: [0, 0, 10, 10], fit: 'stretch', supports: { w: [1, 100000], h: [1, 100000] },
+      variants: { layer: { idle: [['rect', 0, 0, 10, 10, '#fbf7ee']] } }, motion: { loop: null, transitions: 'state-table' }, references: ['t'], source: 's.svg' }, room === undefined ? {} : { room: room });
+    const LB = (id, x, y, w, h) => ({ id: id, name: id[0].toUpperCase() + id.slice(1), box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) });
+    const rv = { name: 'Home', layers: [LB('card', 0, 0, 300, 300), LB('btn', 0, 320, 300, 40)] };
+    const ru = (room, parts, grow) => ({ id: 'streaks', name: 'Streaks', views: ['home'], names: {}, view: 'home', v: rv, why: null, art: { card: { key: 'k', piece: pcR(room) } }, groups: null, parts: parts, grow: grow });
+    const rparts = [{ c: 'Heading', key: 'title', text: 'Streaks', on: 'card' }, { c: 'Line', key: 'row', start: 'Walk', end: '3 days', on: 'card' }];
+    const core = await W.JRViews.core(), wOf = it => it[0] === 'text' ? core.measure(it[7], it[3], it[5]) : core.measure(it[7], it[3][0].size, it[3][0].text);
+    const nodes = sh => sh.failed ? [] : sh.L.nodes, itm = (sh, k) => { const n = nodes(sh).find(x => x.vm && x.vm.k === k); return n ? n.items : []; };
+    for (const w of [390, 1240]) {
+      const a = await show(ru(undefined, rparts), w), b = await show(ru([40, 30, 20, 30], rparts), w), stg = nodes(a).find(n => Array.isArray(n.stage));
+      const ta = itm(a, 'part0:title')[0], tb = itm(b, 'part0:title')[0], la = itm(a, 'part1:row'), lb = itm(b, 'part1:row');
+      const k = ta && la.length ? (la[1][1] + wOf(la[1]) - ta[1]) / 300 : 0;
+      C.ok('1.8.206: at ' + w + ': with room [40, 30, 20, 30] the parts sit inside the box less its room: the title 30 in from the left and 40 down, the row\'s end 30 in from the right; nothing is recorded',
+        !a.failed && !b.failed && b.records.length === 0 && !!ta && !!tb && Math.abs(tb[1] - (ta[1] + 30 * k)) < 0.75 && lb.length === 2 && Math.abs((lb[1][1] + wOf(lb[1])) - (la[1][1] + wOf(la[1]) - 30 * k)) < 0.75
+        && tb[2] - ta[2] > 30 * k && k > 0, JSON.stringify([ta, tb, la, lb, k, b.records]));
+    }
+    const bads = [[[1, 2, 3], /room is \[top, right, bottom, left\], each a number 0 or more/], [[-1, 0, 0, 0], /room is \[top, right, bottom, left\]/], [['4', 0, 0, 0], /room is/], [[0, 150, 0, 150], /room \[0,150,0,150\] leaves no space in its box 300 x 300/], [[200, 0, 100, 0], /leaves no space/]];
+    const a0 = await show(ru(undefined, rparts), 390), t0 = itm(a0, 'part0:title')[0];
+    const res = []; for (const [r, re] of bads) { const sh = await show(ru(r, rparts), 390), t = itm(sh, 'part0:title')[0];
+      res.push(!sh.failed && sh.records.length >= 1 && sh.records.every(x => x.context === 'composer.app:streaks:room:card' && re.test(x.detail)) && !!t && JSON.stringify(t) === JSON.stringify(t0)); }
+    C.ok('...room that is not four numbers 0 or more, or leaves no space in the box, fails alone, recorded (composer.app:ID:room:LAYER), and the parts sit on the whole box as without room', res.every(Boolean), JSON.stringify(res));
+    /* a growing layer keeps its room: forty rows grow the card, and the last row stays its bottom room above the card's bottom */
+    const many = [{ c: 'Heading', key: 'title', text: 'Streaks', on: 'card' }].concat(Array.from({ length: 40 }, (_, i) => ({ c: 'Line', key: 'row', start: 'H' + i, end: i + ' days', on: 'card' })), [{ c: 'Button', key: 'add', label: 'Add', fires: 'Add', on: 'btn' }]);
+    const g0 = await show(ru(undefined, many, ['card']), 390), g1 = await show(ru([40, 30, 60, 30], many, ['card']), 390), sg = sh => nodes(sh).find(n => Array.isArray(n.stage)).stage;
+    const rowsOf = sh => nodes(sh).filter(n => n.vm && /^part[0-9]+:row$/.test(n.vm.k)), bt = sh => nodes(sh).find(n => n.vm && n.vm.k === 'part41:add');
+    const r1 = rowsOf(g1), r0 = rowsOf(g0);
+    C.ok('...a layer that grows keeps its room: with room, forty rows still draw at their own size, the stage is taller by the room, and the button layer below still starts under the last row',
+      !g1.failed && g1.records.length === 0 && r1.length === 40 && r1[0].items[0][3] === r0[0].items[0][3] && sg(g1)[3] > sg(g0)[3] && bt(g1).hit[1] > r1[39].items[0][2], JSON.stringify([sg(g0), sg(g1), g1.records]));
+    const rp = CO.steps().replace(/\s+/g, ' ');
+    C.ok('1.8.206: the prompt tells the agent a Layer piece may have room, the space between the layer\'s edge and the parts placed on it', /The Layer piece may have room, \[top, right, bottom, left\] in view pixels, each 0 or more: the space the art keeps between the layer's edge and the parts an app places on it/.test(rp));
+  }
+
+  /* 1.8.207 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the third gap Streaks showed: Buttons placed on
+   * a layer among other lines drew as bold text, hard to tell from the labels round them): such a Button draws the app's Button
+   * art (face and shadow), as wide as its label and padding, centred, and only the button is pressed. Made-up data. */
+  { const LB = (id, x, y, w, h) => ({ id: id, name: id, box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) });
+    const bv = { name: 'Home', layers: [LB('card', 0, 0, 300, 400), LB('solo', 0, 420, 300, 40)] };
+    const bparts = [{ c: 'Line', key: 'row', start: 'Walk', end: '1 day', on: 'card' }, { c: 'Button', key: 'done', label: 'Done today', fires: 'Done', on: 'card' },
+      { c: 'Button', key: 'remove', label: 'Remove', fires: 'Remove', on: 'card' }, { c: 'Button', key: 'add', label: 'Add habit', fires: 'Add', on: 'solo' }];
+    const bu = { id: 'streaks', name: 'Streaks', views: ['home'], names: {}, view: 'home', v: bv, why: null, art: {}, groups: null, parts: bparts };
+    for (const w of [390, 1240]) {
+      const sh = await show(bu, w), nn = sh.failed ? [] : sh.L.nodes, at = k => nn.findIndex(n => typeof n.key === 'string' && n.key.endsWith('/' + k)), nod = k => nn[at(k)];
+      const done = nod('part1:done'), rem = nod('part2:remove'), solo = nod('part3:add'), dsh = at('part1:done:sh'), row = nod('part0:row');
+      const art = n => !!n && n.items.some(it => it[0] !== 'text' && it[0] !== 'rich'), txt = n => n.items.filter(it => it[0] === 'text');
+      const card = row ? [row.items[0][1], 0] : [0, 0], rowEnd = row ? row.items[1][1] : 0;
+      C.ok('1.8.207: at ' + w + ': a Button among other lines on a layer draws the app\'s Button art and its shadow (made before it), narrower than the layer, centred on it; its hit is the button alone, its label plain text in it; nothing recorded',
+        !sh.failed && sh.records.length === 0 && art(done) && art(rem) && dsh >= 0 && dsh < at('part1:done') && done.hit[2] < (rowEnd - card[0]) && Math.abs((done.hit[0] + done.hit[2] / 2) - (rem.hit[0] + rem.hit[2] / 2)) < 0.75
+        && txt(done).length === 1 && txt(done)[0][1] > done.hit[0] && txt(done)[0][1] < done.hit[0] + done.hit[2] && done.hit[1] + done.hit[3] <= rem.hit[1] + 0.5 && done.vm.act === 'userapp:fire:Done' && sh.hits.includes('userapp:fire:Remove'),
+        JSON.stringify(sh.failed ? sh.records : [done && done.hit, rem && rem.hit, dsh, at('part1:done'), card, rowEnd]));
+      C.ok('...at ' + w + ': a layer whose only part is a Button is still that Button, its layer\'s art its look (no Button art drawn)', !!solo && !art(solo) && solo.vm.act === 'userapp:fire:Add' && at('part3:add:sh') < 0);
+    }
+    const vsrc = W.__blocks.find(b => b.key === 'exp7-vm' || /function placeBox\(pl, key, owner\)/.test(b.code)).code;
+    C.ok('1.8.207: a placed Button takes a button\'s height and a gap among the lines (placedBtnH), in placeBox and in placedNeed alike', /function placedBtnH\(\) \{ return Math\.round\(T\.btnH \* D\) \+ 8 \* D; \}/.test(vsrc)
+      && (vsrc.match(/l\.t === 'btn' \? placedBtnH\(\)/g) || []).length === 2);
+  }
+
+  /* 1.8.208 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the fifth gap Streaks showed: a press the
+   * circuit refused said nothing in the app): the shell's userAppFire says why in the line under the parts, named by the part's
+   * label, with each refusing handler's reason as the circuit recorded it. Made-up circuit. */
+  { const sh8 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const fireSrc = (/async function userAppFire\(ev,args,label\)\{[\s\S]*?\n finally\{UA\.firing=false\}/.exec(sh8) || [''])[0];
+    C.ok('1.8.208: the lean says 1.8.208 or later; userAppFire takes the label, and every way a press changes nothing says why (said): a press still being kept, data not read or not kept for its circuit, every handler refusing it, its data not kept',
+      +/const SHELL_VERSION="1\.8\.(\d+)"/.exec(sh8)[1] >= 208 && !!fireSrc && (fireSrc.match(/said\(/g) || []).length === 5 && /UA\.said=\(typeof label==="string"&&label\?label:byEv\?byEv\.label:ev\)\+" did nothing: "\+why\+"\."/.test(fireSrc)
+      && /said\(hs\.length\?"its circuit refused it \("\+hs\.join\("; "\)\+"\)":own\.length\?own\[own\.length-1\]:"its circuit refused it"\)/.test(fireSrc)
+      && /const byEv=\(Array\.isArray\(UA\.parts\)\?UA\.parts:\[\]\)\.find\(x=>x&&x\.c==="Button"&&x\.fires===ev\)/.test(fireSrc), fireSrc.slice(0, 300));
+    C.ok('...a Field\'s Enter, a Button that sends values and a picked day pass the part\'s label', /userAppFire\(p\.fires,t\.args,p\.label\)\}\}\)\}\);/.test(sh8) && /return userAppFire\(p\.fires,t\.args,p\.label\)\}/.test(sh8) && /userAppFire\(p\.fires,t\.args,p\.label\);return true\}/.test(sh8)
+      && !/userAppFire\(p\.fires,t\.args\)/.test(sh8));
+    /* what the shell reads: a refusing handler is recorded under circuit:NAME:EVENT:LINE with its reason, as the shell's pattern takes it */
+    const DC = 'habit := struct{name:string, last:int}\natlas := struct{habits:[string]habit}\nDoneToday(Id:string, Today:int)<transacts><decides>:void =\n  H := Atlas.habits[Id]\n  H.last < Today\n  set Atlas.habits[Id].last = Today\nDone.Subscribe(DoneToday)\n';
+    const dl = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'streaks', name: 'Streaks', language: L.version(), owns: ['habits'], using: [], uses: [], views: ['home'], circuit: DC, base: null }] }), dc = dl.apps.streaks.circuit;
+    F.clear(); const dp = L.propose(dc, 'Done', { Id: 'h1', Today: 5 }, { habits: { h1: { name: 'Walk', last: 5 } } }), hr = new RegExp('^circuit:[^:]+:Done:[0-9]+$'), hs = F.records().filter(x => hr.test(String(x.context)));
+    C.ok('...a handler that refuses a press (Done today twice in a day) is recorded under circuit:NAME:EVENT:LINE with its line, column and reason, which is what the line under the parts shows',
+      dp !== F.FAIL && !dp.done && hs.length === 1 && /^line 5, col \d+: FALSE, the comparison is false$/.test(hs[0].detail), JSON.stringify([dp, F.records()]));
+  }
+
+  /* 1.8.209 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the sixth gap Streaks showed: the app ran in
+   * the platform's panel with its name twice, and at 390 its view was about 230 wide): the view's name shows only when it says
+   * something, and an app shown full (u.full) has its stage outside the panel, as wide as its column, with no margin. */
+  { const LB = (id, x, y, w, h) => ({ id: id, name: id, box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) });
+    const pcF = { component: 'Layer', slot: 'layer.art', pack: 'p', version: 1, viewBox: [0, 0, 10, 10], fit: 'stretch', supports: { w: [1, 100000], h: [1, 100000] },
+      variants: { layer: { idle: [['rect', 0, 0, 10, 10, '#fbf7ee']] } }, motion: { loop: null, transitions: 'state-table' }, references: ['t'], source: 's.svg' };
+    const fv = (W0, H0) => ({ name: 'Streaks', layers: [LB('card', 0, 0, W0, H0)] });
+    const fu = (o) => Object.assign({ id: 'streaks', name: 'Streaks', views: ['home'], names: { home: 'Streaks' }, view: 'home', v: fv(600, 900), why: null, art: { card: { key: 'k', piece: pcF } }, groups: null, parts: [{ c: 'Note', key: 'n', text: 'Under' }] }, o || {});
+    const reachX = sh => { const st = sh.L.nodes.find(n => Array.isArray(n.stage)); return { st: st.stage }; };
+    for (const w of [390, 1240]) {
+      const a = await show(fu({ full: true }), w), b = await show(fu(), w), ra = a.failed ? null : reachX(a), rb = b.failed ? null : reachX(b), tx = a.failed ? [] : texts(a.L);
+      const k = ra ? Math.min(1, ra.st[2] / 600) : 0, fr0 = ra ? CO.frameOf(fv(600, 900), ra.st, null, 0) : null;
+      C.ok('1.8.209: at ' + w + ': shown full, the stage is as wide as the app\'s column and its view fills it with no margin (never grown), as tall as its width makes it; the app\'s name shows once and the view\'s name not at all; nothing is recorded',
+        !a.failed && a.records.length === 0 && !!ra && !!rb && ra.st[2] > rb.st[2] && Math.abs(ra.st[3] - Math.ceil(900 * k)) <= 1 && fr0 !== null && Math.abs(fr0.s - k) < 1e-9 && (w < 600 ? Math.abs(fr0.ox - ra.st[0]) < 1e-6 : Math.abs(fr0.ox - (ra.st[0] + (ra.st[2] - 600) / 2)) < 1e-6)
+        && tx.filter(t => t === 'Streaks').length === 1 && tx.includes('Under'), JSON.stringify(a.failed ? a.records : [ra, rb, tx]));
+    }
+    const fa = await show(fu({ full: true }), 390), top = fa.failed ? [] : fa.L.nodes.filter(n => n.vm && n.vm.role === 'view');
+    C.ok('...shown full, the name sits in a panel above the stage and what the view says under it in a panel below', !fa.failed && top.length >= 2);
+    const nb = await show(fu({ full: true, v: { name: 'Streaks', layers: [] } }), 390), nv = await show(fu({ full: true, v: null, why: 'Its view home is not in your atlas repo.' }), 390);
+    C.ok('...the view\'s name still shows when it says something: a view with no layers, or no view', !nb.failed && texts(nb.L).includes('Streaks has no layers yet.') && !nv.failed && texts(nv.L).includes('Its view home is not in your atlas repo.'));
+    const sh9 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '', leanTxt = readFileSync(W.__file, 'utf8');
+    C.ok('1.8.209: the shell shows a person\'s app full, and at a phone\'s width its page has no side padding and the shell no side inset while it shows', /pick:UA\.pick,full:true\}/.test(sh9)
+      && /@media \(max-width:500px\)\{#appSlot-user \.userAppPage\{padding:12px 0 24px\}#appShell:has\(#appSlot-user\.is-active\)\{left:env\(safe-area-inset-left,0px\);right:env\(safe-area-inset-right,0px\)\}\}/.test(leanTxt));
+  }
+  /* 1.8.210 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the first gap Streaks showed: a stage card
+   * listed its files only by name and sha256): Open on a stage's file reads it from the bridge, checks it against the stage's
+   * sha256 and shows its text, bounded; a picture says it is not text, and a file that fails shows why. */
+  { const enc = t => new TextEncoder().encode(t), hex = async u => Buffer.from(await crypto.subtle.digest('SHA-256', u)).toString('hex');
+    const spec = '# Spec\n' + Array.from({ length: 260 }, (_, i) => 'line ' + (i + 1)).join('\n') + '\n' + 'x'.repeat(300) + '\n', specB = enc(spec), specH = await hex(specB);
+    const o1 = CO.start(); CO.act(o1, 'composer:dismiss'); o1.fields.view = 'Streaks'; CO.act(o1, 'composer:newview'); o1.fields.layer = 'Card'; CO.act(o1, 'composer:add');
+    CO.act(o1, 'composer:open:layer1'); o1.fields.brief = 'A card'; CO.act(o1, 'composer:brief');
+    const od = CO.draft(o1, 'view1'); od.layers[0].run.stages[0] = { input: 'a'.repeat(64), result: { text: 'Refs', files: [{ name: 'notes/spec.md', sha256: specH }, { name: 'refs/card.png', sha256: 'b'.repeat(64) }] } };
+    CO.take(o1, [{ id: 'view1', value: od }], []);
+    const g0 = await lay(o1, 390);
+    C.ok('1.8.210: each of a stage\'s files has Open, and nothing shows before it is pressed', !g0.failed && g0.hits.includes('composer:file:0_0') && g0.hits.includes('composer:file:0_1') && !g0.hits.includes('composer:closefile'), JSON.stringify(g0.records));
+    F.clear();
+    C.ok('...Open on a text file asks the shell to read it from the bridge at the run\'s path', CO.act(o1, 'composer:file:0_0') === true && o1.file.reading === true && o1.file.path === '/art/view1/layer1/run1/notes/spec.md' && o1.file.sha256 === specH);
+    const g1 = await lay(o1, 390);
+    C.ok('...while it is read it says so, with Close in place of Open', !g1.failed && texts(g1.L).includes('Reading notes/spec.md from the bridge.') && g1.hits.includes('composer:closefile') && !g1.hits.includes('composer:file:0_0'));
+    C.ok('...what comes back for another file is not taken', CO.fileRead(o1, { path: '/art/view1/layer1/run1/other.md', bytes: specB, sha256: specH }) === F.FAIL && o1.file.reading === true);
+    C.ok('...the file\'s text shows, bounded: ' + CO.READ.lines + ' lines, each cut at ' + CO.READ.line + ' characters, and a line says how many more there are', CO.fileRead(o1, { path: o1.file.path, bytes: specB, sha256: specH }) === true
+      && o1.file.lines === 262 && o1.file.more === 62 && o1.file.cut === 0 && o1.file.text.split('\n').length === 200 && o1.file.text.startsWith('# Spec\nline 1\n'));
+    for (const w of [390, 1240]) { const g2 = await lay(o1, w), tx = g2.failed ? [] : texts(g2.L);
+      C.ok('...at ' + w + ' it lays out under its file, with what is not shown, and nothing is recorded', !g2.failed && g2.records.length === 0 && tx.some(t => t.startsWith('# Spec\nline 1')) && tx.includes('262 lines; 62 more lines are not shown.'), JSON.stringify(g2.failed ? g2.records : tx.slice(-6))); }
+    const longB = enc('a\n' + 'y'.repeat(500) + '\n'); o1.file = null; CO.act(o1, 'composer:file:0_0'); o1.file.sha256 = await hex(longB);
+    C.ok('...a line longer than ' + CO.READ.line + ' characters is cut and counted', CO.fileRead(o1, { path: o1.file.path, bytes: longB, sha256: o1.file.sha256 }) === true && o1.file.cut === 1 && o1.file.more === 0
+      && o1.file.text === 'a\n' + 'y'.repeat(CO.READ.line) + '\u2026');
+    CO.act(o1, 'composer:file:0_0'); F.clear();
+    C.ok('...a file whose sha256 differs fails (composer:file) and shows why, none of its text', CO.fileRead(o1, { path: o1.file.path, bytes: enc('other'), sha256: 'c'.repeat(64) }) === F.FAIL
+      && /sha256 differs/.test(o1.file.why) && o1.file.text === undefined && F.records().some(x => x.context === 'composer:file' && x.code === 'ART_INVALID'));
+    CO.act(o1, 'composer:file:0_0'); const bin = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 1, 0xff]); o1.file.sha256 = await hex(bin);
+    C.ok('...a file that is not UTF-8 text fails and says so', CO.fileRead(o1, { path: o1.file.path, bytes: bin, sha256: o1.file.sha256 }) === F.FAIL && /is not text/.test(o1.file.why)
+      && CO.utf8(enc('é ok')) === 'é ok' && CO.utf8(new Uint8Array([0xc3])) === null && CO.utf8(enc('a\u0000b')) === null);
+    CO.act(o1, 'composer:file:0_0'); o1.file.sha256 = specH;
+    C.ok('...a file the bridge does not give fails and says why', CO.fileRead(o1, { path: o1.file.path, why: 'the bridge said 404' }) === F.FAIL && /could not be read from the bridge \(the bridge said 404\)/.test(o1.file.why));
+    const g3 = await lay(o1, 390);
+    C.ok('...and the why shows under the file', !g3.failed && texts(g3.L).some(t => /notes\/spec\.md could not be read from the bridge/.test(t)));
+    C.ok('...a picture is not read: it says it is not text', CO.act(o1, 'composer:file:0_1') === true && o1.file.reading !== true && /refs\/card\.png is a picture, not text/.test(o1.file.why));
+    C.ok('...Close, Back or opening another layer closes it', CO.act(o1, 'composer:closefile') === true && o1.file === null && (CO.act(o1, 'composer:file:0_0'), CO.act(o1, 'composer:back') === true && o1.file === null));
+    CO.act(o1, 'composer:open:layer1'); F.clear();
+    C.ok('...a stage file that is not there, or a stage still waiting, cannot be opened', CO.act(o1, 'composer:file:0_2') === F.FAIL && CO.act(o1, 'composer:file:1_0') === F.FAIL && CO.act(o1, 'composer:file:9_0') === F.FAIL && CO.act(o1, 'composer:file:x') === F.FAIL);
+    const sh10 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    C.ok('1.8.210: the shell reads the open file with bridgeBytes, works out its sha256 and hands both to fileRead', /async function composerReadFile\(\)\{/.test(sh10) && /await bridgeBytes\(o\.path\)/.test(sh10)
+      && /sha256:await digestHex\(b\.bytes\)/.test(sh10) && /C\.fileRead\(CM\.st,got\)/.test(sh10) && /if\(\/\^composer:file:\/\.test\(a\)&&CM\.st\.file&&CM\.st\.file\.reading===true\)composerReadFile\(\);/.test(sh10));
+  }
+  /* 1.8.211 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the seventh gap Streaks showed: the setup
+   * prompt's components list named the platform's own components, which an agent can read as offered): step 10 is for an
+   * instance only and lists only the screens components; the others are named as art's and the platform's, and a screens
+   * file that names one fails. */
+  { const p11 = CO.steps(), s10 = p11.slice(p11.indexOf('10. Components'), p11.indexOf('11. Facts')), art = CO.artOnly(), EC = W.Exp7Components;
+    C.ok('1.8.211: step 10 is for an instance of a built-in only, and lists the props of the screens components alone', /^10\. Components \(an instance of a built-in only\)\./.test(s10)
+      && EC.budget.length > 20 && EC.budget.every(n => s10.includes('   ' + n + ': ' + EC.get(n).props.join(', ') + '.')) && art.every(n => !s10.includes('   ' + n + ': ')), s10.slice(0, 300));
+    C.ok('...the platform\'s own components and the art pieces\' are named as not parts, and an app made from views is sent to step 8',
+      ['TopBar', 'ChromeButton', 'Avatar', 'AppsPanel', 'AppCard', 'Gizmo', 'FocusRing', 'Panel', 'Chip'].every(n => art.includes(n) && !EC.budget.includes(n)) && s10.includes('(' + art.join(', ') + ')')
+      && /they are not parts, and a screens file\s+that names one fails/.test(s10) && /An app made from views uses none of this step: its parts are only those step 8 names\./.test(s10)
+      && art.length + EC.budget.length === EC.names().length);
+    const sfOf = c => ({ pieces: {}, screens: { home: { parts: [{ c: c, key: 'k', component: 'TopBar', h: 44, slots: {} }] } } });
+    C.ok('...a screens file that names a platform or art component fails with why; a screens component still passes', /a TopBar, which is a component for art and the platform, not a part of a screens file/.test(W.Exp7Screens.propsWhy(sfOf('TopBar')))
+      && /a Gizmo, which is a component for art/.test(W.Exp7Screens.propsWhy(sfOf('Gizmo'))) && W.Exp7Screens.propsWhy({ pieces: {}, screens: { home: { parts: [{ c: 'Note', key: 'n', text: 'x' }] } } }) === '');
   }
   return C;
 }

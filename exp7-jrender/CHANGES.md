@@ -1056,3 +1056,77 @@
   uniform and ranges are byte-identical to the shipped wasm's on his Mac; Unreal and Chrome use Metal's default 4x sample
   positions. The cause was the plugin's: the scene was laid out at the fractional local size (about 569.2 points) but
   drawn into the snapped 1138-pixel rect, about 0.04% short. The scene is now sized from the snapped rect.
+
+## 2026-12-21 — 1.8.205: layers that grow to their parts (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the fourth gap Streaks showed (a list on a layer only
+  shrank). A screen's `grow` names layers that grow to their parts at their own size; the layers below move down and the stage
+  is as tall as that makes it (`Exp7VM` stage `height`, `placedNeed`; `Exp7Composer.grownView`).
+- `tests/layer-composer.mjs` (a 1.8.205 block, 11 checks): `grow` read and taken out of the screen, and appOn giving it; a bad
+  `grow` failing the file whole, saying why; the composer refusing a grow naming a missing or turned layer, its check beside
+  `pagesWhy`; at 390 and 1240, forty rows at body size inside a taller stage, the button layer moved below the last row and a
+  layer beside it not moved; two rows that fit drawn exactly as without `grow`; a growth past `BOX.max` failing alone,
+  recorded, drawn as without `grow`; the prompt and the shell's line.
+
+## 2026-12-21 — 1.8.206: room inside a layer (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the second gap Streaks showed (parts on a layer flush
+  to its edges). A Layer art piece's `room`, [top, right, bottom, left] in view pixels, keeps the parts placed on the layer
+  inside the box less its room (`Exp7Composer.roomOf`); a layer that grows keeps it.
+- `tests/layer-composer.mjs` (a 1.8.206 block, 5 checks): at 390 and 1240 the title and a row placed inside the room; room that
+  is not four numbers 0 or more, or leaves no space, failing alone, recorded, with the parts on the whole box; a growing layer
+  keeping its room; the prompt.
+
+## 2026-12-21 — 1.8.207: Buttons that look like buttons on a layer (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the third gap Streaks showed (Buttons on a layer drew as
+  bold text). A Button placed among other lines draws the app's Button art and shadow, centred, as wide as its label, and only
+  it is pressed (`Exp7VM` placeBox, `placedBtnH`).
+- `tests/layer-composer.mjs` (a 1.8.207 block, 5 checks): at 390 and 1240, the art and its shadow made before it, narrower than
+  the layer, the two buttons centred on one line down the card, the label inside, the hit the button alone; a layer whose only
+  part is a Button unchanged; the same height in placeBox and placedNeed.
+
+## 2026-12-21 — 1.8.208: a press that did nothing says why (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the fifth gap Streaks showed (a refused press said
+  nothing). The shell's `userAppFire` takes the part's label and, whenever a press changes nothing, sets the line under the
+  parts to "LABEL did nothing: WHY.", with each refusing handler's recorded reason.
+- `tests/layer-composer.mjs` (a 1.8.208 block, 3 checks): the shell's fire says why on each of its five ways to change nothing
+  and the label is passed by a Field, a Button that sends values and a picked day; a refusing handler recorded under
+  `circuit:NAME:EVENT:LINE` with the reason the line shows. Older checks updated: a press whose data is not kept now draws
+  once, to say why; the fire calls carry the label.
+
+## 2026-12-21 — 1.8.209: apps shown full width, their name once (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the sixth gap Streaks showed (the app in the panel with
+  its name twice, about 230 wide at 390). `Exp7Composer.show` with `u.full` puts the stage outside the panel, with no margin
+  (`frameOf`'s new margin argument), as tall as its width makes the view; the view's name shows only when it says something;
+  the shell shows a person's app full, and at a phone's width its page has no side padding.
+- `tests/layer-composer.mjs` (a 1.8.209 block, 5 checks): at 390 and 1240 the stage wider than in the panel, its view filling it
+  with no margin and as tall as the width makes it, the name once; the panels above and below; the view's name still shown for
+  no layers or no view; the shell's line and the phone CSS. Older checks updated: the tab names the view, and the app's input
+  carries `full`.
+
+## 2026-12-21 — 1.8.210: stage files you can open in the composer (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the first gap Streaks showed (stages listed only their
+  files' names and sha256s). `composer:file:K_I` opens stage K's file I; the shell (`composerReadFile`) reads it with
+  `bridgeBytes`, works out its sha256 and hands both to `Exp7Composer.fileRead`, which shows its text bounded by `READ` (200
+  lines, 240 characters a line) or fails (`composer:file`) and shows why. `composer:closefile` closes it; pictures are not read.
+  `Exp7Composer.utf8` decodes UTF-8 with no try (what decodes and encodes back the same).
+- `tests/layer-composer.mjs` (a 1.8.210 block, 17 checks): Open on each file; reading, then the text bounded at 390 and 1240 with
+  nothing recorded; another file's bytes not taken; a long line cut and counted; a sha256 that differs, bytes that are not
+  UTF-8 and a file the bridge does not give each failing with why; a picture not read; Close, Back; files and stages that are
+  not there; the shell's lines.
+
+## 2026-12-21 — 1.8.211: a setup prompt listing only usable components (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the seventh gap Streaks showed (the prompt listed the
+  platform's own components). Step 10 lists only `Exp7Components.budget`, the screens components, and names the rest
+  (`Exp7Composer.artOnly`) as not parts; `Exp7Screens.propsWhy` fails a screens file that names one.
+- `tests/layer-composer.mjs` (a 1.8.211 block, 3 checks): step 10's heading and list, the others named and an app made from views
+  sent to step 8, and propsWhy refusing TopBar and Gizmo while a Note passes. The older 1.8.176 check lists the screens
+  components.
+- `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md` (`tools/ue/make_skill.mjs`) and `ue/fixtures/composer-setup-390.dl`
+  (`ue/tools/capture_view.mjs`) made again from this lean: the prompt had changed since 1.8.205, and `ueskill` and `ueview`
+  failed on 1.8.205 to 1.8.210; they pass again.

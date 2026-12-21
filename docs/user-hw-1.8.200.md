@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.204 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.211 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -90,6 +90,38 @@ amount like 1234.5 and a negative one: they should read $1,234.50 and -$12.50, t
 
 Nothing new to check by device: who owns a part is worked out the same in every browser. If you open your atlas apps in Mac
 Safari or the Shortcuts WKWebView, an app of your own that owns `items` should load there with no "Left out" line.
+
+## 9. Layers that grow (1.8.205)
+In Mac Safari and iPhone Safari, open an app of your own whose list layer is in `grow` (any made-up list) and add ten or more
+rows: each row should stay at the size of the first, the layers below should move down, and the page should scroll to them,
+with nothing drawn on top of anything else at 390.
+
+## 10. Room inside a layer (1.8.206)
+In Mac Safari and iPhone Safari, open an app of your own whose card art gives room (any made-up one): the parts on the card
+should sit inside its margins, clear of its rules, the same as in Chrome at 390.
+
+## 11. Buttons on a layer (1.8.207)
+In Mac Safari and iPhone Safari, open an app of your own with two Buttons on a card among other lines (any made-up one): each
+should look like a button, centred, and a tap beside a button (on the card but off the button) should do nothing.
+
+## 12. A press that did nothing (1.8.208)
+In Mac Safari and iPhone Safari, open an app of your own with a Button its circuit can refuse (for example Done today pressed
+twice on one day): the line under the parts should say "Done today did nothing: ..." with the reason, and go away after a press
+that works.
+
+## 13. Apps shown full width (1.8.209)
+In iPhone Safari and the Shortcuts web view, open an app of your own: its view should run edge to edge of the screen (less a
+small inset), its name shown once above it, and the page should scroll to the bottom of a tall view. In Mac Safari it should
+fill the window's column.
+
+## 14. Stage files you can open (1.8.210)
+In Mac Safari, open a layer whose stages have files and press Open on a .md or .json file: its text should show under it,
+with a line saying how many lines it has. Press Open on a .png: it should say it is a picture, not text. Close should close it.
+
+## 15. A setup prompt listing only usable components (1.8.211)
+In the composer, press Agent setup: step 10 should say it is for an instance of a built-in only, and TopBar, AppsPanel and
+Gizmo should appear only in the line saying they are not parts. In the UE editor, copy the new SKILL.md in (ue/tools/setup_mac.sh)
+along with the new composer-setup-390.dl.
 
 ## What to send back
 

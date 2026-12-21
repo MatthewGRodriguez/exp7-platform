@@ -1796,6 +1796,107 @@ Budget still claimed `items`, `joys` and `components`, so an app made in the com
   built-in's part is. An app remade in the composer under Budget's names is what Budget's data moves into (the long goal's next
   steps); moving the data is not part of this release.
 
+**Layers that grow (1.8.205).** Matthew, 2026-12-21: "Do all of them before we try and make our app", after Streaks, a habit
+app made in the composer alone, showed seven gaps. The fourth: a list placed on a layer only shrank, every part getting smaller
+as rows were added, with no way for the layer to grow.
+
+- **grow.** A screen of an app's screens file may have `grow`, a list of the ids of layers of that view, 1 to 64, each once
+  (`"grow": ["rows"]`). It is taken out of the screen before the screen is read, as `shows` is, and a `grow` that is not such a
+  list fails the screens file whole, saying why.
+- **While the app runs** (and in Try it), each layer in `grow` that has parts on it is as tall as those parts at their own size:
+  never shrunk for height, each line still shrinking to fit the layer's width. Its art stretches with it as its fit says. Every
+  layer whose top is at or below the grown layer's bottom moves down by what it grew, so the view keeps its order; a layer beside
+  it stays where it is. The view is shown as wide as its column and as tall as that makes it, and the page scrolls.
+- A layer in `grow` whose parts fit its box does not grow, and a layer not in `grow` shrinks its parts to fit its box as before
+  (shrink to fit).
+- **Bound.** A grown layer stays within the view's bound (`BOX.max`, 100,000 view pixels). A growth past it fails alone, recorded
+  (`composer.app:ID:grow:LAYER`, `BOUNDS_UNSAT`), and that layer is drawn at its own size as if it were not in `grow`.
+- **The composer's checks** refuse a result whose `grow` names a layer the view does not have, a section or a turned layer. Its
+  prompt says to use `grow` for a layer that holds a list.
+
+```json
+{"screens":{"view1":{"grow":["layer1"],"parts":[{"each":"rows","as":"r","parts":[{"c":"Line","key":"row","start":{"$":"r.name"},"end":{"$":"r.streak"},"on":"layer1"}]}]}}}
+```
+
+**Room inside a layer (1.8.206).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The second gap Streaks
+showed: parts placed on a layer sat flush to its edges, and its art could not say where they should go (the card's rule crossed
+the date line, and the streak column touched the paper's edge).
+
+- **room.** A layer's art piece (`Layer` / `layer.art`) may have `room`, `[top, right, bottom, left]` in view pixels, each 0 or
+  more: the space the art keeps between the layer's edge and the parts an app places on it (a margin, a band to keep clear of).
+  The parts sit in the layer's box less its room. Art is swappable: a pack with other room moves the parts with it.
+- A layer that grows (1.8.205) keeps its room: it grows by what its parts need plus its top and bottom room.
+- A layer whose art gives no room has its parts on the whole box, as before.
+- **Strict fail and carry on.** Room that is not four numbers 0 or more, or that leaves no space in the box, fails alone,
+  recorded (`composer.app:ID:room:LAYER`), and that layer's parts sit on the whole box as if its art gave no room.
+- The composer's prompt tells the agent to give `room` whenever the art has an edge or a band the parts should not cover.
+
+```json
+{"component":"Layer","slot":"layer.art","viewBox":[0,0,320,640],"fit":"stretch","room":[76,24,64,24],"variants":{"layer":{"idle":[]}}}
+```
+
+**Buttons that look like buttons (1.8.207).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The third
+gap Streaks showed: Buttons placed on a layer among other lines (Done today, Remove) drew as bold text, hard to tell from the
+labels round them.
+
+- A Button placed on a layer **among other lines** draws the app's Button art, its face and its shadow, the same look a Button
+  has under the art (so it changes with the app's pack, as every part's look does). It is as wide as its label and padding, at
+  most the box, centred across it, and as tall as a button with a gap round it; its label is plain text. Only the button is
+  pressed, not the whole line.
+- A layer whose **only** part is a Button is still that Button: the whole box is pressed and the layer's own art is its look.
+- In a layer that shrinks its parts to fit, a Button shrinks with the rest by the same factor; in one that grows (1.8.205) it
+  keeps its size.
+
+**A press that did nothing says why (1.8.208).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The fifth
+gap Streaks showed: pressing Done today a second time in a day was refused by the circuit and recorded, but the app showed nothing,
+so it looked as if the press was lost.
+
+- A press of an app's Button, Enter in its Field, or a day picked for a date Field, that **changes nothing** now says why in
+  the muted line under the parts (the line a Field's wrong text already used), named by the part's label:
+  `Done today did nothing: its circuit refused it (line 44, col 10: FALSE, the comparison is false).`
+- The reasons it gives: each handler that refused the press, as the circuit recorded it (`circuit:NAME:EVENT:LINE`, its line,
+  column and fault); no handler taking the event; an op that did not apply; its data not read, or not kept on this computer;
+  a press while the last one is still being kept.
+- The next press that works clears the line. What a press does, its records and its rollback are unchanged.
+
+**Apps shown full width (1.8.209).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The sixth gap Streaks
+showed: the app ran inside the platform's panel with its name twice above it (the app's, then the view's), and at 390 wide its
+view was shrunk to about 230 wide by the panel's padding and the stage's margin.
+
+- **Full width.** A person's app, and its Try it, has its stage outside the panel, as wide as the app's column, with no margin
+  (the composer's own stage keeps its margin for the gizmo). Its view fills that width when it is wider (shrink to fit, never
+  grown) and the stage is as tall as the width makes it, with no cap: the page scrolls.
+- Its name and tabs are in a panel above the stage, and what the view says (a layer that shows nothing, a press that did
+  nothing, its backup) in a panel below.
+- **The name once.** The view's name shows only when it says something: the app's view is gone, or has no layers. Otherwise the
+  title and the tabs name it.
+- At a phone's width (500 or less) the app's page has no side padding and the shell no side inset while it shows, as Budget's
+  journal has. The composer's stage and the public viewer are unchanged.
+
+**Stage files you can open (1.8.210).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The first gap
+Streaks showed: each stage listed only its files' names and sha256s, so a stage was approved without seeing the work.
+
+- **Open.** Each file a stage lists has Open. The composer reads it from the bridge (GET /art/VIEW/LAYER/RUN/PATH, the run's
+  folder), checks it against the sha256 the stage lists and shows its text under it. One file is open at a time: Close, Back or
+  opening another layer closes it.
+- **Bound driven.** The first 200 lines show, each cut at 240 characters, with a line under them saying how many lines the file
+  has, how many more are not shown and how many were cut.
+- **Not text.** A picture (.png, .webp, .jpg, .jpeg, .gif, .avif, .bmp) is not read: it says it is not text.
+- **Strict fail.** A file the bridge does not give, whose sha256 differs from the stage's, or that is not UTF-8 text (or holds a
+  NUL) fails (`composer:file`) and shows why, and none of it shows. The bridge and the setup prompt are unchanged.
+
+**A setup prompt listing only usable components (1.8.211).** Matthew, 2026-12-21: "Do all of them before we try and make our
+app". The seventh gap Streaks showed: the prompt's components list named every component the platform has, the platform's own
+(TopBar, AppsPanel, Gizmo and others) among them, which an agent can read as offered.
+
+- **Step 10, for an instance.** It says it is for an instance of a built-in only, and lists the props of the screens components
+  alone (`Exp7Components.budget`).
+- **The others named.** The other components (those art pack pieces are made for, and the platform's own top bar, Apps picker
+  and the composer's gizmo) are named as not parts. An app made from views is sent to step 8, whose five parts are all it has.
+- **Strict fail.** A screens file that names one of those components fails the composer's check (`Exp7Screens.propsWhy`) with
+  why, so the composer does not offer it.
+- The UE editor skill (`SKILL.md`, the prompt word for word) and the captured composer setup view are made again from this lean.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
