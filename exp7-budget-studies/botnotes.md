@@ -613,6 +613,21 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-21 CT, Claude (a new app made in the composer alone: Streaks, and the gaps it found)
+
+- Matthew, 2026-12-21, his words: "let's try making a new app together using the project", then "Well let the composer turn it into something, let's just get it running". No release: nothing in the lean changed, so this takes no version number. Versions read first: `ue6-main` is 1.8.204 (`19a2a27`), composer 11, language 15.
+- Run in Chrome on his Mac, as the earlier test apps were: the lean at `19a2a27` (sha256 checked) in a same-origin frame, with a stand-in bridge (composer 11) and a stand-in atlas repo (tester/atlas) in its fetch. Claude played the composer's agent by the setup prompt. Every stage, brief, Try it and Approve was a real click or typing in the composer; signing in to the stand-in repo and opening the app at 390 were done by script. Made-up data only; the frame, its IndexedDB and storage were cleared and the tab closed after.
+- What the composer made of it: view Streaks with one layer, Card ("a soft paper card for a habit streaks app"). The agent worked all 8 stages (one plain paper art pack, `exp7-art-pack/1`); each was approved in the composer, the view was established in the repo with its stored levels, and Save as app made app1, Streaks. Edit with the brief "track a few daily habits: add one, mark it done today, see the streak": the agent wrote a 54-line circuit (owns `habits` as a map keyed by id, and `next`) and one screen on the Card layer (Heading, today in `longday`, a Line per habit with its streak, Done today and Remove Buttons passing `with`, a Field and an Add habit Button). The composer's checks passed, Try it worked on a copy, Approve wrote `screens/app1.json` and `apps/app1.json`. Opened from Apps at 390 wide: two habits added, one done today (1 day), a second Done today on the same day refused and recorded, data kept across a reopen and backed up. No failure records apart from that refused press.
+- **Gaps it found** (none built; each would be its own feature test and release, his Dec 20 rule):
+  1. The stage files can't be opened in the composer: each stage shows only its files' names and shas, so a stage is approved without seeing the work.
+  2. Parts on a layer sit flush to the layer's edges: there is no inset, and an art pack can't say where its content area is (the card's rule crossed the date line; the streak column touched the paper's edge).
+  3. Buttons on a layer have no button look: Done today and Remove draw as bold text, hard to tell from the labels around them.
+  4. A list on a layer only shrinks: the layer's box is fixed, so each habit added shrinks every part; there is no way for a list to grow the layer or scroll (at two habits Add habit already sat on the art's bottom rule).
+  5. A press the circuit refuses says nothing in the app: the second Done today failed and was recorded, but no line said why (a refused Field does say why).
+  6. An app made from views runs inside the platform's panel, with its name twice above it ("Streaks", then "Streaks"), and at 390 wide its view is shrunk to about 230 wide, not the full phone width.
+  7. The setup prompt's components list names the platform's own components (TopBar, AppsPanel, Gizmo and others) that an app made from views can't use, which an agent can read as offered.
+- **Open, for Matthew:** which of these gaps, if any, to build first.
+
 ### 2026-12-21 CT, Claude (composer integration with UE6: more engine integrations, one renderer, the web; research only)
 
 - Matthew, 2026-12-21, his words: "review the current project, see what other engine integrations we could do into the composer, and combination of the two renderers into one, and web platform ..etc", then "Do these" for the steps below. Read from ue6-main's plugin and web platform folders (paths and interfaces only, no Epic code copied). Project standard (Matthew, Dec 20): Exp7 code may live inside Epic's source in the fork, shared only as the Unreal EULA allows licensees; the fork is needed only where the composer runs.
