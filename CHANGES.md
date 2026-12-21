@@ -999,7 +999,7 @@
   exp7". First step, as the research in botnotes proposed: the bridge as tools of the fork's Unreal MCP server.
 - Added `ue/Plugins/Exp7Composer`: an editor plugin with the toolset `Exp7Composer` (Bridge, ListDrafts, ReadDraft,
   WriteDraft, ReadArt, WriteArt) on the bridge's drafts folder, for composer 11 (Exp7 1.8.201 to 1.8.203). Exp7's own code, no Epic
-  code; built only inside the fork. No change to the lean, `src/` or `rust/`, so it takes no Exp7 version number.
+  code; built only inside the fork. No change to the lean, `src/` or `rust/`, so it takes no Exp7 version number. Versions read before the PR (2026-12-21): `ue6-main` and botnotes are at 1.8.203, composer 11, so the plugin still matches.
 - Added `tests/layer-ue-composer.mjs` and `tests/ue/core_harness.cpp` (`node tests/run.mjs uecomposer`, in the default set).
 - Checked on the box (Linux, g++ 13 and clang 18; the core also with `-Wshadow -Wconversion`): 49 checks pass.
 - Built in the UE6 editor on Matthew's Mac (2026-12-20) [MEAS]: the module needed the engine's own C++ standard (the
