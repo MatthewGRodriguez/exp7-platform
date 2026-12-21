@@ -2190,10 +2190,15 @@ Break.Subscribe(Broken)
       C.ok('1.8.202 at ' + w + ': a date Field draws its label, its box showing 2026-12-20 and Pick a day (userapp:pick:0), with no month shown until it is open',
         !s0.failed && s0.records.length === 0 && s0.hits.includes('userapp:pick:0') && days(s0).length === 0 && !texts(s0.L).includes('December 2026') && !!box && box.vm.v === '2026-12-20', JSON.stringify(s0.failed ? s0.records : s0.hits));
       const d1s = days(s1), mark = d1s.filter(n => n.vm.today || n.vm.sel);
-      C.ok('...open on December 2026: the month and year, Previous and Next month, the weekdays, and 31 days to press, each userapp:pickday:DAY; the 20th is marked today and held',
+      C.ok('...open on December 2026: the month and year, under it Previous and Next month side by side, the weekdays, and 31 days to press, each userapp:pickday:DAY; the 20th is marked today and held',
         !s1.failed && s1.records.length === 0 && texts(s1.L).includes('December 2026') && s1.hits.includes('userapp:pickmonth:-1') && s1.hits.includes('userapp:pickmonth:1') && d1s.length === 31
         && d1s.every((n, j) => n.vm.act === 'userapp:pickday:' + (UTC(2026, 12, 1) + j) && n.vm.num === j + 1) && mark.length === 1 && mark[0].vm.num === 20 && mark[0].vm.today && mark[0].vm.sel
-        && s1.L.nodes.filter(n => n.vm && n.vm.t === 'dow').length === 7, JSON.stringify(s1.failed ? s1.records : [d1s.length, mark.map(n => n.vm)]));
+        && s1.L.nodes.filter(n => n.vm && n.vm.t === 'dow').length === 7 && (() => { const hd = s1.L.nodes.find(n => n.vm && n.vm.text === 'December 2026'), pv = s1.L.nodes.find(n => n.vm && n.vm.act === 'userapp:pickmonth:-1' && n.hit), nx = s1.L.nodes.find(n => n.vm && n.vm.act === 'userapp:pickmonth:1' && n.hit);
+          return !!hd && !!pv && !!nx && pv.hit[1] > hd.items[0][2] - 4 && Math.abs(pv.hit[1] - nx.hit[1]) < 1 && pv.hit[0] < nx.hit[0] && d1s[0].hit[1] > pv.hit[1]; })(), JSON.stringify(s1.failed ? s1.records : [d1s.length, mark.map(n => n.vm)]));
+      /* the held day's check mark is drawn only where it clears the number (it did not, at 390, in the Chrome check): the number is the cell's first text, the mark a second */
+      const n20 = d1s.find(n => n.vm.num === 20), rich = n20 ? n20.items.filter(it => it[0] === 'rich') : [], tick = rich.slice(1);
+      C.ok('...the held day keeps its marked art; its check mark is drawn only where it clears the number (' + (w === 390 ? 'not at 390' : 'at 1240') + ')',
+        !!n20 && (w === 390 ? tick.length === 0 : tick.length === 1), JSON.stringify([w, n20 && n20.hit, rich.map(it => it[1])]));
       const pads = s2.failed ? -1 : s2.L.nodes.filter(n => n.vm && n.vm.t === 'pad').length, wk = d1s.length ? d1s[0].hit[2] : 0;
       C.ok('...February 2028: 29 days, starting on a Tuesday (two pads before the 1st), none marked; the seven columns share the width (bound)',
         !s2.failed && days(s2).length === 29 && texts(s2.L).includes('February 2028') && days(s2).every(n => !n.vm.today && !n.vm.sel) && wk > 0 && wk * 7 <= w && Math.abs(days(s2)[0].hit[0] - days(s2)[2].hit[0]) > 0, JSON.stringify(s2.failed ? s2.records : [days(s2).length, pads]));
