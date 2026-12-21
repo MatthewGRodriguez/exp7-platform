@@ -1859,6 +1859,20 @@ so it looked as if the press was lost.
   a press while the last one is still being kept.
 - The next press that works clears the line. What a press does, its records and its rollback are unchanged.
 
+**Apps shown full width (1.8.209).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The sixth gap Streaks
+showed: the app ran inside the platform's panel with its name twice above it (the app's, then the view's), and at 390 wide its
+view was shrunk to about 230 wide by the panel's padding and the stage's margin.
+
+- **Full width.** A person's app, and its Try it, has its stage outside the panel, as wide as the app's column, with no margin
+  (the composer's own stage keeps its margin for the gizmo). Its view fills that width when it is wider (shrink to fit, never
+  grown) and the stage is as tall as the width makes it, with no cap: the page scrolls.
+- Its name and tabs are in a panel above the stage, and what the view says (a layer that shows nothing, a press that did
+  nothing, its backup) in a panel below.
+- **The name once.** The view's name shows only when it says something: the app's view is gone, or has no layers. Otherwise the
+  title and the tabs name it.
+- At a phone's width (500 or less) the app's page has no side padding and the shell no side inset while it shows, as Budget's
+  journal has. The composer's stage and the public viewer are unchanged.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

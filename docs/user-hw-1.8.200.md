@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.208 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.209 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -108,6 +108,11 @@ should look like a button, centred, and a tap beside a button (on the card but o
 In Mac Safari and iPhone Safari, open an app of your own with a Button its circuit can refuse (for example Done today pressed
 twice on one day): the line under the parts should say "Done today did nothing: ..." with the reason, and go away after a press
 that works.
+
+## 13. Apps shown full width (1.8.209)
+In iPhone Safari and the Shortcuts web view, open an app of your own: its view should run edge to edge of the screen (less a
+small inset), its name shown once above it, and the page should scroll to the bottom of a tall view. In Mac Safari it should
+fill the window's column.
 
 ## What to send back
 

@@ -91,6 +91,7 @@ input[type=text],input[type=password],textarea{font:inherit;width:100%;max-width
 /* the composer (1.8.134): its screens on one canvas, a 16px gutter at phone width */
 #appSlot-composer .composerPage{padding:12px 16px 24px;max-width:1240px;margin:0 auto}#appSlot-composer canvas{display:block}
 #appSlot-user .userAppPage{padding:12px 16px 24px;max-width:1240px;margin:0 auto}#appSlot-user canvas{display:block}
+@media (max-width:500px){#appSlot-user .userAppPage{padding:12px 0 24px}#appShell:has(#appSlot-user.is-active){left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px)}} /* 1.8.209: a person's app is the phone's full width */
 #out{display:none}
 /* GPU fail presentation — no substitute renderer; keep readable alert chrome */
 .jrerr{padding:12px 14px;margin:12px;border:1px solid #e8b4b4;border-radius:8px;background:#fff5f5;color:#a00;max-width:40rem}
@@ -11839,9 +11840,10 @@ if __name__ == '__main__':
   /* frameOf(v, rect) -> { s, ox, oy }: a point (px, py) in view space shows at (ox + s px, oy + s py) in rect, the stage on
    * screen: the view's reach shrunk to fit inside rect less a margin each side (PAD, or a quarter of a small stage; s at most
    * 1, never grown) and centred. null for a view with no layers: there is nothing to frame. */
-  function frameOf(v, rect, fit) {
+  function frameOf(v, rect, fit, m0) {
     var r = reach(v.layers.map(function (l) { return l.box; })); if (r === null) return null;
-    var m = Math.min(PAD, rect[2] / 4, rect[3] / 4), bw = r[2] - r[0], bh = r[3] - r[1], s = Math.min(1, (rect[2] - 2 * m) / bw, (rect[3] - 2 * m) / bh);
+    /* 1.8.209: m0, when given (0 for a person's app shown full width), is the margin; the stage's gizmo needs PAD, an app does not */
+    var m = typeof m0 === 'number' ? m0 : Math.min(PAD, rect[2] / 4, rect[3] / 4), bw = r[2] - r[0], bh = r[3] - r[1], s = Math.min(1, (rect[2] - 2 * m) / bw, (rect[3] - 2 * m) / bh);
     /* 1.8.188: fit { rect, z } (the public viewer's zoom): the scale the view had in fit.rect (the stage at zoom 1), times z, however big that is; nothing else passes fit */
     if (fit && fit.rect && fit.z > 1 && isFinite(fit.z)) { var m0 = Math.min(PAD, fit.rect[2] / 4, fit.rect[3] / 4); s = Math.min(1, (fit.rect[2] - 2 * m0) / bw, (fit.rect[3] - 2 * m0) / bh) * fit.z; }
     return { s: s, ox: rect[0] + (rect[2] - bw * s) / 2 - r[0] * s, oy: rect[1] + (rect[3] - bh * s) / 2 - r[1] * s };
@@ -12543,8 +12545,8 @@ if __name__ == '__main__':
   /* viewItems(v, art, rect, S, gs) -> view v drawn in rect: each layer's live view (art: { LAYER: { piece } or { why } }, an
    * copy's group's layers as COPY:GROUPLAYER, its group from gs) in its box, bottom to top, the view's reach shrunk to
    * fit and centred; a layer that fails to draw fails alone and shows nothing */
-  function viewItems(v, art, rect, S, gs, fit) {
-    var f = frameOf(v, rect, fit), out = []; if (f === null) return out;
+  function viewItems(v, art, rect, S, gs, fit, m0) {
+    var f = frameOf(v, rect, fit, m0), out = []; if (f === null) return out;
     v.layers.slice().reverse().forEach(function (l) {
       var b = l.box, M = turnAbout(f.s, b.turn, [b.w / 2, b.h / 2], [f.ox + (b.x + b.w / 2) * f.s, f.oy + (b.y + b.h / 2) * f.s]);
       if (isSection(l) || l.hidden === true) return;
@@ -12588,21 +12590,30 @@ if __name__ == '__main__':
     return F.context('composer.app:' + u.id, function () {
       var a = root.Exp7Apps.get(ID); if (a === FAIL) return FAIL;
       var T = root.Exp7Apps.tokens(a, 'views'); if (T === FAIL) return FAIL;
+      /* 1.8.209 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the sixth gap Streaks showed: the app ran in
+       * the platform's panel with its name twice above it, and at 390 its view was about 230 wide): the view's name is shown only
+       * when it says something (no view, or no layers), since the title and the tabs already name it; and an app the shell shows
+       * full (u.full, a person's app and its Try it) has its stage outside the panel, as wide as the app's column, with no margin
+       * (the composer's stage keeps one for its gizmo), its view as tall as its width makes it (shrink to fit, never grown, and the
+       * page scrolls); its name and tabs in a panel above, and what the view says under it in one below. */
+      var full = u.full === true, mg = full ? 0 : undefined;
       var v = u.v, kids = [X.text('title', u.name, 'title'),
         u.views.length > 1 ? X.row('views', u.views.map(function (id) { return X.btn('v:' + id, own(u.names, id) ? u.names[id] : id, 'userapp:view:' + id, { kind: 'tab', on: id === u.view }); })) : null,
-        X.text('what', v === null ? u.why : v.layers.length ? v.name : v.name + ' has no layers yet.', v === null ? 'flag' : 'muted')];
+        v !== null && v.layers.length ? null : X.text('what', v === null ? u.why : v.name + ' has no layers yet.', v === null ? 'flag' : 'muted')], head = kids.length, stgNode = null;
       var oa = onArt(u);
       if (v !== null && v.layers.length) {
         /* 1.8.205: with layers that grow (u.grow), the stage is as tall as the grown view needs at its width (grownView), and
          * the art and the parts are drawn from that view; gv is the grown view for the width the stage was last sized at */
         var grows = Array.isArray(u.grow) && u.grow.length > 0 && !u.fit, gv = null, vv = function () { return gv !== null ? gv : v; };
-        var stg = { t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(vv(), u.art, rect, S, u.groups, u.fit); },
+        var stg = { t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(vv(), u.art, rect, S, u.groups, u.fit, mg); },
           /* 1.8.199: the parts placed on its layers, each layer's box where it shows on the stage */
-          places: function (rect) { var cur = vv(), f = frameOf(cur, rect, u.fit); if (f === null) return [];
+          places: function (rect) { var cur = vv(), f = frameOf(cur, rect, u.fit, mg); if (f === null) return [];
             return oa.on.map(function (a) { var b = cur.layers.filter(function (l) { return l.id === a.id; })[0].box, rm = roomOf(u, a.id, a.box), q0 = rm === null ? [0, 0, 0, 0] : rm; /* 1.8.206: less its art's room */
               return { k: 'on:' + a.id, box: [f.ox + (b.x + q0[3]) * f.s, f.oy + (b.y + q0[0]) * f.s, (b.w - q0[1] - q0[3]) * f.s, (b.h - q0[0] - q0[2]) * f.s], lines: a.list.map(function (q) { return placedLine(q.p, q.i); }) }; }); } };
-        if (grows) stg.height = function (w, need) { var g = grownView(u, oa, w, need); gv = g === null ? null : g.v; return g === null ? null : g.h; };
-        kids.push(stg);
+        /* full: as tall as its width makes the view, never grown (s at most 1) */
+        var fullH = function (w, cur) { var r = reach(cur.layers.map(function (l) { return l.box; })), s0 = Math.min(1, w / (r[2] - r[0])); return Math.ceil((r[3] - r[1]) * s0); };
+        if (grows || full) stg.height = function (w, need) { var g = grows ? grownView(u, oa, w, need) : null; gv = g === null ? null : g.v; return g !== null ? g.h : full ? fullH(w, v) : null; };
+        kids.push(stg); stgNode = stg;
         v.layers.forEach(function (l) {
           var x = own(u.art, l.id) ? u.art[l.id] : null; if (x !== null && typeof x.why === 'string') kids.push(X.text('why:' + l.id, l.name + ' shows nothing: ' + x.why + '.', 'muted'));
           var g = isCopy(l) && u.groups !== null && own(u.groups, l.group) && u.groups[l.group].layers ? u.groups[l.group] : null;
@@ -12627,6 +12638,8 @@ if __name__ == '__main__':
         if (bk.kind === 'key') kids.push(X.row('bkey', [X.field('f', 'ubk', 'Key code (exp7-apps-key-1.…)', { fill: true, v: '' }), X.btn('use', 'Use key code', 'userapp:backup:code')]));
         var bacts = Array.isArray(bk.acts) ? bk.acts.filter(function (a) { return own(BACKUP_ACTS, a); }) : [];
         if (bacts.length) kids.push(X.row('backupActs', bacts.map(function (a) { return X.btn(a, BACKUP_ACTS[a], 'userapp:backup:' + a); }))); }
+      if (full && stgNode !== null) { var top = kids.slice(0, head).filter(Boolean), rest = kids.slice(head).filter(function (k) { return k && k !== stgNode; });
+        return { __vm: true, app: ID, tokens: T, kids: [X.col('app', top, { role: 'view' }), stgNode].concat(rest.length ? [X.col('more', rest, { role: 'view' })] : []) }; }
       return { __vm: true, app: ID, tokens: T, kids: [X.col('app', kids, { role: 'view' })] };
     }, function (failure) { F.record(failure); });
   }
@@ -12888,7 +12901,7 @@ if __name__ == '__main__':
    * height on screen (Exp7VM's placedNeed). A growth past BOX.max fails alone, recorded, and that layer keeps its box. */
   function grownView(u, oa, w, need) {
     var v = u.v, r = reach(v.layers.map(function (l) { return l.box; })); if (r === null) return null;
-    var m = Math.min(PAD, w / 4), s = Math.min(1, (w - 2 * m) / (r[2] - r[0])); if (!(s > 0)) return null;
+    var m = u.full === true ? 0 : Math.min(PAD, w / 4), s = Math.min(1, (w - 2 * m) / (r[2] - r[0])); if (!(s > 0)) return null; /* 1.8.209: no margin full width */
     var add = {};
     oa.on.forEach(function (a) { if (u.grow.indexOf(a.id) < 0) return;
       var rm = roomOf(u, a.id, a.box), g = need(a.list.map(function (q) { return placedLine(q.p, q.i); })) / s + (rm === null ? 0 : rm[0] + rm[2]) - a.box.h; if (!(g > 0)) return; /* 1.8.206: it keeps its room */
@@ -15005,7 +15018,7 @@ function userAppNow(){const C=window.Exp7Composer,F=window.Exp7Fail,r=AA.result,
  const view=a.views.indexOf(UA.view)>=0?UA.view:a.views[0],names={};UA.view=view;
  (RV.list||[]).forEach(x=>{if(x.value&&typeof x.value.name==="string")names[x.id]=x.value.name});
  if(!Object.prototype.hasOwnProperty.call(UA.art,view))UA.art[view]={};
- const u={id:a.id,name:UA.trial?a.name+" (trying a change)":a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed,said:UA.said,backup:UA.trial||!S.cfg?null:ubView(a.id),pick:UA.pick};
+ const u={id:a.id,name:UA.trial?a.name+" (trying a change)":a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed,said:UA.said,backup:UA.trial||!S.cfg?null:ubView(a.id),pick:UA.pick,full:true}; /* 1.8.209: shown full width */
  if(RV.list===null){u.why="Your atlas repo's views have not been read yet.";return u}
  const item=RV.list.find(x=>x.id===view);if(!item){u.why="Its view "+view+" is not in your atlas repo.";return u}
  if(item.why){u.why="Its view "+view+" "+item.why+".";return u}
@@ -15440,7 +15453,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.208",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.209",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which

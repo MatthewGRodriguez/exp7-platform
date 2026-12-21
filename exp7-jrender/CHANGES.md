@@ -1095,3 +1095,14 @@
   and the label is passed by a Field, a Button that sends values and a picked day; a refusing handler recorded under
   `circuit:NAME:EVENT:LINE` with the reason the line shows. Older checks updated: a press whose data is not kept now draws
   once, to say why; the fire calls carry the label.
+
+## 2026-12-21 — 1.8.209: apps shown full width, their name once (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the sixth gap Streaks showed (the app in the panel with
+  its name twice, about 230 wide at 390). `Exp7Composer.show` with `u.full` puts the stage outside the panel, with no margin
+  (`frameOf`'s new margin argument), as tall as its width makes the view; the view's name shows only when it says something;
+  the shell shows a person's app full, and at a phone's width its page has no side padding.
+- `tests/layer-composer.mjs` (a 1.8.209 block, 5 checks): at 390 and 1240 the stage wider than in the panel, its view filling it
+  with no margin and as tall as the width makes it, the name once; the panels above and below; the view's name still shown for
+  no layers or no view; the shell's line and the phone CSS. Older checks updated: the tab names the view, and the app's input
+  carries `full`.

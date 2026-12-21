@@ -854,7 +854,7 @@ export async function layerComposer(load) {
     C.ok('the app shows its view at ' + w + ': its name, the live views drawn on a stage, and a layer with none says why', !sh.failed && sh.records.length === 0 && texts(sh.L).includes('My scene')
       && !!stg && stg.items.filter(it => it[0] === 'path').length >= 1 && texts(sh.L).includes('B shows nothing: its art has no .json art pack.'), JSON.stringify(sh.records)); }
   const sh2 = await show(Object.assign({}, u, { views: ['home', 'park'], names: { home: 'Home' } }), 390);
-  C.ok('an app with two views has a tab for each, by the repo\'s name where it has one', !sh2.failed && sh2.hits.includes('userapp:view:home') && sh2.hits.includes('userapp:view:park') && sh2.L.nodes.some(n => n.vm && n.vm.text === 'Home'));
+  C.ok('an app with two views has a tab for each, by the repo\'s name where it has one', !sh2.failed && sh2.hits.includes('userapp:view:home') && sh2.hits.includes('userapp:view:park') && sh2.L.nodes.some(n => n.vm && n.vm.label === 'Home'));
   const sh3 = await show(Object.assign({}, u, { v: null, why: 'Its view home is not in your atlas repo.' }), 390);
   C.ok('an app whose view is gone shows its name and says why, with no stage', !sh3.failed && sh3.records.length === 0 && texts(sh3.L).includes('Its view home is not in your atlas repo.') && !sh3.L.nodes.some(n => Array.isArray(n.stage)));
 
@@ -2230,7 +2230,7 @@ Break.Subscribe(Broken)
       r6.UA.pick === null && r6.UA.typed.uf0 === '' && r6.log.fires.length === 0 && JSON.stringify(r6.ret) === '[true,true,true,true,true,false]' && r7.UA.typed.uf0 === '' && r7.log.fires.length === 0 && r7.UA.pick === null, JSON.stringify([r6, r7.UA]));
     C.ok('...what was typed stays in its box across a draw while its Field shows the same value, a new value gives the box its value again, a change kept clears it, and the box takes what was typed; a view change closes the month',
       /UA\.typedFor\[f\]!==vt\)\{UA\.typed\[f\]=vt;UA\.typedFor\[f\]=vt\}/.test(fn2('userAppFields')) && /value:UA\.typed\[f\]/.test(fn2('userAppFields')) && /UA\.typed=\{\};UA\.typedFor=\{\};UA\.said=null;if\(!UA\.trial\)ubQueue\(id,next\);/.test(fn2('userAppFire'))
-      && /if\(\/\^userapp:pick\/\.test\(a\)\)\{userAppPick\(a\);return\}/.test(fn2('userAppAct')) && /UA\.view=m\[1\];UA\.pick=null;userAppDraw\(\)/.test(fn2('userAppAct')) && /pick:UA\.pick\}/.test(sh2));
+      && /if\(\/\^userapp:pick\/\.test\(a\)\)\{userAppPick\(a\);return\}/.test(fn2('userAppAct')) && /UA\.view=m\[1\];UA\.pick=null;userAppDraw\(\)/.test(fn2('userAppAct')) && /pick:UA\.pick[,}]/.test(sh2));
     /* the prompt */
     const dst = CO.steps().replace(/\s+/g, ' ');
     C.ok('1.8.202: the prompt tells the agent about dates: a date Field\'s value and its Pick a day, today in the scope (never a fact named today), and the formatters day, longday and shortday',
@@ -2461,6 +2461,31 @@ Break.Subscribe(Broken)
     F.clear(); const dp = L.propose(dc, 'Done', { Id: 'h1', Today: 5 }, { habits: { h1: { name: 'Walk', last: 5 } } }), hr = new RegExp('^circuit:[^:]+:Done:[0-9]+$'), hs = F.records().filter(x => hr.test(String(x.context)));
     C.ok('...a handler that refuses a press (Done today twice in a day) is recorded under circuit:NAME:EVENT:LINE with its line, column and reason, which is what the line under the parts shows',
       dp !== F.FAIL && !dp.done && hs.length === 1 && /^line 5, col \d+: FALSE, the comparison is false$/.test(hs[0].detail), JSON.stringify([dp, F.records()]));
+  }
+
+  /* 1.8.209 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the sixth gap Streaks showed: the app ran in
+   * the platform's panel with its name twice, and at 390 its view was about 230 wide): the view's name shows only when it says
+   * something, and an app shown full (u.full) has its stage outside the panel, as wide as its column, with no margin. */
+  { const LB = (id, x, y, w, h) => ({ id: id, name: id, box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) });
+    const pcF = { component: 'Layer', slot: 'layer.art', pack: 'p', version: 1, viewBox: [0, 0, 10, 10], fit: 'stretch', supports: { w: [1, 100000], h: [1, 100000] },
+      variants: { layer: { idle: [['rect', 0, 0, 10, 10, '#fbf7ee']] } }, motion: { loop: null, transitions: 'state-table' }, references: ['t'], source: 's.svg' };
+    const fv = (W0, H0) => ({ name: 'Streaks', layers: [LB('card', 0, 0, W0, H0)] });
+    const fu = (o) => Object.assign({ id: 'streaks', name: 'Streaks', views: ['home'], names: { home: 'Streaks' }, view: 'home', v: fv(600, 900), why: null, art: { card: { key: 'k', piece: pcF } }, groups: null, parts: [{ c: 'Note', key: 'n', text: 'Under' }] }, o || {});
+    const reachX = sh => { const st = sh.L.nodes.find(n => Array.isArray(n.stage)); return { st: st.stage }; };
+    for (const w of [390, 1240]) {
+      const a = await show(fu({ full: true }), w), b = await show(fu(), w), ra = a.failed ? null : reachX(a), rb = b.failed ? null : reachX(b), tx = a.failed ? [] : texts(a.L);
+      const k = ra ? Math.min(1, ra.st[2] / 600) : 0, fr0 = ra ? CO.frameOf(fv(600, 900), ra.st, null, 0) : null;
+      C.ok('1.8.209: at ' + w + ': shown full, the stage is as wide as the app\'s column and its view fills it with no margin (never grown), as tall as its width makes it; the app\'s name shows once and the view\'s name not at all; nothing is recorded',
+        !a.failed && a.records.length === 0 && !!ra && !!rb && ra.st[2] > rb.st[2] && Math.abs(ra.st[3] - Math.ceil(900 * k)) <= 1 && fr0 !== null && Math.abs(fr0.s - k) < 1e-9 && (w < 600 ? Math.abs(fr0.ox - ra.st[0]) < 1e-6 : Math.abs(fr0.ox - (ra.st[0] + (ra.st[2] - 600) / 2)) < 1e-6)
+        && tx.filter(t => t === 'Streaks').length === 1 && tx.includes('Under'), JSON.stringify(a.failed ? a.records : [ra, rb, tx]));
+    }
+    const fa = await show(fu({ full: true }), 390), top = fa.failed ? [] : fa.L.nodes.filter(n => n.vm && n.vm.role === 'view');
+    C.ok('...shown full, the name sits in a panel above the stage and what the view says under it in a panel below', !fa.failed && top.length >= 2);
+    const nb = await show(fu({ full: true, v: { name: 'Streaks', layers: [] } }), 390), nv = await show(fu({ full: true, v: null, why: 'Its view home is not in your atlas repo.' }), 390);
+    C.ok('...the view\'s name still shows when it says something: a view with no layers, or no view', !nb.failed && texts(nb.L).includes('Streaks has no layers yet.') && !nv.failed && texts(nv.L).includes('Its view home is not in your atlas repo.'));
+    const sh9 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '', leanTxt = readFileSync(W.__file, 'utf8');
+    C.ok('1.8.209: the shell shows a person\'s app full, and at a phone\'s width its page has no side padding and the shell no side inset while it shows', /pick:UA\.pick,full:true\}/.test(sh9)
+      && /@media \(max-width:500px\)\{#appSlot-user \.userAppPage\{padding:12px 0 24px\}#appShell:has\(#appSlot-user\.is-active\)\{left:env\(safe-area-inset-left,0px\);right:env\(safe-area-inset-right,0px\)\}\}/.test(leanTxt));
   }
   return C;
 }
