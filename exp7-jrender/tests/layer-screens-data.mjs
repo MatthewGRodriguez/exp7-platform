@@ -294,7 +294,7 @@ export async function layerScreensData(load) {
     const wide = home(1440, free);
     C.ok('the boxes scale with the column: at 1440 the column is wider, and so is every box', !wide.failed && wide.value.colW > 390 && Math.abs(wide.value.positions.links[2] - wide.value.colW) < 1e-9 && wide.value.positions.links[0] === wide.value.padX, JSON.stringify(wide.value && wide.value.positions.links));
     /* the run takes the layout view */
-    const CO = X.Exp7Composer, view = (layers) => ({ format: CO.REPO.format, id: 'budget', name: 'Budget (every copy)', layers });
+    const CO = X.Exp7Composer, view = (layers) => ({ format: CO.REPO.format, id: 'budget', name: 'Budget (every copy)', board: { w: 9, h: 19.5 }, layers }); /* 1.8.216: a view file has its artboard */
     const lv = view([{ id: 'calendar', name: 'Calendar', box: BX(20, 100, 200, 220, 10), depth: 3, section: 'calendar' }, { id: 'links', name: 'Links', box: BX(0, 400, 390, 175, 0), depth: 2, section: 'links' }, { id: 'page', name: 'Page', box: BX(0, 0, 390, 76, 0), depth: 1, section: 'page' }]);
     const rl = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: lv, packs: {} })), byRun = home(390);
     C.ok('a run with a layout lays Home out in its boxes', !rl.failed && rl.records.length === 0 && !byRun.failed && JSON.stringify(byRun.value.positions) === JSON.stringify(fr.value.positions) && byRun.value.order.join() === 'page,links,calendar', JSON.stringify(rl.records.concat(byRun.records)));

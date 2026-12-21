@@ -139,7 +139,7 @@ export async function layerUeComposer() {
     if (b.ok) {
       try {
         C.ok('the folder the bridge made is ready for the core', run(folder, ['ready']).status === 200);
-        const draft = (id, more) => JSON.stringify(Object.assign({ format: 'exp7-view-draft/5', id, layers: [{ id: 'l1', name: 'Café' }] }, more || {}));
+        const draft = (id, more) => JSON.stringify(Object.assign({ format: 'exp7-view-draft/6', id, layers: [{ id: 'l1', name: 'Café' }] }, more || {}));
         const app = id => JSON.stringify({ format: 'exp7-app-draft/5', id, run: null });
         const listOf = async kind => { const r = await b.ask(kind === 'view' ? '/drafts' : '/apps'); return JSON.parse(r.body.toString('utf8')); };
         const same = async kind => { const p = await listOf(kind), c = run(folder, ['list', kind]); return c.status === 200 && JSON.stringify(p.drafts) === JSON.stringify(c.drafts) && p.left === c.left; };
@@ -164,7 +164,7 @@ export async function layerUeComposer() {
         C.ok('a draft that is not there: 404 for both', missing.status === 404 && (await b.ask('/drafts/nothere')).status === 404);
         const big = Buffer.alloc((1 << 20) + 1, 0x20), wb = run(folder, ['write', 'view', 'bigone'], big), pb = await b.ask('/drafts/bigone', { method: 'PUT', body: big });
         C.ok('a draft over 1 MiB: 413 for both, nothing written', wb.status === 413 && pb.status === 413 && !fs.existsSync(path.join(folder, 'bigone.json')), JSON.stringify([wb, pb.status]));
-        const head = Buffer.from('{"format":"exp7-view-draft/5","id":"exact","pad":"'), tail = Buffer.from('"}');
+        const head = Buffer.from('{"format":"exp7-view-draft/6","id":"exact","pad":"'), tail = Buffer.from('"}');
         const exact = Buffer.concat([head, Buffer.alloc((1 << 20) - head.length - tail.length, 0x61), tail]);
         C.ok('a draft of exactly 1 MiB is taken', exact.length === 1 << 20 && run(folder, ['write', 'view', 'exact'], exact).status === 200 && (await b.ask('/drafts/exact')).status === 200, exact.length);
         fs.writeFileSync(path.join(folder, 'huge.json'), big);
@@ -287,7 +287,7 @@ async function live(C, url, folder, script) {
   C.ok('the bridge script starts on the same folder', b.ok, b.said);
   if (!b.ok) return;
   try {
-    const draft = (id, more) => JSON.stringify(Object.assign({ format: 'exp7-view-draft/5', id, layers: [{ id: 'l1', name: 'Café' }] }, more || {}));
+    const draft = (id, more) => JSON.stringify(Object.assign({ format: 'exp7-view-draft/6', id, layers: [{ id: 'l1', name: 'Café' }] }, more || {}));
     const w = await m.call('Exp7Composer.WriteDraft', { composer: N, kind: 'view', id: 'uetest1', text: draft('uetest1') }), g = await b.ask('/drafts/uetest1');
     C.ok('a draft written through Unreal is what the bridge gives the composer, byte for byte', w.value && w.value.sha === sha(Buffer.from(draft('uetest1'))) && g.status === 200 && g.body.toString('utf8') === draft('uetest1'), JSON.stringify(w));
     await b.ask('/drafts/uetest2', { method: 'PUT', body: draft('uetest2', { from: 'composer' }) });

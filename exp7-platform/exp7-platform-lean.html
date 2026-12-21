@@ -10628,7 +10628,7 @@ window.x7 = window.x7 || function (t) {
 </script>
 <script type="text/plain" id="composer-bridge" data-exp7-shared="composer-bridge">
 #!/usr/bin/env python3
-# Exp7 bridge for composer 12 (exp7-bridge/1). It links the Exp7 composer, open in a browser on this computer, to the
+# Exp7 bridge for composer 13 (exp7-bridge/1). It links the Exp7 composer, open in a browser on this computer, to the
 # view drafts kept in a folder on this computer and the app drafts kept in FOLDER/apps (an app's circuit, the parts it owns,
 # its screens and, for an instance, its art, changed by the agent), and gives the composer the art files the agent made there (FOLDER/art/VIEW/LAYER/RUN/...) to
 # send with a view. It never reads or writes the atlas repo, and listens only on this
@@ -10645,7 +10645,7 @@ window.x7 = window.x7 || function (t) {
 import argparse, hashlib, hmac, json, os, re, secrets, sys, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-COMPOSER = 12                    # the composer version this bridge is for; the composer refuses any other
+COMPOSER = 13                    # the composer version this bridge is for; the composer refuses any other
 PORT = 47807
 MAX_FILE = 1024 * 1024           # a draft is at most 1 MiB
 MAX_DRAFTS = 64                  # at most 64 drafts are listed, in name order (and at most 64 app drafts)
@@ -10794,7 +10794,7 @@ def handler(folder, code):
                 value = json.loads(data.decode('utf-8'))
             except ValueError:
                 return self.reply(400, {'error': 'not JSON'})
-            want = 'exp7-view-draft/5' if got[2] == 'drafts' else 'exp7-app-draft/5'
+            want = 'exp7-view-draft/6' if got[2] == 'drafts' else 'exp7-app-draft/5'
             if not isinstance(value, dict) or value.get('format') != want or value.get('id') != got[0]:
                 return self.reply(400, {'error': 'not an ' + want + ' for ' + got[0]})
             if len([n for n in os.listdir(got[3]) if n.endswith('.json')]) >= MAX_DRAFTS and not os.path.exists(got[1]):
@@ -10840,7 +10840,7 @@ def waiting(folder):
     names = sorted(n for n in os.listdir(folder) if n.endswith('.json'))[:MAX_DRAFTS]
     for name in names:
         v = read_json(os.path.join(folder, name))
-        if not isinstance(v, dict) or v.get('format') != 'exp7-view-draft/5' or not isinstance(v.get('layers'), list):
+        if not isinstance(v, dict) or v.get('format') != 'exp7-view-draft/6' or not isinstance(v.get('layers'), list):
             continue
         for l in v['layers']:
             r = l.get('run') if isinstance(l, dict) else None
@@ -11045,14 +11045,24 @@ if __name__ == '__main__':
 (function (root) {
   'use strict';
   var F = root.Exp7Fail, FAIL = F.FAIL, X = root.Exp7VM;
-  var ID = 'composer', VERSION = 12, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
+  var ID = 'composer', VERSION = 13, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
   var ROUTES = ['setup', 'layers', 'layer', 'app'];
-  /* a layer's box (1.8.157): where it sits in its view, in view pixels, and its turn in degrees. first is a new layer's box in a view
-   * with no layers (in a view with layers, a new layer covers the view's bounds). PAD is the stage's margin around the view. */
-  var BOX = Object.freeze({ max: 100000, first: Object.freeze({ x: 0, y: 0, w: 320, h: 320, turn: 0 }) }), PAD = 24, HANDLE = 8, TURN_ZONE = 26, SNAP = 15, STAGE_MAX_H = 640, THUMB = 40;
+  /* a layer's box (1.8.157): where it sits in its view, in artboard units (1.8.216), and its turn in degrees; a new layer covers
+   * the artboard. PAD is the stage's margin around the view. */
+  /* the artboard (1.8.216, composer 13; Matthew 2026-12-21: "we need a artboard that we can size relatively, the artboard will
+   * always fit within the bounds of the spot where we can place views, where we can place views can snap to the artboard grid
+   * and size will be relative to the artboard"): each view has one, set by a ratio { w, h }, phone portrait to start. It is
+   * BOARD.across units wide and across x h / w high, so a box, in those units, is placed and sized relative to the artboard:
+   * BOARD.columns columns, each across / columns units, and square rows. The stage, an app and the viewer always show the whole
+   * artboard, shrunk to fit. Each of w and h is above 0 and at most BOARD.part, and the artboard is at most BOARD.tall times as
+   * tall as it is wide, or as wide as it is tall. */
+  var BOARD = Object.freeze({ across: 1200, columns: 12, part: 100, tall: 10, first: Object.freeze({ w: 9, h: 19.5 }), presets: Object.freeze([
+    Object.freeze({ id: 'phone', name: 'Phone portrait', w: 9, h: 19.5 }), Object.freeze({ id: 'phonewide', name: 'Phone landscape', w: 19.5, h: 9 }),
+    Object.freeze({ id: 'tablet', name: 'Tablet', w: 3, h: 4 }), Object.freeze({ id: 'desktop', name: 'Desktop', w: 16, h: 9 }), Object.freeze({ id: 'square', name: 'Square', w: 1, h: 1 })]) });
+  var BOX = Object.freeze({ max: 100000 }), PAD = 24, HANDLE = 8, TURN_ZONE = 26, SNAP = 15, STAGE_MAX_H = 640, THUMB = 40;
   /* a layer's live view (1.8.157): its art pack's piece for the Layer component, drawn in the layer's box */
   var ART = Object.freeze({ component: 'Layer', slot: 'layer.art', variant: 'layer', state: 'idle' });
-  var BRIDGE = Object.freeze({ format: 'exp7-bridge/1', draft: 'exp7-view-draft/5', app: 'exp7-app-draft/5', url: 'http://127.0.0.1:47807', MAX_FILE: 1048576 });
+  var BRIDGE = Object.freeze({ format: 'exp7-bridge/1', draft: 'exp7-view-draft/6', app: 'exp7-app-draft/5', url: 'http://127.0.0.1:47807', MAX_FILE: 1048576 });
   /* 1.8.215 (composer 12, exp7-app-draft/5; Matthew 2026-12-21: "We need stages for the entire app itself alongside the layers
    * themselves having stages", and "Build both that way"): an app's run has its own stages, as a layer's run does, each
    * approved by the person before the next; the agent writes the app's result (circuit, owns, screens, art) only once all of
@@ -11062,9 +11072,9 @@ if __name__ == '__main__':
     Object.freeze({ id: 'data', name: 'Data', what: 'the parts of the atlas it owns and every field of them' }),
     Object.freeze({ id: 'circuit', name: 'Circuit', what: 'its logic in the circuit language, as the result will carry it' }),
     Object.freeze({ id: 'screens', name: 'Screens', what: 'its screens file: the parts on its views and what each one fires' })]);
-  var REPO = Object.freeze({ folder: 'views', art: 'art', groups: 'groups', group: 'exp7-group/1', format: 'exp7-view/5', MAX_FILE: 1048576, MAX_ART: 2097152, TYPES: Object.freeze(['svg', 'png', 'webp', 'json']) });
-  /* the positioning grid (1.8.161): a step from 1 to 10000 view pixels; lines closer than gap screen pixels are drawn every few steps */
-  var GRID = Object.freeze({ min: 1, max: 10000, gap: 8 }), NUM = /^-?[0-9]+(\.[0-9]+)?$/;
+  var REPO = Object.freeze({ folder: 'views', art: 'art', groups: 'groups', group: 'exp7-group/1', format: 'exp7-view/6', MAX_FILE: 1048576, MAX_ART: 2097152, TYPES: Object.freeze(['svg', 'png', 'webp', 'json']) });
+  /* the positioning grid (1.8.161): 1.8.216, the artboard's columns and square rows; lines closer than gap screen pixels are drawn every few */
+  var GRID = Object.freeze({ gap: 8 }), NUM = /^-?[0-9]+(\.[0-9]+)?$/;
   var IDS = /^[A-Za-z][A-Za-z0-9_]{0,39}$/, CODE = /^[0-9A-F]{4}-[0-9A-F]{4}$/, HASH = /^[0-9a-f]{64}$/, PATH = /^[A-Za-z0-9_][A-Za-z0-9_.\-]*(\/[A-Za-z0-9_][A-Za-z0-9_.\-]*)*$/;
   /* the art stages, in order (phase 6): what the agent makes at each, for the person to approve */
   var STAGES = Object.freeze([
@@ -11115,9 +11125,10 @@ if __name__ == '__main__':
    * held still until the drag ends), or null; shown is the stage as last drawn ({ view, frame, rect }), for the pointer. These
    * are the composer's own and are not saved (1.8.157). removed marks the views the person removed ({ VIEW: true }, 1.8.161):
    * the shell deletes their draft files and their repo files, and a draft or repo file of one is never taken back while the
-   * composer is open; dropping is the view the person asked to remove, waiting for them to say so again, or null. grid is the
-   * positioning grid's step in view pixels while it shows, or null (the composer's own, not saved). */
-  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '', x: '', y: '', grid: '20', app: '', group: '', base: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {}, left: {}, removed: {}, copied: {}, ticked: {}, groups: null, gart: {}, dropping: null, grid: null, stale: null, win: null, mine: {}, yours: {}, deleting: null, apps: {}, appLeft: {}, checks: {}, app: null, file: null, appApproved: {}, appAsks: {} }; }
+   * composer is open; dropping is the view the person asked to remove, waiting for them to say so again, or null. grid is true
+   * while the artboard's grid shows (the composer's own, not saved). boards holds each view's artboard (1.8.216), { VIEW: { w,
+   * h } }, saved in its draft and repo files. */
+  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '', x: '', y: '', ratio: '', app: '', group: '', base: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {}, left: {}, removed: {}, copied: {}, ticked: {}, groups: null, gart: {}, dropping: null, grid: false, stale: null, boards: {}, mine: {}, yours: {}, deleting: null, apps: {}, appLeft: {}, checks: {}, app: null, file: null, appApproved: {}, appAsks: {} }; }
   /* 1.8.185: a view the composer changed in place, told to its kept atlas */
   function touched(st, id) { if (st.kept && st.kept.atlas() === st.atlas) st.kept.put(['views/' + id]); }
   function viewOf(st, id) { return typeof id === 'string' && own(st.atlas.views, id) ? st.atlas.views[id] : null; }
@@ -11133,7 +11144,7 @@ if __name__ == '__main__':
   /* forget(st, vid, lid): a removed layer takes its run, approvals, asks and release with it */
   function forget(st, vid, lid) { [st.runs, st.approved, st.asks, st.done, st.released, st.art, st.copied, st.ticked].forEach(function (m) { if (own(m, vid)) delete m[vid][lid]; }); }
   /* gone(st, vid): a removed view takes its layers' runs, approvals, asks and releases with it, and is marked removed */
-  function gone(st, vid) { [st.runs, st.approved, st.asks, st.done, st.released, st.art, st.held, st.copied, st.ticked].forEach(function (m) { delete m[vid]; }); st.removed[vid] = true; }
+  function gone(st, vid) { [st.runs, st.approved, st.asks, st.done, st.released, st.art, st.held, st.copied, st.ticked, st.boards].forEach(function (m) { delete m[vid]; }); st.removed[vid] = true; }
   /* follow(st): the x and y fields show the picked layer's box, so Move starts from where it is */
   function follow(st) { var p = layerOf(st, st.pick); if (p) { st.fields.x = String(p.box.x); st.fields.y = String(p.box.y); } }
   /* approvedTo(st, vid, lid, k) -> true when stages 0 to k all hold the person's approval for this run, this brief and the
@@ -11188,10 +11199,20 @@ if __name__ == '__main__':
       else if (verb === 'newview') {
         var vid = fresh(Object.keys(st.atlas.views).concat(Object.keys(st.left), Object.keys(st.removed)), 'view');
         if (fire(st, 'NewView', { View: vid, Name: st.fields.view }) === FAIL) return FAIL;
-        to = { view: vid, route: 'layers', layer: null, pick: null, drag: null }; tx.stage(function () { st.fields.view = ''; }); }
+        /* 1.8.216: a new view's artboard is phone portrait */
+        to = { view: vid, route: 'layers', layer: null, pick: null, drag: null }; tx.stage(function () { st.fields.view = ''; st.boards[vid] = copyBoard(BOARD.first); }); }
+      else if (verb === 'board' || verb === 'ratio') {
+        /* 1.8.216: the chosen view's artboard takes a preset's ratio (board) or the ratio typed as W:H (ratio); its layers keep
+         * their boxes, so each keeps its place and size across the artboard and only the rows change */
+        if (!boarded(st, st.view)) return bad('no view is chosen');
+        var bp = verb === 'board' ? BOARD.presets.filter(function (x) { return x.id === arg; })[0] : null, bt = st.fields.ratio.trim(), bm = /^([0-9]+(\.[0-9]+)?):([0-9]+(\.[0-9]+)?)$/.exec(bt);
+        if (verb === 'board' && !bp) return bad('no artboard ' + arg);
+        if (verb === 'ratio' && !bm) return F.with('DATA_MISSING', { app: ID, detail: 'a ratio is W:H, like 9:19.5' });
+        var nbd = bp ? { w: bp.w, h: bp.h } : { w: Number(bm[1]), h: Number(bm[3]) }, bdw = boardWhy(nbd); if (bdw !== null) return F.with('DATA_MISSING', { app: ID, detail: bdw });
+        tx.stage(function () { st.boards[st.view] = nbd; if (verb === 'ratio') st.fields.ratio = ''; }); }
       else if (verb === 'add') {
         if (!viewOf(st, st.view)) return bad('no view is chosen');
-        var lid = fresh(viewOf(st, st.view).layers.map(function (l) { return l.id; }), 'layer'), nb = newBox(viewOf(st, st.view));
+        var lid = fresh(viewOf(st, st.view).layers.map(function (l) { return l.id; }), 'layer'), nb = newBox(boarded(st, st.view));
         if (fire(st, 'NewLayer', { View: st.view, Id: lid, Name: st.fields.layer, X: nb.x, Y: nb.y, W: nb.w, H: nb.h, Turn: nb.turn }) === FAIL) return FAIL;
         to = { pick: lid }; tx.stage(function () { st.fields.layer = ''; st.fields.x = String(nb.x); st.fields.y = String(nb.y); }); }
       else if (verb === 'dropview') { if (!viewOf(st, arg)) return bad('no view ' + arg); to = { dropping: arg }; }
@@ -11214,11 +11235,8 @@ if __name__ == '__main__':
         if (!NUM.test(tx0) || !NUM.test(ty0)) return F.with('DATA_MISSING', { app: ID, detail: 'x and y are numbers, like 120 or -40.5' });
         var nbx = { x: Number(tx0), y: Number(ty0), w: P.box.w, h: P.box.h, turn: P.box.turn };
         if (put(st, P.id, nbx) === FAIL) return FAIL; }
-      else if (verb === 'grid') {
-        var gs = st.fields.grid.trim(), gn = Number(gs);
-        if (!NUM.test(gs) || !(gn >= GRID.min && gn <= GRID.max)) return F.with('DATA_MISSING', { app: ID, detail: 'a grid step is a number from ' + GRID.min + ' to ' + GRID.max });
-        to = { grid: gn }; }
-      else if (verb === 'nogrid') to = { grid: null };
+      else if (verb === 'grid') to = { grid: true };   /* 1.8.216: the artboard's grid */
+      else if (verb === 'nogrid') to = { grid: false };
       else if (verb === 'remove' || verb === 'up' || verb === 'down') {
         if (!layerOf(st, arg)) return bad('no layer ' + arg + ' in this view');
         if (fire(st, verb === 'remove' ? 'Remove' : verb === 'up' ? 'Up' : 'Down', { View: st.view, Id: arg }) === FAIL) return FAIL;
@@ -11239,7 +11257,7 @@ if __name__ == '__main__':
         if (st.pick === arg) to.pick = null;
         tx.stage(function () { forget(st, uv, arg); Object.keys(uc.art).forEach(function (id) { slot(st.copied, uv)[id] = uc.art[id]; }); }); }
       else if (verb === 'groupcopy' || verb === 'groupinst') {
-        var pv = viewOf(st, st.view); if (!pv) return bad('no view is chosen');
+        var pv = boarded(st, st.view); if (!pv) return bad('no view is chosen');
         if (appView(pv)) return F.with('DATA_MISSING', { app: ID, detail: 'an app\'s layout holds its sections and its own layers, never a group' });
         var pw = groupWhy(st, arg); if (pw !== null) return F.with('DATA_MISSING', { app: ID, detail: pw });
         var pg = groupOf(st, arg), pb = newBox(pv), pids = pv.layers.map(function (l) { return l.id; });
@@ -11361,8 +11379,8 @@ if __name__ == '__main__':
    * result: { text, files: [{ name, sha256 }] } }); approved (the approved input of each stage, or null) and asked (the change
    * asked for, { stage, text }, or null) are written for the agent to read: the composer never takes them back from a draft. */
   function draft(st, id) {
-    var v = viewOf(st, id); if (!v) return bad('no view ' + id);
-    return { format: BRIDGE.draft, id: id, name: v.name, layers: v.layers.map(function (l) {
+    var v = boarded(st, id); if (!v) return bad('no view ' + id);
+    return { format: BRIDGE.draft, id: id, name: v.name, board: copyBoard(v.board), layers: v.layers.map(function (l) {
       var r = runOf(st, id, l.id); if (!r) return copyLayer(l);
       var q = own(st.asks, id) && own(st.asks[id], l.id) ? st.asks[id][l.id] : null;
       return Object.assign(copyLayer(l), { run: { id: r.id, brief: r.brief, stages: r.stages.map(copyStage),
@@ -11463,14 +11481,16 @@ if __name__ == '__main__':
   /* fromDraft(id, value) -> the view a draft file holds, or FAIL. Exactly these keys, none implied: format, id (the file's
    * name), name (1 to 60 characters), layers (at most 64, top first, each exactly { id, name, box, depth }, { id, name, box,
    * depth, run } or, a copy of a group (1.8.165), { id, name, box, depth, group }, no id twice, box as boxWhy says, depths as depthWhy says). */
-  function fromDraft(id, value) { return parse(id, value, BRIDGE.draft, 'a draft', 'draft'); }
+  function fromDraft(id, value) { return parse(id, value, BRIDGE.draft, 'a draft', 'draft', true); }
   /* parse(id, value, format, what, kind) -> { name, layers }, or FAIL: a draft (kind draft: also its runs) or a repo view (kind
    * repo: each layer exactly { id, name, box, depth, art }, art as artWhy says), exactly as fromDraft says */
-  function parse(id, value, format, what, kind) {
+  /* 1.8.216: a view's file (draft or repo, boarded) holds its artboard too, exactly { format, id, name, board, layers }; a group's layers have none */
+  function parse(id, value, format, what, kind, boarded) {
     var runs = kind === 'draft';
-    var d = value;
-    if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, ['format', 'id', 'name', 'layers'])) return bad(what + ' is exactly { format, id, name, layers }');
+    var d = value, want0 = boarded ? ['format', 'id', 'name', 'board', 'layers'] : ['format', 'id', 'name', 'layers'];
+    if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, want0)) return bad(what + ' is exactly { ' + want0.join(', ') + ' }');
     if (d.format !== format) return bad(what + ' is ' + format);
+    if (boarded) { var bdw = boardWhy(d.board); if (bdw !== null) return bad(bdw); }
     if (d.id !== id || !IDS.test(id)) return bad(what + '\'s id is its file\'s name');
     if (!named(d.name)) return bad('a view\'s name is 1 to ' + NAME + ' characters');
     if (!Array.isArray(d.layers) || d.layers.length > MAX) return bad('a view holds at most ' + MAX + ' layers');
@@ -11494,7 +11514,8 @@ if __name__ == '__main__':
       layers.push(c);
     }
     var dw = depthWhy(layers); if (dw !== null) return bad(dw);
-    return runs === true ? { name: d.name, layers: layers, runs: got } : { name: d.name, layers: layers };
+    var o = { name: d.name }; if (boarded) o.board = copyBoard(d.board); o.layers = layers; if (runs === true) o.runs = got;
+    return o;
   }
   /* take(st, got, gone) -> { taken: [id], left: [{ id, why }] }: the drafts the shell read ([{ id, value }] or [{ id, why }] for a
    * file it could not read) and the ids whose files are gone. Each draft is its own fail point (composer:draft:ID): one that
@@ -11504,7 +11525,7 @@ if __name__ == '__main__':
    * views: a draft past that is left out alone. */
   function take(st, got, gone) {
     var out = { taken: [], left: [] };
-    gone.forEach(function (id) { if (own(st.atlas.views, id)) { delete st.atlas.views[id]; touched(st, id); } delete st.runs[id]; delete st.left[id]; });
+    gone.forEach(function (id) { if (own(st.atlas.views, id)) { delete st.atlas.views[id]; touched(st, id); } delete st.runs[id]; delete st.boards[id]; delete st.left[id]; });
     got.forEach(function (g) {
       /* a view the person removed is not taken back from its file (the shell deletes the file) */
       if (own(st.removed, g.id)) return;
@@ -11512,9 +11533,9 @@ if __name__ == '__main__':
         if (typeof g.why === 'string') return bad(g.why);
         var v = fromDraft(g.id, g.value); if (v === FAIL) return FAIL;
         if (!own(st.atlas.views, g.id) && Object.keys(st.atlas.views).length >= MAX) return bad('the composer holds at most ' + MAX + ' views');
-        tx.stage(function () { st.atlas.views[g.id] = { name: v.name, layers: v.layers }; touched(st, g.id); st.runs[g.id] = v.runs; delete st.left[g.id]; out.taken.push(g.id); });
+        tx.stage(function () { st.atlas.views[g.id] = { name: v.name, layers: v.layers }; touched(st, g.id); st.runs[g.id] = v.runs; st.boards[g.id] = v.board; delete st.left[g.id]; out.taken.push(g.id); });
         return true;
-      }, function (f) { out.left.push({ id: g.id, why: f.detail }); if (own(st.atlas.views, g.id)) { delete st.atlas.views[g.id]; touched(st, g.id); } delete st.runs[g.id]; st.left[g.id] = f.detail; });
+      }, function (f) { out.left.push({ id: g.id, why: f.detail }); if (own(st.atlas.views, g.id)) { delete st.atlas.views[g.id]; touched(st, g.id); } delete st.runs[g.id]; delete st.boards[g.id]; st.left[g.id] = f.detail; });
     });
     if (st.view !== null && !viewOf(st, st.view)) { st.view = null; if (st.route === 'layer') st.route = 'layers'; st.layer = null; }
     if (st.layer !== null && !layerOf(st, st.layer)) { st.layer = null; if (st.route === 'layer') st.route = 'layers'; }
@@ -11523,8 +11544,8 @@ if __name__ == '__main__':
   }
   /* ---------------- the atlas repo ---------------- */
   function copyView(v) { return { name: v.name, layers: v.layers.map(copyLayer) }; }
-  /* repoView(v) -> a copy of a view as the repo holds it, each layer with its art */
-  function repoView(v) { return { name: v.name, layers: v.layers.map(function (l) { var c = copyLayer(l); if (!artless(l)) c.art = copyFiles(l.art); return c; }) }; }
+  /* repoView(v) -> a copy of a view as the repo holds it ({ name, board, layers }), each layer with its art */
+  function repoView(v) { return { name: v.name, board: copyBoard(v.board), layers: v.layers.map(function (l) { var c = copyLayer(l); if (!artless(l)) c.art = copyFiles(l.art); return c; }) }; }
   /* artPath(f) -> where an art file is kept in the atlas repo: art/SHA256.EXT */
   function artPath(f) { return REPO.art + '/' + f.sha256 + '.' + typeOf(f.name); }
   /* pending(st, vid) -> the layers of a view whose release is not in the repo yet: this computer changed them */
@@ -11538,9 +11559,9 @@ if __name__ == '__main__':
   function inRepo(st, vid) { return st.repo !== null && own(st.repo.views, vid); }
   /* fromRepo(id, value) -> the view a repo file holds, or FAIL: exp7-view/5, the same keys and bounds as a draft, each layer
    * exactly { id, name, box, depth, art } or, a copy of a group (1.8.165), { id, name, box, depth, group } */
-  function fromRepo(id, value) { return parse(id, value, REPO.format, 'a repo view', 'repo'); }
-  /* file(id, v) -> the repo file for view v: { format: exp7-view/5, id, name, layers } */
-  function file(id, v) { var c = repoView(v); return { format: REPO.format, id: id, name: c.name, layers: c.layers }; }
+  function fromRepo(id, value) { return parse(id, value, REPO.format, 'a repo view', 'repo', true); }
+  /* file(id, v) -> the repo file for view v: { format: exp7-view/6, id, name, board, layers } */
+  function file(id, v) { var c = repoView(v); return { format: REPO.format, id: id, name: c.name, board: c.board, layers: c.layers }; }
   /* established(st, vid) -> the view as the repo should hold it ({ name, layers }, each layer with its art), or null when it has
    * nothing to send. A layer released here goes with the art it released; a layer the repo holds and this computer has not
    * released keeps the repo's art (its old version runs until a new one is released); a layer neither released nor in the
@@ -11559,7 +11580,7 @@ if __name__ == '__main__':
       else if (there && !artless(there)) out.push(Object.assign(copyLayer(l), { art: copyFiles(there.art) }));
     });
     if (!rv && (!v.layers.length || out.length !== v.layers.length)) return null;
-    return { name: v.name, layers: settled(out) };
+    return { name: v.name, board: copyBoard(boardOf(st, vid)), layers: settled(out) };
   }
   /* toPush(st) -> [{ id, file, send }]: each view whose established form differs from what the repo holds; none until the repo
    * has been read (whether a view is in it is not known before). send lists the art files released here that the file names:
@@ -11652,7 +11673,8 @@ if __name__ == '__main__':
         var v = viewOf(st, g.id);
         if (!v && Object.keys(st.atlas.views).length >= MAX) return bad('the composer holds at most ' + MAX + ' views');
         var m = v ? merge(own(was, g.id) ? was[g.id] : r, v, r, pending(st, g.id)) : copyView(r); if (m === FAIL) return FAIL;
-        tx.stage(function () { now[g.id] = r; st.atlas.views[g.id] = m; touched(st, g.id); st.done[g.id] = marks(st, g.id, m, r); settle(st, g.id, r); out.taken.push(g.id); });
+        var bd = v ? boardMerge(own(was, g.id) ? was[g.id].board : r.board, boardOf(st, g.id), r.board) : copyBoard(r.board);
+        tx.stage(function () { now[g.id] = r; st.atlas.views[g.id] = m; st.boards[g.id] = bd; touched(st, g.id); st.done[g.id] = marks(st, g.id, m, r); settle(st, g.id, r); out.taken.push(g.id); });
         return true;
       }, function (f) { if (own(was, g.id)) now[g.id] = was[g.id]; out.left.push({ id: g.id, file: typeof g.file === 'string' ? g.file : g.id + '.json', why: f.detail }); });
     });
@@ -11662,6 +11684,9 @@ if __name__ == '__main__':
     if (out.left.length) st.note = { text: 'Left out from your atlas repo: ' + out.left.map(function (l) { return REPO.folder + '/' + l.file + ' (' + l.why + ')'; }).join('; ') + '.', bad: true };
     return out;
   }
+  /* boardMerge(base, local, remote) -> the artboard a view takes from its repo file (1.8.216): this computer's when it changed it
+   * since the version last read (base), else the repo's */
+  function boardMerge(base, local, remote) { return local !== null && !same(local, base) ? copyBoard(local) : copyBoard(remote); }
   /* settle(st, id, r): a release the repo's version r already holds is done (it went, here or before a reload) */
   function settle(st, id, r) { r.layers.forEach(function (l) { var rel = releasedOf(st, id, l.id), cp = copiedOf(st, id, l.id);
     if (rel && same(rel.files, l.art)) delete st.released[id][l.id]; if (cp && same(cp, l.art)) delete st.copied[id][l.id]; }); }
@@ -11677,7 +11702,8 @@ if __name__ == '__main__':
       else {
         var r = fromRepo(id, value); if (r === FAIL) return FAIL;
         var m = merge(inRepo(st, id) ? st.repo.views[id] : r, v, r, pending(st, id)); if (m === FAIL) return FAIL;
-        tx.stage(function () { st.repo.views[id] = r; st.atlas.views[id] = m; touched(st, id); st.done[id] = marks(st, id, m, r); settle(st, id, r); });
+        var bd = boardMerge(inRepo(st, id) ? st.repo.views[id].board : r.board, boardOf(st, id), r.board);
+        tx.stage(function () { st.repo.views[id] = r; st.atlas.views[id] = m; st.boards[id] = bd; touched(st, id); st.done[id] = marks(st, id, m, r); settle(st, id, r); });
       }
       return true;
     }, function () {});
@@ -11744,7 +11770,7 @@ if __name__ == '__main__':
     if (verb === 'down') return 'That layer is already at the bottom.';
     if (verb === 'join') return 'That layer did not join the depth above: ' + (f.code === 'DATA_MISSING' ? f.detail : 'there is no depth above it') + '.';
     if (verb === 'xy') return 'That layer did not move: ' + f.detail + '.';
-    if (verb === 'grid') return 'The grid did not show: ' + f.detail + '.';
+    if (verb === 'board' || verb === 'ratio') return 'The artboard did not change: ' + f.detail + '.';
     if (verb === 'removeview') return 'That view was not removed: ' + f.detail + '.';
     if (verb === 'appdelete') return 'That app was not deleted: ' + f.detail + '.';
     if (verb === 'app') return 'That view was not saved as an app: ' + f.detail + '.';
@@ -11774,12 +11800,14 @@ if __name__ == '__main__':
       '   If an Exp7 bridge is already running on port 47807 (one for another composer version), stop it first: this script',
       '   replaces it, keeps the same drafts folder and the same bridge code, and the composer connects to it by itself.',
       '3. It prints a bridge code (XXXX-XXXX). Tell the person the code: they type it once into the composer\'s Bridge code box.',
-      '4. You may read and change the drafts there: each view is ID.json, ' + BRIDGE.draft + ', exactly { format, id, name, layers },',
+      '4. You may read and change the drafts there: each view is ID.json, ' + BRIDGE.draft + ', exactly { format, id, name, board, layers },',
+      '   board its artboard, exactly { w, h }: its ratio, each above 0 and at most ' + BOARD.part + ' (phone portrait is 9 by 19.5). The artboard is',
+      '   ' + BOARD.across + ' units wide and ' + BOARD.across + ' x h / w high, with ' + BOARD.columns + ' columns of ' + column() + ' units and square rows; the person sets its ratio.',
       '   layers top first, each { id, name, box, depth }, { id, name, box, depth, run } or { id, name, box, depth, group }, names 1',
       '   to 60 characters, at most 64 layers. A layer with a group is a copy of a group saved in the atlas repo: it has no run',
       '   and no stages, and the composer draws the group\'s layers in its box. Keep its group as it is and never give it a run.',
-      '   box is where the layer sits in its view, exactly { x, y, w, h, turn }: its top-left corner before it turns and its',
-      '   size, in view pixels (x and y within ' + BOX.max + ' either way, w and h above 0 and at most ' + BOX.max + '), and turn, degrees clockwise',
+      '   box is where the layer sits on the artboard, exactly { x, y, w, h, turn }: its top-left corner before it turns and its',
+      '   size, in artboard units from its top-left corner (x and y within ' + BOX.max + ' either way, w and h above 0 and at most ' + BOX.max + '), and turn, degrees clockwise',
       '   about its centre (above -180, at most 180). depth is where the layer is in the stack, a whole number, 1 at the bottom:',
       '   a view\'s depths are 1 to K with none missing, and its layers are listed highest depth first. Layers can share a depth,',
       '   side by side: layers on one depth never overlap (their turned boxes may touch). The person moves, scales and turns layers',
@@ -11967,41 +11995,49 @@ if __name__ == '__main__':
     var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
     return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
   }
-  /* newBox(v) -> a new layer's box: it covers what the view shows (its layers' reach, unturned), or BOX.first in an empty view.
-   * A reach past the bounds is not cut down: the circuit refuses the box and the add fails. */
-  function newBox(v) {
-    var r = reach(v.layers.map(function (l) { return l.box; }));
-    return r === null ? copyBox(BOX.first) : { x: round2(r[0]), y: round2(r[1]), w: round2(r[2] - r[0]), h: round2(r[3] - r[1]), turn: 0 };
+  /* boardWhy(b) -> null when b is an artboard's ratio as BOARD says: exactly { w, h }, each a number above 0 and at most
+   * BOARD.part, at most BOARD.tall times as tall as wide or as wide as tall; or what is wrong. Nothing is implied: a view with
+   * no board fails. */
+  function boardWhy(b) {
+    if (!isMap(b) || !keys(b, ['w', 'h'])) return 'an artboard is exactly { w, h }, its ratio';
+    if (!(typeof b.w === 'number' && typeof b.h === 'number' && isFinite(b.w) && isFinite(b.h) && b.w > 0 && b.h > 0 && b.w <= BOARD.part && b.h <= BOARD.part)) return 'an artboard\'s w and h are numbers above 0 and at most ' + BOARD.part;
+    if (b.h / b.w > BOARD.tall || b.w / b.h > BOARD.tall) return 'an artboard is at most ' + BOARD.tall + ' times as tall as it is wide, or as wide as it is tall';
+    return null;
   }
-  /* aspect(st, v) -> the stage's height for its width: the window the stage keeps (1.8.162), or the view's reach, kept
-   * between a wide 0.4 and a tall 1.25 */
+  function copyBoard(b) { return { w: b.w, h: b.h }; }
+  /* boardRect(b) -> [x0, y0, x1, y1]: the artboard in view units, BOARD.across wide from the origin */
+  function boardRect(b) { return [0, 0, BOARD.across, round2(BOARD.across * b.h / b.w)]; }
+  /* column() -> a column's width in view units, and a row's height (rows are square) */
+  function column() { return BOARD.across / BOARD.columns; }
+  /* boardSays(b) -> the artboard in words: its preset's name, or its ratio, then its columns and rows */
+  function boardSays(b) {
+    var p = BOARD.presets.filter(function (x) { return x.w === b.w && x.h === b.h; })[0], rows = round2(BOARD.columns * b.h / b.w);
+    return 'Artboard ' + b.w + ':' + b.h + (p ? ' (' + p.name.toLowerCase() + ')' : '') + ', ' + BOARD.columns + ' columns and ' + rows + (rows === 1 ? ' row' : ' rows') + ' of ' + column() + ' units. Sizes are kept relative to it.';
+  }
+  /* boardOf(st, vid) -> the artboard view vid has (1.8.216), or null for a view the composer does not hold */
+  function boardOf(st, vid) { return own(st.boards, vid) ? st.boards[vid] : null; }
+  /* boarded(st, vid) -> view vid with its artboard: { name, layers, board }, as the stage, the files and the apps see it */
+  function boarded(st, vid) { var v = viewOf(st, vid), b = boardOf(st, vid); return v && b ? { name: v.name, layers: v.layers, board: b } : null; }
+  /* extent(v) -> [x0, y0, x1, y1]: what a view shows. With an artboard (1.8.216) that is the whole artboard, and any layer
+   * reaching past it too, so nothing placed is lost; a view file from before composer 13 (the viewer reads them) has none and
+   * shows its layers' reach. null for a view with neither. */
+  function extent(v) {
+    var r = reach(v.layers.map(function (l) { return l.box; })); if (!own(v, 'board')) return r;
+    var a = boardRect(v.board); return r === null ? a : [Math.min(a[0], r[0]), Math.min(a[1], r[1]), Math.max(a[2], r[2]), Math.max(a[3], r[3])];
+  }
+  /* newBox(v) -> a new layer's box (1.8.216): the whole artboard, unturned */
+  function newBox(v) { var a = boardRect(v.board); return { x: a[0], y: a[1], w: a[2] - a[0], h: a[3] - a[1], turn: 0 }; }
+  /* aspect(st, v) -> the stage's height for its width: what the view shows (extent), with the stage's margin; the stage's
+   * maxH caps it, and the view is shrunk to fit whatever the stage's size (1.8.216: the window the stage kept, 1.8.162, is gone:
+   * the artboard does not move) */
   function aspect(st, v) {
-    var w = kept(st, v); if (w !== null) return Math.min(1.25, Math.max(0.4, (w[3] - w[1]) / (w[2] - w[0])));
-    var r = reach(v.layers.map(function (l) { return l.box; }));
-    return r === null ? 0.75 : Math.min(1.25, Math.max(0.4, (r[3] - r[1] + 2 * PAD) / (r[2] - r[0] + 2 * PAD)));
-  }
-  /* kept(st, v) -> the part of view space the stage shows ([x0, y0, x1, y1], 1.8.162), while the view is the same; null for
-   * another view or a view with no layers, and the stage frames the view's reach. So a layer moved, scaled or turned inside
-   * what the stage shows stays where it was put on screen and the grid stays put. 1.8.163 (Matthew: Move "should move the
-   * layer"): a layer moved past what the stage shows no longer reframes the stage on the layers (which kept the layer in the
-   * middle and moved the grid under it); the window grows to take the layer in, with a margin, and keeps what it showed, so
-   * the layer moves to where it was put and the stage only zooms out (or grows taller) as far as it must. */
-  function kept(st, v) {
-    var w = st.win, r = reach(v.layers.map(function (l) { return l.box; }));
-    if (w === null || w.view !== st.view || r === null) return null;
-    if (r[0] >= w.r[0] && r[1] >= w.r[1] && r[2] <= w.r[2] && r[3] <= w.r[3]) return w.r;
-    return [Math.min(w.r[0], r[0] - PAD), Math.min(w.r[1], r[1] - PAD), Math.max(w.r[2], r[2] + PAD), Math.max(w.r[3], r[3] + PAD)];
-  }
-  /* fitWin(w, rect) -> { s, ox, oy }: the window w shown in rect, shrunk to fit (s at most 1, never grown) and centred */
-  function fitWin(w, rect) {
-    var bw = w[2] - w[0], bh = w[3] - w[1], s = Math.min(1, rect[2] / bw, rect[3] / bh);
-    return { s: s, ox: rect[0] + (rect[2] - bw * s) / 2 - w[0] * s, oy: rect[1] + (rect[3] - bh * s) / 2 - w[1] * s };
+    var r = extent(v); return r === null ? 0.75 : (r[3] - r[1] + 2 * PAD) / (r[2] - r[0] + 2 * PAD);
   }
   /* frameOf(v, rect) -> { s, ox, oy }: a point (px, py) in view space shows at (ox + s px, oy + s py) in rect, the stage on
-   * screen: the view's reach shrunk to fit inside rect less a margin each side (PAD, or a quarter of a small stage; s at most
-   * 1, never grown) and centred. null for a view with no layers: there is nothing to frame. */
+   * screen: what the view shows (extent) shrunk to fit inside rect less a margin each side (PAD, or a quarter of a small
+   * stage; s at most 1, never grown) and centred. null for a view with nothing to show. */
   function frameOf(v, rect, fit, m0) {
-    var r = reach(v.layers.map(function (l) { return l.box; })); if (r === null) return null;
+    var r = extent(v); if (r === null) return null;
     /* 1.8.209: m0, when given (0 for a person's app shown full width), is the margin; the stage's gizmo needs PAD, an app does not */
     var m = typeof m0 === 'number' ? m0 : Math.min(PAD, rect[2] / 4, rect[3] / 4), bw = r[2] - r[0], bh = r[3] - r[1], s = Math.min(1, (rect[2] - 2 * m) / bw, (rect[3] - 2 * m) / bh);
     /* 1.8.188: fit { rect, z } (the public viewer's zoom): the scale the view had in fit.rect (the stage at zoom 1), times z, however big that is; nothing else passes fit */
@@ -12094,7 +12130,7 @@ if __name__ == '__main__':
   /* drag(st, px, py, shift) -> the drag goes on to screen point (px, py); shift frees a scale's shape or snaps a turn */
   function drag(st, px, py, shift) {
     var d = st.drag; if (d === null) return false;
-    var step = st.grid === null ? 0 : st.grid;
+    var step = st.grid ? column() : 0;
     d.box = d.part === 'move' ? moveBox(d.start, d.frame, d.from, [px, py], step) : d.part === 'corner' ? scaleBox(d.start, d.frame, d.corner, [px, py], shift, step) : turnBox(d.start, d.frame, d.from, [px, py], shift);
     return true;
   }
@@ -12374,7 +12410,8 @@ if __name__ == '__main__':
         if (own(st.left, vid) || own(st.removed, vid)) return F.with('DATA_MISSING', { app: ID, detail: 'its view is being removed from your atlas repo' });
         if (!Array.isArray(sections) || !sections.length) return F.with('DATA_MISSING', { app: ID, detail: 'the app has no sections to lay out' });
         var ks = sections.map(function (x, i) { return { id: x.section, name: x.name, box: copyBox(x.box), depth: i + 1, section: x.section }; }).reverse();
-        if (fire(st, 'AppView', { View: vid, Name: name, Ks: ks }) === FAIL) return FAIL; }
+        if (fire(st, 'AppView', { View: vid, Name: name, Ks: ks }) === FAIL) return FAIL;
+        tx.stage(function () { st.boards[vid] = copyBoard(BOARD.first); }); }
       tx.stage(function () { Object.assign(st, { view: vid, route: 'layers', layer: null, pick: null, drag: null, note: null }); });
       return true;
     }, function (f) { st.note = { text: says('applayout', f), bad: true }; });
@@ -12421,31 +12458,25 @@ if __name__ == '__main__':
       if (h === FAIL) return FAIL; out = out.concat(moved(h, M, 1)); }
     return out;
   }
-  /* gridItems(step, f, rect, S) -> the positioning grid over the stage (1.8.161): a line at each whole number of steps from the
-   * view's origin, across the stage; where the lines would be closer than GRID.gap screen pixels, every few steps instead, so
-   * the grid never fills the stage. Each line is the Gizmo's gizmo.grid piece stretched to the stage. */
-  function gridItems(step, f, rect, S) {
+  /* gridItems(b, f, rect, S, all) -> the artboard over the stage (1.8.216): its edges, and with all its grid too, a line at
+   * each of its BOARD.columns columns and each whole square row; where lines would be closer than GRID.gap screen pixels,
+   * every few instead, so the grid never fills the stage. Each line is the Gizmo's gizmo.grid piece stretched to the artboard. */
+  function gridItems(b, f, rect, S, all) {
     var A = root.Exp7Art, p = A.art(S, 'Gizmo', 'gizmo.grid', 'composer:grid'); if (p === FAIL) return FAIL;
-    var d = step * f.s * Math.max(1, Math.ceil(GRID.gap / (step * f.s))), out = [];
-    /* 1.8.162: only whole cells. The lines are the grid's lines that fit in the stage whole (a line is 1 pixel wide), and each
-     * runs from the first line across to the last, so no row or column is cut part way at an edge of the stage */
-    function lines(o, lo, len) { var at = []; for (var q = o + Math.ceil((lo + 0.5 - o) / d) * d; q + 0.5 <= lo + len; q += d) at.push(q); return at; }
-    var xs = lines(f.ox, rect[0], rect[2]), ys = lines(f.oy, rect[1], rect[3]); if (xs.length < 2 || ys.length < 2) return out;
-    var x0 = xs[0], x1 = xs[xs.length - 1], y0 = ys[0], y1 = ys[ys.length - 1];
-    for (var i = 0; i < xs.length; i++) {
-      var lx = A.fitArt(S, p, 'line', 'idle', [xs[i] - 0.5, y0 - 0.5, 1, y1 - y0 + 1], { component: 'Gizmo' }); if (lx === FAIL) return FAIL; out = out.concat(lx); }
-    for (var j = 0; j < ys.length; j++) {
-      var ly = A.fitArt(S, p, 'line', 'idle', [x0 - 0.5, ys[j] - 0.5, x1 - x0 + 1, 1], { component: 'Gizmo' }); if (ly === FAIL) return FAIL; out = out.concat(ly); }
+    var a = boardRect(b), c = column(), k = Math.max(1, Math.ceil(GRID.gap / (c * f.s))), out = [], X0 = f.ox + a[0] * f.s, Y0 = f.oy + a[1] * f.s, X1 = f.ox + a[2] * f.s, Y1 = f.oy + a[3] * f.s;
+    var xs = [X0, X1], ys = [Y0, Y1];
+    if (all) { for (var i = k; i * c < a[2] - a[0]; i += k) xs.push(X0 + i * c * f.s); for (var j = k; j * c < a[3] - a[1]; j += k) ys.push(Y0 + j * c * f.s); }
+    for (var q = 0; q < xs.length; q++) { var lx = A.fitArt(S, p, 'line', 'idle', [xs[q] - 0.5, Y0 - 0.5, 1, Y1 - Y0 + 1], { component: 'Gizmo' }); if (lx === FAIL) return FAIL; out = out.concat(lx); }
+    for (var r = 0; r < ys.length; r++) { var ly = A.fitArt(S, p, 'line', 'idle', [X0 - 0.5, ys[r] - 0.5, X1 - X0 + 1, 1], { component: 'Gizmo' }); if (ly === FAIL) return FAIL; out = out.concat(ly); }
     return out;
   }
   /* stageItems(st, v, rect, S) -> the stage: the layers bottom to top, each in its box, the grid while it shows, then the gizmo
    * on the picked layer. The frame it used is kept (st.shown) for the pointer; while a drag goes on, the frame it started with
    * is kept. */
   function stageItems(st, v, rect, S) {
-    var w = st.drag !== null ? null : kept(st, v), f = st.drag !== null ? st.drag.frame : w !== null ? fitWin(w, rect) : frameOf(v, rect), out = [];
-    st.shown = { view: st.view, frame: f, rect: rect }; if (f === null) { st.win = null; return out; }
-    /* 1.8.162: the stage keeps what it shows, so the next layout frames it the same way (a dropped layer stays put) */
-    if (st.drag === null) { var a = toView(f, rect[0], rect[1]), b = toView(f, rect[0] + rect[2], rect[1] + rect[3]); st.win = { view: st.view, r: [a[0], a[1], b[0], b[1]] }; }
+    /* 1.8.216: the stage frames the artboard (and any layer past it); while a drag goes on, the frame it started with */
+    var f = st.drag !== null ? st.drag.frame : frameOf(v, rect), out = [];
+    st.shown = { view: st.view, frame: f, rect: rect }; if (f === null) return out;
     /* 1.8.172: in an app's layout the shell draws every layer under the stage, sections and the person's own art by depth */
     var under = appView(v);
     v.layers.slice().reverse().forEach(function (l) {
@@ -12453,8 +12484,8 @@ if __name__ == '__main__':
       var b = boxNow(st, l), M = turnAbout(f.s, b.turn, [b.w / 2, b.h / 2], [f.ox + (b.x + b.w / 2) * f.s, f.oy + (b.y + b.h / 2) * f.s]);
       out = out.concat(layerItems(st, st.view, l, M, f.s, S, b));
     });
-    /* the grid is its own fail point (composer.grid): with no grid art the layers and the gizmo still show */
-    if (st.grid !== null) { var gl = F.context('composer.grid', function () { return gridItems(st.grid, f, rect, S); }, function () {}); if (gl !== FAIL) out = out.concat(gl); }
+    /* the artboard and its grid are their own fail point (composer.grid): with no grid art the layers and the gizmo still show */
+    var gl = F.context('composer.grid', function () { return gridItems(v.board, f, rect, S, st.grid); }, function () {}); if (gl !== FAIL) out = out.concat(gl);
     var p = layerOf(st, st.pick);
     /* the gizmo is its own fail point (composer.gizmo): with no gizmo art the layers still show */
     var g = p && !isHidden(st, st.view, p.id) ? F.context('composer.gizmo', function () { return gizmoItems(boxNow(st, p), f, S); }, function () {}) : [];
@@ -12501,16 +12532,20 @@ if __name__ == '__main__':
     /* Save as app (1.8.164, Matthew 2026-12-06): a view in the atlas repo becomes an app of the person's own, by a name */
     if (inRepo(st, st.view) && !appView(v)) head.push(X.row('appdo', [X.field('name', 'app', 'App name', { fill: true, v: st.fields.app }), X.btn('save', 'Save as app', 'composer:app')]));
     head.push(bases(st), mineList(st), note(st));
-    var vid = st.view, p = layerOf(st, st.pick), b = p ? boxNow(st, p) : null, K = v.layers.length ? v.layers[0].depth : 0;
+    var vid = st.view, p = layerOf(st, st.pick), b = p ? boxNow(st, p) : null, K = v.layers.length ? v.layers[0].depth : 0, bv = boarded(st, vid);
     var stage = { t: 'col', k: 'stagecol', kids: [
-      { t: 'stage', k: 'stage', aspect: aspect(st, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return stageItems(st, v, rect, S); } },
+      /* 1.8.216: the stage shows the view's artboard, shrunk to fit */
+      { t: 'stage', k: 'stage', aspect: aspect(st, bv), maxH: STAGE_MAX_H, draw: function (rect, S) { return stageItems(st, bv, rect, S); } },
+      X.text('board', boardSays(bv.board), 'muted'),
+      X.row('boards', BOARD.presets.map(function (x) { return X.btn('b:' + x.id, x.name, 'composer:board:' + x.id, { kind: 'tab', on: x.w === bv.board.w && x.h === bv.board.h }); })),
+      X.row('ratio', [X.field('ratio', 'ratio', 'Ratio, like 9:19.5', { fill: true, v: st.fields.ratio }), X.btn('set', 'Set ratio', 'composer:ratio')]),
       X.text('box', b ? p.name + ': x ' + b.x + ', y ' + b.y + ', ' + b.w + ' by ' + b.h + ', turned ' + b.turn + ' degrees' : v.layers.length ? 'Tap a layer to pick it.' : 'No layers yet. A new layer goes on top.', 'muted'),
-      /* x and y for the picked layer (1.8.161): its top-left corner before it turns, in view pixels */
+      /* x and y for the picked layer (1.8.161): its top-left corner before it turns, in artboard units (1.8.216) */
       p ? X.row('xy', [X.field('x', 'x', 'X', { fill: true, v: st.fields.x }), X.field('y', 'y', 'Y', { fill: true, v: st.fields.y }), X.btn('move', 'Move', 'composer:xy')]) : null,
       X.text('how', 'Drag a layer to move it, a corner to scale it (Shift frees its shape), just outside a corner to turn it (Shift turns in ' + SNAP + ' degree steps).', 'muted'),
-      /* the positioning grid (1.8.161): its step in view pixels; while it shows, a drag moves and scales by whole steps */
-      X.row('grid', [X.field('grid', 'grid', 'Grid step', { fill: true, v: st.fields.grid }), st.grid === null ? X.btn('show', 'Show grid', 'composer:grid') : X.btn('hide', 'Hide grid', 'composer:nogrid')]),
-      st.grid !== null ? X.text('snap', 'A ' + st.grid + ' pixel grid: moving puts a layer\'s corner on it, and scaling keeps whole steps.', 'muted') : null] };
+      /* the artboard's grid (1.8.216): while it shows, a drag moves and scales by whole columns and rows */
+      X.row('grid', [st.grid ? X.btn('hide', 'Hide grid', 'composer:nogrid') : X.btn('show', 'Show grid', 'composer:grid')]),
+      st.grid ? X.text('snap', 'The artboard\'s grid: moving puts a layer\'s corner on a line, and scaling keeps whole columns and rows.', 'muted') : null] };
     /* an app's layout (1.8.170): its sections, each laid out live in its box. 1.8.172 (Matthew 2026-12-06: "it's missing the add
      * layer button and title"): it has its Layers title and Add layer like any view; a layer added to it is the person's own art,
      * made through the stages, drawn by depth among the sections, here and when the app runs. It never holds a group. */
@@ -13073,13 +13108,13 @@ if __name__ == '__main__':
         /* 1.8.205: with layers that grow (u.grow), the stage is as tall as the grown view needs at its width (grownView), and
          * the art and the parts are drawn from that view; gv is the grown view for the width the stage was last sized at */
         var grows = Array.isArray(u.grow) && u.grow.length > 0 && !u.fit, gv = null, vv = function () { return gv !== null ? gv : v; };
-        var stg = { t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(vv(), u.art, rect, S, u.groups, u.fit, mg); },
+        var stg = { t: 'stage', k: 'stage', aspect: aspect(null, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(vv(), u.art, rect, S, u.groups, u.fit, mg); },
           /* 1.8.199: the parts placed on its layers, each layer's box where it shows on the stage */
           places: function (rect) { var cur = vv(), f = frameOf(cur, rect, u.fit, mg); if (f === null) return [];
             return oa.on.map(function (a) { var b = cur.layers.filter(function (l) { return l.id === a.id; })[0].box, rm = roomOf(u, a.id, a.box), q0 = rm === null ? [0, 0, 0, 0] : rm; /* 1.8.206: less its art's room */
               return { k: 'on:' + a.id, box: [f.ox + (b.x + q0[3]) * f.s, f.oy + (b.y + q0[0]) * f.s, (b.w - q0[1] - q0[3]) * f.s, (b.h - q0[0] - q0[2]) * f.s], lines: a.list.map(function (q) { return placedLine(q.p, q.i); }) }; }); } };
         /* full: as tall as its width makes the view, never grown (s at most 1) */
-        var fullH = function (w, cur) { var r = reach(cur.layers.map(function (l) { return l.box; })), s0 = Math.min(1, w / (r[2] - r[0])); return Math.ceil((r[3] - r[1]) * s0); };
+        var fullH = function (w, cur) { var r = extent(cur), s0 = Math.min(1, w / (r[2] - r[0])); return Math.ceil((r[3] - r[1]) * s0); };
         if (grows || full) stg.height = function (w, need) { var g = grows ? grownView(u, oa, w, need) : null; gv = g === null ? null : g.v; return g !== null ? g.h : full ? fullH(w, v) : null; };
         kids.push(stg); stgNode = stg;
         v.layers.forEach(function (l) {
@@ -13368,7 +13403,7 @@ if __name__ == '__main__':
    * the layers below each moved down by its growth, and h the stage's height for it; need(lines) gives the placed lines'
    * height on screen (Exp7VM's placedNeed). A growth past BOX.max fails alone, recorded, and that layer keeps its box. */
   function grownView(u, oa, w, need) {
-    var v = u.v, r = reach(v.layers.map(function (l) { return l.box; })); if (r === null) return null;
+    var v = u.v, r = extent(v); if (r === null) return null;
     var m = u.full === true ? 0 : Math.min(PAD, w / 4), s = Math.min(1, (w - 2 * m) / (r[2] - r[0])); if (!(s > 0)) return null; /* 1.8.209: no margin full width */
     var add = {};
     oa.on.forEach(function (a) { if (u.grow.indexOf(a.id) < 0) return;
@@ -13383,7 +13418,7 @@ if __name__ == '__main__':
       var dy = 0; ids.forEach(function (id) { var gl = v.layers.filter(function (x) { return x.id === id; })[0]; if (gl !== l && gl.box.y + gl.box.h <= l.box.y + 1e-6) dy += add[id]; });
       var c = {}; Object.keys(l).forEach(function (k) { c[k] = l[k]; }); c.box = copyBox(l.box); c.box.y += dy; if (own(add, l.id)) c.box.h += add[l.id];
       return c; });
-    var r2 = reach(out.layers.map(function (l) { return l.box; }));
+    var r2 = extent(out);
     return { v: out, h: Math.ceil((r2[3] - r2[1]) * s + 2 * m) };
   }
   /* showsWhy(v) -> '' when v is a screen's shows: an object of at most 64 layer ids, each a condition, or why not */
@@ -14080,7 +14115,7 @@ if __name__ == '__main__':
     REPO: REPO, fromRepo: fromRepo, file: file, established: established, toPush: toPush, merge: merge, repo: repo, artPath: artPath, artWhy: artWhy,
     pushed: pushed, rebase: rebase, hold: hold, pass: pass,
     STAGES: STAGES, APP_STAGES: APP_STAGES, appStageState: appStageState, appApprovedTo: appApprovedTo, fromRun: fromRun, stageState: stageState, approvedTo: approvedTo, decisions: decisions, restore: restore,
-    BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
+    BOX: BOX, BOARD: BOARD, ART: ART, GRID: GRID, boardWhy: boardWhy, boardRect: boardRect, boardSays: boardSays, extent: extent, boarded: boarded, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
     pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8, artOnly: artOnly, MD: MD, mdInline: mdInline, mdBlocks: mdBlocks, mdNodes: mdNodes, SVG_ART: SVG_ART, xmlTree: xmlTree, svgColour: svgColour, svgTransform: svgTransform, svgPath: svgPath, svgArt: svgArt, svgNode: svgNode,
@@ -15984,7 +16019,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.215",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.216",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which
@@ -16433,7 +16468,7 @@ function lvStrip(m,W,H){let n=0;const walk=x=>{if(!x||typeof x!=="object")return
    viewerParsePack, with its art pieces) made into its stored levels; of = { path, sha256 } of the view file. Throws, making nothing,
    when a level cannot be made (the mesher is slow on big views: Matthew 2026-12-15, "We will note to make our mesher faster in the future"). */
 async function lvMake(v,art,groups,name,of){await window.JRViews.core();const C=window.Exp7Composer,F=window.Exp7Fail,core=window.JRViews.__core();
- const r=C.reach(v.layers.map(l=>l.box));if(!r)throw new Error("the view has no layers");const bw=r[2]-r[0],bh=r[3]-r[1];if(!(bw>0&&bh>0))throw new Error("the view has no size");
+ const r=C.extent(v);if(!r)throw new Error("the view has no layers");const bw=r[2]-r[0],bh=r[3]-r[1];if(!(bw>0&&bh>0))throw new Error("the view has no size");
  const levels=[],files={};
  for(const D of LV.SCALES){const t0=performance.now(),W=Math.ceil(bw*D+2*LV.GAP),H=Math.ceil(bh*D+2*LV.GAP);
   const u={id:"levels",name:name||"View",views:["levels"],names:{},view:"levels",v:v,why:null,art:art,groups:groups,fit:D>1?{rect:[0,0,1e6,1e6],z:D}:null};
@@ -16532,10 +16567,12 @@ function viewerRaw(V,sha,path){return "https://raw.githubusercontent.com/"+V.own
 async function viewerGetText(url){const r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"}).then(x=>x,()=>null);
  if(!r)return{ok:false,status:0};return{ok:r.ok,status:r.status,text:await r.text()}}
 function viewerContentPath(V){if(V.path)return V.path;if(V.kind==="pack")return"packs/"+V.id+".json";return"views/"+V.id+".json"}
-/* Normalize published atlas views (exp7-view/3..5) into the composer's live { name, layers } shape for drawing only. */
+/* Normalize published atlas views (exp7-view/3..6) into the composer's live { name, layers } shape for drawing only; an
+   exp7-view/6 (1.8.216) has its artboard, { name, layers, board }, which the viewer shows whole. */
 function viewerParseView(id,raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return{why:"content is not a JSON object"};
- if(!/^exp7-view\/[345]$/.test(raw.format||""))return{why:"content format must be exp7-view/3, /4, or /5"};
+ if(!/^exp7-view\/[3456]$/.test(raw.format||""))return{why:"content format must be exp7-view/3, /4, /5 or /6"};
+ const bw=raw.format==="exp7-view/6"?window.Exp7Composer.boardWhy(raw.board):null;if(bw)return{why:bw};
  if(typeof raw.id!=="string"||raw.id!==id)return{why:"view id must match the file name"};
  if(typeof raw.name!=="string"||!raw.name.trim()||raw.name.length>60)return{why:"view name is 1 to 60 characters"};
  if(!Array.isArray(raw.layers)||raw.layers.length>64)return{why:"a view holds at most 64 layers"};
@@ -16553,7 +16590,7 @@ function viewerParseView(id,raw){
   if(!Array.isArray(l.art)||!l.art.length)return{why:"layer "+l.id+" needs art files"};
   layers.push({id:l.id,name:l.name,box:{x:box.x,y:box.y,w:box.w,h:box.h,turn:box.turn},depth:typeof l.depth==="number"?l.depth:0,art:l.art.map(f=>({name:f.name,sha256:f.sha256}))})}
  if(layers.some(l=>!l.depth)){const n=layers.length;layers.forEach((l,i)=>{if(!l.depth)l.depth=n-i})}
- return{name:raw.name,layers:layers}}
+ return raw.format==="exp7-view/6"?{name:raw.name,layers:layers,board:{w:raw.board.w,h:raw.board.h}}:{name:raw.name,layers:layers}}
 function viewerParsePack(id,raw){if(!raw||typeof raw!=="object"||raw.format!=="exp7-art-pack/1")return{why:"content format must be exp7-art-pack/1"};
  const piece=(raw.pieces||[]).filter(p=>p&&p.component==="Layer"&&p.slot==="layer.art")[0];
  const vb=piece&&Array.isArray(piece.viewBox)?piece.viewBox:[0,0,390,390];
@@ -16585,7 +16622,7 @@ async function viewerFillArt(V,view){const C=window.Exp7Composer,F=window.Exp7Fa
 /* reuse: a pan at the zoom already drawn does not lay the view out again (VZ.lay), the first pass only */
 async function viewerDraw(reuse){if(VV.drawing){VV.again=true;return true}VV.drawing=true;let ok=false,first=true;
  try{do{VV.again=false;ok=await viewerPass(first&&reuse===true);first=false}while(VV.again)}finally{VV.drawing=false}return ok}
-function viewerGeom(host){let asp=1;try{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const l of VV.v.layers){x0=Math.min(x0,l.box.x);y0=Math.min(y0,l.box.y);x1=Math.max(x1,l.box.x+l.box.w);y1=Math.max(y1,l.box.y+l.box.h)}asp=(x1-x0)/(y1-y0)}catch(e){}
+function viewerGeom(host){let asp=1;try{const r=window.Exp7Composer.extent(VV.v);asp=(r[2]-r[0])/(r[3]-r[1])}catch(e){} /* 1.8.216: the artboard, when the view has one */
  if(!(asp>0&&isFinite(asp)))asp=1;
  const vw=Math.max(1,host.clientWidth||innerWidth),vh=Math.max(1,host.clientHeight||innerHeight);
  return{asp:asp,vw:vw,vh:vh,W:Math.max(1,Math.floor(Math.min(vw,vh*asp)))}}

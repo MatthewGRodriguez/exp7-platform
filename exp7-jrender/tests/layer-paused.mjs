@@ -46,7 +46,7 @@ export async function layerPaused(load) {
   { const A = await loadLean(file, { noPaused: true }), FA = A.Exp7Fail;
     const globals = ['JAtlasModel', 'JAtlasEval', 'BudgetRules', 'JA_RUNTIME_FACTORY', 'JAtlas', 'JW', 'Exp7Views', 'JVS', 'JRO', 'BudgetFlows', 'Exp7Journal'];
     C.ok('[trace] the lean alone: nothing failed while it loaded, and none of group B\'s globals or data blocks exist', FA.records().length === 0 && globals.every(g => A[g] === undefined) && A.document.getElementById('screens-budget') === null && A.document.getElementById('art-budget-journal') === null, JSON.stringify([FA.records().slice(0, 3), globals.filter(g => A[g] !== undefined)]));
-    C.ok('[trace] ...the composer is open with its art pack (art-exp7-views), Budget is not', A.Exp7Apps.opened().includes('composer') && !A.Exp7Apps.opened().includes('budget') && !!A.Exp7Art.pack('composer') && A.Exp7Composer.VERSION === 12, JSON.stringify(A.Exp7Apps.opened()));
+    C.ok('[trace] ...the composer is open with its art pack (art-exp7-views), Budget is not', A.Exp7Apps.opened().includes('composer') && !A.Exp7Apps.opened().includes('budget') && !!A.Exp7Art.pack('composer') && A.Exp7Composer.VERSION === 13, JSON.stringify(A.Exp7Apps.opened()));
     const L = A.Exp7Lang; await L.ready; FA.clear();
     const c = L.load('pausedtrace', 'atlas := struct{items:[string]int, total:int}\nAdd(K:string, N:int)<transacts><decides>:void =\n  set Atlas.items[K] = N\n  set Atlas.total += N\nE.Subscribe(Add)\n', [], ['items', 'total'], []);
     const K = c === FA.FAIL ? null : L.keep(c, { items: {}, total: 0 }), r = K ? K.fire('E', { K: 'a', N: 3 }) : null;

@@ -1953,6 +1953,27 @@ layers themselves having stages", then "Build both that way".
 - **Strict fail and carry on.** An exp7-app-draft/4 from composer 11 is not read, and the bridge refuses one. The bridge
   script is composer 12, and --watch tells the agent an app's next stage, a stage ask, then its result.
 
+**A relative artboard (1.8.216).** Matthew, 2026-12-21: "we need a artboard that we can size relatively, the artboard
+will always fit within the bounds of the spot where we can place views, where we can place views can snap to the artboard
+grid and size will be relative to the artboard", then "Build both that way".
+
+- **One per view, set by a ratio.** A view's artboard is `{ w, h }`, each above 0 and at most 100, at most 10 times as
+  tall as it is wide or as wide as it is tall. A new view's is phone portrait, 9:19.5. The layers view offers phone
+  portrait, phone landscape (19.5:9), tablet (3:4), desktop (16:9) and square, or a ratio typed as W:H.
+- **Relative.** The artboard is 1200 units wide and 1200 x h / w high, with 12 columns of 100 units and square rows. A
+  layer's box is in those units from its top-left corner, so every layer is placed and sized relative to the artboard. A
+  new ratio keeps each box, so a layer keeps its place and size across the artboard and only the rows change. A new layer
+  covers the artboard.
+- **Always fits.** The stage, a person's app and the viewer show the whole artboard, shrunk to fit and never grown, and
+  any layer placed past it too. The stage no longer keeps the window it showed (1.8.162): the artboard does not move, so a
+  dropped layer stays where it was let go.
+- **Snaps to its grid.** The artboard's edges always show. Show grid draws its columns and rows (every few where they would
+  be closer than 8 screen pixels), and while it shows a move puts a layer's corner on a line and a scale keeps whole columns
+  and rows. The grid step field is gone.
+- **Strict fail and carry on.** A view's draft is exp7-view-draft/6 and its repo file exp7-view/6, each with its artboard;
+  one from composer 12 (no artboard) is not read, and the bridge refuses one. The viewer still reads exp7-view/3 to /5 and
+  shows their layers' reach. A group file has no artboard.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

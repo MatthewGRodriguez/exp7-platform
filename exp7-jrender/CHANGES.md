@@ -1173,3 +1173,16 @@
   (`passApp`); the bridge refuses an exp7-app-draft/4 and --watch tells an app's stages, then its result.
   `tests/layer-ue-bridge.mjs` and `tests/layer-ue-composer.mjs` write exp7-app-draft/5; `tests/layer-paused.mjs` expects composer 12.
 - The skill (both copies) and `ue/fixtures/composer-setup-390.dl` are made again for the composer 12 prompt.
+
+## 2026-12-21 — 1.8.216: a relative artboard (tests)
+
+- Matthew, 2026-12-21: "we need a artboard that we can size relatively". Composer 13: `BOARD`, `boardWhy`, `boardRect`,
+  `boardSays`, `boarded` and `extent`; `frameOf`, `aspect` and `newBox` work from the artboard; the `board` and `ratio`
+  acts; `gridItems` draws the artboard's edges and, shown, its columns and rows; `kept` and `fitWin` are gone.
+  exp7-view-draft/6 and exp7-view/6. The viewer reads exp7-view/6 and frames its artboard.
+- `tests/layer-composer.mjs`: a 1.8.216 block (24 checks) for presets, a typed ratio and its refusals, the layers view at
+  390 and 1240, the draft and repo file, a new ratio sent and merged, the grid's snap, an app and the viewer, `extent` and
+  the prompt. The 1.8.161 grid, 1.8.162 window and 1.8.163 Move checks now test the artboard's grid and frame; view files
+  carry an artboard; a new layer covers it. The bridge refuses an exp7-view-draft/5. `tests/layer-ue-bridge.mjs` and
+  `tests/layer-ue-composer.mjs` write exp7-view-draft/6; `tests/layer-paused.mjs` expects composer 13.
+- The skill (both copies) and `ue/fixtures/composer-setup-390.dl` are made again for the composer 13 prompt.

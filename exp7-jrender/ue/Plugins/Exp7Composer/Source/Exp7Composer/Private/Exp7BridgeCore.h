@@ -1,4 +1,4 @@
-// Exp7 composer bridge core (exp7-bridge/1, composer 12), for the Exp7Composer toolset in the Unreal MCP server.
+// Exp7 composer bridge core (exp7-bridge/1, composer 13), for the Exp7Composer toolset in the Unreal MCP server.
 // Exp7's own code, standard C++ only, no engine code: it keeps the composer's drafts folder exactly as the bridge script
 // (exp7-bridge.py, the composer-bridge block of the Exp7 lean) does, so an agent writing through Unreal and the composer
 // reading through the bridge see the same files. It never reads or writes the atlas repo.
@@ -17,9 +17,9 @@
 namespace exp7bridge
 {
 	// Kept equal to the bridge script by exp7-jrender tests/layer-ue-composer.mjs.
-	constexpr int Composer = 12;                              // COMPOSER
+	constexpr int Composer = 13;                              // COMPOSER
 	constexpr const char* BridgeFormat = "exp7-bridge/1";
-	constexpr const char* ViewDraftFormat = "exp7-view-draft/5";
+	constexpr const char* ViewDraftFormat = "exp7-view-draft/6";
 	constexpr const char* AppDraftFormat = "exp7-app-draft/5";
 	constexpr std::size_t MaxFile = 1024 * 1024;              // MAX_FILE: a draft is at most 1 MiB
 	constexpr std::size_t MaxDrafts = 64;                     // MAX_DRAFTS

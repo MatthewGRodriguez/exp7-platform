@@ -1,11 +1,11 @@
 ---
 name: exp7-composer
-description: Work on the Exp7 composer's view drafts, app drafts and art (composer 12) from inside the Unreal editor, through the Exp7Composer tools. Use when the person asks you to make or change an Exp7 view or app in the composer.
+description: Work on the Exp7 composer's view drafts, app drafts and art (composer 13) from inside the Unreal editor, through the Exp7Composer tools. Use when the person asks you to make or change an Exp7 view or app in the composer.
 ---
 
-# Exp7 composer 12 in the Unreal editor
+# Exp7 composer 13 in the Unreal editor
 
-This skill is the composer's own setup prompt for composer 12 (below, word for word), with what is different inside the
+This skill is the composer's own setup prompt for composer 13 (below, word for word), with what is different inside the
 Unreal editor first:
 
 - The editor is the bridge. It serves the composer on 127.0.0.1:47807 itself (the console command exp7.Composer.Bridge status
@@ -16,30 +16,32 @@ Unreal editor first:
 - The bridge code is in the editor's log (Bridge code: XXXX-XXXX) and in the drafts folder's .exp7-bridge-code. Tell the
   person the code, as step 3 below says.
 - Read and write the drafts and art with the Exp7Composer tools (Exp7Composer.Bridge, ListDrafts, ReadDraft, WriteDraft,
-  ReadArt, WriteArt), each with composer: 12. Call Exp7Composer.Bridge first: if its composer is not 12, stop and say so,
+  ReadArt, WriteArt), each with composer: 13. Call Exp7Composer.Bridge first: if its composer is not 13, stop and say so,
   because this skill and the editor are for another composer.
 - There is no delete. Removing a view or an app is the person's, in the composer.
 - Everything else below holds as written: what a draft is, what you may change and what the person approves.
 
 ## The composer's setup prompt
 
-Exp7 composer 12: agent setup
+Exp7 composer 13: agent setup
 
 The Exp7 composer keeps its drafts on this computer through a small bridge that you, the agent, start and keep running.
 The bridge only links the composer to the drafts on this computer. It never reads or writes the atlas repo.
 
 1. Check that you can run commands on this computer and that python3 (3.8 or later) runs. If not, say so and stop.
 2. Save the bridge script below as ~/Exp7/exp7-bridge.py and start it with python3 ~/Exp7/exp7-bridge.py, kept running in
-   the background. It is for composer 12. It keeps the drafts in ~/Exp7/drafts and listens only on 127.0.0.1:47807.
+   the background. It is for composer 13. It keeps the drafts in ~/Exp7/drafts and listens only on 127.0.0.1:47807.
    If an Exp7 bridge is already running on port 47807 (one for another composer version), stop it first: this script
    replaces it, keeps the same drafts folder and the same bridge code, and the composer connects to it by itself.
 3. It prints a bridge code (XXXX-XXXX). Tell the person the code: they type it once into the composer's Bridge code box.
-4. You may read and change the drafts there: each view is ID.json, exp7-view-draft/5, exactly { format, id, name, layers },
+4. You may read and change the drafts there: each view is ID.json, exp7-view-draft/6, exactly { format, id, name, board, layers },
+   board its artboard, exactly { w, h }: its ratio, each above 0 and at most 100 (phone portrait is 9 by 19.5). The artboard is
+   1200 units wide and 1200 x h / w high, with 12 columns of 100 units and square rows; the person sets its ratio.
    layers top first, each { id, name, box, depth }, { id, name, box, depth, run } or { id, name, box, depth, group }, names 1
    to 60 characters, at most 64 layers. A layer with a group is a copy of a group saved in the atlas repo: it has no run
    and no stages, and the composer draws the group's layers in its box. Keep its group as it is and never give it a run.
-   box is where the layer sits in its view, exactly { x, y, w, h, turn }: its top-left corner before it turns and its
-   size, in view pixels (x and y within 100000 either way, w and h above 0 and at most 100000), and turn, degrees clockwise
+   box is where the layer sits on the artboard, exactly { x, y, w, h, turn }: its top-left corner before it turns and its
+   size, in artboard units from its top-left corner (x and y within 100000 either way, w and h above 0 and at most 100000), and turn, degrees clockwise
    about its centre (above -180, at most 180). depth is where the layer is in the stack, a whole number, 1 at the bottom:
    a view's depths are 1 to K with none missing, and its layers are listed highest depth first. Layers can share a depth,
    side by side: layers on one depth never overlap (their turned boxes may touch). The person moves, scales and turns layers
