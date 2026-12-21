@@ -1184,5 +1184,5 @@
   390 and 1240, the draft and repo file, a new ratio sent and merged, the grid's snap, an app and the viewer, `extent` and
   the prompt. The 1.8.161 grid, 1.8.162 window and 1.8.163 Move checks now test the artboard's grid and frame; view files
   carry an artboard; a new layer covers it. The bridge refuses an exp7-view-draft/5. `tests/layer-ue-bridge.mjs` and
-  `tests/layer-ue-composer.mjs` write exp7-view-draft/6; `tests/layer-paused.mjs` expects composer 13.
+  `tests/layer-ue-composer.mjs` write exp7-view-draft/6; `tests/layer-paused.mjs` expects composer 13; `tests/layer-screens-data.mjs` gives Budget's layout view its artboard.
 - The skill (both copies) and `ue/fixtures/composer-setup-390.dl` are made again for the composer 13 prompt.
