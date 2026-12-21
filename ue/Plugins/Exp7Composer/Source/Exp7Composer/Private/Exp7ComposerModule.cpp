@@ -9,6 +9,7 @@
 #include "Exp7ComposerBridgeServer.h"
 #include "Exp7ComposerToolset.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CoreDelegates.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogExp7ComposerModule, Log, All);
 
@@ -41,6 +42,10 @@ public:
 	{
 		RegisterTools();
 		ServeBridge();   // apart from the tools: if one fails, the other carries on
+		// Let go of both before the engine shuts its core modules down, as the editor's own toolsets do: unregistering
+		// tells the Unreal MCP server, whose handler reads its settings object, so it must not run after the UObject
+		// system is gone (at module unload it crashed the editor on quit).
+		PreExitHandle = FCoreDelegates::OnEnginePreExit.AddRaw(this, &FExp7ComposerModule::Release);
 	}
 
 	void RegisterTools()
@@ -71,6 +76,12 @@ public:
 
 	virtual void ShutdownModule() override
 	{
+		FCoreDelegates::OnEnginePreExit.Remove(PreExitHandle);
+		Release();   // when the module is unloaded before the engine exits; does nothing after OnEnginePreExit
+	}
+
+	void Release()
+	{
 		Exp7Composer::StopBridge();
 		if (!bRegistered)
 		{
@@ -86,6 +97,7 @@ public:
 private:
 	const FName PluginName = TEXT("Exp7Composer");
 	bool bRegistered = false;
+	FDelegateHandle PreExitHandle;
 };
 
 IMPLEMENT_MODULE(FExp7ComposerModule, Exp7Composer)

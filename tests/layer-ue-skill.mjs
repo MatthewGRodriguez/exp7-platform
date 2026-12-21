@@ -4,7 +4,8 @@
  * 1. The file is exactly what the lean gives today, so a composer update fails here until the skill is made again.
  * 2. Its prompt part is the composer's own prompt word for word, for the composer version the plugin is for, and it carries
  *    no bridge script (the editor is the bridge); it names only tools the toolset has, and says there is no delete.
- * 3. Live, only with EXP7_UE_MCP (the editor's MCP address) and AgentMarkdownSkills.Enabled on: the editor publishes it.
+ * 3. Live, only with EXP7_UE_MCP (the editor's MCP address) and AgentMarkdownSkills.Enabled on: the editor publishes it,
+ *    through the Toolset Registry's AgentSkillToolset (ListSkills, GetSkills; through call_tool when tool search is on).
  *   node tests/run.mjs ueskill */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,12 +59,25 @@ export async function layerUeSkill() {
     const init = await mcp(url, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'exp7-jrender-tests', version: '1' } }, st);
     if (init.result) { st.version = init.result.protocolVersion; await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Session-Id': st.session || '', 'MCP-Protocol-Version': st.version }, body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) }); }
     C.ok('the editor\'s Unreal MCP server answers', !!init.result, JSON.stringify(init.error || {}));
-    const list = init.result ? await mcp(url, 'resources/list', {}, st) : {};
-    const res = ((list.result || {}).resources || []).find(r => /exp7-composer/.test(r.uri || '') || /exp7-composer/.test(r.name || ''));
-    C.info('skills the editor publishes', ((list.result || {}).resources || []).map(r => r.uri).filter(u => /skill/i.test(u)).slice(0, 12).join(' ') || '(none listed)');
-    const read = res ? await mcp(url, 'resources/read', { uri: res.uri }, st) : {};
-    const text = ((read.result || {}).contents || []).map(c => c.text || '').join('');
-    C.ok('the editor publishes the skill, with the composer\'s prompt in it', !!res && text.includes(steps.split('\n').slice(0, 6).join('\n')), JSON.stringify(res || list.error || {}).slice(0, 300));
+    // The Toolset Registry publishes Markdown skills through its AgentSkillToolset (ListSkills, GetSkills), not as MCP
+    // resources; with tool search on, those tools are reached through call_tool, as the Exp7Composer tools are.
+    const SET = 'ToolsetRegistry.AgentSkillToolset', ID = 'skill://ToolsetRegistry/exp7-composer';
+    const top = init.result ? await mcp(url, 'tools/list', {}, st) : {};
+    const names = ((top.result || {}).tools || []).map(t => t.name);
+    const viaSearch = !names.includes(SET + '.ListSkills') && names.includes('call_tool');
+    C.ok('the editor offers the Toolset Registry\'s skill tools, at the top level or through tool search', names.includes(SET + '.ListSkills') || viaSearch, names.join(' ').slice(0, 300));
+    const call = async (tool, args) => {
+      const r = await mcp(url, 'tools/call', viaSearch ? { name: 'call_tool', arguments: { toolset_name: SET, tool_name: SET + '.' + tool, arguments: args } } : { name: SET + '.' + tool, arguments: args }, st);
+      const t = (((r.result || {}).content || [])[0] || {}).text || '';
+      try { return { r, value: (r.result && !r.result.isError) ? JSON.parse(t).returnValue : null }; } catch (e) { return { r, value: null }; }
+    };
+    const list = await call('ListSkills', {});
+    C.info('skills the editor publishes', Object.keys(list.value || {}).filter(k => /exp7|ToolsetRegistry/.test(k)).join(' ') || '(none listed)');
+    C.ok('the editor lists the skill as ' + ID, !!list.value && typeof list.value[ID] === 'string' && list.value[ID].length > 0, JSON.stringify(list.r).slice(0, 300));
+    const got = await call('GetSkills', { skillPaths: [ID] });
+    const text = ((got.value || {})[ID] || {}).instructions || '';
+    const body = have.replace(/^---\n[\s\S]*?\n---\n+/, '');
+    C.ok('the editor publishes the skill, with the composer\'s prompt in it, the whole file as it is', text.includes(steps.split('\n').slice(0, 6).join('\n')) && text.includes(body.replace(/\s+$/, '')), JSON.stringify(got.r).slice(0, 300));
   }
   return C;
 }
