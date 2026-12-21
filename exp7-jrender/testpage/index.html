@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JRender test page</title>
+<style>
+/* Test page chrome only (plain DOM). Everything inside #host is drawn by JRender. */
+html,body{margin:0;background:#e9e9ee;color:#24232B;font:14px/1.4 system-ui,sans-serif}
+#bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #dcdce3;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#bar a{color:#4a3f8a;text-decoration:none;padding:2px 6px;border-radius:4px}
+#bar a[aria-current]{background:#ecebf3;font-weight:600}
+#status{flex-basis:100%;font:12px/1.4 ui-monospace,monospace;color:#4d4c57;white-space:pre-wrap}
+#status.bad{color:#8c3600}
+#frame{margin:16px auto;background:#f3f3f5;box-shadow:0 0 0 1px #d6d6dc;overflow:auto;position:relative}
+#host{width:100%;height:100%;display:block}
+#host canvas{display:block;width:100%}
+</style>
+</head>
+<body>
+<div id="bar"><span id="views"></span><span id="widths"></span><div id="status">Loading…</div></div>
+<div id="frame"><div id="host"></div></div>
+<script src="shared.js"></script>
+<script>
+/* JRender test page: the real Budget journal views, drawn by the renderer in this repo's src/.
+ * Renderer files come from ../src/ (jrender.js, jrender-images.js, jrender.wasm, the four .jrf fonts).
+ * Every other script (JRViews, Exp7Views, Budget journal views, ...) comes from an exp7-platform lean HTML,
+ * by default the one src/ was extracted from (provenance/manifest.json), so views and renderer match.
+ * Seed data lives in memory only: nothing is written to IndexedDB or localStorage.
+ * Query: ?view=home|schedule|alternatives|requirements  ?w=390&h=844  ?lean=<url of a lean HTML>  ?src=<renderer dir>
+ */
+(async function () {
+  'use strict';
+  var Q = new URLSearchParams(location.search);
+  var VIEWS = { home: 'home', schedule: 'schedule', alternatives: 'plan-b', requirements: 'plan-c' };
+  var view = VIEWS[Q.get('view')] ? Q.get('view') : 'home';
+  var W = +Q.get('w') || 390, H = +Q.get('h') || 844;
+  var SRC = (Q.get('src') || '../src/').replace(/\/?$/, '/');
+  var errors = [];
+  var statusEl = document.getElementById('status');
+  var show = function () {};
+  function status(lines, bad) { statusEl.textContent = lines.join('\n'); statusEl.className = bad ? 'bad' : ''; }
+  var base = null; /* status lines once drawn; errors after that are added live */
+  function note(kind, msg) { errors.push(kind + ': ' + String(msg).slice(0, 300)); if (base) show(); }
+  window.addEventListener('error', function (e) { note('error', e.message || e.error); });
+  window.addEventListener('unhandledrejection', function (e) { note('rejection', (e.reason && e.reason.message) || e.reason); });
+  var cerr = console.error.bind(console), cwarn = console.warn.bind(console);
+  console.error = function () { note('console.error', [].join.call(arguments, ' ')); cerr.apply(null, arguments); };
+  console.warn = function () { var s = [].join.call(arguments, ' '); if (/webgpu|jrender/i.test(s)) note('warn', s); cwarn.apply(null, arguments); };
+
+  /* bar: views and widths */
+  function link(params, label, on) {
+    var q = new URLSearchParams(location.search); Object.keys(params).forEach(function (k) { q.set(k, params[k]); });
+    var a = document.createElement('a'); a.href = '?' + q; a.textContent = label; if (on) a.setAttribute('aria-current', 'true'); return a;
+  }
+  var vEl = document.getElementById('views'), wEl = document.getElementById('widths');
+  [['home', 'Home'], ['schedule', 'Day schedule'], ['alternatives', 'Alternatives'], ['requirements', 'Requirements']].forEach(function (v) { vEl.appendChild(link({ view: v[0] }, v[1], v[0] === view)); });
+  [[390, 844, 'Phone 390'], [840, 900, 'Wide 840']].forEach(function (s) { wEl.appendChild(link({ w: s[0], h: s[1] }, s[2], s[0] === W)); });
+  var frame = document.getElementById('frame'); frame.style.width = W + 'px'; frame.style.height = H + 'px';
+
+  async function get(url, kind) {
+    var r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
+    return kind === 'text' ? r.text() : kind === 'json' ? r.json() : new Uint8Array(await r.arrayBuffer());
+  }
+  async function sha(bytes) { var d = await crypto.subtle.digest('SHA-256', bytes); return Array.from(new Uint8Array(d), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+  function b64(bytes) { var s = ''; for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+  function run(code, name) { var s = document.createElement('script'); s.setAttribute('data-test-src', name); s.textContent = code + '\n//# sourceURL=' + name; document.body.appendChild(s); }
+
+  try {
+    if (!navigator.gpu) throw new Error('This browser has no WebGPU (navigator.gpu). Use Chrome or Safari on a Mac.');
+    var manifest = await get('../provenance/manifest.json', 'json');
+    var src = manifest.source || {};
+    var leanUrl = Q.get('lean') || ('https://raw.githubusercontent.com/' + src.repo + '/' + src.sha + '/' + src.file);
+
+    /* renderer from this repo; binaries go in as the same <script type="text/plain" id=...> tags JRender.embedded() reads */
+    var FILES = { 'jrender.js': 'jrender', 'jrender-images.js': 'jrender-images', 'jrender.wasm': 'jr-wasm',
+      'fonts/jr-font.jrf': 'jr-font', 'fonts/jr-font-bold.jrf': 'jr-font-bold', 'fonts/jr-font-ss3.jrf': 'jr-font-ss3', 'fonts/jr-font-ss3-semibold.jrf': 'jr-font-ss3-semibold' };
+    var mine = {}, changed = [];
+    await Promise.all(Object.keys(FILES).map(async function (p) {
+      var bytes = await get(SRC + p, 'bin'), h = await sha(bytes), m = (manifest.files || []).find(function (f) { return f.path === p; });
+      if (!m || m.sha256 !== h) changed.push(p);
+      mine[FILES[p]] = bytes;
+    }));
+    Object.keys(FILES).forEach(function (p) {
+      var id = FILES[p]; if (/\.js$/.test(p)) return;
+      var t = document.createElement('script'); t.type = 'text/plain'; t.id = id; t.textContent = b64(mine[id]); document.head.appendChild(t);
+    });
+
+    /* every other shared block from the lean HTML, in page order (testpage/shared.js): scripts run, data blocks
+     * (art packs, circuit-wasm) go in as the same text/plain tags, and the renderer blocks are swapped for ours */
+    var lean = new DOMParser().parseFromString(await get(leanUrl, 'text'), 'text/html');
+    var dec = new TextDecoder();
+    var blocks = Array.from(lean.querySelectorAll('script[data-exp7-shared]'), function (s) {
+      return { key: s.getAttribute('data-exp7-shared'), type: s.getAttribute('type'),
+        attrs: Array.from(s.attributes, function (a) { return [a.name, a.value]; }), text: s.textContent };
+    });
+    JRTestShared.plan(blocks).forEach(function (p) {
+      if (p.act === 'run') run(p.from === 'src' ? dec.decode(mine[p.key]) : p.text, p.from + '/' + p.key + '.js');
+      else if (p.act === 'data') { var t = document.createElement('script'); p.attrs.forEach(function (a) { t.setAttribute(a[0], a[1]); }); t.textContent = p.text; document.head.appendChild(t); }
+    });
+    if (!window.Exp7Views || !window.Exp7Journal) throw new Error('The lean HTML did not define Exp7Views.journal.');
+
+    /* in-memory Budget atlas, built like the Budget app's own blank atlas, plus a few dated items */
+    var EV = window.Exp7Views, J = window.Exp7Journal;
+    var A = EV.blankMoneyAtlas('Budget'); EV.normalizeDemoViews(A); EV.ensureBudgetBoards(A);
+    var R = EV.rootsFor(A), ids = (A.meta && A.meta.boardIds) || {};
+    A.joys = A.joys || {};
+    A.joys.priority_pool = { id: 'priority_pool', name: 'Priority pool', value: 0, jtype: 'ranking', rangeMin: 0, rangeMax: 100, inv: false };
+    A.joys.attention_pool = { id: 'attention_pool', name: 'Attention pool', value: 0, jtype: 'ranking', rangeMin: 0, rangeMax: 10, inv: false };
+    A.meta = Object.assign({}, A.meta, { budget: 1, label: 'test page', calId: R.calId, planId: 'reqs', viewsModule: EV.MODULE_ID });
+    var now = new Date(), pad = function (n) { return String(n).padStart(2, '0'); };
+    var month = now.getFullYear() + '-' + pad(now.getMonth() + 1), today = month + '-' + pad(now.getDate()), d = function (n) { return month + '-' + pad(n); };
+    var ops = [];
+    function item(id, name, values, board, extra) {
+      ops.push({ path: 'items/' + id, op: 'add', value: Object.assign({ id: id, name: name, values: values, state: {}, alts: null, jreq: [], blueprint: null }, extra || {}) });
+      if (board) ops.push({ path: 'components/' + board + '/items', op: 'add', value: 'item:' + id });
+      ops.push({ path: 'components/' + R.calId + '/items', op: 'add', value: 'item:' + id });
+    }
+    item('pay', 'Paycheck', { type: 'income', flow: 'in', amount: 1800, gross: 2000, deductions: [], date: d(1), repeat: 'every', every: 14, allDay: true }, ids.income || 'board_income');
+    item('rent', 'Rent', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -1200, date: d(1), repeat: 'monthdays', on: [1], allDay: true }, ids.expense || 'board_expense');
+    item('groceries', 'Groceries', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -90, date: d(2), repeat: 'every', every: 7, time: '17:30', allDay: false }, ids.expense || 'board_expense');
+    item('lunch', 'Lunch out', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -18, date: today, repeat: 'once', time: '12:30', allDay: false }, ids.expense || 'board_expense');
+    item('cash', 'Checking account', { type: 'asset', assetKind: 'cash', amount: 2400, asOf: d(1), date: d(1) }, ids.asset || 'board_asset');
+    item('bus_pass', 'Monthly bus pass', { type: 'expense', flow: 'out', amount: -50, date: d(1), repeat: 'monthdays', on: [1], allDay: true }, null);
+    item('drive', 'Drive to work', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -60, date: d(3), repeat: 'every', every: 7, allDay: true }, ids.expense || 'board_expense',
+      { jreq: 'item:bus_pass', alts: { name: 'Commute', members: ['item:drive', 'item:bus'], pref: 'item:bus' } });
+    item('bus', 'Take the bus', { type: 'expense', flow: 'out', amount: -25, date: d(3), repeat: 'every', every: 7, allDay: true }, null);
+    ops.push({ path: 'components/reqs/items', op: 'add', value: 'item:drive' });
+    J.journalApplyOps(ops, A); A.rev = (A.rev || 0) + 1;
+    window.__budgetAtlas = A;
+    window.__budgetUi = { tab: 'home', boardTab: 'expense', month: month, day: today, pick: '',
+      step: 'drive', stepName: 'Commute', choice: 'item:bus', choiceName: 'Take the bus' };
+
+    /* mount the real journal Home, the same call the Budget app makes, then open the asked-for view */
+    var host = document.getElementById('host'), home = null;
+    home = EV.journal.mount({ host: host, atlas: A,
+      onPropose: function (list) { J.journalApplyOps(list, A); A.rev = (A.rev || 0) + 1; if (home) home.update(A); return { ok: true, ops: (list || []).length, rev: A.rev }; },
+      onNavigate: function (kind, day, extra) { var r = { calendar: 'calendar', agenda: 'schedule', schedule: 'schedule', ledger: 'monthly', monthly: 'monthly', cash: 'cash-list', plan: 'home', pay: 'schedule', debt: 'schedule', income: 'schedule', asset: 'schedule' }[kind] || kind || 'home';
+        if (r === 'schedule' && extra && extra.entry) r = 'day-actions'; home.show(r, day, extra); },
+      onError: function (e) { note('journal', e && e.message || e); } });
+    await home.ready; await home.chain;
+    if (VIEWS[view] !== 'home') await home.show(VIEWS[view], today);
+    window.__testpage = { home: home, atlas: A, errors: errors, view: view };
+    await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+    var canvases = host.querySelectorAll('canvas').length;
+    base = [
+      'View: ' + view + ' (' + VIEWS[view] + ') at ' + W + '×' + H + ' · canvases: ' + canvases + ' · painted: ' + !!home.painted,
+      'Renderer: ' + SRC + (changed.length ? ' · changed since the ' + src.release_version + ' extract: ' + changed.join(', ') : ' · identical to the ' + src.release_version + ' extract'),
+      'Views from: ' + leanUrl];
+    show = function () { status(base.concat(errors.length ? 'Errors (' + errors.length + '):\n' + errors.join('\n') : 'No errors.'), errors.length > 0 || !home.painted); };
+    show();
+  } catch (e) {
+    note('boot', e && e.message || e);
+    status(['Could not draw the test page.'].concat(errors), true);
+  }
+})();
+</script>
+</body>
+</html>

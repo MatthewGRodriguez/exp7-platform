@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 43" width="42" height="43">
+  <g id="view-idle">
+    <rect x="0" y="0" width="42" height="43" rx="15" fill="#1c233307"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="14" fill="#1c23330b"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="14" fill="#1c233308"/>
+  </g>
+  <g id="view-C-idle">
+    <rect x="0" y="0" width="42" height="43" rx="15" fill="#1c233307"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="14" fill="#1c23330b"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="14" fill="#1c233308"/>
+  </g>
+  <g id="view-M-idle">
+    <rect x="0" y="0" width="42" height="43" rx="15" fill="#1c233307"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="14" fill="#1c23330b"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="14" fill="#1c233308"/>
+  </g>
+  <g id="view-L-idle">
+    <rect x="0" y="0" width="42" height="43" rx="15" fill="#1c233307"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="14" fill="#1c23330b"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="14" fill="#1c233308"/>
+  </g>
+  <g id="pop-idle">
+    <rect x="0" y="0" width="42" height="43" rx="13" fill="#1c233314"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="12" fill="#1c233320"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="12" fill="#1c233318"/>
+  </g>
+  <g id="pop-C-idle">
+    <rect x="0" y="0" width="42" height="43" rx="13" fill="#1c233314"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="12" fill="#1c233320"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="12" fill="#1c233318"/>
+  </g>
+  <g id="pop-M-idle">
+    <rect x="0" y="0" width="42" height="43" rx="13" fill="#1c233314"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="12" fill="#1c233320"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="12" fill="#1c233318"/>
+  </g>
+  <g id="pop-L-idle">
+    <rect x="0" y="0" width="42" height="43" rx="13" fill="#1c233314"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="12" fill="#1c233320"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="12" fill="#1c233318"/>
+  </g>
+  <g id="cell-idle">
+    <rect x="0" y="0" width="42" height="43" rx="9" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="8" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="8" fill="#1c23330a"/>
+  </g>
+  <g id="cell-C-idle">
+    <rect x="0" y="0" width="42" height="43" rx="9" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="8" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="8" fill="#1c23330a"/>
+  </g>
+  <g id="cell-M-idle">
+    <rect x="0" y="0" width="42" height="43" rx="9" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="8" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="8" fill="#1c23330a"/>
+  </g>
+  <g id="cell-L-idle">
+    <rect x="0" y="0" width="42" height="43" rx="9" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="8" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="8" fill="#1c23330a"/>
+  </g>
+  <g id="section-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="section-C-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="section-M-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="section-L-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="row-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="row-C-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="row-M-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="row-L-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="detail-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="detail-C-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="detail-M-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="detail-L-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="row-paying-idle">
+    <rect x="0" y="0" width="42" height="43" rx="11" fill="#1c233308"/>
+    <rect x="1" y="1" width="40" height="41.5" rx="10" fill="#1c23330d"/>
+    <rect x="2" y="0" width="38" height="40.5" rx="10" fill="#1c23330a"/>
+  </g>
+  <g id="note-idle">
+  </g>
+  <g id="note-ok-idle">
+  </g>
+  <g id="note-bad-idle">
+  </g>
+  <g id="note-warn-idle">
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 44" width="390" height="44">
+  <!-- art-use's drawings with each shared shape written out where it is used: the two must compile to the same items -->
+  <defs>
+    <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="-3" y1="0" x2="3" y2="0">
+      <stop offset="0" stop-color="var(--wash)"/><stop offset="1" stop-color="var(--page)"/>
+    </linearGradient>
+  </defs>
+  <g id="plain-idle">
+    <rect x="0" y="0" width="390" height="44" fill="var(--page)"/>
+    <circle cx="0" cy="0" r="3" fill="url(#fade)" transform="translate(340 22)"/>
+    <circle cx="0" cy="0" r="3" fill="url(#fade)" transform="translate(350 22)"/>
+    <circle cx="0" cy="0" r="3" fill="url(#fade)" transform="translate(360 22)"/>
+  </g>
+  <g id="plain-hover">
+    <rect x="0" y="0" width="390" height="44" fill="var(--wash)"/>
+    <circle cx="0" cy="0" r="3" fill="url(#fade)" transform="translate(340 22)"/>
+    <circle cx="0" cy="0" r="3" fill="url(#fade)" transform="translate(350 22)"/>
+    <circle cx="0" cy="0" r="3" fill="url(#fade)" transform="translate(360 22)"/>
+  </g>
+</svg>

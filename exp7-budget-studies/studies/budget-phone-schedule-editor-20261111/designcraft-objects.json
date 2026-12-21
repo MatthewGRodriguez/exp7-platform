@@ -1,0 +1,1658 @@
+{
+  "canvas": {
+    "w": 960,
+    "h": 1240,
+    "title": "Budget phone schedule and full-page editor"
+  },
+  "swatches": [
+    {
+      "name": "Desk",
+      "color": "#F3F3F5"
+    },
+    {
+      "name": "Page",
+      "color": "#FFFFFF"
+    },
+    {
+      "name": "PageEdge",
+      "color": "#D6D6DC"
+    },
+    {
+      "name": "Ink",
+      "color": "#24232B"
+    },
+    {
+      "name": "Ink2",
+      "color": "#4D4C57"
+    },
+    {
+      "name": "Ink3",
+      "color": "#5C5B66"
+    },
+    {
+      "name": "Rule",
+      "color": "#DCDCE3"
+    },
+    {
+      "name": "RuleSoft",
+      "color": "#ECECF1"
+    },
+    {
+      "name": "Divider",
+      "color": "#E3E3EA"
+    },
+    {
+      "name": "Wash",
+      "color": "#ECEAF3"
+    },
+    {
+      "name": "Accent",
+      "color": "#7D74A8"
+    }
+  ],
+  "layers": [
+    "Page",
+    "Header",
+    "Day schedule",
+    "Full-page editor",
+    "Study annotations"
+  ],
+  "layer_ids": [
+    "page",
+    "header",
+    "schedule",
+    "editor",
+    "annotations"
+  ],
+  "objects": [
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        0,
+        0,
+        960,
+        1240
+      ],
+      "fill": "#F3F3F5",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        66,
+        148,
+        456,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        24.45,
+        409.03125,
+        50.75
+      ],
+      "text": "Phone schedule and full-page editor",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        54.4,
+        326.03125,
+        72.5
+      ],
+      "text": "Two states of one item, not a wide layout.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        76.1,
+        360.125,
+        92.5
+      ],
+      "text": "Illustrative data - sample household, not real finances.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        94.1,
+        334.15625,
+        110.5
+      ],
+      "text": "Wider screens use the existing side-by-side study.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        122.4,
+        229.484375,
+        140.5
+      ],
+      "text": "State 1. Today's schedule",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        502,
+        122.4,
+        659.234375,
+        140.5
+      ],
+      "text": "State 2. Full-page editor",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        84,
+        172.45,
+        249.84375,
+        198.75
+      ],
+      "text": "Today's schedule",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        84,
+        200.4,
+        286.625,
+        218.5
+      ],
+      "text": "Wednesday, November 11, 2026",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        84,
+        222.1,
+        376.875,
+        238.5
+      ],
+      "text": "Illustrative data - sample household, not real finances",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "schedule",
+      "a": [
+        86,
+        248
+      ],
+      "b": [
+        436,
+        248
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        110.484375,
+        265.2,
+        144.0,
+        283.3
+      ],
+      "text": "7 AM",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        152,
+        263.5,
+        362.890625,
+        284.05
+      ],
+      "text": "Check overnight transactions",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "schedule",
+      "rect": [
+        74,
+        304,
+        448,
+        360
+      ],
+      "fill": "#ECEAF3",
+      "stroke": null,
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "rect",
+      "layer": "schedule",
+      "rect": [
+        74,
+        312,
+        77,
+        352
+      ],
+      "fill": "#7D74A8",
+      "stroke": null,
+      "sw": 1,
+      "rx": 1.5
+    },
+    {
+      "kind": "line",
+      "layer": "schedule",
+      "a": [
+        86,
+        304
+      ],
+      "b": [
+        436,
+        304
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        109.703125,
+        321.2,
+        144.0,
+        339.3
+      ],
+      "text": "8 AM",
+      "size": 15,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        152,
+        319.5,
+        250.9375,
+        340.05
+      ],
+      "text": "Take an Uber",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        394.34375,
+        319.5,
+        438.0,
+        340.05
+      ],
+      "text": "18.40",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        297.5,
+        321.2,
+        386.34375,
+        339.3
+      ],
+      "text": "Every 14 days",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "schedule",
+      "a": [
+        86,
+        360
+      ],
+      "b": [
+        436,
+        360
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        110.484375,
+        377.2,
+        144.0,
+        395.3
+      ],
+      "text": "9 AM",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "schedule",
+      "a": [
+        86,
+        416
+      ],
+      "b": [
+        436,
+        416
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        103.03125,
+        433.2,
+        144.0,
+        451.3
+      ],
+      "text": "10 AM",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "schedule",
+      "a": [
+        86,
+        472
+      ],
+      "b": [
+        436,
+        472
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        103.03125,
+        489.2,
+        144.0,
+        507.3
+      ],
+      "text": "11 AM",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "schedule",
+      "a": [
+        86,
+        528
+      ],
+      "b": [
+        436,
+        528
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        102.6875,
+        545.1999999999999,
+        144.0,
+        563.3
+      ],
+      "text": "12 PM",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        152,
+        543.5,
+        232.921875,
+        564.05
+      ],
+      "text": "Pack lunch",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "schedule",
+      "a": [
+        86,
+        584
+      ],
+      "b": [
+        436,
+        584
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        110.140625,
+        601.1999999999999,
+        144.0,
+        619.3
+      ],
+      "text": "1 PM",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "schedule",
+      "a": [
+        86,
+        640
+      ],
+      "b": [
+        436,
+        640
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        84,
+        656.1,
+        322.203125,
+        672.5
+      ],
+      "text": "A short day context, not the full Home view.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "schedule",
+      "rect": [
+        84,
+        676.1,
+        342.953125,
+        692.5
+      ],
+      "text": "Amounts in USD. Sample values are illustrative.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        504,
+        148,
+        894,
+        1188
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        173.78,
+        581.015625,
+        194.33
+      ],
+      "text": "< Today",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        773.3125,
+        173.78,
+        876.0,
+        194.33
+      ],
+      "text": "Save changes",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        524,
+        208
+      ],
+      "b": [
+        874,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        220.45,
+        713.265625,
+        246.75
+      ],
+      "text": "Edit scheduled item",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        250.4,
+        720.71875,
+        268.5
+      ],
+      "text": "This saves the scheduled entry.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        270.4,
+        740.453125,
+        288.5
+      ],
+      "text": "It is not an actual-outcome record.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        316.7,
+        559.734375,
+        337.25
+      ],
+      "text": "Item",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        524,
+        342
+      ],
+      "b": [
+        874,
+        342
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        346.4,
+        563.125,
+        364.5
+      ],
+      "text": "Name",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        524,
+        370,
+        874,
+        414
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        536,
+        379.78,
+        632.421875,
+        400.33
+      ],
+      "text": "Take an Uber",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        422.7,
+        576.984375,
+        443.25
+      ],
+      "text": "Timing",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        524,
+        448
+      ],
+      "b": [
+        874,
+        448
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        452.4,
+        554.90625,
+        470.5
+      ],
+      "text": "Date",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        524,
+        476,
+        874,
+        520
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        536,
+        485.78,
+        765.234375,
+        506.33
+      ],
+      "text": "Wednesday, November 11, 2026",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        526.4,
+        557.625,
+        544.5
+      ],
+      "text": "Time",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        524,
+        550,
+        704,
+        594
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        536,
+        559.7800000000001,
+        594.625,
+        580.33
+      ],
+      "text": "8:00 AM",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        602.7,
+        577.28125,
+        623.25
+      ],
+      "text": "Repeat",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        524,
+        628
+      ],
+      "b": [
+        874,
+        628
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "ellipse",
+      "layer": "editor",
+      "rect": [
+        524,
+        660,
+        540,
+        676
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        550,
+        655.7800000000001,
+        665.984375,
+        676.33
+      ],
+      "text": "Does not repeat",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "editor",
+      "rect": [
+        524,
+        704,
+        540,
+        720
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        550,
+        699.7800000000001,
+        740.296875,
+        720.33
+      ],
+      "text": "Specific dates each month",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "editor",
+      "rect": [
+        524,
+        748,
+        540,
+        764
+      ],
+      "fill": "#7D74A8",
+      "stroke": null,
+      "sw": 0
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        550,
+        743.7800000000001,
+        653.53125,
+        764.33
+      ],
+      "text": "Every 14 days",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        787.7800000000001,
+        565.40625,
+        808.33
+      ],
+      "text": "Every",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        582,
+        778,
+        654,
+        822
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        620.53125,
+        787.7800000000001,
+        642.0,
+        808.33
+      ],
+      "text": "14",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        664,
+        787.7800000000001,
+        701.078125,
+        808.33
+      ],
+      "text": "days",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        830.7,
+        584.390625,
+        851.25
+      ],
+      "text": "Amount",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        524,
+        856
+      ],
+      "b": [
+        874,
+        856
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        860.4,
+        615.0625,
+        878.5
+      ],
+      "text": "Amount (USD)",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        524,
+        882,
+        684,
+        926
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        628.34375,
+        891.7800000000001,
+        672.0,
+        912.33
+      ],
+      "text": "18.40",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        698,
+        893.1999999999999,
+        817.078125,
+        911.3
+      ],
+      "text": "Illustrative sample",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "annotations",
+      "rect": [
+        522,
+        966.1,
+        690.609375,
+        982.5
+      ],
+      "text": "844 pt fold - content continues",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        524,
+        992
+      ],
+      "b": [
+        532,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        538,
+        992
+      ],
+      "b": [
+        546,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        552,
+        992
+      ],
+      "b": [
+        560,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        566,
+        992
+      ],
+      "b": [
+        574,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        580,
+        992
+      ],
+      "b": [
+        588,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        594,
+        992
+      ],
+      "b": [
+        602,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        608,
+        992
+      ],
+      "b": [
+        616,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        622,
+        992
+      ],
+      "b": [
+        630,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        636,
+        992
+      ],
+      "b": [
+        644,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        650,
+        992
+      ],
+      "b": [
+        658,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        664,
+        992
+      ],
+      "b": [
+        672,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        678,
+        992
+      ],
+      "b": [
+        686,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        692,
+        992
+      ],
+      "b": [
+        700,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        706,
+        992
+      ],
+      "b": [
+        714,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        720,
+        992
+      ],
+      "b": [
+        728,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        734,
+        992
+      ],
+      "b": [
+        742,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        748,
+        992
+      ],
+      "b": [
+        756,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        762,
+        992
+      ],
+      "b": [
+        770,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        776,
+        992
+      ],
+      "b": [
+        784,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        790,
+        992
+      ],
+      "b": [
+        798,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        804,
+        992
+      ],
+      "b": [
+        812,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        818,
+        992
+      ],
+      "b": [
+        826,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        832,
+        992
+      ],
+      "b": [
+        840,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        846,
+        992
+      ],
+      "b": [
+        854,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        860,
+        992
+      ],
+      "b": [
+        868,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        996.7,
+        651.578125,
+        1017.25
+      ],
+      "text": "Scope of this edit",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        524,
+        1022
+      ],
+      "b": [
+        874,
+        1022
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "ellipse",
+      "layer": "editor",
+      "rect": [
+        524,
+        1054,
+        540,
+        1070
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        550,
+        1049.78,
+        653.796875,
+        1070.33
+      ],
+      "text": "This time only",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "editor",
+      "rect": [
+        524,
+        1098,
+        540,
+        1114
+      ],
+      "fill": "#7D74A8",
+      "stroke": null,
+      "sw": 0
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        550,
+        1093.78,
+        664.75,
+        1114.33
+      ],
+      "text": "This and future",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        522,
+        1132.4,
+        734.0625,
+        1150.5
+      ],
+      "text": "Past occurrences stay as they are.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    }
+  ],
+  "native_font": {
+    "family": "Source Sans 3",
+    "regular": "Regular",
+    "semibold": "Semibold",
+    "note": "DesignCraft on the Mac has Source Sans 3, not Source Sans Pro. The live-text SVG uses Source Sans Pro to match the approved Home study."
+  }
+}

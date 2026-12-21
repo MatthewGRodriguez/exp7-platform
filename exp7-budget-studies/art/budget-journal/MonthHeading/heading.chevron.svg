@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 12 12" width="12" height="12" data-piece="MonthHeading/heading.chevron">
+  <!-- MonthHeading heading.chevron -->
+  <g id="down-idle">
+    <path d="M -5 -2 L 0 2 L 5 -2" fill="none" stroke="var(--captionInk)" stroke-width="1.4" stroke-linejoin="miter" stroke-linecap="butt" stroke-miterlimit="10"/>
+  </g>
+</svg>

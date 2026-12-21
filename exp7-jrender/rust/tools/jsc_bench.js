@@ -1,0 +1,3 @@
+const rd = f => new Uint8Array(readFile('/tmp/pj/' + f, 'binary'));
+const t0 = Date.now(); const z = new WebAssembly.Instance(new WebAssembly.Module(rd('s0'))).exports; print('inst', Date.now() - t0);
+for (let rep = 0; rep < 2; rep++) for (let i = 1; i <= 8; i++) { const pk = rd('p' + i), t = Date.now(); z.reset(); const p = z.buf(pk.length); new Uint8Array(z.memory.buffer, p, pk.length).set(pk); const r = z.unpack(p, pk.length); const o = new Uint8Array(z.memory.buffer, r, z.len()).slice(); const ref = rd('r' + i); let ok = o.length == ref.length && o.every((v, k) => v == ref[k]); print(rep, i, Date.now() - t, 'ms', ok); }

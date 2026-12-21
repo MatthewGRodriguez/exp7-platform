@@ -1,0 +1,107 @@
+{
+ "note": "Made-up test: a hand-placed glint stroke along the lever's top on the idle and hover drawings (rim layer).",
+ "object": [
+  {
+   "command": "swatch.create",
+   "params": {
+    "name": "glint",
+    "color": "#ffffff"
+   }
+  },
+  {
+   "command": "layer.activate",
+   "params": {
+    "id": "$layer:rim"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "spread": "$page:idle",
+    "anchors": [
+     {
+      "p": [
+       150,
+       158.5
+      ]
+     },
+     {
+      "p": [
+       170,
+       155.5
+      ]
+     },
+     {
+      "p": [
+       192,
+       153
+      ]
+     }
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "object.fill",
+   "params": {
+    "swatch": "[None]"
+   }
+  },
+  {
+   "command": "object.stroke",
+   "params": {
+    "swatch": "glint",
+    "weight": 1.2,
+    "align": "center"
+   }
+  },
+  {
+   "command": "layer.activate",
+   "params": {
+    "id": "$layer:rim"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "spread": "$page:hover",
+    "anchors": [
+     {
+      "p": [
+       150,
+       158.5
+      ]
+     },
+     {
+      "p": [
+       170,
+       155.5
+      ]
+     },
+     {
+      "p": [
+       192,
+       153
+      ]
+     }
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "object.fill",
+   "params": {
+    "swatch": "[None]"
+   }
+  },
+  {
+   "command": "object.stroke",
+   "params": {
+    "swatch": "glint",
+    "weight": 1.2,
+    "align": "center"
+   }
+  }
+ ],
+ "card": []
+}

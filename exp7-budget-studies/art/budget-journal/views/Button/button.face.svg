@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 30" width="12" height="30">
+  <g id="ctl-plain-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-inv-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-inv-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-inv-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-on-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+  </g>
+  <g id="ctl-plain-on-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+  </g>
+  <g id="ctl-plain-on-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+  </g>
+  <g id="ctl-plain-on-inv-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-on-inv-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-on-inv-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+  </g>
+  <g id="ctl-primary-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+  </g>
+  <g id="ctl-primary-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+  </g>
+  <g id="ctl-primary-inv-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-inv-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-inv-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-on-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+  </g>
+  <g id="ctl-primary-on-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+  </g>
+  <g id="ctl-primary-on-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+  </g>
+  <g id="ctl-primary-on-inv-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-on-inv-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-on-inv-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-plain-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="round-plain-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="round-plain-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="round-plain-inv-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-plain-inv-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-plain-inv-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-plain-on-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+  </g>
+  <g id="round-plain-on-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+  </g>
+  <g id="round-plain-on-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+  </g>
+  <g id="round-plain-on-inv-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-plain-on-inv-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-plain-on-inv-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="29" width="12" height="1" fill="#7d74a8"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-primary-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+  </g>
+  <g id="round-primary-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+  </g>
+  <g id="round-primary-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+  </g>
+  <g id="round-primary-inv-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-primary-inv-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-primary-inv-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-primary-on-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+  </g>
+  <g id="round-primary-on-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+  </g>
+  <g id="round-primary-on-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+  </g>
+  <g id="round-primary-on-inv-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-primary-on-inv-hover">
+    <rect x="0" y="0" width="12" height="30" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+  <g id="round-primary-on-inv-dis-idle">
+    <rect x="0" y="0" width="12" height="30" fill="#ddf0e6"/>
+    <rect x="0.5" y="0.5" width="11" height="29" fill="none" stroke="#a40000" stroke-width="1"/>
+  </g>
+</svg>

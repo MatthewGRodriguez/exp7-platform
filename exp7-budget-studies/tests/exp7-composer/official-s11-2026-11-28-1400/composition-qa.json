@@ -1,0 +1,409 @@
+{
+ "type": "composer-proof-result",
+ "format": "exp7-composer-proof/1",
+ "passed": 65,
+ "failed": 0,
+ "ms": 21193,
+ "results": [
+  {
+   "name": "rotate30: hit() on the live Calendar matches the untransformed view through the inverse map at 7062 points (3405 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "rotate30: GPU clip: 31715 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "rotate30: the view paints inside its quad (13657 of 13657 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "scale2: hit() on the live Calendar matches the untransformed view through the inverse map at 12978 points (4982 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "scale2: GPU clip: 20095 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "scale2: the view paints inside its quad (25363 of 25375 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "skew: hit() on the live Calendar matches the untransformed view through the inverse map at 5957 points (2740 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "skew: GPU clip: 33754 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "skew: the view paints inside its quad (11621 of 11625 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "perspective: hit() on the live Calendar matches the untransformed view through the inverse map at 7499 points (3742 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "perspective: GPU clip: 30807 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "perspective: the view paints inside its quad (14582 of 14585 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "rotate135: hit() on the live Calendar matches the untransformed view through the inverse map at 5725 points (2713 on hit nodes)",
+   "pass": true
+  },
+  {
+   "name": "rotate135: GPU clip: 34314 sampled pixels outside the turned / projected view are untouched desk",
+   "pass": true
+  },
+  {
+   "name": "rotate135: the view paints inside its quad (11135 of 11136 samples not desk)",
+   "pass": true
+  },
+  {
+   "name": "corner drag is proportional by default (aspect kept)",
+   "pass": true
+  },
+  {
+   "name": "commit retessellates at the new scale (groupScale 2.50, 127 nodes, vertex bytes 1935888 -> 3580464)",
+   "pass": true
+  },
+  {
+   "name": "Shift + corner scales freely",
+   "pass": true
+  },
+  {
+   "name": "rotate zone just outside a corner; Shift snaps to 15 deg (got 15.000)",
+   "pass": true
+  },
+  {
+   "name": "Esc puts back the last committed pose",
+   "pass": true
+  },
+  {
+   "name": "Cmd+Shift + top edge skews (top moves, bottom stays)",
+   "pass": true
+  },
+  {
+   "name": "Cmd + corner distorts (only that corner moves)",
+   "pass": true
+  },
+  {
+   "name": "Cmd+Opt+Shift + corner: perspective (its side mate moves the other way)",
+   "pass": true
+  },
+  {
+   "name": "the perspective pose is projective (h6 or h7 not 0)",
+   "pass": true
+  },
+  {
+   "name": "save -> move everything -> reload gives the same pixels byte for byte (5865600 bytes; 1365861 differed while moved)",
+   "pass": true
+  },
+  {
+   "name": "a tap on the live Expense board (act:new) reaches its handler and relayouts (H 1228 -> 1440, taps 1)",
+   "pass": true
+  },
+  {
+   "name": "empty gizmo space (view interior, away from handles/pivot/border) is see-through",
+   "pass": true
+  },
+  {
+   "name": "the box border still moves the layer",
+   "pass": true
+  },
+  {
+   "name": "layer reorder moves the bottom view to the top of the paint list",
+   "pass": true
+  },
+  {
+   "name": "authored gizmo placements are in use (handles instanced from stage 5 art)",
+   "pass": true
+  },
+  {
+   "name": "Calendar ink AABB at the mild pose matches L.q within 2 CSS px",
+   "pass": true
+  },
+  {
+   "name": "gizmo placements are 8 handles + 1 pivot, with 4 rotate zones hit-only (not drawn)",
+   "pass": true
+  },
+  {
+   "name": "painted outline mild: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.71 px, found 8 marks, skipped off-artboard 0)",
+   "pass": true
+  },
+  {
+   "name": "painted outline mild: corner handles at painted corners (≤2 CSS px)",
+   "pass": true
+  },
+  {
+   "name": "painted outline mild: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "pass": true
+  },
+  {
+   "name": "painted outline move: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.71 px, found 8 marks, skipped off-artboard 0)",
+   "pass": true
+  },
+  {
+   "name": "painted outline move: corner handles at painted corners (≤2 CSS px)",
+   "pass": true
+  },
+  {
+   "name": "painted outline move: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "pass": true
+  },
+  {
+   "name": "painted outline scale: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.90 px, found 8 marks, skipped off-artboard 0)",
+   "pass": true
+  },
+  {
+   "name": "painted outline scale: corner handles at painted corners (≤2 CSS px)",
+   "pass": true
+  },
+  {
+   "name": "painted outline scale: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "pass": true
+  },
+  {
+   "name": "painted outline rotate: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.88 px, found 7 marks, skipped off-artboard 1)",
+   "pass": true
+  },
+  {
+   "name": "painted outline rotate: corner handles at painted corners (≤2 CSS px)",
+   "pass": true
+  },
+  {
+   "name": "painted outline rotate: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "pass": true
+  },
+  {
+   "name": "painted outline skew: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.94 px, found 8 marks, skipped off-artboard 0)",
+   "pass": true
+  },
+  {
+   "name": "painted outline skew: corner handles at painted corners (≤2 CSS px)",
+   "pass": true
+  },
+  {
+   "name": "painted outline skew: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "pass": true
+  },
+  {
+   "name": "painted outline distort: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.82 px, found 8 marks, skipped off-artboard 0)",
+   "pass": true
+  },
+  {
+   "name": "painted outline distort: corner handles at painted corners (≤2 CSS px)",
+   "pass": true
+  },
+  {
+   "name": "painted outline distort: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "pass": true
+  },
+  {
+   "name": "painted outline perspective: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.88 px, found 8 marks, skipped off-artboard 0)",
+   "pass": true
+  },
+  {
+   "name": "painted outline perspective: corner handles at painted corners (≤2 CSS px)",
+   "pass": true
+  },
+  {
+   "name": "painted outline perspective: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "pass": true
+  },
+  {
+   "name": "after selecting A then B, exactly 8+1 handle draws exist and all belong to B",
+   "pass": true
+  },
+  {
+   "name": "after selecting B, GPU accent handle marks sit only on B (no leftover A draws)",
+   "pass": true
+  },
+  {
+   "name": "Calendar handle box matches GPU ink AABB within 2 CSS px",
+   "pass": true
+  },
+  {
+   "name": "Board handle box matches GPU ink AABB within 2 CSS px",
+   "pass": true
+  },
+  {
+   "name": "Plan handle box matches GPU ink AABB within 2 CSS px",
+   "pass": true
+  },
+  {
+   "name": "Resources handle box matches GPU ink AABB within 2 CSS px",
+   "pass": true
+  },
+  {
+   "name": "Expense board handle box matches GPU ink AABB within 2 CSS px",
+   "pass": true
+  },
+  {
+   "name": "Income board handle box matches GPU ink AABB within 2 CSS px",
+   "pass": true
+  },
+  {
+   "name": "Debt board handle box matches GPU ink AABB within 2 CSS px",
+   "pass": true
+  },
+  {
+   "name": "Asset board handle box matches GPU ink AABB within 2 CSS px",
+   "pass": true
+  },
+  {
+   "name": "handle art is no more than 12 CSS px (authored art scaled to a fixed screen size)",
+   "pass": true
+  },
+  {
+   "name": "no page errors",
+   "pass": true
+  }
+ ],
+ "capability": {
+  "hasQuadMatrix": true,
+  "hasSetGroupMatrix": true,
+  "pageMainSha": "8be91609cee0fcb8f06cb70eb5dec3dba8f08f76",
+  "pr53Branch": "ash/projective-groups",
+  "detail": "JRender.quadMatrix is present (PR #53 projective groups)."
+ },
+ "interactions": [
+  {
+   "at": "2026-11-28T19:59:52.686Z",
+   "type": "begin",
+   "mode": "scale",
+   "view": "budget",
+   "h": 4,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.688Z",
+   "type": "end",
+   "mode": "scale",
+   "view": "budget",
+   "readout": "908 x 2018",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.768Z",
+   "type": "begin",
+   "mode": "scale",
+   "view": "budget",
+   "h": 4,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.769Z",
+   "type": "end",
+   "mode": "scale",
+   "view": "budget",
+   "readout": "282 x 411",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.771Z",
+   "type": "begin",
+   "mode": "rotate",
+   "view": "budget",
+   "h": 2,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.773Z",
+   "type": "end",
+   "mode": "rotate",
+   "view": "budget",
+   "readout": "15.0 deg",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.790Z",
+   "type": "begin",
+   "mode": "skew",
+   "view": "budget",
+   "h": 1,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.792Z",
+   "type": "end",
+   "mode": "skew",
+   "view": "budget",
+   "readout": "skew -7.1 deg",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.808Z",
+   "type": "begin",
+   "mode": "distort",
+   "view": "budget",
+   "h": 4,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.810Z",
+   "type": "end",
+   "mode": "distort",
+   "view": "budget",
+   "readout": "distort",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.825Z",
+   "type": "begin",
+   "mode": "perspective",
+   "view": "budget",
+   "h": 2,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:52.827Z",
+   "type": "end",
+   "mode": "perspective",
+   "view": "budget",
+   "readout": "perspective",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:54.030Z",
+   "type": "reorder",
+   "from": 0,
+   "to": 7,
+   "order": [
+    "budget_board",
+    "reqs",
+    "resources",
+    "board_expense",
+    "board_income",
+    "board_debt",
+    "board_asset",
+    "budget"
+   ],
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T19:59:54.112Z",
+   "type": "reorder",
+   "from": 7,
+   "to": 0,
+   "order": [
+    "budget",
+    "budget_board",
+    "reqs",
+    "resources",
+    "board_expense",
+    "board_income",
+    "board_debt",
+    "board_asset"
+   ],
+   "source": "proof"
+  }
+ ],
+ "livePairs": 0
+}

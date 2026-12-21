@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="12" height="12">
+  <g id="out-idle">
+    <rect x="0" y="0" width="12" height="12" rx="2" fill="#7c5cd62e"/>
+    <rect x="0.3" y="0.3" width="11.4" height="11.4" rx="1.7" fill="none" stroke="#7c5cd678" stroke-width="0.6"/>
+  </g>
+  <g id="in-idle">
+    <rect x="0" y="0" width="12" height="12" rx="2" fill="#348cc42e"/>
+    <rect x="0.3" y="0.3" width="11.4" height="11.4" rx="1.7" fill="none" stroke="#348cc478" stroke-width="0.6"/>
+  </g>
+  <g id="debt-idle">
+    <rect x="0" y="0" width="12" height="12" rx="2" fill="#d6963c34"/>
+    <rect x="0.3" y="0.3" width="11.4" height="11.4" rx="1.7" fill="none" stroke="#d6963c82" stroke-width="0.6"/>
+  </g>
+  <g id="routine-idle">
+    <rect x="0" y="0" width="12" height="12" rx="2" fill="#78829628"/>
+    <rect x="0.3" y="0.3" width="11.4" height="11.4" rx="1.7" fill="none" stroke="#7882966e" stroke-width="0.6"/>
+  </g>
+</svg>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="12" height="12">
+  <g id="header-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowHeaderFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowHeaderRule)"/>
+  </g>
+  <g id="plain-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowNoneFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="plain-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowNoneHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowNoneSelFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowNoneSelHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="C-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowCFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskC)"/>
+  </g>
+  <g id="C-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowCHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskC)"/>
+  </g>
+  <g id="C-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowCSelFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskC)"/>
+  </g>
+  <g id="C-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowCSelHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskC)"/>
+  </g>
+  <g id="M-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowMFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskM)"/>
+  </g>
+  <g id="M-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowMHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskM)"/>
+  </g>
+  <g id="M-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowMSelFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskM)"/>
+  </g>
+  <g id="M-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowMSelHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskM)"/>
+  </g>
+  <g id="L-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowLFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskL)"/>
+  </g>
+  <g id="L-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowLHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskL)"/>
+  </g>
+  <g id="L-sel-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowLSelFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskL)"/>
+  </g>
+  <g id="L-sel-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowLSelHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+    <rect x="0" y="2" width="3" height="8" fill="var(--riskL)"/>
+  </g>
+  <g id="ok-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowOkFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="ok-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowOkHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="bad-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowBadFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="bad-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowBadHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="warn-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowWarnFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="warn-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowWarnHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+</svg>

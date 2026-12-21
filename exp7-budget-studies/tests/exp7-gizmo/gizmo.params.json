@@ -1,0 +1,43 @@
+{
+ "format": "exp7-gizmo-params/1",
+ "briefId": "bmwy1jyjnxx",
+ "title": "Exp7 composer: Free Transform gizmo + Layers",
+ "stage": 1,
+ "tokens": { "source": "exp7-platform docs/design-system.md (VIEW_BASE colours)", "ink": "#24232B", "muted": "#4D4C57", "line": "#DCDCE3", "page": "#FFFFFF", "desk": "#F3F3F5", "wash": "#ECEAF3", "accent": "#7D74A8" },
+ "canvas": { "artboard": { "w": 1280, "h": 900, "fill": "desk" }, "layersPanel": { "side": "right", "w": 280 }, "optionsStrip": { "h": 40, "fields": ["pivot3x3", "x", "y", "w", "h", "angle", "skewX", "skewY", "proportional", "commit", "cancel"] } },
+ "layers": {
+  "source": "exp7-platform lean (latest release) universal views, live and tappable, made-up fixture atlas (exp7-jrender tests/fixtures), stock Exp7 look",
+  "views": [ { "comp": "budget", "name": "Calendar" }, { "comp": "budget_board", "name": "Board" }, { "comp": "budget_plan", "name": "Plan" }, { "comp": "resources", "name": "Resources" },
+    { "comp": "board_expense", "name": "Expense board" }, { "comp": "board_income", "name": "Income board" }, { "comp": "board_debt", "name": "Debt board" }, { "comp": "board_asset", "name": "Asset board" } ],
+  "layoutWidth": 390,
+  "row": { "h": 32, "eye": 16, "lock": 16, "thumb": [40, 28], "selectedFill": "wash" },
+  "groups": { "allowed": true, "rotateGroups": true }
+ },
+ "frame": { "strokePx": 1, "color": "accent", "halo": { "px": 1, "color": "page" } },
+ "handles": { "count": 8, "sizePx": 8, "fill": "page", "edge": { "px": 1, "color": "accent" }, "hover": { "fill": "accent" }, "active": { "fill": "accent", "ring": { "px": 2, "color": "wash" } }, "hitPx": 12, "screenSpace": true },
+ "rotateZone": { "outsideCornerPx": [6, 24] },
+ "pivot": { "default": "centre", "circleR": 4, "armPx": 7, "stroke": { "px": 1, "color": "ink" }, "halo": { "px": 1, "color": "page" }, "hitPx": 12 },
+ "readout": { "offsetPx": 16, "font": "jr-font-ss3", "sizePx": 12, "ink": "ink", "fill": "page", "border": "line", "radius": 4, "shows": { "scale": "W x H", "rotate": "angle deg", "skew": "skew deg", "move": "dx, dy" } },
+ "cursors": { "sizePx": 24, "hotspot": "centre", "kinds": ["move", "scale-ns", "scale-ew", "scale-nesw", "scale-nwse", "rotate-nw", "rotate-ne", "rotate-se", "rotate-sw", "skew-h", "skew-v", "distort", "perspective", "pivot"], "turnWithBox": "nearest 45 deg", "how": "OS cursor images (CSS cursor url) from the DesignCraft SVG; the gizmo itself is drawn by JRender" },
+ "interaction": [
+  { "input": "drag inside", "does": "move" },
+  { "input": "drag corner", "does": "scale, proportional" },
+  { "input": "Shift + drag corner", "does": "scale, free" },
+  { "input": "drag edge", "does": "scale one side" },
+  { "input": "Alt/Option + scale", "does": "scale about the pivot" },
+  { "input": "drag just outside a corner", "does": "rotate about the pivot" },
+  { "input": "Shift + rotate", "does": "snap to 15 deg" },
+  { "input": "drag pivot / 3x3 picker", "does": "move the pivot" },
+  { "input": "Cmd/Ctrl + Shift + drag edge", "does": "skew" },
+  { "input": "Cmd/Ctrl + drag corner", "does": "distort (corner free, projective)" },
+  { "input": "Cmd/Ctrl + Alt/Option + Shift + drag corner", "does": "perspective (opposite corner mirrors)" },
+  { "input": "arrow keys / Shift", "does": "nudge 1 / 10 px" },
+  { "input": "Enter or double-click", "does": "commit (retessellate past 2x)" },
+  { "input": "Esc", "does": "cancel to the pose before the drag" }
+ ],
+ "snapping": "none in v1",
+ "budgets": { "hoverFeedbackMs": 120, "dragFrameP95Ms": 16.8, "commitMs": 100 },
+ "engine": { "jrender": "per-group 3x3 projective matrix (affine is the bottom row 0 0 1), inverse for hits, rotated/projected clips, rotation on groups with child groups", "where": "MatthewGRodriguez/exp7-jrender branch, for Matthew to merge" },
+ "save": { "format": "exp7-composition/1", "store": "view store record per layer: view, visible, locked, matrix3x3, pivot, opacity" },
+ "data": "made-up fixtures only"
+}

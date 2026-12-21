@@ -1,0 +1,183 @@
+{
+ "note": "Made-up test lever (not Matthew's door handle): a filleted back plate and a curved arm swept along a 3D spline, joined to a hub, with a ball end.",
+ "steps": [
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.box",
+    "params": {
+     "length": 40,
+     "width": 10,
+     "height": 140,
+     "corner": [
+      -20,
+      -10,
+      0
+     ],
+     "body_name": "Plate"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Plate",
+     "edges": [
+      [
+       -20,
+       -10,
+       70
+      ],
+      [
+       20,
+       -10,
+       70
+      ],
+      [
+       0,
+       -10,
+       140
+      ],
+      [
+       0,
+       -10,
+       0
+      ]
+     ],
+     "radius": 4
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      -10,
+      95
+     ],
+     "axis": [
+      0,
+      -1,
+      0
+     ],
+     "radius": 9,
+     "height": 22,
+     "body_name": "Lever"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.create",
+    "params": {
+     "plane": "XY",
+     "name": "ArmPath"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.options",
+    "params": {
+     "sketch_3d": true
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.spline3d",
+    "params": {
+     "points": [
+      [
+       0,
+       -26,
+       95
+      ],
+      [
+       40,
+       -30,
+       95
+      ],
+      [
+       80,
+       -33,
+       92
+      ],
+      [
+       112,
+       -35,
+       85
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.finish",
+    "params": {}
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.pipe",
+    "params": {
+     "path_sketch": "ArmPath",
+     "path": [
+      "w1"
+     ],
+     "diameter": 14,
+     "operation": "join",
+     "targets": [
+      "Lever"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.sphere",
+    "params": {
+     "center": [
+      112,
+      -35,
+      85
+     ],
+     "radius": 8.5,
+     "operation": "join",
+     "targets": [
+      "Lever"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Lever",
+     "edges": [
+      [
+       0,
+       -10,
+       104
+      ]
+     ],
+     "radius": 2
+    }
+   }
+  }
+ ]
+}

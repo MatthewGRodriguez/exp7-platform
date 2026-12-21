@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exp7 composer</title>
+<style>
+/* Page chrome only: the artboard, the layers, the gizmo and every view are drawn by JRender on one canvas. */
+html,body{margin:0;background:#F3F3F5;color:#24232B;font:13px/1.4 system-ui,sans-serif}
+#status{padding:6px 10px;font:12px/1.4 ui-monospace,monospace;color:#4D4C57;white-space:pre-wrap}
+#status.bad{color:#8c3600}
+canvas{display:block;width:1560px;height:940px;touch-action:none;outline:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="1560" height="940" tabindex="0"></canvas>
+<div id="status">Loading...</div>
+<script>
+(function () {
+  try {
+    var p = window.__COMPOSER_PARAMS__ || {};
+    var pack = window.__COMPOSER_PACK__ || (location.protocol === 'http:' && /127\.0\.0\.1|localhost/.test(location.hostname) ? (location.origin + '/composer/') : '');
+    var token = p.resultToken || (new URLSearchParams(location.search).get('resultToken'));
+    if (token && pack) {
+      var u = new URL('/composer-result', pack.endsWith('/') ? pack : pack + '/').href;
+      fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ token: token, payload: { type: 'composer-html-executed' } }) });
+    }
+  } catch (e) {}
+})();
+</script>
+<script type="module">
+/* Standalone / Safari-supporting srcdoc shell. Official stage 11 mounts composer-app.mjs
+ * in the host document (Shortcuts WKWebView is the acceptance host). */
+import { mountComposer } from './composer-app.mjs';
+const PACK = (typeof window !== 'undefined' && window.__COMPOSER_PACK__) || new URL('.', import.meta.url).href;
+const PARAMS = (typeof window !== 'undefined' && window.__COMPOSER_PARAMS__) || {};
+const blobs = (typeof window !== 'undefined' && window.__COMPOSER_BLOBS__) || {};
+await mountComposer({
+  root: document,
+  pack: PACK,
+  params: PARAMS,
+  blobs: blobs,
+  report: (payload) => {
+    if (window.parent && window.parent !== window) try { window.parent.postMessage(payload, '*'); } catch (e) {}
+  }
+});
+</script>
+</body>
+</html>

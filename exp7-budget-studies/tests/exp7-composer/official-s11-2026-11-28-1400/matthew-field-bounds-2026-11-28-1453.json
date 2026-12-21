@@ -1,0 +1,22 @@
+{
+  "format": "exp7-composer-field-bounds/1",
+  "atCT": "2026-11-28 14:53 CT",
+  "parentReview": "dpr-shrink-text-demo-frame.jpg showed empty Income Paycheck fields and Board New item form spilling past a 364x150 gizmo.",
+  "fixes": {
+    "paycheck": "attachFields used L.V.form[f] or empty, so ren: item-name TextFields over-painted Paycheck with a blank box. Now follows the lean: ren:<id> values come from V.ren or the atlas item name; form fields attach only while a form is open. Unfocused TextFields show that value.",
+    "formBounds": "When the view's content changes size (New item), relayout uses hugContentQuad: height follows the laid-out view, width stays at the current box unless the content is wider (then it shrinks to fit). User scale still uses fittedContentQuad (shrink into the dragged box). resetPoses clears a leftover form and reloads the start layout so a form cannot remain painted in a short box."
+  },
+  "harness": {
+    "mode": "--file",
+    "url": "file:///Users/user-rodri/Downloads/exp7-workflow/exp7-workflow.html?proof=1",
+    "dpr": 2,
+    "results": "86/0",
+    "ms": 3357,
+    "token": "hostproof-1795899172017",
+    "unitTests": "composer-lib.test.mjs passed (hug keep-width + fieldValueOf included)"
+  },
+  "still": "~/Downloads/exp7-workflow/live-capture/field-bounds-review.png",
+  "stillShows": "Board selected, New item form inside a hugged gizmo (W 364 H 361), Income Board both Paycheck values visible, other boards' chrome intact, PROOF PASSED 86/0.",
+  "officialHtmlChanged": false,
+  "pastedBudget2": false
+}

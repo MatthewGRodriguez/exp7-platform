@@ -1,0 +1,82 @@
+{
+  "SPEC.md": {
+    "sha256": "4d94950b9e766816ac55943c984bddae913013db2dfc86ca10bf573b656c34eb",
+    "bytes": 13501
+  },
+  "author_designcraft.py": {
+    "sha256": "cab0790ddcac24af17c79a93b96907c5e67bff68b5d7ac0d883beedae23aad78",
+    "bytes": 11041
+  },
+  "budget-phone-resilience-calendar-closeup-bottom.png": {
+    "sha256": "2688088ef7d6a605840a8db8b925d2eec0d5ce4cba96d31df3a8be52a05279d0",
+    "bytes": 73120
+  },
+  "budget-phone-resilience-calendar-closeup-grid.png": {
+    "sha256": "487e3c27846a43ba0c012cba37aff36adbded7c45a90e3e4c5e7d4146165b54e",
+    "bytes": 62229
+  },
+  "budget-phone-resilience-calendar-closeup-legend.png": {
+    "sha256": "1a5aa40f1fa35abc68c23e872b1d19e13a273f96fa5c29a7d405feeb7b09ceac",
+    "bytes": 67416
+  },
+  "budget-phone-resilience-calendar-closeup-mid.png": {
+    "sha256": "8e686026cb4807849f3f158cf3613945cb71322731552fa82735bf35bd67be21",
+    "bytes": 68902
+  },
+  "budget-phone-resilience-calendar-closeup-top.png": {
+    "sha256": "79bbd3c8211a962ce2de2273531904b12a2808c0af9b2df39b6628d38fcbcbf9",
+    "bytes": 68696
+  },
+  "budget-phone-resilience-calendar-native.pdf": {
+    "sha256": "451b5fa39e47e964dda61f6e8356f98cd3ee62ffd5e07bfe2fd033538316b423",
+    "bytes": 26753
+  },
+  "budget-phone-resilience-calendar-native.png": {
+    "sha256": "d4b3d799ef0fb61667b00482c9aefb0bfbb6945fc436f40699671beb8741f6eb",
+    "bytes": 136706
+  },
+  "budget-phone-resilience-calendar-native@2x.png": {
+    "sha256": "d7be7f9631de1d27db58eb3ad8762514256c2fbfccfb83fb6f25101c2d272ecc",
+    "bytes": 320325
+  },
+  "budget-phone-resilience-calendar-reopen.png": {
+    "sha256": "d4b3d799ef0fb61667b00482c9aefb0bfbb6945fc436f40699671beb8741f6eb",
+    "bytes": 136706
+  },
+  "budget-phone-resilience-calendar.designcraft": {
+    "sha256": "b3faf8eac4b53333a9426c580f82c9aa462ca0aa2671f3c17c4e3e7fe9ce1dbd",
+    "bytes": 53933
+  },
+  "budget-phone-resilience-calendar.png": {
+    "sha256": "8daa8e40ec23e48f1030b770acb33c7f0e56847ba6f1cc4cc93728360d54ff4b",
+    "bytes": 71531
+  },
+  "budget-phone-resilience-calendar.svg": {
+    "sha256": "b8a6e4c6ec747dabbfd630893a17b2956cd1d31eb1ff37e5c37f6a2474d10e1b",
+    "bytes": 25007
+  },
+  "budget-phone-resilience-calendar@2x.png": {
+    "sha256": "eb7afb21127a9940adccbba806285a82ff5338a53395a5ea50ffb8b7ece5a1c9",
+    "bytes": 167192
+  },
+  "build_study.py": {
+    "sha256": "895badb36cd6ea13151ce9ec7d8cbe5c32aa2217dda37a61ba1d0c5a0297e792",
+    "bytes": 16876
+  },
+  "designcraft-objects.json": {
+    "sha256": "a4148ebd4e46fa8505c26ee4c7affccd7371d91203ebf175ab11d30c864efc33",
+    "bytes": 72871
+  },
+  "metrics.json": {
+    "sha256": "7b46c9f67e9f7fa71b22b9c850e772866b87574ff5726cb6223e398d98f2d364",
+    "bytes": 33482
+  },
+  "qa-results.json": {
+    "sha256": "a2fc53f46b6efa4504f0c2d3949b21210d8335de728ead21375791f92985dfb6",
+    "bytes": 1862
+  },
+  "qa_check.py": {
+    "sha256": "8a14485f0d1cd4768bc9e47c6a0ab741de0fea1f046af71f184e81b501a33e2a",
+    "bytes": 10275
+  }
+}

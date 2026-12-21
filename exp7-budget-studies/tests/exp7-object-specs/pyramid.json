@@ -1,0 +1,93 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "t-pyramid",
+ "title": "Pyramid",
+ "views": {
+  "object": {
+   "w": 320,
+   "h": 320
+  },
+  "card": {
+   "w": 400,
+   "h": 320
+  }
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.5,
+  "azimuthDeg": -40,
+  "elevationDeg": 50,
+  "distanceM": 1.6
+ },
+ "camera": {
+  "focalMm": 85,
+  "elevationDeg": 26,
+  "azimuthDeg": 32,
+  "framing": 1.25
+ },
+ "render": {
+  "samples": 96,
+  "scale": 2
+ },
+ "object": {
+  "kind": "parts",
+  "parts": [
+   {
+    "name": "Pyramid",
+    "primitive": {
+     "type": "pyramid",
+     "sides": 4,
+     "sideMm": 160,
+     "heightMm": 101.8
+    },
+    "material": {
+     "color": "lavender",
+     "roughness": 0.55
+    }
+   }
+  ]
+ },
+ "motions": [
+  {
+   "id": "spin",
+   "trigger": "click",
+   "part": "Pyramid",
+   "kind": "rotate",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "from": 0,
+   "to": 360,
+   "durationMs": 900,
+   "easing": "easeInOut"
+  }
+ ],
+ "interaction": {
+  "interrupt": "queue"
+ },
+ "palette": {
+  "paper": "#FFFFFF",
+  "ink": "#1F1D2B",
+  "mutedInk": "#5A5670",
+  "rule": "#E3E0EA",
+  "lavender": "#C9B8F2",
+  "mint": "#BFE8D6"
+ },
+ "card": {
+  "title": "Pyramid",
+  "button": "Spin",
+  "result": "Still",
+  "resultBusy": "Spinning...",
+  "buttonFill": "mint"
+ },
+ "poses": {
+  "hoverLiftMm": 6,
+  "pressScale": 0.97,
+  "framesPerMotion": 12
+ },
+ "timing": {
+  "pressMs": 60
+ }
+}

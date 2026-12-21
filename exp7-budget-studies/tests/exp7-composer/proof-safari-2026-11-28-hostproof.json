@@ -1,0 +1,152 @@
+{
+  "format": "exp7-composer-proof/1",
+  "at": "2026-11-28T11:12:34-06:00",
+  "token": "hostproof-1795885954304",
+  "href": "file:///Users/user-rodri/Downloads/exp7-workflow/exp7-workflow-hostproof.html?composer-proof=1",
+  "ua": "Safari 27.3 (WebKit) on Matthew's Mac",
+  "note": "Fresh file:// copy of the updated exp7-workflow.html in a new Safari tab. Local-only ?composer-proof=1 used the shared Exp7ComposerEmbed srcdoc path (same helper as official pb11 and composer-webkit-probe.html). Did not Connect; the hostproof tab had bridge.connected===false; existing pageConnected stayed true. Inbox POST /composer-result types: composer-html-executed, composer-ready, composer-proof-result, composer-composition. Not a faked pass.",
+  "passed": 31,
+  "failed": 0,
+  "ms": 887,
+  "capability": {
+    "hasQuadMatrix": true,
+    "hasSetGroupMatrix": true,
+    "pageMainSha": "8be91609cee0fcb8f06cb70eb5dec3dba8f08f76",
+    "pr53Branch": "ash/projective-groups",
+    "detail": "JRender.quadMatrix is present (PR #53 projective groups)."
+  },
+  "inboxTypes": [
+    "composer-html-executed",
+    "composer-ready",
+    "composer-proof-result",
+    "composer-composition"
+  ],
+  "wsConnectedOnHostproofTab": false,
+  "pageConnectedUnchanged": true,
+  "results": [
+    {
+      "name": "rotate30: hit() on the live Calendar matches the untransformed view through the inverse map at 7640 points (3411 on hit nodes)",
+      "pass": true
+    },
+    {
+      "name": "rotate30: GPU clip: 30603 sampled pixels outside the turned / projected view are untouched desk",
+      "pass": true
+    },
+    {
+      "name": "rotate30: the view paints inside its quad (13647 of 14769 samples not desk)",
+      "pass": true
+    },
+    {
+      "name": "scale2: hit() on the live Calendar matches the untransformed view through the inverse map at 13986 points (4691 on hit nodes)",
+      "pass": true
+    },
+    {
+      "name": "scale2: GPU clip: 18345 sampled pixels outside the turned / projected view are untouched desk",
+      "pass": true
+    },
+    {
+      "name": "scale2: the view paints inside its quad (24796 of 27300 samples not desk)",
+      "pass": true
+    },
+    {
+      "name": "skew: hit() on the live Calendar matches the untransformed view through the inverse map at 6616 points (2726 on hit nodes)",
+      "pass": true
+    },
+    {
+      "name": "skew: GPU clip: 32519 sampled pixels outside the turned / projected view are untouched desk",
+      "pass": true
+    },
+    {
+      "name": "skew: the view paints inside its quad (11747 of 12849 samples not desk)",
+      "pass": true
+    },
+    {
+      "name": "perspective: hit() on the live Calendar matches the untransformed view through the inverse map at 7981 points (3845 on hit nodes)",
+      "pass": true
+    },
+    {
+      "name": "perspective: GPU clip: 29798 sampled pixels outside the turned / projected view are untouched desk",
+      "pass": true
+    },
+    {
+      "name": "perspective: the view paints inside its quad (14504 of 15590 samples not desk)",
+      "pass": true
+    },
+    {
+      "name": "rotate135: hit() on the live Calendar matches the untransformed view through the inverse map at 6246 points (2776 on hit nodes)",
+      "pass": true
+    },
+    {
+      "name": "rotate135: GPU clip: 33172 sampled pixels outside the turned / projected view are untouched desk",
+      "pass": true
+    },
+    {
+      "name": "rotate135: the view paints inside its quad (11275 of 12270 samples not desk)",
+      "pass": true
+    },
+    {
+      "name": "corner drag is proportional by default (aspect kept)",
+      "pass": true
+    },
+    {
+      "name": "commit retessellates at the new scale (groupScale 2.50, 127 nodes, vertex bytes 1935888 -> 3521088)",
+      "pass": true
+    },
+    {
+      "name": "Shift + corner scales freely",
+      "pass": true
+    },
+    {
+      "name": "rotate zone just outside a corner; Shift snaps to 15 deg (got 15.000)",
+      "pass": true
+    },
+    {
+      "name": "Esc puts back the last committed pose",
+      "pass": true
+    },
+    {
+      "name": "Cmd+Shift + top edge skews (top moves, bottom stays)",
+      "pass": true
+    },
+    {
+      "name": "Cmd + corner distorts (only that corner moves)",
+      "pass": true
+    },
+    {
+      "name": "Cmd+Opt+Shift + corner: perspective (its side mate moves the other way)",
+      "pass": true
+    },
+    {
+      "name": "the perspective pose is projective (h6 or h7 not 0)",
+      "pass": true
+    },
+    {
+      "name": "save -> move everything -> reload gives the same pixels byte for byte (5865600 bytes; 1349059 differed while moved)",
+      "pass": true
+    },
+    {
+      "name": "a tap on the live Expense board (act:new) reaches its handler and relayouts (H 1228 -> 1440, taps 1)",
+      "pass": true
+    },
+    {
+      "name": "empty gizmo space (view interior, away from handles/pivot/border) is see-through",
+      "pass": true
+    },
+    {
+      "name": "the box border still moves the layer",
+      "pass": true
+    },
+    {
+      "name": "layer reorder moves the bottom view to the top of the paint list",
+      "pass": true
+    },
+    {
+      "name": "authored gizmo placements are in use (handles instanced from stage 5 art)",
+      "pass": true
+    },
+    {
+      "name": "no page errors",
+      "pass": true
+    }
+  ]
+}

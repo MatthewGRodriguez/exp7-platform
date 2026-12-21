@@ -1,0 +1,72 @@
+13:59:36 live run from stage 0
+13:59:36 set_spec ok {"ok":true,"dir":"pipeline/bmwxuthbqgz","warnings":[]}
+13:59:36 dir pipeline/bmwxuthbqgz
+13:59:36 sandbox.write authored/solidcraft.json ok
+13:59:36 sandbox.write authored/look.py ok
+13:59:36 stage 0 PASS 0s 4 references shown with their source pages and licences (commons.wikimedia.org): handle-rose-lever-closed.jpg 1280x960, handle-rose-lever-closed-2.jpg 1280x960, handle-plate-lever-closed.jpg 1280x1707, handle-hand-on-lever.jpg 1280x1501
+13:59:36 gate 1 open, seq 1 script 
+14:19:36 gate 1 still pending after 20 min
+14:19:37 STOP at gate 1 timeout
+14:23:27 live run from stage 1
+14:23:27 dir pipeline/bmwxuthbqgz
+14:23:27 gate 1 already approved by Matthew, seq 1 2026-11-26T20:21:33.947Z
+14:23:27 stage 1 PASS 0s params.json: one AREA light 0.5 m at az -55 / el 42 deg, 1.4 m, 23.128 W; camera 135 mm (2.47% bend; shortest lens under 3%: 135 mm); parts model, 2 parts (Plate, Lever), free path (authored solid authored/solidcraft.json, look authored/look.py); motions pull: press rotate Lever 0->38 deg about/along [0, 1, 0] over 200 ms, easeOut, released: back over 360 ms easeOut + 3 overshoot; 22 poses (8 frames over 200 ms, press and hold; release 360 ms back); object 320x320, card 400x320
+14:23:27 gate 2 open, seq 2 script 
+14:23:27 PAUSE gate 2 opened, waiting for Matthew
+14:24:11 live run from stage 2
+14:24:11 dir pipeline/bmwxuthbqgz
+14:24:11 gate 2 already approved by Matthew, seq 2 2026-11-26T20:23:34.234Z
+14:24:15 stage 2 PASS 4s SolidCraft free path: 14 authored steps (authored/solidcraft.json); Plate closed, 1 piece, 21 faces (cylinder 9, other 5, plane 7), 80379 mm3, inside its bounds (0.00 mm over), fills >= 100%; Lever closed, 1 piece, 12 faces (cylinder 1, other 3, plane 7, sphere 1), 33259 mm3, inside its bounds (0.00 mm over), fills >= 98%; hinges on their parts: pull Lever; geometry.json 1435 B, object.glb 363720 B, object.obj 3714611 B, object.sc 794264 B, solidplan.json 104 B
+14:24:15 gate 3 open, seq 3 script pipeline/bmwxuthbqgz/authored/look.py sha256 5473836c719d1a9db9483071dc36b271af9094c8d08533b2647d0297f87d99fd 2714 B
+14:24:15 PAUSE gate 3 opened, waiting for Matthew
+14:24:54 live run from stage 3
+14:24:54 dir pipeline/bmwxuthbqgz
+14:24:54 gate 3 already approved by Matthew, seq 3 2026-11-26T20:24:18.887Z
+14:27:06 stage 3 PASS 132s Blender 5.3.0 on GPU METAL Apple M3 (GPU - 10 cores) under sandbox-exec: 22 poses of the authored SolidCraft parts with look.py (2714 B; modifiers Lever [BEVEL, WEIGHTED_NORMAL], Plate [BEVEL, WEIGHTED_NORMAL]; materials Lever lever-satin-nickel, Plate plate-satin-nickel; added screw-186, screw-28); the wrapper's one AREA light, no world light; a flat per-part id pass per pose; 111.4 s rendering; exit 0
+14:27:06 PAUSE after stage 3 render
+14:27:06 gate 4 open, seq 4 script 
+14:27:46 live run from stage 4
+14:27:47 dir pipeline/bmwxuthbqgz
+14:27:47 gate 4 already approved by Matthew, seq 4 2026-11-26T20:27:13.136Z
+14:28:01 stage 4 PASS 15s fits.json (mask trace): 22 renders + part-id passes; exposure k 1.426; idle Lever 4 band(s), Plate 4 band(s), 19 shapes (11 with a >= 3% ramp); end 24 shapes (13 with a >= 3% ramp), order Lever < Plate; lift fit offset -0.15,0.01 px/mm; perspective 0.000 px on the bounds corners (negative 24 mm test 98.5 px); notes: button shadow per mm from the ground-plane model; measured base sigma 5.06 px and peak 0.54 kept
+14:28:01 gate 5 open, seq 5 script 
+14:28:01 PAUSE gate 5 opened, waiting for Matthew
+14:28:50 live run from stage 5
+14:28:50 dir pipeline/bmwxuthbqgz
+14:28:50 gate 5 already approved by Matthew, seq 5 2026-11-26T20:28:20.604Z
+14:28:52 stage 5 PASS 2s DesignCraft authored object.designcraft (19 pages: idle, hover, play-0, play-1, play-2, play-3, play-4, play-5, play-6, play-7, end, back-0, back-1, back-2, back-3, back-4, back-5, back-6, back-7; 576 vector paths: shadow rings, then per part its silhouette and nested tone bands from the mask trace, flat or two-stop gradient) and card.designcraft (3 pages, 22 paths); read back to the art SVG subset with every shape accounted for; exp7-jrender 8be9160 compiled exp7-pipeline-bmwxuthbqgz v1: 2 pieces, sources bd4de5c9b6d8; text stays live (title, status, label)
+14:28:52 gate 6 open, seq 6 script 
+14:28:52 PAUSE gate 6 opened, waiting for Matthew
+14:29:48 live run from stage 6
+14:29:48 dir pipeline/bmwxuthbqgz
+14:29:48 gate 6 already open (seq 6), waiting for Matthew without reopening it
+14:30:03 gate 6 approved  ""
+14:30:03 stage 6 PASS 0s states.json (+ .md, mermaid .mmd): idle, hover, pressing, held, releasing; click path hover->pressing 0 ms, pressing->releasing 0 ms, held->releasing 0 ms, releasing->pressing 0 ms, hover->held 0 ms, held->hover 0 ms (max 120 ms); press and hold plays the press frames and holds; release (up, leave, cancel, key up) plays the release frames from the current pose; the traced frames play after the click
+14:30:03 gate 7 open, seq 7 script 
+14:30:03 PAUSE gate 7 opened, waiting for Matthew
+14:30:03 live run from stage 7
+14:30:03 dir pipeline/bmwxuthbqgz
+14:30:03 gate 7 already open (seq 7), waiting for Matthew without reopening it
+14:30:05 gate 7 approved  ""
+14:30:05 stage 7 SKIPPED 0s Moho is optional finishing (skill). Its official command line only renders an existing project (-r); this pipeline cannot write a .moho scene from the state table honestly, and no Moho file is invented, so no Moho finishing was made.
+14:30:05 gate 8 open, seq 8 script 
+14:30:05 PAUSE gate 8 opened, waiting for Matthew
+14:30:05 live run from stage 8
+14:30:06 dir pipeline/bmwxuthbqgz
+14:30:06 gate 8 already open (seq 8), waiting for Matthew without reopening it
+14:30:07 gate 8 approved  ""
+14:30:08 stage 8 PASS 1s views.json in the store: object.card (3150 B draw list, hit capture) and object.art (381516 B, 19 traced drawings, one hit node over the shown one), loaded back into JRender on WebGPU; click the object (or the button): press and hold plays 8 frames at 22.2 ms and holds; release plays 8 at 40.0 ms from the current pose (press); presents 5
+14:30:08 gate 9 open, seq 9 script 
+14:30:08 PAUSE gate 9 opened, waiting for Matthew
+14:30:46 live run from stage 9
+14:30:46 dir pipeline/bmwxuthbqgz
+14:30:46 gate 9 already approved by Matthew, seq 9 2026-11-26T20:30:09.737Z
+14:30:46 stage 9 PASS 0s slot: card 400x320 + object 320x320 side by side; overlay: object over the card in one layout pass, the object takes the pointer over its art, empty space falls through (button reachable through empty overlay space); removing either view leaves the other intact; click the object or the card button
+14:30:47 gate 10 open, seq 10 script 
+14:30:47 PAUSE gate 10 opened, waiting for Matthew
+14:30:47 live run from stage 10
+14:30:47 dir pipeline/bmwxuthbqgz
+14:30:47 gate 10 already open (seq 10), waiting for Matthew without reopening it
+14:33:47 gate 10 approved  ""
+14:33:49 stage 10 PASS 1s 14 pass, 0 fail, 4 blocked (banned-words, safari-webgpu, screen-reader, release-pack)
+14:33:49 ALL DONE

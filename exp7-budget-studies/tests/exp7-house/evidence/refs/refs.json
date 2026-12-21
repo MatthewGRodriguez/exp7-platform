@@ -1,0 +1,50 @@
+[
+ {
+  "name": "house-openclipart-flat.png",
+  "note": "A flat one-colour house icon: a gable roof that overhangs and floats just above a rectangular wall, a chimney at the roof's right, a four-pane window and a plain door cut out of the wall. Wikimedia Commons, 1280 px render of the SVG.",
+  "borrow": "The reading of a house in the fewest shapes: wide eaves, a visible gap-line between roof and wall, chimney offset to one side, four-pane window, door as a plain rectangle. Proportions: wall about 1.1 x as wide as it is tall, roof apex about 0.8 x the wall height above the eaves.",
+  "avoid": "Pure black fill (flat silhouette): ours is coloured and lit by one area light, so the layers get soft shadows between them. Avoid the floating gap: our roof is a slab in front of the wall, touching it.",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/OpenClipArt_House_1.svg",
+  "source": "https://commons.wikimedia.org/wiki/File:OpenClipArt_House_1.svg",
+  "license": "CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)",
+  "author": "Cdang (SVG version), purzen (original image, Openclipart).",
+  "stage": "1",
+  "sha256": "d1a488d04b166a68f45824f239a2696585883f276a55490f0de63f603c6584e1"
+ },
+ {
+  "name": "house-chimney-pinhead-icon.png",
+  "note": "A second flat house icon: steeper gable, rounded-top chimney set on the roof slope, a door opening cut out of the wall, rounded outer corners. Wikimedia Commons (Pinhead icon set), 1280 px render of the SVG.",
+  "borrow": "Roof pitch of about 35 to 40 degrees reads as a house at small sizes; the chimney rises from behind the roof edge, so it reads as a separate layer behind the roof.",
+  "avoid": "Rounded chimney cap and rounded corners: our Exp7 views use plain boxes (convex parts), so corners stay crisp and the tone bands read cleanly.",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/House_with_chimney_Pinhead_icon.svg",
+  "source": "https://commons.wikimedia.org/wiki/File:House_with_chimney_Pinhead_icon.svg",
+  "license": "CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)",
+  "author": "Maki contributors",
+  "stage": "1",
+  "sha256": "fe902d875ffda29b5cb9e8aedeb8aa3db0f9cdbe5526dd3a686749367bf06771"
+ },
+ {
+  "name": "cottage-front-elevation.jpg",
+  "note": "An architect's front elevation of a pair of agricultural labourers' cottages (engraving, a book plate): the facade seen straight on, door heads and window frames as a thin layer proud of the wall, dormers, one tall chimney behind the ridge.",
+  "borrow": "Straight-on elevation: windows and doors sit as a thin frame layer on the wall face (2 to 3 mm in our model), a lintel line above each opening, and the chimney stands behind the roof slab, not in front of it.",
+  "avoid": "The engraved texture (stone, shingles, hatching): the Exp7 style is flat colour with soft light, so no textures.",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Agricultural_Workers_Cottage_Front_Elevation.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Agricultural_Workers_Cottage_Front_Elevation.jpg",
+  "license": "CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)",
+  "author": "Unknown authorUnknown author",
+  "stage": "1",
+  "sha256": "91f4f7c365bb5442aefbeb6fa4ee2d51d996dbf0f82de8bab25258827d5ec20a"
+ },
+ {
+  "name": "silhouette-cutting-examples.jpg",
+  "note": "A museum photo of framed mid-19th-century cut-paper silhouettes: finely cut dark flat shapes on a light sheet (Auckland Museum collection via Wikimedia Commons, public domain). Used for the idea that a flat 2D picture lives on its outline.",
+  "borrow": "Outline first: each shape reads from its silhouette alone, a few big shapes over many small ones. The house has to read from its outline (roof, wall, chimney, door) before any shading is added; the one light only adds soft depth between the layers.",
+  "avoid": "Irregular hand-cut edges, scenes with many tiny figures, and pure black fills: ours has straight exact edges and coloured layers.",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/-Examples_of_silhouette_cutting-_%2848752298928%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:-Examples_of_silhouette_cutting-_(48752298928).jpg",
+  "license": "Public domain",
+  "author": "Auckland Museum  Collections from Auckland, Aotearoa New Zealand",
+  "stage": "1",
+  "sha256": "e838d395448231f510ab0938aab4797c2f0fc22917f20c6774ba23b25061ebcc"
+ }
+]

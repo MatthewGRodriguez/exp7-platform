@@ -1,0 +1,28 @@
+{
+  "format": "exp7-composer-paycheck-paint/1",
+  "atCT": "2026-11-28 15:14 CT",
+  "parentReview": "field-bounds-review.png: Board hug was good, but both Income Paycheck fields at about (340,468) and (340,555) were empty white boxes, as were Expense Board left-column item fields. The prior test only checked TextField.value, not painted pixels.",
+  "failFirst": {
+    "token": "hostproof-1795899342657",
+    "results": "84/3 at 3709 ms",
+    "note": "GPU-crop tests were added against the 12034d7 pack before the paint fix. After-attach Income Paycheck and Expense item field interiors were uniform white (dark=0) even though TextField.value was Paycheck / Groceries / etc."
+  },
+  "cause": "attachFields created JRender TextFields with a correct JS value but did not pass a font id from the composer's renderer core, and TextField.render()'s q.text inside Patch.replace did not produce visible glyphs (opaque field background only). fieldStyle.font can also be a font id from Exp7VM's JRViews, which may not be this composer's core.",
+  "fixes": {
+    "test": "proof-run crops each ren: field hit through H_of + stripH from the GPU readback and requires non-uniform text ink (dark pixels, contrast) in the field interior, not TextField.value.",
+    "style": "composerFieldStyle spreads Exp7VM.fieldStyle(L.lay.tokens) for size/pad/color/radius, but always sets font to this mount's FONT (jr-font-ss3), the same id the strip already draws with. value is String(cur); min height matches the lean (28).",
+    "paint": "After attach (and on later render/blur), a sibling label node is patched in front of each unfocused TextField with the field's value, font, size and color. The label is removed while the field is focused so the live TextField can take typing."
+  },
+  "harness": {
+    "mode": "--file",
+    "url": "file:///Users/user-rodri/Downloads/exp7-workflow/exp7-workflow.html?proof=1",
+    "dpr": 2,
+    "results": "87/0",
+    "ms": 3250,
+    "token": "hostproof-1795900413335"
+  },
+  "still": "~/Downloads/exp7-workflow/live-capture/paycheck-paint-review.png",
+  "stillShows": "Board selected, New item form inside the hugged gizmo (W 364 H 361). 'Paycheck' is readable in both Income Board name fields. Expense left-column item names also show ink. PROOF PASSED 87/0.",
+  "officialHtmlChanged": false,
+  "pastedBudget2": false
+}

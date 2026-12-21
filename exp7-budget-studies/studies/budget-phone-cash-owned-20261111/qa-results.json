@@ -1,0 +1,24 @@
+{
+  "banned_constructs_found": [],
+  "non_ascii_chars": [],
+  "xml_parses": true,
+  "text_out_of_bounds": [],
+  "text_overlaps": [],
+  "type_below_13": [],
+  "hit_count": 11,
+  "hits_below_44": [],
+  "min_contrast": [
+    6.03,
+    "The day is the as-of date. Kind is required. It is not inferred from the name.",
+    "#5C5B66",
+    [
+      243,
+      243,
+      245
+    ],
+    13
+  ],
+  "contrast_below_4_5": [],
+  "pass": true,
+  "fails": []
+}

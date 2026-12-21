@@ -1,0 +1,94 @@
+{
+  "SPEC.md": {
+    "sha256": "c24a061b0e4f753ffddd34ff1293cb00398b8da36a1198b4e16c2b572771d114",
+    "bytes": 11902
+  },
+  "author_designcraft.py": {
+    "sha256": "d036a8ab1d24d853d8c1709e3ee3a64a8e785c10d281afbb4336fe1c6c3969d3",
+    "bytes": 12238
+  },
+  "budget-phone-schedule-editor-closeup-editor-top.png": {
+    "sha256": "3cbcc53d7f75d38d8e86ff2b1df6e38c36efb2e21ef33740b20b8a9443b85c6b",
+    "bytes": 68420
+  },
+  "budget-phone-schedule-editor-closeup-fold.png": {
+    "sha256": "b8c1ca3840c1bef49bd2717be725ca2f9c59d71ca4138df554ad7e3fc6918de2",
+    "bytes": 31185
+  },
+  "budget-phone-schedule-editor-closeup-schedule.png": {
+    "sha256": "1c86c6f94ea7a3a14e46bc472443b805fc8c332b6b800be0205fd3a87e713f34",
+    "bytes": 42088
+  },
+  "budget-phone-schedule-editor-native.pdf": {
+    "sha256": "5f035051031205e7e854f8b1e13924248ea215febb3783bbb4f7171365bf96c9",
+    "bytes": 24776
+  },
+  "budget-phone-schedule-editor-native.png": {
+    "sha256": "662b8d1288dfdc827ebed8d798a32edd5738aacb9a74fd1fb3c6ee85c9d74b30",
+    "bytes": 183626
+  },
+  "budget-phone-schedule-editor-native@2x.png": {
+    "sha256": "9706f1fa84283b293d0368440c6cbcfb0671d63cda4354d43a31eb72398a1f2d",
+    "bytes": 444394
+  },
+  "budget-phone-schedule-editor-reopen.png": {
+    "sha256": "662b8d1288dfdc827ebed8d798a32edd5738aacb9a74fd1fb3c6ee85c9d74b30",
+    "bytes": 183626
+  },
+  "budget-phone-schedule-editor.designcraft": {
+    "sha256": "e4e640feaee5d8827812bb91495d18126e88018a05cc502c89862988aad407d6",
+    "bytes": 39782
+  },
+  "budget-phone-schedule-editor.png": {
+    "sha256": "d58ec93f6c47101af55bc042cd8e146bef434f308310128cf250662ec95c029a",
+    "bytes": 95199
+  },
+  "budget-phone-schedule-editor.svg": {
+    "sha256": "9ddb227518a94892fe3461cf93549a914bb5488c40e85dbd3ff09cf0669ec6c0",
+    "bytes": 9784
+  },
+  "budget-phone-schedule-editor@2x.png": {
+    "sha256": "1560ba889d44c8d5e9c21fbfe6d1c8141cedd33777d16caf2a518a35e382f8fc",
+    "bytes": 216906
+  },
+  "build_study.py": {
+    "sha256": "2291f091e4d23c7a75081023740e37bd332288e3d7de102ad7419ffe2e881dda",
+    "bytes": 17246
+  },
+  "designcraft-objects.json": {
+    "sha256": "e3c39a18bc7683433f5fbc9e12bd90cfc7c700dcb89b30ef2d410034d07d9c29",
+    "bytes": 27621
+  },
+  "metrics.json": {
+    "sha256": "3b0abe984e8d7a64b38fabdfc091e3947b6fb558a89c566631c4815f1d6959b7",
+    "bytes": 18801
+  },
+  "native-evidence/font-warnings.json": {
+    "sha256": "af34c8c1ecc3e1d5ffc47bc2d04b5503106b2c681f1a5a3d741f7ce759ec7ac1",
+    "bytes": 1094
+  },
+  "native-evidence/native-closeup-editor-top.png": {
+    "sha256": "38e10e567273498c059a0ff230d66ed61356d8a9e8a198563a26eb7e296ca224",
+    "bytes": 98149
+  },
+  "native-evidence/native-closeup-fold.png": {
+    "sha256": "f51eda899b96a98fe8f41b09a558c1033b7de1abd9851024af55d58e203dbbcb",
+    "bytes": 47074
+  },
+  "native-evidence/native-closeup-schedule.png": {
+    "sha256": "d22e90736488e4ceb2dea4f5542879dc7905bb508d75ebe4e594993ce4a0bf89",
+    "bytes": 62608
+  },
+  "native-evidence/versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  },
+  "qa-results.json": {
+    "sha256": "3b7ebbb4ae13626e8cc1d3851209e49e09b8864a86d75544375580d9b7c1d156",
+    "bytes": 4691
+  },
+  "qa_check.py": {
+    "sha256": "18ff70578e3f3617815d8fc70e4d2d95c703f150cfb8c0234e57a7ed71154645",
+    "bytes": 9111
+  }
+}

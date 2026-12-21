@@ -1,0 +1,142 @@
+{
+  "SPEC.md": {
+    "sha256": "bfe3cf11004725141f40b6998011b57478a0e1571f247adbdb3c37464f46317d",
+    "bytes": 7919
+  },
+  "author_designcraft.py": {
+    "sha256": "7e25bfd3210012bb77a88e394801399f824d0269f31aed430ea74ee1285db4fc",
+    "bytes": 11380
+  },
+  "budget-phone-date-picker-closeup-a-top.png": {
+    "sha256": "4d0c68ac16887e98baaf6b9e6c9a690d7c627abb80a159446b8dff72777a2d50",
+    "bytes": 81757
+  },
+  "budget-phone-date-picker-closeup-a.png": {
+    "sha256": "307c0359f73708021a0811f377d8f2876fcca4e1496316d8e8be3ecdccb1f2f4",
+    "bytes": 87987
+  },
+  "budget-phone-date-picker-closeup-b-top.png": {
+    "sha256": "1096ad5696c8845aeb3a4b1c694447d5ccd2c280f26013c66432afec3e07e462",
+    "bytes": 87236
+  },
+  "budget-phone-date-picker-closeup-b.png": {
+    "sha256": "c3a88d5c87deccfaa0159bb28ba42d8e764139b536130a47f707f3601ec2e59a",
+    "bytes": 93232
+  },
+  "budget-phone-date-picker-native-closeup-a-top.png": {
+    "sha256": "42820bf21bc9b64916d7071410fb7672b0cb1976ebefcdf9d9aa5a6462d838bb",
+    "bytes": 108091
+  },
+  "budget-phone-date-picker-native-closeup-a.png": {
+    "sha256": "667e36669e8c1d446e21e4a0ca051e125077a2c42e967aa41d9a29111551901a",
+    "bytes": 116327
+  },
+  "budget-phone-date-picker-native-closeup-b-top.png": {
+    "sha256": "80ca4c406172c1933f9f055f5ffcc4e04e8411bed9e18cb013a054822055e74f",
+    "bytes": 115831
+  },
+  "budget-phone-date-picker-native-closeup-b.png": {
+    "sha256": "6c460bf71e06bd04dd991f42ad84050267dbcd5f8a5fbb7521cf7565d4370652",
+    "bytes": 123104
+  },
+  "budget-phone-date-picker-native.pdf": {
+    "sha256": "3b304851233080ce6eea29976569c31e938d6b142ce1581f72b6e06a952d92f4",
+    "bytes": 28354
+  },
+  "budget-phone-date-picker-native.png": {
+    "sha256": "30912d115563eaab632c495abaa9b7a1718c7e5721b2766364fc0385ded160e7",
+    "bytes": 176463
+  },
+  "budget-phone-date-picker-native@2x.png": {
+    "sha256": "c337064a60fe5a1925ba6f363423d8e82d8093ae27cbddbf19c7b87138359863",
+    "bytes": 426447
+  },
+  "budget-phone-date-picker-preview@1x.png": {
+    "sha256": "84b1d8ce571e6d85af1cd9aa843e0082b644976130a411d542b504a259c874cb",
+    "bytes": 85212
+  },
+  "budget-phone-date-picker-preview@2x.png": {
+    "sha256": "67eb5e2f6934358122dc5fdc095fb5a5a32baee50be83c08ad7a95f37a9159f1",
+    "bytes": 201633
+  },
+  "budget-phone-date-picker-reopen.png": {
+    "sha256": "30912d115563eaab632c495abaa9b7a1718c7e5721b2766364fc0385ded160e7",
+    "bytes": 176463
+  },
+  "budget-phone-date-picker.designcraft": {
+    "sha256": "00026718c663a2525e1fd14a482d7db2787ff1242ac6de24514d32ce654dbd9d",
+    "bytes": 65618
+  },
+  "budget-phone-date-picker.png": {
+    "sha256": "84b1d8ce571e6d85af1cd9aa843e0082b644976130a411d542b504a259c874cb",
+    "bytes": 85212
+  },
+  "budget-phone-date-picker.svg": {
+    "sha256": "fe4f1b8780abfc1de19ae23715d4dd5df6c00cce23f32bca0e6aeafbb0844a8a",
+    "bytes": 22446
+  },
+  "budget-phone-date-picker@2x.png": {
+    "sha256": "67eb5e2f6934358122dc5fdc095fb5a5a32baee50be83c08ad7a95f37a9159f1",
+    "bytes": 201633
+  },
+  "build_study.py": {
+    "sha256": "d3f66c5b625dc156b9065300175ced7c3352701a0a6ad44a0c460386a612ea29",
+    "bytes": 10506
+  },
+  "designcraft-objects.json": {
+    "sha256": "a966997c0d3c0580bbd5f2acde3b04195e9291b68fde77e951a8aa249aee01cd",
+    "bytes": 66994
+  },
+  "font-warnings.json": {
+    "sha256": "f87d62704a913b9d488e269f8828e3398bbb82019355684800dcc44e9b9eed57",
+    "bytes": 1094
+  },
+  "journal_common.py": {
+    "sha256": "ba777068e7a9573b5aee007ca3cc6643d7e6f6f5561d44b9b86a27ff754dc8d9",
+    "bytes": 9284
+  },
+  "metrics.json": {
+    "sha256": "7b4bdf401dcb8ef27bac3ee5c85b9c44d2a452a37022e47c6f12427d80828277",
+    "bytes": 40888
+  },
+  "qa-results.json": {
+    "sha256": "0618db7c5be4f72fc57f452840b676bcefc53e2f6b6f91e2b54efe86d1e11b7d",
+    "bytes": 477
+  },
+  "qa_check.py": {
+    "sha256": "985ac9330922738ad5ee72a186cc2cbf269914a61bf2d42224bcf0a1158dd597",
+    "bytes": 3928
+  },
+  "versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  },
+  "native/budget-phone-date-picker-native.pdf": {
+    "sha256": "3b304851233080ce6eea29976569c31e938d6b142ce1581f72b6e06a952d92f4",
+    "bytes": 28354
+  },
+  "native/budget-phone-date-picker-native.png": {
+    "sha256": "30912d115563eaab632c495abaa9b7a1718c7e5721b2766364fc0385ded160e7",
+    "bytes": 176463
+  },
+  "native/budget-phone-date-picker-native@2x.png": {
+    "sha256": "c337064a60fe5a1925ba6f363423d8e82d8093ae27cbddbf19c7b87138359863",
+    "bytes": 426447
+  },
+  "native/budget-phone-date-picker-reopen.png": {
+    "sha256": "30912d115563eaab632c495abaa9b7a1718c7e5721b2766364fc0385ded160e7",
+    "bytes": 176463
+  },
+  "native/budget-phone-date-picker.designcraft": {
+    "sha256": "00026718c663a2525e1fd14a482d7db2787ff1242ac6de24514d32ce654dbd9d",
+    "bytes": 65618
+  },
+  "native/font-warnings.json": {
+    "sha256": "f87d62704a913b9d488e269f8828e3398bbb82019355684800dcc44e9b9eed57",
+    "bytes": 1094
+  },
+  "native/versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  }
+}

@@ -1,0 +1,16 @@
+== tests/exp7-composer/layer-art.test.mjs
+ok versions and which one is showing survive a save, a load and a merge with the bridge's copy (the newer choice wins)
+ok the history shows what is drawn: head text, a version row that is a link, the original at the end
+9 passed
+== tests/exp7-composer/layer-prompts.test.mjs
+ok a failed stage stops there and says so; a running stage waits; later stages are not started
+ok persistence: the store saves to storage and a fresh load gives the same chain; merge keeps the newest record
+8 passed
+== tests/exp7-composer/composer-lib.test.mjs
+ok hugContentQuad keeps the existing box width when the laid-out content is narrower
+ok fieldValueOf reads ren: names from the atlas (or V.ren) and does not default a named field to empty
+32 passed
+== tests/exp7-pipeline.test.mjs
+ok every inline script in the page parses (no raw </script> inside script strings)
+ok Safari-supporting only: shared embed still builds srcdoc HTML with pack params and blob imports
+44 checks passed

@@ -1,0 +1,533 @@
+{
+ "format": "exp7-composition/1",
+ "artboard": {
+  "w": 1280,
+  "h": 900
+ },
+ "data": "made-up fixtures",
+ "layers": [
+  {
+   "view": "budget",
+   "name": "Calendar",
+   "visible": true,
+   "locked": false,
+   "rect": [
+    0,
+    0,
+    365.25238077981135,
+    807.3999996185305
+   ],
+   "quad": [
+    [
+     24,
+     24
+    ],
+    [
+     214,
+     24
+    ],
+    [
+     214,
+     444
+    ],
+    [
+     24,
+     444
+    ]
+   ],
+   "pivot": [
+    119,
+    234
+   ],
+   "matrix": [
+    0.5201882588536488,
+    0,
+    17.237552634902574,
+    0,
+    0.5201882588536486,
+    16.71736437604892,
+    0,
+    0,
+    1
+   ],
+   "taps": 0
+  },
+  {
+   "view": "budget_board",
+   "name": "Board",
+   "visible": true,
+   "locked": false,
+   "rect": [
+    0,
+    0,
+    338,
+    361.20000076293945
+   ],
+   "quad": [
+    [
+     338,
+     24
+    ],
+    [
+     702,
+     24
+    ],
+    [
+     702,
+     385.20000076293945
+    ],
+    [
+     338,
+     385.20000076293945
+    ]
+   ],
+   "pivot": [
+    520,
+    204.60000038146973
+   ],
+   "matrix": [
+    1.0769230769230769,
+    0,
+    324,
+    0,
+    1,
+    10.000000000000002,
+    0,
+    0,
+    1
+   ],
+   "taps": 2
+  },
+  {
+   "view": "reqs",
+   "name": "Plan",
+   "visible": true,
+   "locked": false,
+   "rect": [
+    0,
+    0,
+    364,
+    366
+   ],
+   "quad": [
+    [
+     652,
+     24
+    ],
+    [
+     1016,
+     24
+    ],
+    [
+     1016,
+     390
+    ],
+    [
+     652,
+     390
+    ]
+   ],
+   "pivot": [
+    834,
+    207
+   ],
+   "matrix": [
+    1,
+    0,
+    639,
+    0,
+    1,
+    10,
+    0,
+    0,
+    1
+   ],
+   "taps": 0
+  },
+  {
+   "view": "resources",
+   "name": "Resources",
+   "visible": true,
+   "locked": false,
+   "rect": [
+    0,
+    0,
+    314,
+    184
+   ],
+   "quad": [
+    [
+     966,
+     24
+    ],
+    [
+     1280,
+     24
+    ],
+    [
+     1280,
+     208
+    ],
+    [
+     966,
+     208
+    ]
+   ],
+   "pivot": [
+    1123,
+    116
+   ],
+   "matrix": [
+    1,
+    0,
+    953,
+    0,
+    1,
+    10,
+    0,
+    0,
+    1
+   ],
+   "taps": 0
+  },
+  {
+   "view": "board_expense",
+   "name": "Expense board",
+   "visible": true,
+   "locked": false,
+   "rect": [
+    0,
+    0,
+    364.0666666666666,
+    1203.9999999999995
+   ],
+   "quad": [
+    [
+     24,
+     464
+    ],
+    [
+     151,
+     464
+    ],
+    [
+     151,
+     884
+    ],
+    [
+     24,
+     884
+    ]
+   ],
+   "pivot": [
+    87.5,
+    674
+   ],
+   "matrix": [
+    0.34883720930232565,
+    0,
+    19.465116279069775,
+    0,
+    0.3488372093023257,
+    459.11627906976736,
+    0,
+    0,
+    1
+   ],
+   "taps": 1
+  },
+  {
+   "view": "board_income",
+   "name": "Income board",
+   "visible": true,
+   "locked": false,
+   "rect": [
+    0,
+    0,
+    364.30476190476185,
+    523.9999999999998
+   ],
+   "quad": [
+    [
+     338,
+     464
+    ],
+    [
+     630,
+     464
+    ],
+    [
+     630,
+     884
+    ],
+    [
+     338,
+     884
+    ]
+   ],
+   "pivot": [
+    484,
+    674
+   ],
+   "matrix": [
+    0.801526717557252,
+    0,
+    327.58015267175574,
+    0,
+    0.8015267175572522,
+    452.7786259541984,
+    0,
+    0,
+    1
+   ],
+   "taps": 0
+  },
+  {
+   "view": "board_debt",
+   "name": "Debt board",
+   "visible": true,
+   "locked": false,
+   "rect": [
+    0,
+    0,
+    364,
+    184
+   ],
+   "quad": [
+    [
+     652,
+     464
+    ],
+    [
+     1016,
+     464
+    ],
+    [
+     1016,
+     648
+    ],
+    [
+     652,
+     648
+    ]
+   ],
+   "pivot": [
+    834,
+    556
+   ],
+   "matrix": [
+    1,
+    0,
+    639,
+    0,
+    1,
+    450,
+    0,
+    0,
+    1
+   ],
+   "taps": 0
+  },
+  {
+   "view": "board_asset",
+   "name": "Asset board",
+   "visible": true,
+   "locked": false,
+   "rect": [
+    0,
+    0,
+    314,
+    184
+   ],
+   "quad": [
+    [
+     966,
+     464
+    ],
+    [
+     1280,
+     464
+    ],
+    [
+     1280,
+     648
+    ],
+    [
+     966,
+     648
+    ]
+   ],
+   "pivot": [
+    1123,
+    556
+   ],
+   "matrix": [
+    1,
+    0,
+    953,
+    0,
+    1,
+    450,
+    0,
+    0,
+    1
+   ],
+   "taps": 0
+  }
+ ],
+ "interactions": [
+  {
+   "at": "2026-11-28T21:54:16.635Z",
+   "type": "begin",
+   "mode": "scale",
+   "view": "budget",
+   "h": 4,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.689Z",
+   "type": "end",
+   "mode": "scale",
+   "view": "budget",
+   "readout": "913 x 2018",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.748Z",
+   "type": "begin",
+   "mode": "scale",
+   "view": "budget",
+   "h": 4,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.804Z",
+   "type": "end",
+   "mode": "scale",
+   "view": "budget",
+   "readout": "544 x 348",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.806Z",
+   "type": "begin",
+   "mode": "rotate",
+   "view": "budget",
+   "h": 2,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.808Z",
+   "type": "end",
+   "mode": "rotate",
+   "view": "budget",
+   "readout": "15.0 deg",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.829Z",
+   "type": "begin",
+   "mode": "skew",
+   "view": "budget",
+   "h": 1,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.831Z",
+   "type": "end",
+   "mode": "skew",
+   "view": "budget",
+   "readout": "skew -7.9 deg",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.849Z",
+   "type": "begin",
+   "mode": "distort",
+   "view": "budget",
+   "h": 4,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.850Z",
+   "type": "end",
+   "mode": "distort",
+   "view": "budget",
+   "readout": "distort",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.868Z",
+   "type": "begin",
+   "mode": "perspective",
+   "view": "budget",
+   "h": 2,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:16.870Z",
+   "type": "end",
+   "mode": "perspective",
+   "view": "budget",
+   "readout": "perspective",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:20.967Z",
+   "type": "reorder",
+   "from": 0,
+   "to": 7,
+   "order": [
+    "budget_board",
+    "reqs",
+    "resources",
+    "board_expense",
+    "board_income",
+    "board_debt",
+    "board_asset",
+    "budget"
+   ],
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:21.050Z",
+   "type": "reorder",
+   "from": 7,
+   "to": 0,
+   "order": [
+    "budget",
+    "budget_board",
+    "reqs",
+    "resources",
+    "board_expense",
+    "board_income",
+    "board_debt",
+    "board_asset"
+   ],
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:56.150Z",
+   "type": "begin",
+   "mode": "scale",
+   "view": "budget",
+   "h": 5,
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:54:56.296Z",
+   "type": "end",
+   "mode": "scale",
+   "view": "budget",
+   "readout": "190 x 231",
+   "source": "proof"
+  },
+  {
+   "at": "2026-11-28T21:55:02.630Z",
+   "type": "field-focus",
+   "view": "budget_board",
+   "tf": "Item category name",
+   "source": "pointer"
+  }
+ ]
+}

@@ -1,0 +1,923 @@
+{
+  "canvas": {
+    "w": 936,
+    "h": 1072,
+    "title": "Budget phone cash and owned items"
+  },
+  "swatches": [
+    {
+      "name": "Desk",
+      "color": "#F3F3F5"
+    },
+    {
+      "name": "Page",
+      "color": "#FFFFFF"
+    },
+    {
+      "name": "PageEdge",
+      "color": "#D6D6DC"
+    },
+    {
+      "name": "Ink",
+      "color": "#24232B"
+    },
+    {
+      "name": "Ink2",
+      "color": "#4D4C57"
+    },
+    {
+      "name": "Ink3",
+      "color": "#5C5B66"
+    },
+    {
+      "name": "Rule",
+      "color": "#DCDCE3"
+    },
+    {
+      "name": "RuleSoft",
+      "color": "#ECECF1"
+    },
+    {
+      "name": "Divider",
+      "color": "#E3E3EA"
+    },
+    {
+      "name": "Wash",
+      "color": "#ECEAF3"
+    },
+    {
+      "name": "Accent",
+      "color": "#7D74A8"
+    },
+    {
+      "name": "MintFill",
+      "color": "#DDF0E6"
+    },
+    {
+      "name": "MintInk",
+      "color": "#1E5640"
+    },
+    {
+      "name": "YellowFill",
+      "color": "#F3EFD8"
+    },
+    {
+      "name": "RedFill",
+      "color": "#F3E6E8"
+    }
+  ],
+  "layers": [
+    "Page",
+    "Header",
+    "State A List",
+    "State B Entry",
+    "Study annotations"
+  ],
+  "layer_ids": [
+    "page",
+    "header",
+    "list",
+    "entry",
+    "annotations"
+  ],
+  "objects": [
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        0,
+        0,
+        936,
+        1072
+      ],
+      "fill": "#F3F3F5",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        24.45,
+        342.609375,
+        50.75
+      ],
+      "text": "Phone cash and owned items",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        54.4,
+        540.578125,
+        72.5
+      ],
+      "text": "Two portrait journal pages. A read-only list, and adding from a calendar day.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        76.1,
+        360.125,
+        92.5
+      ],
+      "text": "Illustrative data - sample household, not real finances.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        94.1,
+        467.84375,
+        110.5
+      ],
+      "text": "The day is the as-of date. Kind is required. It is not inferred from the name.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        66,
+        148,
+        456,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        480,
+        148,
+        870,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        120.4,
+        217.5625,
+        138.5
+      ],
+      "text": "State A  -  Read-only list",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        478,
+        120.4,
+        700.453125,
+        138.5
+      ],
+      "text": "State B  -  Add from a calendar day",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        173.78,
+        142.6875,
+        194.33
+      ],
+      "text": "< Home",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        208
+      ],
+      "b": [
+        436,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        220.45,
+        300.234375,
+        246.75
+      ],
+      "text": "Cash and owned items",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        250.4,
+        328.53125,
+        268.5
+      ],
+      "text": "Cash is spendable. Owned items count",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        270.4,
+        229.734375,
+        288.5
+      ],
+      "text": "toward net worth only.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        294.4,
+        376.734375,
+        312.5
+      ],
+      "text": "Read-only. Add or update from a calendar day.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        328.7,
+        212.078125,
+        349.25
+      ],
+      "text": "Cash - spendable",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        354
+      ],
+      "b": [
+        436,
+        354
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        365.78,
+        220.390625,
+        386.33
+      ],
+      "text": "Everyday checking",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        374.78125,
+        365.78,
+        438.0,
+        386.33
+      ],
+      "text": "3,420.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        386.4,
+        163.015625,
+        404.5
+      ],
+      "text": "as of Nov 11",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        418
+      ],
+      "b": [
+        436,
+        418
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        429.78,
+        184.515625,
+        450.33
+      ],
+      "text": "Cash on hand",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        395.9375,
+        429.78,
+        438.0,
+        450.33
+      ],
+      "text": "80.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        450.4,
+        163.015625,
+        468.5
+      ],
+      "text": "as of Nov 11",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        482
+      ],
+      "b": [
+        436,
+        482
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        494.7,
+        259.1875,
+        515.25
+      ],
+      "text": "Owned - net worth only",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        520
+      ],
+      "b": [
+        436,
+        520
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        531.7800000000001,
+        176.796875,
+        552.33
+      ],
+      "text": "Used gas car",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        374.78125,
+        531.7800000000001,
+        438.0,
+        552.33
+      ],
+      "text": "8,500.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        552.4,
+        163.015625,
+        570.5
+      ],
+      "text": "as of Nov 11",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        584
+      ],
+      "b": [
+        436,
+        584
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        595.7800000000001,
+        133.84375,
+        616.33
+      ],
+      "text": "Phone",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        387.484375,
+        595.7800000000001,
+        438.0,
+        616.33
+      ],
+      "text": "240.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "list",
+      "rect": [
+        84,
+        616.4,
+        163.015625,
+        634.5
+      ],
+      "text": "as of Nov 11",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "list",
+      "a": [
+        86,
+        648
+      ],
+      "b": [
+        436,
+        648
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        498,
+        173.78,
+        697.625,
+        194.33
+      ],
+      "text": "< Wednesday, November 11",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        812.953125,
+        173.78,
+        852.0,
+        194.33
+      ],
+      "text": "Save",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "entry",
+      "a": [
+        500,
+        208
+      ],
+      "b": [
+        850,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        498,
+        220.45,
+        727.78125,
+        246.75
+      ],
+      "text": "Add cash or owned item",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        498,
+        252.7,
+        765.0,
+        273.25
+      ],
+      "text": "As of Wednesday, November 11, 2026",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        498,
+        290.4,
+        539.125,
+        308.5
+      ],
+      "text": "Name",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "entry",
+      "rect": [
+        500,
+        322,
+        850,
+        366
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        508,
+        331.78,
+        579.375,
+        352.33
+      ],
+      "text": "New item",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        498,
+        372.4,
+        591.0625,
+        390.5
+      ],
+      "text": "Amount (USD)",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "entry",
+      "rect": [
+        500,
+        404,
+        660,
+        448
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        617.078125,
+        413.78,
+        652.0,
+        434.33
+      ],
+      "text": "0.00",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        498,
+        454.4,
+        596.5625,
+        472.5
+      ],
+      "text": "Kind (required)",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "entry",
+      "rect": [
+        500,
+        500,
+        516,
+        516
+      ],
+      "fill": "#7D74A8",
+      "stroke": null,
+      "sw": 0
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        526,
+        495.78,
+        565.421875,
+        516.3299999999999
+      ],
+      "text": "Cash",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        780.546875,
+        497.47999999999996,
+        852.0,
+        515.5799999999999
+      ],
+      "text": "Spendable",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "entry",
+      "rect": [
+        500,
+        544,
+        516,
+        560
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        526,
+        539.7800000000001,
+        580.65625,
+        560.33
+      ],
+      "text": "Owned",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        755.5,
+        541.48,
+        852.0,
+        559.58
+      ],
+      "text": "Net worth only",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "entry",
+      "rect": [
+        498,
+        572.4,
+        805.0,
+        590.5
+      ],
+      "text": "Kind is required. It is not inferred from the name.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    }
+  ],
+  "output_stem": "budget-phone-cash-owned",
+  "native_font": {
+    "family": "Source Sans 3",
+    "regular": "Regular",
+    "semibold": "Semibold"
+  }
+}

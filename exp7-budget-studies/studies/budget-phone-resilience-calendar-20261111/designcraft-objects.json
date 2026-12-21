@@ -1,0 +1,4215 @@
+{
+  "output_stem": "budget-phone-resilience-calendar",
+  "canvas": {
+    "w": 522,
+    "h": 1040,
+    "title": "Budget phone resilience calendar"
+  },
+  "swatches": [
+    {
+      "name": "Desk",
+      "color": "#F3F3F5"
+    },
+    {
+      "name": "Page",
+      "color": "#FFFFFF"
+    },
+    {
+      "name": "PageEdge",
+      "color": "#D6D6DC"
+    },
+    {
+      "name": "Ink",
+      "color": "#24232B"
+    },
+    {
+      "name": "Ink2",
+      "color": "#4D4C57"
+    },
+    {
+      "name": "Ink3",
+      "color": "#5C5B66"
+    },
+    {
+      "name": "Rule",
+      "color": "#DCDCE3"
+    },
+    {
+      "name": "RuleSoft",
+      "color": "#ECECF1"
+    },
+    {
+      "name": "Divider",
+      "color": "#E3E3EA"
+    },
+    {
+      "name": "Wash",
+      "color": "#ECEAF3"
+    },
+    {
+      "name": "Accent",
+      "color": "#7D74A8"
+    },
+    {
+      "name": "MintFill",
+      "color": "#DDF0E6"
+    },
+    {
+      "name": "MintInk",
+      "color": "#1E5640"
+    },
+    {
+      "name": "YellowFill",
+      "color": "#F3EFD8"
+    },
+    {
+      "name": "RedFill",
+      "color": "#F3E6E8"
+    }
+  ],
+  "layers": [
+    "Page",
+    "Header",
+    "Month calendar",
+    "Study annotations"
+  ],
+  "layer_ids": [
+    "page",
+    "header",
+    "calendar",
+    "annotations"
+  ],
+  "objects": [
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        0,
+        0,
+        522,
+        1040
+      ],
+      "fill": "#F3F3F5",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        66,
+        148,
+        456,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        24.45,
+        310.953125,
+        50.75
+      ],
+      "text": "Phone resilience calendar",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        54.4,
+        416.125,
+        72.5
+      ],
+      "text": "One portrait journal page. November 2026, Sunday first.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        76.1,
+        360.125,
+        92.5
+      ],
+      "text": "Illustrative data - sample household, not real finances.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        94.1,
+        408.40625,
+        110.5
+      ],
+      "text": "Colors are computed automatically. There is no what-if control.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        122.4,
+        207.40625,
+        140.5
+      ],
+      "text": "Full-page month view",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        84,
+        173.78,
+        134.59375,
+        194.33
+      ],
+      "text": "< Back",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        86,
+        208
+      ],
+      "b": [
+        436,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        84,
+        225.78,
+        119.859375,
+        246.33
+      ],
+      "text": "Prev",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        401.75,
+        225.78,
+        438.0,
+        246.33
+      ],
+      "text": "Next",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        184.7578125,
+        222.36999999999998,
+        337.2421875,
+        248.67
+      ],
+      "text": "November 2026",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        79.66964285714286,
+        268.59999999999997,
+        108.04464285714286,
+        286.7
+      ],
+      "text": "Sun",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        133.95424107142856,
+        268.59999999999997,
+        165.18861607142856,
+        286.7
+      ],
+      "text": "Mon",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        191.80915178571428,
+        268.59999999999997,
+        218.76227678571428,
+        286.7
+      ],
+      "text": "Tue",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        245.21875,
+        268.59999999999997,
+        276.78125,
+        286.7
+      ],
+      "text": "Wed",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        302.5345982142857,
+        268.59999999999997,
+        330.8939732142857,
+        286.7
+      ],
+      "text": "Thu",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        362.40513392857144,
+        268.59999999999997,
+        382.45200892857144,
+        286.7
+      ],
+      "text": "Fri",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        415.91629464285717,
+        268.59999999999997,
+        440.36941964285717,
+        286.7
+      ],
+      "text": "Sat",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        66.0,
+        292,
+        121.71428571428572,
+        348
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        292
+      ],
+      "b": [
+        121.71428571428572,
+        292
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        348
+      ],
+      "b": [
+        121.71428571428572,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        292
+      ],
+      "b": [
+        66.0,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        292
+      ],
+      "b": [
+        121.71428571428572,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        87.63058035714286,
+        303.29999999999995,
+        100.08370535714286,
+        323.84999999999997
+      ],
+      "text": "1",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        90.35714285714286,
+        333.5,
+        97.35714285714286,
+        340.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        121.71428571428572,
+        292,
+        177.42857142857144,
+        348
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        292
+      ],
+      "b": [
+        177.42857142857144,
+        292
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        348
+      ],
+      "b": [
+        177.42857142857144,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        292
+      ],
+      "b": [
+        121.71428571428572,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        292
+      ],
+      "b": [
+        177.42857142857144,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        143.34486607142858,
+        303.29999999999995,
+        155.79799107142858,
+        323.84999999999997
+      ],
+      "text": "2",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        146.07142857142858,
+        333.5,
+        153.07142857142858,
+        340.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        177.42857142857144,
+        292,
+        233.14285714285717,
+        348
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        292
+      ],
+      "b": [
+        233.14285714285717,
+        292
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        348
+      ],
+      "b": [
+        233.14285714285717,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        292
+      ],
+      "b": [
+        177.42857142857144,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285717,
+        292
+      ],
+      "b": [
+        233.14285714285717,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        199.0591517857143,
+        303.29999999999995,
+        211.5122767857143,
+        323.84999999999997
+      ],
+      "text": "3",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        201.7857142857143,
+        333.5,
+        208.7857142857143,
+        340.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        233.14285714285714,
+        292,
+        288.85714285714283,
+        348
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        292
+      ],
+      "b": [
+        288.85714285714283,
+        292
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        348
+      ],
+      "b": [
+        288.85714285714283,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        292
+      ],
+      "b": [
+        233.14285714285714,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.85714285714283,
+        292
+      ],
+      "b": [
+        288.85714285714283,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        254.7734375,
+        303.29999999999995,
+        267.2265625,
+        323.84999999999997
+      ],
+      "text": "4",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        257.5,
+        333.5,
+        264.5,
+        340.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        288.8571428571429,
+        292,
+        344.5714285714286,
+        348
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        292
+      ],
+      "b": [
+        344.5714285714286,
+        292
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        348
+      ],
+      "b": [
+        344.5714285714286,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        292
+      ],
+      "b": [
+        288.8571428571429,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.5714285714286,
+        292
+      ],
+      "b": [
+        344.5714285714286,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        310.4877232142857,
+        303.29999999999995,
+        322.9408482142857,
+        323.84999999999997
+      ],
+      "text": "5",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        313.2142857142857,
+        333.5,
+        320.2142857142857,
+        340.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        344.57142857142856,
+        292,
+        400.2857142857143,
+        348
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        292
+      ],
+      "b": [
+        400.2857142857143,
+        292
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        348
+      ],
+      "b": [
+        400.2857142857143,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        292
+      ],
+      "b": [
+        344.57142857142856,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        292
+      ],
+      "b": [
+        400.2857142857143,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        366.2020089285714,
+        303.29999999999995,
+        378.6551339285714,
+        323.84999999999997
+      ],
+      "text": "6",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        368.9285714285714,
+        333.5,
+        375.9285714285714,
+        340.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        400.2857142857143,
+        292,
+        456.0,
+        348
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        292
+      ],
+      "b": [
+        456.0,
+        292
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        348
+      ],
+      "b": [
+        456.0,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        292
+      ],
+      "b": [
+        400.2857142857143,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        456.0,
+        292
+      ],
+      "b": [
+        456.0,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        421.9162946428571,
+        303.29999999999995,
+        434.3694196428571,
+        323.84999999999997
+      ],
+      "text": "7",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        424.6428571428571,
+        333.5,
+        431.6428571428571,
+        340.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        66.0,
+        348,
+        121.71428571428572,
+        404
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        348
+      ],
+      "b": [
+        121.71428571428572,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        404
+      ],
+      "b": [
+        121.71428571428572,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        348
+      ],
+      "b": [
+        66.0,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        348
+      ],
+      "b": [
+        121.71428571428572,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        87.63058035714286,
+        359.29999999999995,
+        100.08370535714286,
+        379.84999999999997
+      ],
+      "text": "8",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        90.35714285714286,
+        389.5,
+        97.35714285714286,
+        396.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        121.71428571428572,
+        348,
+        177.42857142857144,
+        404
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        348
+      ],
+      "b": [
+        177.42857142857144,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        404
+      ],
+      "b": [
+        177.42857142857144,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        348
+      ],
+      "b": [
+        121.71428571428572,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        348
+      ],
+      "b": [
+        177.42857142857144,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        143.34486607142858,
+        359.29999999999995,
+        155.79799107142858,
+        379.84999999999997
+      ],
+      "text": "9",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        146.07142857142858,
+        389.5,
+        153.07142857142858,
+        396.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        177.42857142857144,
+        348,
+        233.14285714285717,
+        404
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        348
+      ],
+      "b": [
+        233.14285714285717,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        404
+      ],
+      "b": [
+        233.14285714285717,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        348
+      ],
+      "b": [
+        177.42857142857144,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285717,
+        348
+      ],
+      "b": [
+        233.14285714285717,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        194.8325892857143,
+        359.29999999999995,
+        215.7388392857143,
+        379.84999999999997
+      ],
+      "text": "10",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        201.7857142857143,
+        389.5,
+        208.7857142857143,
+        396.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        233.14285714285714,
+        348,
+        288.85714285714283,
+        404
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        348
+      ],
+      "b": [
+        288.85714285714283,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        404
+      ],
+      "b": [
+        288.85714285714283,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        348
+      ],
+      "b": [
+        233.14285714285714,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.85714285714283,
+        348
+      ],
+      "b": [
+        288.85714285714283,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        235.14285714285714,
+        350,
+        286.85714285714283,
+        402
+      ],
+      "fill": "#DDF0E6",
+      "stroke": "#7D74A8",
+      "sw": 1.25,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        250.265625,
+        359.29999999999995,
+        271.734375,
+        379.84999999999997
+      ],
+      "text": "11",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        257.5,
+        389.5,
+        264.5,
+        396.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        288.8571428571429,
+        348,
+        344.5714285714286,
+        404
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        348
+      ],
+      "b": [
+        344.5714285714286,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        404
+      ],
+      "b": [
+        344.5714285714286,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        348
+      ],
+      "b": [
+        288.8571428571429,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.5714285714286,
+        348
+      ],
+      "b": [
+        344.5714285714286,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        306.2611607142857,
+        359.29999999999995,
+        327.1674107142857,
+        379.84999999999997
+      ],
+      "text": "12",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        313.2142857142857,
+        389.5,
+        320.2142857142857,
+        396.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        344.57142857142856,
+        348,
+        400.2857142857143,
+        404
+      ],
+      "fill": "#F3EFD8",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        348
+      ],
+      "b": [
+        400.2857142857143,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        404
+      ],
+      "b": [
+        400.2857142857143,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        348
+      ],
+      "b": [
+        344.57142857142856,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        348
+      ],
+      "b": [
+        400.2857142857143,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        361.9754464285714,
+        359.29999999999995,
+        382.8816964285714,
+        379.84999999999997
+      ],
+      "text": "13",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        367.4285714285714,
+        393
+      ],
+      "b": [
+        377.4285714285714,
+        393
+      ],
+      "color": "#4D4C57",
+      "weight": 1.75
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        400.2857142857143,
+        348,
+        456.0,
+        404
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        348
+      ],
+      "b": [
+        456.0,
+        348
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        404
+      ],
+      "b": [
+        456.0,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        348
+      ],
+      "b": [
+        400.2857142857143,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        456.0,
+        348
+      ],
+      "b": [
+        456.0,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        417.6897321428571,
+        359.29999999999995,
+        438.5959821428571,
+        379.84999999999997
+      ],
+      "text": "14",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        424.6428571428571,
+        389.5,
+        431.6428571428571,
+        396.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        66.0,
+        404,
+        121.71428571428572,
+        460
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        404
+      ],
+      "b": [
+        121.71428571428572,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        460
+      ],
+      "b": [
+        121.71428571428572,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        404
+      ],
+      "b": [
+        66.0,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        404
+      ],
+      "b": [
+        121.71428571428572,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        83.40401785714286,
+        415.29999999999995,
+        104.31026785714286,
+        435.84999999999997
+      ],
+      "text": "15",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        90.35714285714286,
+        445.5,
+        97.35714285714286,
+        452.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        121.71428571428572,
+        404,
+        177.42857142857144,
+        460
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        404
+      ],
+      "b": [
+        177.42857142857144,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        460
+      ],
+      "b": [
+        177.42857142857144,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        404
+      ],
+      "b": [
+        121.71428571428572,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        404
+      ],
+      "b": [
+        177.42857142857144,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        139.11830357142858,
+        415.29999999999995,
+        160.02455357142858,
+        435.84999999999997
+      ],
+      "text": "16",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        146.07142857142858,
+        445.5,
+        153.07142857142858,
+        452.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        177.42857142857144,
+        404,
+        233.14285714285717,
+        460
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        404
+      ],
+      "b": [
+        233.14285714285717,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        460
+      ],
+      "b": [
+        233.14285714285717,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        404
+      ],
+      "b": [
+        177.42857142857144,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285717,
+        404
+      ],
+      "b": [
+        233.14285714285717,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        194.8325892857143,
+        415.29999999999995,
+        215.7388392857143,
+        435.84999999999997
+      ],
+      "text": "17",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        201.7857142857143,
+        445.5,
+        208.7857142857143,
+        452.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        233.14285714285714,
+        404,
+        288.85714285714283,
+        460
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        404
+      ],
+      "b": [
+        288.85714285714283,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        460
+      ],
+      "b": [
+        288.85714285714283,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        404
+      ],
+      "b": [
+        233.14285714285714,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.85714285714283,
+        404
+      ],
+      "b": [
+        288.85714285714283,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        250.546875,
+        415.29999999999995,
+        271.453125,
+        435.84999999999997
+      ],
+      "text": "18",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        257.5,
+        445.5,
+        264.5,
+        452.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        288.8571428571429,
+        404,
+        344.5714285714286,
+        460
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        404
+      ],
+      "b": [
+        344.5714285714286,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        460
+      ],
+      "b": [
+        344.5714285714286,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        404
+      ],
+      "b": [
+        288.8571428571429,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.5714285714286,
+        404
+      ],
+      "b": [
+        344.5714285714286,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        306.2611607142857,
+        415.29999999999995,
+        327.1674107142857,
+        435.84999999999997
+      ],
+      "text": "19",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        313.2142857142857,
+        445.5,
+        320.2142857142857,
+        452.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        344.57142857142856,
+        404,
+        400.2857142857143,
+        460
+      ],
+      "fill": "#F3EFD8",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        404
+      ],
+      "b": [
+        400.2857142857143,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        460
+      ],
+      "b": [
+        400.2857142857143,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        404
+      ],
+      "b": [
+        344.57142857142856,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        404
+      ],
+      "b": [
+        400.2857142857143,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        346.57142857142856,
+        406,
+        398.2857142857143,
+        458
+      ],
+      "fill": "#F3EFD8",
+      "stroke": "#7D74A8",
+      "sw": 1.75,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        361.6941964285714,
+        415.29999999999995,
+        383.1629464285714,
+        435.84999999999997
+      ],
+      "text": "20",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        367.4285714285714,
+        449
+      ],
+      "b": [
+        377.4285714285714,
+        449
+      ],
+      "color": "#4D4C57",
+      "weight": 1.75
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        400.2857142857143,
+        404,
+        456.0,
+        460
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        404
+      ],
+      "b": [
+        456.0,
+        404
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        460
+      ],
+      "b": [
+        456.0,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        404
+      ],
+      "b": [
+        400.2857142857143,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        456.0,
+        404
+      ],
+      "b": [
+        456.0,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        417.6897321428571,
+        415.29999999999995,
+        438.5959821428571,
+        435.84999999999997
+      ],
+      "text": "21",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        424.6428571428571,
+        445.5,
+        431.6428571428571,
+        452.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        66.0,
+        460,
+        121.71428571428572,
+        516
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        460
+      ],
+      "b": [
+        121.71428571428572,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        516
+      ],
+      "b": [
+        121.71428571428572,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        460
+      ],
+      "b": [
+        66.0,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        460
+      ],
+      "b": [
+        121.71428571428572,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        83.40401785714286,
+        471.29999999999995,
+        104.31026785714286,
+        491.84999999999997
+      ],
+      "text": "22",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        90.35714285714286,
+        501.5,
+        97.35714285714286,
+        508.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        121.71428571428572,
+        460,
+        177.42857142857144,
+        516
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        460
+      ],
+      "b": [
+        177.42857142857144,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        516
+      ],
+      "b": [
+        177.42857142857144,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        460
+      ],
+      "b": [
+        121.71428571428572,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        460
+      ],
+      "b": [
+        177.42857142857144,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        139.11830357142858,
+        471.29999999999995,
+        160.02455357142858,
+        491.84999999999997
+      ],
+      "text": "23",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        146.07142857142858,
+        501.5,
+        153.07142857142858,
+        508.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        177.42857142857144,
+        460,
+        233.14285714285717,
+        516
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        460
+      ],
+      "b": [
+        233.14285714285717,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        516
+      ],
+      "b": [
+        233.14285714285717,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        460
+      ],
+      "b": [
+        177.42857142857144,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285717,
+        460
+      ],
+      "b": [
+        233.14285714285717,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        194.8325892857143,
+        471.29999999999995,
+        215.7388392857143,
+        491.84999999999997
+      ],
+      "text": "24",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        201.7857142857143,
+        501.5,
+        208.7857142857143,
+        508.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        233.14285714285714,
+        460,
+        288.85714285714283,
+        516
+      ],
+      "fill": "#F3EFD8",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        460
+      ],
+      "b": [
+        288.85714285714283,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        516
+      ],
+      "b": [
+        288.85714285714283,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        460
+      ],
+      "b": [
+        233.14285714285714,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.85714285714283,
+        460
+      ],
+      "b": [
+        288.85714285714283,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        250.546875,
+        471.29999999999995,
+        271.453125,
+        491.84999999999997
+      ],
+      "text": "25",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        256.0,
+        505
+      ],
+      "b": [
+        266.0,
+        505
+      ],
+      "color": "#4D4C57",
+      "weight": 1.75
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        288.8571428571429,
+        460,
+        344.5714285714286,
+        516
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        460
+      ],
+      "b": [
+        344.5714285714286,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        516
+      ],
+      "b": [
+        344.5714285714286,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        460
+      ],
+      "b": [
+        288.8571428571429,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.5714285714286,
+        460
+      ],
+      "b": [
+        344.5714285714286,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        306.2611607142857,
+        471.29999999999995,
+        327.1674107142857,
+        491.84999999999997
+      ],
+      "text": "26",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        313.2142857142857,
+        501.5,
+        320.2142857142857,
+        508.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        344.57142857142856,
+        460,
+        400.2857142857143,
+        516
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        460
+      ],
+      "b": [
+        400.2857142857143,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        516
+      ],
+      "b": [
+        400.2857142857143,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        460
+      ],
+      "b": [
+        344.57142857142856,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        460
+      ],
+      "b": [
+        400.2857142857143,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        361.9754464285714,
+        471.29999999999995,
+        382.8816964285714,
+        491.84999999999997
+      ],
+      "text": "27",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        368.9285714285714,
+        501.5,
+        375.9285714285714,
+        508.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        400.2857142857143,
+        460,
+        456.0,
+        516
+      ],
+      "fill": "#F3E6E8",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        460
+      ],
+      "b": [
+        456.0,
+        460
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        516
+      ],
+      "b": [
+        456.0,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        460
+      ],
+      "b": [
+        400.2857142857143,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        456.0,
+        460
+      ],
+      "b": [
+        456.0,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        417.6897321428571,
+        471.29999999999995,
+        438.5959821428571,
+        491.84999999999997
+      ],
+      "text": "28",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        423.1428571428571,
+        502.8
+      ],
+      "b": [
+        433.1428571428571,
+        502.8
+      ],
+      "color": "#4D4C57",
+      "weight": 1.75
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        423.1428571428571,
+        507.2
+      ],
+      "b": [
+        433.1428571428571,
+        507.2
+      ],
+      "color": "#4D4C57",
+      "weight": 1.75
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        66.0,
+        516,
+        121.71428571428572,
+        572
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        516
+      ],
+      "b": [
+        121.71428571428572,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        572
+      ],
+      "b": [
+        121.71428571428572,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        66.0,
+        516
+      ],
+      "b": [
+        66.0,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        516
+      ],
+      "b": [
+        121.71428571428572,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        83.40401785714286,
+        527.3000000000001,
+        104.31026785714286,
+        547.85
+      ],
+      "text": "29",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        90.35714285714286,
+        557.5,
+        97.35714285714286,
+        564.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        121.71428571428572,
+        516,
+        177.42857142857144,
+        572
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        516
+      ],
+      "b": [
+        177.42857142857144,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        572
+      ],
+      "b": [
+        177.42857142857144,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        121.71428571428572,
+        516
+      ],
+      "b": [
+        121.71428571428572,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        516
+      ],
+      "b": [
+        177.42857142857144,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        139.11830357142858,
+        527.3000000000001,
+        160.02455357142858,
+        547.85
+      ],
+      "text": "30",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        146.07142857142858,
+        557.5,
+        153.07142857142858,
+        564.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        177.42857142857144,
+        516,
+        233.14285714285717,
+        572
+      ],
+      "fill": "#FFFFFF",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        516
+      ],
+      "b": [
+        233.14285714285717,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        572
+      ],
+      "b": [
+        233.14285714285717,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        177.42857142857144,
+        516
+      ],
+      "b": [
+        177.42857142857144,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285717,
+        516
+      ],
+      "b": [
+        233.14285714285717,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        199.5591517857143,
+        528.7199999999999,
+        211.0122767857143,
+        546.8199999999999
+      ],
+      "text": "1",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        233.14285714285714,
+        516,
+        288.85714285714283,
+        572
+      ],
+      "fill": "#FFFFFF",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        516
+      ],
+      "b": [
+        288.85714285714283,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        572
+      ],
+      "b": [
+        288.85714285714283,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        233.14285714285714,
+        516
+      ],
+      "b": [
+        233.14285714285714,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.85714285714283,
+        516
+      ],
+      "b": [
+        288.85714285714283,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        255.2734375,
+        528.7199999999999,
+        266.7265625,
+        546.8199999999999
+      ],
+      "text": "2",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        288.8571428571429,
+        516,
+        344.5714285714286,
+        572
+      ],
+      "fill": "#FFFFFF",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        516
+      ],
+      "b": [
+        344.5714285714286,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        572
+      ],
+      "b": [
+        344.5714285714286,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        288.8571428571429,
+        516
+      ],
+      "b": [
+        288.8571428571429,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.5714285714286,
+        516
+      ],
+      "b": [
+        344.5714285714286,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        310.9877232142857,
+        528.7199999999999,
+        322.4408482142857,
+        546.8199999999999
+      ],
+      "text": "3",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        344.57142857142856,
+        516,
+        400.2857142857143,
+        572
+      ],
+      "fill": "#FFFFFF",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        516
+      ],
+      "b": [
+        400.2857142857143,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        572
+      ],
+      "b": [
+        400.2857142857143,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        344.57142857142856,
+        516
+      ],
+      "b": [
+        344.57142857142856,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        516
+      ],
+      "b": [
+        400.2857142857143,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        366.7020089285714,
+        528.7199999999999,
+        378.1551339285714,
+        546.8199999999999
+      ],
+      "text": "4",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        400.2857142857143,
+        516,
+        456.0,
+        572
+      ],
+      "fill": "#FFFFFF",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        516
+      ],
+      "b": [
+        456.0,
+        516
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        572
+      ],
+      "b": [
+        456.0,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        400.2857142857143,
+        516
+      ],
+      "b": [
+        400.2857142857143,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        456.0,
+        516
+      ],
+      "b": [
+        456.0,
+        572
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        422.4162946428571,
+        528.7199999999999,
+        433.8694196428571,
+        546.8199999999999
+      ],
+      "text": "5",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        84,
+        574.7,
+        141.171875,
+        595.25
+      ],
+      "text": "Legend",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        86,
+        600
+      ],
+      "b": [
+        436,
+        600
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        86,
+        622,
+        106,
+        642
+      ],
+      "fill": "#DDF0E6",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "ellipse",
+      "layer": "calendar",
+      "rect": [
+        92.5,
+        628.5,
+        99.5,
+        635.5
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#4D4C57",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        116,
+        612.7,
+        163.71875,
+        633.25
+      ],
+      "text": "Green",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        116,
+        636.4,
+        308.3125,
+        654.5
+      ],
+      "text": "Unpredicted costs are unlikely",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        116,
+        654.4,
+        229.625,
+        672.5
+      ],
+      "text": "to affect the plan.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        86,
+        690,
+        106,
+        710
+      ],
+      "fill": "#F3EFD8",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        91,
+        700
+      ],
+      "b": [
+        101,
+        700
+      ],
+      "color": "#4D4C57",
+      "weight": 1.75
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        116,
+        680.7,
+        167.546875,
+        701.25
+      ],
+      "text": "Yellow",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        116,
+        704.4,
+        306.296875,
+        722.5
+      ],
+      "text": "Likely to affect the plan; it can",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        116,
+        722.4,
+        273.078125,
+        740.5
+      ],
+      "text": "readjust via alternatives.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "calendar",
+      "rect": [
+        86,
+        758,
+        106,
+        778
+      ],
+      "fill": "#F3E6E8",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        91,
+        765.8
+      ],
+      "b": [
+        101,
+        765.8
+      ],
+      "color": "#4D4C57",
+      "weight": 1.75
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        91,
+        770.2
+      ],
+      "b": [
+        101,
+        770.2
+      ],
+      "color": "#4D4C57",
+      "weight": 1.75
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        116,
+        748.7,
+        148.171875,
+        769.25
+      ],
+      "text": "Red",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        116,
+        772.4,
+        318.921875,
+        790.5
+      ],
+      "text": "No slack. The plan would break;",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        116,
+        790.4,
+        258.859375,
+        808.5
+      ],
+      "text": "no or few alternatives.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        84,
+        816.7,
+        181.265625,
+        837.25
+      ],
+      "text": "Selected day",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "calendar",
+      "a": [
+        86,
+        842
+      ],
+      "b": [
+        436,
+        842
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        84,
+        844.7,
+        281.625,
+        865.25
+      ],
+      "text": "Friday, November 20, 2026",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        84,
+        866.7,
+        219.453125,
+        887.25
+      ],
+      "text": "Car insurance due.",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        84,
+        888.4,
+        247.515625,
+        906.5
+      ],
+      "text": "One alternative available.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        84,
+        912.1,
+        452.5,
+        928.5
+      ],
+      "text": "Illustrative sample assignment. Colors are computed automatically.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "calendar",
+      "rect": [
+        84,
+        928.1,
+        345.15625,
+        944.5
+      ],
+      "text": "There is no manual what-if control on this page.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    }
+  ],
+  "native_font": {
+    "family": "Source Sans 3",
+    "regular": "Regular",
+    "semibold": "Semibold",
+    "note": "DesignCraft on the Mac has Source Sans 3, not Source Sans Pro. The live-text SVG uses Source Sans Pro to match the approved Home study."
+  }
+}

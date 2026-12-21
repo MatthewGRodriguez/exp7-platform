@@ -1,0 +1,181 @@
+{
+ "chrome": "Chrome/157.0.8103.78",
+ "when": "2026-12-13T14:44:50.041Z",
+ "page": {
+  "ready": false,
+  "origin": "http://127.0.0.1:44811",
+  "scoring": {
+   "workers": true,
+   "tiers": {
+    "1": {
+     "ok": true,
+     "why": ""
+    },
+    "2": {
+     "ok": true,
+     "state": "ready",
+     "why": "",
+     "size": 4
+    },
+    "3": {
+     "ok": true,
+     "why": ""
+    }
+   },
+   "sizes": [
+    {
+     "n": 64,
+     "tier1_ms": 3.9,
+     "routed": 1,
+     "routed_ms": 0.7,
+     "same": true,
+     "nan": 19
+    },
+    {
+     "n": 1000,
+     "tier1_ms": 11,
+     "routed": 1,
+     "routed_ms": 8.9,
+     "same": true,
+     "nan": 286
+    },
+    {
+     "n": 10000,
+     "tier1_ms": 45.1,
+     "routed": 2,
+     "routed_ms": 17,
+     "same": true,
+     "nan": 2858
+    }
+   ],
+   "stats": {
+    "routes": {
+     "1": 5,
+     "2": 1,
+     "3": 0
+    },
+    "reroutes": 0,
+    "workerJobs": 4,
+    "workerItems": 10000,
+    "gpuJobs": 0,
+    "frames": 0
+   }
+  },
+  "gpu": {
+   "tiers": {
+    "1": {
+     "ok": true,
+     "why": ""
+    },
+    "2": {
+     "ok": true,
+     "state": "ready",
+     "why": "",
+     "size": 4
+    },
+    "3": {
+     "ok": true,
+     "why": ""
+    }
+   },
+   "adapter": "google swiftshader ",
+   "bits": [
+    {
+     "op": "xor",
+     "n": 65536,
+     "tier1_ms": 1.5,
+     "tier3_ms": 19.7,
+     "routed": 3,
+     "same": true
+    },
+    {
+     "op": "popcount",
+     "n": 65536,
+     "tier1_ms": 2.4,
+     "tier3_ms": 4.1,
+     "routed": 3,
+     "same": true
+    },
+    {
+     "op": "xor",
+     "n": 1048576,
+     "tier1_ms": 14.2,
+     "tier3_ms": 44.7,
+     "routed": 3,
+     "same": true
+    },
+    {
+     "op": "popcount",
+     "n": 1048576,
+     "tier1_ms": 24.4,
+     "tier3_ms": 36.4,
+     "routed": 3,
+     "same": true
+    }
+   ],
+   "life": {
+    "tier": 3,
+    "frames": 60,
+    "steps": 60,
+    "mapAsync_during_frames": 0,
+    "same_as_cpu": true,
+    "frames_ms": 1060,
+    "cpu_ms": 79.9,
+    "prepass_left": 0
+   }
+  },
+  "logs": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "viewer": {
+  "ready": true,
+  "origin": "null",
+  "href": "data:text/html,%3C!d",
+  "scoring": {
+   "workers": true,
+   "tiers": {
+    "1": {
+     "ok": true,
+     "why": ""
+    },
+    "2": {
+     "ok": true,
+     "state": "ready",
+     "why": "",
+     "size": 4
+    },
+    "3": {
+     "ok": false,
+     "why": "JRender has no GPU context yet (JRViews.boot() not done, or no WebGPU)"
+    }
+   },
+   "sizes": [
+    {
+     "n": 1000,
+     "tier1_ms": 12.7,
+     "routed": 1,
+     "routed_ms": 8.1,
+     "same": true,
+     "nan": 286
+    }
+   ],
+   "stats": {
+    "routes": {
+     "1": 2,
+     "2": 0,
+     "3": 0
+    },
+    "reroutes": 0,
+    "workerJobs": 0,
+    "workerItems": 0,
+    "gpuJobs": 0,
+    "frames": 0
+   }
+  },
+  "failures": [],
+  "logs": [
+   "pageerror: JRender: no-webgpu (navigator.gpu is missing: this browser or context has no WebGPU)\nfail (<anonymous>:264:36)"
+  ]
+ }
+}

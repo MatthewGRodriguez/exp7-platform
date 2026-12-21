@@ -1,0 +1,43 @@
+{
+  "warnings": [],
+  "font_list": [
+    {
+      "bitmapOnly": false,
+      "characters": 854,
+      "editable": false,
+      "family": "Source Sans 3",
+      "fsType": 0,
+      "matchStatus": "exact",
+      "missing": false,
+      "noSubsetting": false,
+      "previewPrint": false,
+      "replacementFamily": "Source Sans 3",
+      "replacementStyle": "Regular",
+      "resolvedFamily": "Source Sans 3",
+      "resolvedStyle": "Regular",
+      "restrictedLicence": false,
+      "source": "bundled",
+      "style": "Regular",
+      "styleMissing": false
+    },
+    {
+      "bitmapOnly": false,
+      "characters": 248,
+      "editable": false,
+      "family": "Source Sans 3",
+      "fsType": 0,
+      "matchStatus": "exact",
+      "missing": false,
+      "noSubsetting": false,
+      "previewPrint": false,
+      "replacementFamily": "Source Sans 3",
+      "replacementStyle": "Semibold",
+      "resolvedFamily": "Source Sans 3",
+      "resolvedStyle": "Semibold",
+      "restrictedLicence": false,
+      "source": "bundled",
+      "style": "Semibold",
+      "styleMissing": false
+    }
+  ]
+}

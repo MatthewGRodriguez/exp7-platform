@@ -1,0 +1,15 @@
+{
+  "title": "Made-up savings jar card",
+  "size": { "w": 390, "h": 240 },
+  "palette": { "paper": "#ffffff", "ink": "#1f2633", "mutedInk": "#5c6270", "rule": "#d9dbe2", "lavender": "#c4bae0", "mint": "#cfe8dc" },
+  "shapes": [
+    { "kind": "text", "x": 16, "y": 34, "text": "Made-up savings jar", "size": 20, "fill": "ink", "weight": "semibold" },
+    { "kind": "rect", "x": 16, "y": 48, "w": 358, "h": 1, "fill": "rule" },
+    { "kind": "text", "x": 16, "y": 74, "text": "Sample shapes only. Not real accounts or amounts.", "size": 13, "fill": "mutedInk" },
+    { "kind": "rect", "x": 16, "y": 100, "w": 120, "h": 110, "radius": 12, "fill": "mint", "stroke": "ink", "strokeWidth": 1 },
+    { "kind": "circle", "cx": 220, "cy": 150, "r": 34, "fill": "lavender" },
+    { "kind": "rect", "x": 280, "y": 170, "w": 60, "h": 40, "radius": 6, "fill": "lavender" }
+  ],
+  "motion": { "shape": 4, "property": "x", "by": 60, "frames": 24, "fps": 24 },
+  "solid": { "w": 40, "d": 30, "h": 10, "color": "mint" }
+}

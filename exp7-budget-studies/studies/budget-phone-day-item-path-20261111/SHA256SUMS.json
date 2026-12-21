@@ -1,0 +1,138 @@
+{
+  "SPEC.md": {
+    "sha256": "a95b92080885c18facc9a09f56a817953ed29aa0798d1dc71069dca45a9ca0bc",
+    "bytes": 10682
+  },
+  "author_designcraft.py": {
+    "sha256": "7e25bfd3210012bb77a88e394801399f824d0269f31aed430ea74ee1285db4fc",
+    "bytes": 11380
+  },
+  "budget-phone-day-item-path-closeup-actions.png": {
+    "sha256": "b3adddb4b1c139e197350f14787dfc822bf62c419b3a036fbcca9409ead2d6fa",
+    "bytes": 62661
+  },
+  "budget-phone-day-item-path-closeup-comparison.png": {
+    "sha256": "fade8f336a5c187d8659ae708ff5aa62ea9ce7cd5c8a27b908bc9790bea514c6",
+    "bytes": 87070
+  },
+  "budget-phone-day-item-path-closeup-record-top.png": {
+    "sha256": "53ad22f5132efe6c0dcc4251aed0edb8232b971125e3bc82c30e080a62aa73d3",
+    "bytes": 66085
+  },
+  "budget-phone-day-item-path-native-closeup-actions.png": {
+    "sha256": "c66eb168c4fdbc1f97ad415c609f0594844ef8c0d1f60a0c9c7926a0c841e585",
+    "bytes": 94665
+  },
+  "budget-phone-day-item-path-native-closeup-comparison.png": {
+    "sha256": "b892dfdb96d45b9e2acc7bfb816b9c7bbe37a6ff3fd70958e6b453f9dca5a15e",
+    "bytes": 138254
+  },
+  "budget-phone-day-item-path-native-closeup-record.png": {
+    "sha256": "dc692c37ada42297c142c035e0888235321890be5bf1b73545a4dec83412edc2",
+    "bytes": 95212
+  },
+  "budget-phone-day-item-path-native.pdf": {
+    "sha256": "3c05359f3cf1d6572004f4fbc6d1187078e5e649b8d5633d9f58f9d5d8dc5ea5",
+    "bytes": 25764
+  },
+  "budget-phone-day-item-path-native.png": {
+    "sha256": "4edcd6bd42065e4b75e1dcedf84b1e53b18a73462391316def2a490bb60b2224",
+    "bytes": 240633
+  },
+  "budget-phone-day-item-path-native@2x.png": {
+    "sha256": "9e4b471ae105cf5900e9eca0f4034ab2d10e84307421c723a110d8d2e1ac2e53",
+    "bytes": 582235
+  },
+  "budget-phone-day-item-path-preview@1x.png": {
+    "sha256": "4d7db76e8526268b779d68dde23cb7458f814d6482c6c67625f18d2c684b8f03",
+    "bytes": 105842
+  },
+  "budget-phone-day-item-path-preview@2x.png": {
+    "sha256": "8350daceec914db239d2bf75091a5db4ad68ebd50af5e0100d5e89a7c7ef0ab7",
+    "bytes": 247927
+  },
+  "budget-phone-day-item-path-reopen.png": {
+    "sha256": "4edcd6bd42065e4b75e1dcedf84b1e53b18a73462391316def2a490bb60b2224",
+    "bytes": 240633
+  },
+  "budget-phone-day-item-path.designcraft": {
+    "sha256": "feca583173b891f5940a680c59f0f1586e396490b63d5d0ba981c01774399ba8",
+    "bytes": 40936
+  },
+  "budget-phone-day-item-path.png": {
+    "sha256": "4d7db76e8526268b779d68dde23cb7458f814d6482c6c67625f18d2c684b8f03",
+    "bytes": 105842
+  },
+  "budget-phone-day-item-path.svg": {
+    "sha256": "809ddda5f7527d1b6ab6bff22525524b2a3fc6f1453880aa024e6eef995bb85c",
+    "bytes": 8588
+  },
+  "budget-phone-day-item-path@2x.png": {
+    "sha256": "8350daceec914db239d2bf75091a5db4ad68ebd50af5e0100d5e89a7c7ef0ab7",
+    "bytes": 247927
+  },
+  "build_four_studies.py": {
+    "sha256": "7c58ac1e9f3f7d0126506444125338ce49d69d847aaab9afc1adea9626e1c964",
+    "bytes": 35611
+  },
+  "build_study.py": {
+    "sha256": "9d2d5d42e9e22d5d911f1e10388f6a131d36b99946d5a59a6daff6b7643e22b6",
+    "bytes": 281
+  },
+  "designcraft-objects.json": {
+    "sha256": "f5ef23641f7bc6b627bd2a1bddfb1a7a19e0512954cd150a34bd1092a9b20416",
+    "bytes": 24885
+  },
+  "font-warnings.json": {
+    "sha256": "ed7a32932131e561eb8c7bf94749c73966b6f72bd71513d8a05dbfe5c3968dfa",
+    "bytes": 1094
+  },
+  "journal_common.py": {
+    "sha256": "ba777068e7a9573b5aee007ca3cc6643d7e6f6f5561d44b9b86a27ff754dc8d9",
+    "bytes": 9284
+  },
+  "metrics.json": {
+    "sha256": "6232af8539aa10c3b60921e85ae29c636f0241458e12772aac5c79730475d022",
+    "bytes": 20341
+  },
+  "native/budget-phone-day-item-path-native.pdf": {
+    "sha256": "3c05359f3cf1d6572004f4fbc6d1187078e5e649b8d5633d9f58f9d5d8dc5ea5",
+    "bytes": 25764
+  },
+  "native/budget-phone-day-item-path-native.png": {
+    "sha256": "4edcd6bd42065e4b75e1dcedf84b1e53b18a73462391316def2a490bb60b2224",
+    "bytes": 240633
+  },
+  "native/budget-phone-day-item-path-native@2x.png": {
+    "sha256": "9e4b471ae105cf5900e9eca0f4034ab2d10e84307421c723a110d8d2e1ac2e53",
+    "bytes": 582235
+  },
+  "native/budget-phone-day-item-path-reopen.png": {
+    "sha256": "4edcd6bd42065e4b75e1dcedf84b1e53b18a73462391316def2a490bb60b2224",
+    "bytes": 240633
+  },
+  "native/budget-phone-day-item-path.designcraft": {
+    "sha256": "feca583173b891f5940a680c59f0f1586e396490b63d5d0ba981c01774399ba8",
+    "bytes": 40936
+  },
+  "native/font-warnings.json": {
+    "sha256": "ed7a32932131e561eb8c7bf94749c73966b6f72bd71513d8a05dbfe5c3968dfa",
+    "bytes": 1094
+  },
+  "native/versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  },
+  "qa-results.json": {
+    "sha256": "23144a8f037c477e09da24a55974f9457124eeb321822ce9ebad603804ec73c4",
+    "bytes": 446
+  },
+  "qa_check.py": {
+    "sha256": "985ac9330922738ad5ee72a186cc2cbf269914a61bf2d42224bcf0a1158dd597",
+    "bytes": 3928
+  },
+  "versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  }
+}

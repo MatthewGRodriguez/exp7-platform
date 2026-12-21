@@ -1,0 +1,194 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "bmwy1jyjnxx",
+ "title": "Composer gizmo handles",
+ "views": {
+  "object": {
+   "w": 320,
+   "h": 320
+  },
+  "card": {
+   "w": 400,
+   "h": 320
+  }
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.25,
+  "azimuthDeg": -50,
+  "elevationDeg": 60,
+  "distanceM": 0.5
+ },
+ "camera": {
+  "focalMm": 135,
+  "elevationDeg": 70,
+  "azimuthDeg": 0,
+  "framing": 1.15
+ },
+ "render": {
+  "samples": 128,
+  "scale": 2
+ },
+ "object": {
+  "kind": "parts",
+  "parts": [
+   {
+    "name": "HandleEdge",
+    "boundsMm": {
+     "min": [
+      -18,
+      2,
+      0
+     ],
+     "max": [
+      -10,
+      10,
+      1
+     ]
+    },
+    "material": {
+     "color": "accent",
+     "roughness": 0.32,
+     "specular": 0.5
+    }
+   },
+   {
+    "name": "HandleFace",
+    "boundsMm": {
+     "min": [
+      -17.2,
+      2.8,
+      0
+     ],
+     "max": [
+      -10.8,
+      9.2,
+      1.2
+     ]
+    },
+    "material": {
+     "color": "tile",
+     "roughness": 0.55,
+     "specular": 0.4
+    }
+   },
+   {
+    "name": "Pivot",
+    "boundsMm": {
+     "min": [
+      -5,
+      -1,
+      0
+     ],
+     "max": [
+      9,
+      13,
+      1
+     ]
+    },
+    "material": {
+     "color": "ink",
+     "roughness": 0.38,
+     "specular": 0.5
+    }
+   },
+   {
+    "name": "RotateArc",
+    "boundsMm": {
+     "min": [
+      12.4,
+      -2.6,
+      0
+     ],
+     "max": [
+      25.6,
+      10.6,
+      3.2
+     ]
+    },
+    "material": {
+     "color": "ink",
+     "roughness": 0.38,
+     "specular": 0.5
+    }
+   },
+   {
+    "name": "Chip",
+    "boundsMm": {
+     "min": [
+      -22,
+      -24,
+      0
+     ],
+     "max": [
+      22,
+      -10,
+      1.2
+     ]
+    },
+    "material": {
+     "color": "tile",
+     "roughness": 0.6,
+     "specular": 0.4
+    }
+   }
+  ]
+ },
+ "motions": [
+  {
+   "id": "press",
+   "trigger": "press",
+   "part": "HandleFace",
+   "kind": "translate",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "from": 0,
+   "to": 0.3,
+   "durationMs": 80,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 120,
+    "easing": "easeOut"
+   }
+  }
+ ],
+ "interaction": {
+  "interrupt": "ignore"
+ },
+ "palette": {
+  "paper": "#FFFFFF",
+  "ink": "#24232B",
+  "mutedInk": "#4D4C57",
+  "rule": "#DCDCE3",
+  "lavender": "#ECEAF3",
+  "mint": "#BFE8D6",
+  "accent": "#7D74A8",
+  "tile": "#FDFDFE",
+  "desk": "#F3F3F5"
+ },
+ "card": {
+  "title": "Transform handles",
+  "button": "Drag a handle",
+  "result": "Idle",
+  "resultBusy": "Dragging",
+  "resultEnd": "Moved",
+  "buttonFill": "lavender",
+  "resultBusyBack": "Letting go"
+ },
+ "poses": {
+  "hoverLiftMm": 0.5,
+  "pressScale": 0.98,
+  "framesPerMotion": 4
+ },
+ "timing": {
+  "pressMs": 60
+ },
+ "authoring": {
+  "solid": "authored/solidcraft.json",
+  "look": "authored/look.py",
+  "toneBands": 3
+ }
+}

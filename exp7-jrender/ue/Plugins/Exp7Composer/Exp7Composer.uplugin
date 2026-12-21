@@ -1,0 +1,34 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1 (exp7-bridge/1, composer 11)",
+	"FriendlyName": "Exp7 Composer Bridge",
+	"Description": "The Exp7 composer's agent bridge as tools of the Unreal MCP server: an agent reads and writes the composer's view and app drafts and art files in the drafts folder on this computer, as the bridge script does. Never the atlas repo. Exp7's own code, for the independently maintained Unreal Engine fork exp7-platform.",
+	"Category": "Exp7",
+	"CreatedBy": "Exp7",
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": true,
+	"Installed": false,
+	"EnabledByDefault": false,
+	"Modules": [
+		{
+			"Name": "Exp7Composer",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit",
+			"TargetAllowList": [
+				"Editor"
+			]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ToolsetRegistry",
+			"Enabled": true
+		},
+		{
+			"Name": "ModelContextProtocol",
+			"Enabled": true
+		}
+	]
+}

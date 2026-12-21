@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 48" width="56" height="48" data-piece="MiniMonth/day.background">
+  <!-- a day: its risk tint (plain, L, M, C), or a day outside the month -->
+  <g id="plain-idle">
+    <rect x="0" y="0" width="56" height="48" fill="var(--page)"/>
+    <rect x="0.5" y="0.5" width="55" height="47" fill="none" stroke="var(--lineSoft)" stroke-width="1"/>
+  </g>
+  <g id="plain-hover" display="none">
+    <rect x="0" y="0" width="56" height="48" fill="var(--wash)"/>
+    <rect x="0.5" y="0.5" width="55" height="47" fill="none" stroke="var(--lineSoft)" stroke-width="1"/>
+  </g>
+  <g id="L-idle">
+    <rect x="0" y="0" width="56" height="48" fill="var(--calLow)"/>
+    <rect x="0.5" y="0.5" width="55" height="47" fill="none" stroke="var(--lineSoft)" stroke-width="1"/>
+  </g>
+  <g id="L-hover" display="none">
+    <rect x="0" y="0" width="56" height="48" fill="var(--wash)"/>
+    <rect x="0.5" y="0.5" width="55" height="47" fill="none" stroke="var(--lineSoft)" stroke-width="1"/>
+  </g>
+  <g id="M-idle">
+    <rect x="0" y="0" width="56" height="48" fill="var(--calModerate)"/>
+    <rect x="0.5" y="0.5" width="55" height="47" fill="none" stroke="var(--lineSoft)" stroke-width="1"/>
+  </g>
+  <g id="M-hover" display="none">
+    <rect x="0" y="0" width="56" height="48" fill="var(--wash)"/>
+    <rect x="0.5" y="0.5" width="55" height="47" fill="none" stroke="var(--lineSoft)" stroke-width="1"/>
+  </g>
+  <g id="C-idle">
+    <rect x="0" y="0" width="56" height="48" fill="var(--calCritical)"/>
+    <rect x="0.5" y="0.5" width="55" height="47" fill="none" stroke="var(--lineSoft)" stroke-width="1"/>
+  </g>
+  <g id="C-hover" display="none">
+    <rect x="0" y="0" width="56" height="48" fill="var(--wash)"/>
+    <rect x="0.5" y="0.5" width="55" height="47" fill="none" stroke="var(--lineSoft)" stroke-width="1"/>
+  </g>
+  <g id="outside-idle">
+    <rect x="0" y="0" width="56" height="48" fill="var(--page)"/>
+    <rect x="0.5" y="0.5" width="55" height="47" fill="none" stroke="var(--lineSoft)" stroke-width="1"/>
+  </g>
+</svg>

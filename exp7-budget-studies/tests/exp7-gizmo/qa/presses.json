@@ -1,0 +1,67 @@
+{
+  "format": "exp7-gizmo-qa-presses/1",
+  "briefId": "bmwy1jyjnxx",
+  "note": "From pipeline.status metrics in this page session, immediately before stage 10 QA. Times are UTC as recorded by the page.",
+  "clickPathMs": [
+    80,
+    58,
+    58
+  ],
+  "toggles": [
+    {
+      "to": "press",
+      "src": "pointer",
+      "at": "2026-11-28T14:57:09.587Z"
+    },
+    {
+      "to": "release",
+      "src": "leave",
+      "at": "2026-11-28T14:57:09.777Z"
+    },
+    {
+      "to": "rest",
+      "src": "leave",
+      "at": "2026-11-28T14:57:10.048Z"
+    },
+    {
+      "to": "press",
+      "src": "pointer",
+      "at": "2026-11-28T14:57:10.721Z"
+    },
+    {
+      "to": "held",
+      "src": "pointer",
+      "at": "2026-11-28T14:57:10.998Z"
+    },
+    {
+      "to": "release",
+      "src": "leave",
+      "at": "2026-11-28T14:57:11.019Z"
+    },
+    {
+      "to": "rest",
+      "src": "leave",
+      "at": "2026-11-28T14:57:11.289Z"
+    },
+    {
+      "to": "press",
+      "src": "pointer",
+      "at": "2026-11-28T14:57:14.202Z"
+    },
+    {
+      "to": "held",
+      "src": "pointer",
+      "at": "2026-11-28T14:57:14.475Z"
+    },
+    {
+      "to": "release",
+      "src": "leave",
+      "at": "2026-11-28T14:57:14.704Z"
+    },
+    {
+      "to": "rest",
+      "src": "leave",
+      "at": "2026-11-28T14:57:14.973Z"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="12" height="12">
+  <!-- the picked layer's box on the composer's stage: a page-coloured halo under an accent line, so it shows over any art -->
+  <g id="picked-idle">
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="var(--page)" stroke-width="3"/>
+    <rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="var(--accent)" stroke-width="1"/>
+  </g>
+</svg>

@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exp7 platform probe</title>
+<link rel="icon" href="data:,">
+<!--
+  Exp7 platform probe, 2026-11-22 (probe id 2026-11-22.3), Ash (Grok Bot).
+  WebKit (Safari) is the standard: an Exp7 requirement has to work there.
+  One self-contained file: no network fetches, no dependencies, no real data, no secrets.
+  Open it via file:// in Safari, press "Run all", then "Copy report".
+  Each probe fails alone. Nothing here stands in for a missing feature.
+-->
+<script type="text/markdown" data-skill="exp7-art-slot">
+---
+name: exp7-art-slot
+description: Draw art for one Exp7 slot from its name and bounds, then compile it through the one art compiler.
+---
+# Exp7 art slot (sample skill, made up for the probe)
+
+1. Read the slot's name and bounds from the app's slot list.
+2. Draw inside those bounds only, using the slot's tokens as swatches.
+3. Compile the drawing with the art compiler. A slot that fails is left out; the rest carry on.
+</script>
+<script type="text/markdown" data-skill="exp7-fail-and-carry-on">
+---
+name: exp7-fail-and-carry-on
+description: Matthew's rule. A missing field stays missing and the part that needs it is left out. No fallbacks.
+---
+# Fail and carry on (sample skill, made up for the probe)
+
+- Never guess a missing value.
+- Report the failure where it happens, then keep going with everything else.
+</script>
+<script type="text/markdown" data-skill="broken-sample">
+---
+name: broken-sample
+---
+This block has no description on purpose. It must fail alone while the others still load.
+</script>
+<script type="text/markdown" data-skill="exp7-fill-sample-form" data-action="fill-sample-form">
+---
+name: exp7-fill-sample-form
+description: Fill the probe's sample form with made-up values. Not real data.
+---
+# Fill the sample form
+
+This skill declares data-action="fill-sample-form". The page maps that name to a built-in action that fills the sample Slot name and Note fields with made-up probe values, then the probe checks the fields. The markdown is data, not executed script.
+</script>
+<script type="application/json" id="sample-designcraft-document">
+{"note":"Made-up mini document in the real DesignCraft 0.20.1 document.json layout. Not real data.","title":"probe-sample (made up)","settings":{"intent":"web","pageWidth":390.0,"pageHeight":200.0,"facingPages":false,"horizontalUnits":"points","verticalUnits":"points"},"spreads":[{"id":6,"pages":[{"id":4,"width":390.0,"height":200.0,"x":0.0,"parent":3,"side":"single"}],"items":[
+{"id":7,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[10,10]},{"p":[380,10]},{"p":[380,120]},{"p":[10,120]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Mint","tint":0.5,"overprint":false},"stroke":{"swatch":"Journal Ink","tint":1.0,"weight":2.0,"type":{"kind":"solid"},"align":"inside","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"rounded","size":14.0},{"shape":"rounded","size":14.0},{"shape":"rounded","size":14.0},{"shape":"rounded","size":14.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":8,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[28,30]},{"p":[168,30]},{"p":[168,62]},{"p":[28,62]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Lavender to Mint","tint":1.0,"overprint":false,"gradientAngle":20.0},"stroke":{"swatch":"[Black]","tint":1.0,"weight":0.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"rounded","size":16.0},{"shape":"rounded","size":16.0},{"shape":"rounded","size":16.0},{"shape":"rounded","size":16.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":9,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[186,30]},{"p":[262,30]},{"p":[262,62]},{"p":[186,62]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Lavender","tint":1.0,"overprint":false},"stroke":{"swatch":"Journal Ink","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"outside","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"rounded","size":6.0},{"shape":"none","size":0.0},{"shape":"bevel","size":8.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":10,"layer":1,"shape":"path","path":{"subpaths":[{"anchors":[{"p":[300,52]},{"p":[318,80],"in":[306,80],"out":[332,80],"kind":"Smooth"},{"p":[362,34]}],"closed":false}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"[None]","tint":1.0,"overprint":false},"stroke":{"swatch":"Journal Ink","tint":1.0,"weight":3.0,"type":{"kind":"solid"},"align":"center","cap":"round","join":"round","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":11,"layer":1,"shape":"graphicLine","path":{"subpaths":[{"anchors":[{"p":[28,96]},{"p":[362,96]}],"closed":false}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"[None]","tint":1.0,"overprint":false},"stroke":{"swatch":"Rule","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":12,"layer":1,"shape":"oval","path":{"subpaths":[{"anchors":[{"p":[28,150],"in":[28,158.28],"out":[28,141.72],"kind":"Smooth"},{"p":[43,135],"in":[34.72,135],"out":[51.28,135],"kind":"Smooth"},{"p":[58,150],"in":[58,141.72],"out":[58,158.28],"kind":"Smooth"},{"p":[43,165],"in":[51.28,165],"out":[34.72,165],"kind":"Smooth"}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Mint","tint":1.0,"overprint":false},"stroke":{"swatch":"Journal Ink","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":13,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[72,136]},{"p":[220,136]},{"p":[220,164]},{"p":[72,164]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"[None]","tint":1.0,"overprint":false},"stroke":{"swatch":"[None]","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[Basic Text Frame]","content":{"type":"text","story":20,"options":{"columns":1}}},
+{"id":14,"layer":1,"shape":"polygon","path":{"subpaths":[{"anchors":[{"p":[260,135]},{"p":[280,143.75]},{"p":[280,161.25]},{"p":[260,170]},{"p":[240,161.25]},{"p":[240,143.75]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"[Paper]","tint":1.0,"overprint":false},"stroke":{"swatch":"[Black]","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":15,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[300,136]},{"p":[360,136]},{"p":[360,164]},{"p":[300,164]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Print Orange","tint":1.0,"overprint":false},"stroke":{"swatch":"[None]","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":16,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[300,170]},{"p":[360,170]},{"p":[360,190]},{"p":[300,190]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Lavender","tint":1.0,"overprint":false},"stroke":{"swatch":"[None]","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":true,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":4.0,"size":4.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}}
+]}],"parents":[],"layers":[{"id":1,"name":"Layer 1","visible":true,"locked":false,"printable":true}],"stories":{"20":{"id":20,"text":"Rent","paras":[{"style":"[Basic Paragraph]"}],"chars":[{"len":4,"style":"[None]"}],"frames":[13]}},"styles":{},"swatches":[
+{"name":"[None]","value":{"kind":"none"},"locked":true,"named":true},
+{"name":"[Registration]","value":{"kind":"registration"},"locked":true,"named":true},
+{"name":"[Paper]","value":{"kind":"paper","color":{"model":"rgb","r":1,"g":1,"b":1}},"locked":true,"named":true},
+{"name":"[Black]","value":{"kind":"color","color":{"model":"cmyk","c":0,"m":0,"y":0,"k":1.0},"color_type":"process"},"locked":true,"named":true},
+{"name":"Journal Ink","value":{"kind":"color","color":{"model":"rgb","r":0.1216,"g":0.149,"b":0.2},"color_type":"process"},"locked":false,"named":true},
+{"name":"Rule","value":{"kind":"color","color":{"model":"rgb","r":0.851,"g":0.859,"b":0.886},"color_type":"process"},"locked":false,"named":true},
+{"name":"Lavender","value":{"kind":"color","color":{"model":"rgb","r":0.7686,"g":0.7294,"b":0.8784},"color_type":"process"},"locked":false,"named":true},
+{"name":"Mint","value":{"kind":"color","color":{"model":"rgb","r":0.8118,"g":0.9098,"b":0.8627},"color_type":"process"},"locked":false,"named":true},
+{"name":"Print Orange","value":{"kind":"color","color":{"model":"cmyk","c":0,"m":0.5,"y":1.0,"k":0},"color_type":"process"},"locked":false,"named":true},
+{"name":"Lavender to Mint","value":{"kind":"gradient","gradient":{"kind":"Linear","stops":[{"offset":0.0,"color":{"model":"rgb","r":0.7686,"g":0.7294,"b":0.8784},"opacity":1.0,"midpoint":0.5,"swatch":"Lavender"},{"offset":1.0,"color":{"model":"rgb","r":0.8118,"g":0.9098,"b":0.8627},"opacity":1.0,"midpoint":0.5,"swatch":"Mint"}]}},"locked":false,"named":true}],"nextId":21}
+</script>
+<style>
+  :root { --ink: #1f2633; --muted: #5b6270; --rule: #d9dbe2; --lav: #e9e5f5; --mint: #e3f2ea; --bad: #8a2c2c; }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  body { font: 17px/1.45 "Source Sans 3", -apple-system, "Helvetica Neue", Arial, sans-serif; padding: 16px; max-width: 840px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+  h2 { font-size: 19px; font-weight: 600; margin: 28px 0 6px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+  p, li { margin: 6px 0; }
+  .cap { font-size: 13px; color: var(--muted); }
+  .sec { font-size: 15px; color: var(--muted); }
+  button, input[type=number], input[type=file] { font: inherit; font-size: 15px; min-height: 44px; }
+  button { border: 1px solid var(--rule); background: #fff; color: var(--ink); padding: 0 14px; margin: 4px 6px 4px 0; border-radius: 6px; }
+  button:active { background: var(--lav); }
+  input[type=number] { width: 110px; border: 1px solid var(--rule); border-radius: 6px; padding: 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { border-top: 1px solid var(--rule); padding: 8px 4px; vertical-align: top; }
+  td.st { width: 108px; text-align: right; font-weight: 600; white-space: nowrap; }
+  td.area { width: 30%; }
+  tr.PASS td.st { color: #22644a; }
+  tr.FAIL td.st { color: var(--bad); }
+  tr.UNSUPPORTED td.st, tr.NOTRUN td.st, tr.INFO td.st { color: var(--muted); }
+  .detail { font-size: 13px; color: var(--muted); word-break: break-word; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 160px; font: 13px/1.4 ui-monospace, Menlo, monospace; border: 1px solid var(--rule); border-radius: 6px; }
+  #svgbox { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 8px 0; min-height: 40px; }
+  #svgbox svg { max-width: 100%; height: auto; background: #fafafa; }
+  #dcDrop { border: 1px dashed var(--rule); border-radius: 6px; padding: 16px; min-height: 44px; text-align: center; color: var(--muted); margin: 8px 0; }
+  #dcDrop.over { background: var(--mint); border-color: var(--ink); color: var(--ink); }
+  #skill-list { margin: 8px 0; padding-left: 1.2em; }
+  #skill-list li.fail { color: var(--bad); }
+  #sample-app { margin: 8px 0 16px; }
+  #sample-form label { display: inline-block; min-width: 7em; }
+  #sample-form input[type=text] { font: inherit; font-size: 15px; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; padding: 0 8px; width: min(100%, 280px); }
+  #sdpOut, #sdpIn { width: 100%; box-sizing: border-box; min-height: 90px; font: 13px/1.4 ui-monospace, Menlo, monospace; border: 1px solid var(--rule); border-radius: 6px; margin: 6px 0; }
+  #vt-a, #vt-b { display: inline-block; width: 48px; height: 28px; line-height: 28px; text-align: center; font-size: 13px; margin-right: 8px; }
+  #vt-a { background: var(--lav); }
+  #vt-b { background: var(--mint); }
+  dialog { border: 1px solid var(--rule); border-radius: 8px; padding: 16px; max-width: 360px; }
+</style>
+</head>
+<body>
+<h1>Exp7 platform probe</h1>
+<p class="sec">Checks what this browser offers a single-file Exp7. WebKit (Safari) is the standard: a requirement has to work there. Embedded skills, reading a DesignCraft file, WebRTC, WebGPU, Interop 2026 features, agent-readable HTML, and an optional local bridge. Made-up data only. Nothing is sent anywhere. Each check fails alone.</p>
+<p><button id="runAll">Run all</button><button id="copy">Copy report</button></p>
+<p class="cap" id="copyMsg"></p>
+
+<h2>Results</h2>
+<table id="results"><tbody></tbody></table>
+
+<h2>Skills in this file</h2>
+<p class="sec">Skill blocks live in the HTML as markdown. The list is built from those blocks. One skill declares a <code>data-action</code>; the page maps that name to a built-in action on the sample form. The markdown is not executed as script.</p>
+<ul id="skill-list"></ul>
+<p><button type="button" id="runSkill">Run skill on sample form</button></p>
+
+<section id="sample-app" aria-labelledby="sample-app-title">
+  <header>
+    <h2 id="sample-app-title">Sample Exp7 form (made-up data)</h2>
+  </header>
+  <main>
+    <form id="sample-form" aria-labelledby="sample-form-title">
+      <h3 id="sample-form-title">Sample entry</h3>
+      <p>
+        <label for="sample-slot">Slot name</label>
+        <input id="sample-slot" name="slot" type="text" autocomplete="off">
+      </p>
+      <p>
+        <label for="sample-note">Note</label>
+        <input id="sample-note" name="note" type="text" autocomplete="off">
+      </p>
+      <p>
+        <button type="button" id="sample-save">Save sample entry</button>
+        <button type="button" id="sample-open-dialog" aria-haspopup="dialog">Open sample note</button>
+        <button type="button" id="sample-popover-btn" popovertarget="sample-popover">Open sample popover</button>
+      </p>
+    </form>
+    <p>
+      <span id="vt-a">A</span>
+      <span id="vt-b">B</span>
+    </p>
+  </main>
+  <dialog id="sample-dialog" aria-labelledby="sample-dialog-title">
+    <h3 id="sample-dialog-title">Sample note</h3>
+    <p id="sample-dialog-body">Made-up probe text. Not real data.</p>
+    <button type="button" id="sample-dialog-close">Close sample note</button>
+  </dialog>
+  <div id="sample-popover" popover>Sample popover (made-up). Not real data.</div>
+</section>
+
+<h2>DesignCraft file (optional)</h2>
+<p class="sec">Pick a <code>.designcraft</code> file, or drop one on the zone, to read its <code>document.json</code> in the page. The sample runs without a file. The reader follows the real DesignCraft 0.20.1 layout (checked on Matthew's Mac, Nov 22). Anything it doesn't draw yet fails alone, and the report lists the file's outline (keys and shapes, no text).</p>
+<p><button id="dcSample">Try sample</button><button id="dcPicker">Open with file picker</button></p>
+<p><input type="file" id="dcFile" accept=".designcraft"></p>
+<div id="dcDrop" tabindex="0" role="button" aria-label="Drop a DesignCraft file here">Drop a .designcraft file here</div>
+<div id="svgbox" class="cap">No preview yet.</div>
+
+<h2>WebRTC between two tabs (optional)</h2>
+<p class="sec">Press "Open second tab". This tab and the new one exchange offer, answer and ICE over BroadcastChannel, with no server. The test measures channel open time, 50 echoed messages, and a 1 MB transfer. If BroadcastChannel is missing or does not work on file://, that row fails alone. The manual SDP fields below are a separate test, not a fallback.</p>
+<p><button id="rtcOpen">Open second tab</button><button id="rtcJoin">Join two-tab test</button></p>
+<p class="cap" id="rtcMsg"></p>
+
+<h2>WebRTC manual signaling (separate test, not a fallback)</h2>
+<p class="sec">Use this only as its own test, in two tabs, if you want to check copy-and-paste SDP. It does not stand in for BroadcastChannel. Create an offer in one tab, paste it into the other, create an answer, paste the answer back. The SDP is copied after ICE gathering finishes, so candidates are included.</p>
+<p><button id="sdpOffer">Create offer</button><button id="sdpAnswer">Accept offer and create answer</button><button id="sdpSetAnswer">Set remote answer</button></p>
+<p class="cap">Local SDP</p>
+<textarea id="sdpOut" placeholder="local SDP appears here"></textarea>
+<p class="cap">Paste the other tab's SDP here</p>
+<textarea id="sdpIn" placeholder="paste the other tab's SDP here"></textarea>
+<p class="cap" id="sdpMsg"></p>
+
+<h2>Local bridge (optional)</h2>
+<p class="sec">Only if a launcher is serving on this Mac. Enter its port and press Probe. Leave blank to skip. It only reads <code>http://127.0.0.1:PORT/</code>.</p>
+<p><input type="number" id="port" min="1" max="65535" placeholder="port"> <button id="bridge">Probe bridge</button></p>
+
+<h2>Report</h2>
+<textarea id="report" readonly></textarea>
+
+<script>
+"use strict";
+var PROBE_VERSION = "2026-11-22.3";
+var rows = [];
+var extra = {};
+var tbody = document.querySelector("#results tbody");
+
+function setRow(id, area, name, status, detail) {
+  var r = null;
+  for (var i = 0; i < rows.length; i++) if (rows[i].id === id) r = rows[i];
+  if (!r) { r = { id: id }; rows.push(r); }
+  r.area = area; r.name = name; r.status = status; r.detail = detail === undefined ? "" : String(detail);
+  render();
+}
+function render() {
+  tbody.textContent = "";
+  rows.forEach(function (r) {
+    var tr = document.createElement("tr");
+    tr.className = r.status.replace(/\s/g, "");
+    var a = document.createElement("td"); a.className = "area"; a.textContent = r.area;
+    var n = document.createElement("td");
+    var nn = document.createElement("div"); nn.textContent = r.name; n.appendChild(nn);
+    if (r.detail) { var d = document.createElement("div"); d.className = "detail"; d.textContent = r.detail; n.appendChild(d); }
+    var s = document.createElement("td"); s.className = "st"; s.textContent = r.status;
+    tr.appendChild(a); tr.appendChild(n); tr.appendChild(s); tbody.appendChild(tr);
+  });
+  document.getElementById("report").value = JSON.stringify(report(), null, 1);
+  var c = { PASS: 0, FAIL: 0, UNSUPPORTED: 0 };
+  rows.forEach(function (r) { if (c[r.status] !== undefined) c[r.status]++; });
+  document.title = "Exp7 platform probe: " + c.PASS + " pass, " + c.FAIL + " fail, " + c.UNSUPPORTED + " unsupported";
+}
+function report() {
+  return { probe: PROBE_VERSION, at: new Date().toISOString(), userAgent: navigator.userAgent,
+    origin: location.protocol === "file:" ? "file://" : location.origin, secureContext: window.isSecureContext,
+    rows: rows.map(function (r) { return { area: r.area, name: r.name, status: r.status, detail: r.detail }; }), extra: extra };
+}
+function errText(e) { return e && (e.name ? e.name + ": " : "") + (e && e.message ? e.message : String(e)); }
+function guard(id, area, name, fn) {
+  return Promise.resolve().then(fn).catch(function (e) { setRow(id, area, name, "FAIL", errText(e)); });
+}
+function withTimeout(p, ms, what) {
+  return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error(what + " timed out after " + ms + " ms")); }, ms); })]);
+}
+
+/* ---------- environment ---------- */
+function probeEnv() {
+  setRow("env", "Environment", "Page origin and secure context", "INFO",
+    (location.protocol === "file:" ? "file://" : location.origin) + ", isSecureContext=" + window.isSecureContext + ", " + navigator.userAgent);
+}
+
+/* ---------- embedded skills ---------- */
+function parseSkill(el) {
+  var txt = el.textContent.replace(/^\s+/, "");
+  var m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(txt);
+  if (!m) throw new Error("no front matter");
+  var meta = {};
+  m[1].split("\n").forEach(function (line) { var k = /^([a-z_]+):\s*(.*)$/.exec(line.trim()); if (k) meta[k[1]] = k[2]; });
+  if (!meta.name) throw new Error("missing name");
+  if (meta.name !== el.dataset.skill) throw new Error("name does not match data-skill");
+  if (!meta.description) throw new Error("missing description");
+  var headings = m[2].split("\n").filter(function (l) { return /^#{1,6}\s/.test(l); });
+  return { name: meta.name, description: meta.description, body: m[2], headings: headings };
+}
+var SKILLS = [];
+function probeSkills() {
+  SKILLS = [];
+  var blocks = document.querySelectorAll('script[type="text/markdown"][data-skill]');
+  var ok = 0, failed = [];
+  blocks.forEach(function (el) {
+    try {
+      var s = parseSkill(el);
+      s.action = el.dataset.action || "";
+      SKILLS.push(s); ok++;
+    } catch (e) { failed.push(el.dataset.skill + " (" + e.message + ")"); }
+  });
+  var expected = failed.length === 1 && /^broken-sample/.test(failed[0]) && ok === 3;
+  setRow("skills", "Skills inside the HTML", "Markdown skill blocks parse; the broken one fails alone", expected ? "PASS" : "FAIL",
+    ok + " loaded (" + SKILLS.map(function (s) { return s.name; }).join(", ") + "); failed alone: " + failed.join("; "));
+  var ul = document.getElementById("skill-list");
+  if (ul) {
+    ul.textContent = "";
+    SKILLS.forEach(function (s) {
+      var li = document.createElement("li");
+      li.textContent = s.name + " — " + s.description + (s.action ? " (action: " + s.action + ")" : "");
+      ul.appendChild(li);
+    });
+    failed.forEach(function (f) {
+      var li = document.createElement("li");
+      li.className = "fail";
+      li.textContent = f + " — left out, the rest carry on";
+      ul.appendChild(li);
+    });
+  }
+}
+
+/* ---------- WebMCP ---------- */
+var SAMPLE_SLOTS = [
+  { slot: "home.amount-row", w: 390, h: 120 },
+  { slot: "home.date-strip", w: 390, h: 64 },
+  { slot: "day.item-header", w: 390, h: 96 }
+];
+var mcpAbort = null;
+function probeWebMCP() {
+  var area = "WebMCP (page as tool server)";
+  var mc = (document.modelContext ? document.modelContext : null);
+  var legacy = !!navigator.modelContext;
+  if (!mc) {
+    setRow("mcp", area, "document.modelContext present", "UNSUPPORTED",
+      "Not present" + (legacy ? " (old navigator.modelContext is present)" : "") + ". WebKit opposes WebMCP, so this is not an Exp7 requirement.");
+    return Promise.resolve();
+  }
+  setRow("mcp", area, "document.modelContext present", "PASS", "optional, not an Exp7 requirement (WebKit opposes WebMCP). methods: " + ["registerTool", "getTools", "executeTool"].filter(function (k) { return typeof mc[k] === "function"; }).join(", "));
+  if (mcpAbort) mcpAbort.abort();
+  mcpAbort = new AbortController();
+  var tools = [
+    { name: "exp7_list_slots", description: "List the Exp7 app's art slots with their bounds (made-up probe data).",
+      inputSchema: { type: "object", properties: {} },
+      execute: function () { return JSON.stringify(SAMPLE_SLOTS); } },
+    { name: "exp7_skill_list", description: "List the skills embedded in this Exp7 HTML file.",
+      inputSchema: { type: "object", properties: {} },
+      execute: function () { return JSON.stringify(SKILLS.map(function (s) { return { name: s.name, description: s.description }; })); } },
+    { name: "exp7_skill_read", description: "Read one embedded skill's markdown by name.",
+      inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] },
+      execute: function (a) { var s = SKILLS.filter(function (x) { return x.name === (a && a.name); })[0]; if (!s) throw new Error("no skill " + (a && a.name)); return s.body; } }
+  ];
+  return Promise.all(tools.map(function (t) {
+    return guard("mcp-" + t.name, area, "registerTool " + t.name, function () {
+      return Promise.resolve(mc.registerTool(t, { signal: mcpAbort.signal })).then(function () { setRow("mcp-" + t.name, area, "registerTool " + t.name, "PASS", "registered"); });
+    });
+  })).then(function () {
+    if (typeof mc.getTools !== "function") { setRow("mcp-get", area, "getTools / executeTool round trip", "UNSUPPORTED", "getTools missing"); return; }
+    return guard("mcp-get", area, "getTools / executeTool round trip", function () {
+      return mc.getTools().then(function (list) {
+        var names = list.map(function (t) { return t.name; });
+        var mine = list.filter(function (t) { return t.name === "exp7_list_slots"; })[0];
+        if (!mine) throw new Error("exp7_list_slots not in getTools(): " + names.join(", "));
+        if (typeof mc.executeTool !== "function") { setRow("mcp-get", area, "getTools / executeTool round trip", "FAIL", "listed " + names.join(", ") + "; executeTool missing"); return; }
+        return Promise.resolve(mc.executeTool(mine, {})).then(function (out) {
+          var s = typeof out === "string" ? out : JSON.stringify(out);
+          var good = s.indexOf("home.amount-row") >= 0;
+          setRow("mcp-get", area, "getTools / executeTool round trip", good ? "PASS" : "FAIL", "listed " + names.join(", ") + "; exp7_list_slots returned " + s.slice(0, 120));
+        });
+      });
+    });
+  });
+}
+
+/* ---------- zip reader (stored and deflate) ---------- */
+function u16(d, o) { return d[o] | (d[o + 1] << 8); }
+function u32(d, o) { return (d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0; }
+function readZip(buf) {
+  var d = new Uint8Array(buf), eocd = -1;
+  for (var i = d.length - 22; i >= Math.max(0, d.length - 65558); i--) if (u32(d, i) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("not a zip (no end record)");
+  var n = u16(d, eocd + 10), off = u32(d, eocd + 16), entries = [];
+  for (var k = 0; k < n; k++) {
+    if (u32(d, off) !== 0x02014b50) throw new Error("bad central directory");
+    var method = u16(d, off + 10), csize = u32(d, off + 20), usize = u32(d, off + 24);
+    var nl = u16(d, off + 28), el = u16(d, off + 30), cl = u16(d, off + 32), lho = u32(d, off + 42);
+    var name = new TextDecoder().decode(d.subarray(off + 46, off + 46 + nl));
+    entries.push({ name: name, method: method, csize: csize, usize: usize, lho: lho });
+    off += 46 + nl + el + cl;
+  }
+  return { data: d, entries: entries };
+}
+function zipEntryBytes(z, e) {
+  var d = z.data, o = e.lho;
+  if (u32(d, o) !== 0x04034b50) return Promise.reject(new Error("bad local header for " + e.name));
+  var start = o + 30 + u16(d, o + 26) + u16(d, o + 28);
+  var raw = d.subarray(start, start + e.csize);
+  if (e.method === 0) return Promise.resolve(raw);
+  if (e.method !== 8) return Promise.reject(new Error("unsupported zip method " + e.method + " for " + e.name));
+  if (typeof DecompressionStream !== "function") return Promise.reject(new Error("DecompressionStream missing"));
+  var ds = new DecompressionStream("deflate-raw");
+  var out = new Blob([raw]).stream().pipeThrough(ds);
+  return new Response(out).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+}
+/* builds a small zip in the page so the reader is tested without any file */
+function crc32(d) { var c, t = crc32.t; if (!t) { t = crc32.t = []; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+  c = 0xFFFFFFFF; for (var i = 0; i < d.length; i++) c = t[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) { /* files: [{name, data(Uint8Array raw), comp(Uint8Array), method}] */
+  var parts = [], central = [], off = 0, enc = new TextEncoder();
+  function le(n, b) { var a = []; for (var i = 0; i < b; i++) a.push((n >>> (8 * i)) & 255); return a; }
+  files.forEach(function (f) {
+    var nm = enc.encode(f.name), crc = crc32(f.data);
+    var lh = [].concat(le(0x04034b50, 4), le(20, 2), le(0, 2), le(f.method, 2), le(0, 4), le(crc, 4), le(f.comp.length, 4), le(f.data.length, 4), le(nm.length, 2), le(0, 2));
+    parts.push(new Uint8Array(lh), nm, f.comp);
+    central.push(new Uint8Array([].concat(le(0x02014b50, 4), le(20, 2), le(20, 2), le(0, 2), le(f.method, 2), le(0, 4), le(crc, 4), le(f.comp.length, 4), le(f.data.length, 4), le(nm.length, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(off, 4))), nm);
+    off += lh.length + nm.length + f.comp.length;
+  });
+  var csize = central.reduce(function (s, p) { return s + p.length; }, 0);
+  var end = new Uint8Array([].concat(le(0x06054b50, 4), le(0, 4), le(files.length, 2), le(files.length, 2), le(csize, 4), le(off, 4), le(0, 2)));
+  return new Blob(parts.concat(central, [end])).arrayBuffer();
+}
+function deflateRaw(bytes) {
+  var cs = new CompressionStream("deflate-raw");
+  return new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+}
+
+/* ---------- document.json to SVG (real DesignCraft 0.20.1 layout, checked on Matthew's Mac 2026-11-22) ----------
+   settings.pageWidth/pageHeight; spreads[].pages[] {id,width,height,x}; spreads[].items[] with
+   shape, path.subpaths[].anchors[] {p, in?, out?, kind?}, closed, xf [a b c d e f], fill {swatch, tint, overprint,
+   gradientAngle? | gradientVector? [x0,y0,x1,y1]}, stroke {swatch, tint, weight, type.kind, align, cap, join,
+   miterLimit, start, end, ...}, corners.corners[4] {shape, size} (top-left, top-right, bottom-right, bottom-left),
+   opacity, blend, effects, content {type: unassigned|text|...}. Swatches: [{name, value: {kind: none|paper|color|
+   gradient|registration, color: {model: rgb|cmyk, ...} 0..1, gradient: {kind: Linear|Radial, stops: [{offset 0..1,
+   color, opacity, midpoint, swatch?}]}}}]. Unnamed gradients are hidden swatches named "Gradient N".
+   Anything not handled fails alone; nothing is guessed (CMYK needs DesignCraft's color profile, so it fails). */
+var DC_SHAPES = { rectangle: 1, graphicLine: 1, path: 1, oval: 1, polygon: 1 };
+var DC_ITEM_KEYS = { id: 1, layer: 1, shape: 1, path: 1, xf: 1, fill: 1, stroke: 1, corners: 1, opacity: 1, blend: 1, effects: 1, wrap: 1, locked: 1, hidden: 1, nonprinting: 1, objectStyle: 1, content: 1, name: 1 };
+var DC_FILL_KEYS = { swatch: 1, tint: 1, overprint: 1, gradientAngle: 1, gradientVector: 1 };
+var DC_STROKE_KEYS = { swatch: 1, tint: 1, weight: 1, type: 1, align: 1, cap: 1, join: 1, miterLimit: 1, start: 1, end: 1, gapSwatch: 1, gapTint: 1, overprint: 1 };
+function num(v) { return typeof v === "number" && isFinite(v); }
+function f2(v) { return Math.round(v * 100) / 100; }
+function pt(v) { return Array.isArray(v) && v.length === 2 && num(v[0]) && num(v[1]) ? v : null; }
+function rgbOf(c, what) {
+  if (!c || typeof c !== "object") throw new Error(what + ": no color");
+  if (c.model !== "rgb") throw new Error(what + ": color model '" + c.model + "' not drawn (needs DesignCraft's color profile; not guessed)");
+  if (![c.r, c.g, c.b].every(function (x) { return num(x) && x >= 0 && x <= 1; })) throw new Error(what + ": rgb values not 0..1");
+  return [c.r, c.g, c.b];
+}
+function css(rgb) { return "rgb(" + rgb.map(function (x) { return Math.round(x * 255); }).join(",") + ")"; }
+function tinted(rgb, t) { return rgb.map(function (x) { return 1 - t * (1 - x); }); } /* tint mixes toward paper white; checked against DesignCraft's preview.png */
+function dcSwatches(doc) {
+  var t = {};
+  if (!Array.isArray(doc.swatches)) throw new Error("swatches is not a list");
+  doc.swatches.forEach(function (s) { if (s && typeof s.name === "string" && s.value) t[s.name] = s.value; });
+  return t;
+}
+function bboxOf(subpaths) {
+  var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  subpaths.forEach(function (sp) { sp.anchors.forEach(function (a) { x0 = Math.min(x0, a.p[0]); y0 = Math.min(y0, a.p[1]); x1 = Math.max(x1, a.p[0]); y1 = Math.max(y1, a.p[1]); }); });
+  return [x0, y0, x1, y1];
+}
+/* returns {paint, opacity} for fills and strokes; gradient defs go into defs */
+function dcPaint(p, sw, defs, id, it, subpaths, role) {
+  var name = p.swatch, v = sw[name];
+  if (typeof name !== "string") throw new Error(role + ": no swatch name");
+  if (!v) throw new Error(role + ": swatch '" + name + "' not found");
+  var tint = num(p.tint) ? p.tint : 1;
+  if (v.kind === "none") return "none";
+  if (v.kind === "paper" || v.kind === "color") {
+    if (role === "fill" && (p.gradientAngle !== undefined || p.gradientVector !== undefined)) throw new Error("fill: gradient settings on a solid swatch");
+    return css(tinted(rgbOf(v.color, role + " swatch '" + name + "'"), tint));
+  }
+  if (v.kind === "gradient") {
+    var g = v.gradient || {};
+    if (g.kind !== "Linear") throw new Error(role + ": gradient kind '" + g.kind + "' not drawn yet");
+    if (tint !== 1) throw new Error(role + ": tint on a gradient not drawn");
+    if (!isIdentity(it.xf)) throw new Error(role + ": gradient on a transformed item not checked yet");
+    if (!Array.isArray(g.stops) || g.stops.length < 2) throw new Error(role + ": gradient needs 2+ stops");
+    var stops = g.stops.map(function (s, k) {
+      if (!num(s.offset)) throw new Error(role + ": gradient stop " + k + " without offset");
+      if (num(s.midpoint) && Math.abs(s.midpoint - 0.5) > 1e-6) throw new Error(role + ": gradient midpoint " + s.midpoint + " not drawn");
+      var op = num(s.opacity) ? s.opacity : 1;
+      return '<stop offset="' + f2(s.offset) + '" stop-color="' + css(rgbOf(s.color, role + " gradient stop " + k)) + '"' + (op !== 1 ? ' stop-opacity="' + f2(op) + '"' : "") + "/>";
+    }).join("");
+    var x1, y1, x2, y2;
+    if (p.gradientVector !== undefined) {
+      var gv = p.gradientVector;
+      if (!Array.isArray(gv) || gv.length !== 4 || !gv.every(num)) throw new Error(role + ": gradientVector not readable");
+      x1 = gv[0]; y1 = gv[1]; x2 = gv[2]; y2 = gv[3];
+    } else {
+      var b = bboxOf(subpaths), ang = num(p.gradientAngle) ? p.gradientAngle : 0, r = ang * Math.PI / 180;
+      var dx = Math.cos(r), dy = -Math.sin(r); /* angle turns counterclockwise on screen; checked against preview.png */
+      var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, L = (Math.abs((b[2] - b[0]) * dx) + Math.abs((b[3] - b[1]) * dy)) / 2;
+      x1 = cx - dx * L; y1 = cy - dy * L; x2 = cx + dx * L; y2 = cy + dy * L;
+    }
+    defs.push('<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '">' + stops + "</linearGradient>");
+    return "url(#" + id + ")";
+  }
+  throw new Error(role + ": swatch kind '" + v.kind + "' not drawn");
+}
+function isIdentity(xf) { return Array.isArray(xf) && xf.length === 6 && xf[0] === 1 && xf[1] === 0 && xf[2] === 0 && xf[3] === 1 && xf[4] === 0 && xf[5] === 0; }
+function xfAttr(xf) {
+  if (!Array.isArray(xf) || xf.length !== 6 || !xf.every(num)) throw new Error("xf not readable: " + JSON.stringify(xf));
+  return isIdentity(xf) ? "" : ' transform="matrix(' + xf.join(" ") + ')"';
+}
+function readSubpaths(it) {
+  var sps = it.path && it.path.subpaths;
+  if (!Array.isArray(sps) || !sps.length) throw new Error("path.subpaths missing");
+  return sps.map(function (sp, k) {
+    if (!Array.isArray(sp.anchors) || sp.anchors.length < 2) throw new Error("subpath " + k + " has fewer than 2 anchors");
+    return { closed: sp.closed === true, anchors: sp.anchors.map(function (a, j) {
+      var p = pt(a.p), hin = a["in"] === undefined ? null : pt(a["in"]), hout = a.out === undefined ? null : pt(a.out);
+      if (!p) throw new Error("anchor " + j + " has no p");
+      if ((a["in"] !== undefined && !hin) || (a.out !== undefined && !hout)) throw new Error("anchor " + j + " handle not readable");
+      return { p: p, i: hin, o: hout };
+    }) };
+  });
+}
+function cornerList(it) {
+  var c = it.corners && it.corners.corners;
+  if (c === undefined) return null;
+  if (!Array.isArray(c) || c.length !== 4) throw new Error("corners.corners is not 4 entries");
+  var active = c.some(function (x) { return x && x.shape !== "none" && num(x.size) && x.size > 0; });
+  if (!active) return null;
+  c.forEach(function (x, k) { if (!x || ["none", "rounded", "bevel"].indexOf(x.shape) < 0 || !num(x.size)) throw new Error("corner " + k + " shape '" + (x && x.shape) + "' not drawn yet"); });
+  return c;
+}
+function subpathD(sp, corners) {
+  var A = sp.anchors;
+  if (corners) {
+    if (!sp.closed || A.length !== 4) throw new Error("corner options on a path that is not a closed 4-point shape (" + A.length + " points) not drawn yet");
+    if (A.some(function (a) { return a.i || a.o; })) throw new Error("corner options on a curved path not drawn yet");
+    var area = 0; for (var k = 0; k < 4; k++) { var P = A[k].p, Q = A[(k + 1) % 4].p; area += P[0] * Q[1] - Q[0] * P[1]; }
+    var sweep = area > 0 ? 1 : 0, d = "";
+    for (var j = 0; j < 4; j++) {
+      var prev = A[(j + 3) % 4].p, cur = A[j].p, next = A[(j + 1) % 4].p, cn = corners[j];
+      var l1 = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]), l2 = Math.hypot(next[0] - cur[0], next[1] - cur[1]);
+      var r = cn.shape === "none" ? 0 : Math.min(cn.size, l1 / 2, l2 / 2);
+      var s = [cur[0] + (prev[0] - cur[0]) * r / l1, cur[1] + (prev[1] - cur[1]) * r / l1];
+      var e = [cur[0] + (next[0] - cur[0]) * r / l2, cur[1] + (next[1] - cur[1]) * r / l2];
+      d += (j === 0 ? "M" : "L") + f2(s[0]) + " " + f2(s[1]);
+      if (r > 0) d += cn.shape === "rounded" ? " A" + f2(r) + " " + f2(r) + " 0 0 " + sweep + " " + f2(e[0]) + " " + f2(e[1]) : " L" + f2(e[0]) + " " + f2(e[1]);
+      d += " ";
+    }
+    return d + "Z";
+  }
+  var out = "M" + f2(A[0].p[0]) + " " + f2(A[0].p[1]);
+  function seg(a, b) {
+    if (a.o || b.i) { var c1 = a.o || a.p, c2 = b.i || b.p; return " C" + [c1[0], c1[1], c2[0], c2[1], b.p[0], b.p[1]].map(f2).join(" "); }
+    return " L" + f2(b.p[0]) + " " + f2(b.p[1]);
+  }
+  for (var m = 1; m < A.length; m++) out += seg(A[m - 1], A[m]);
+  if (sp.closed) out += seg(A[A.length - 1], A[0]) + " Z";
+  return out;
+}
+var STROKE_CAP = { butt: "butt", round: "round", projecting: "square" }, STROKE_JOIN = { miter: "miter", round: "round", bevel: "bevel" };
+function dcItemSvg(it, sw, defs, id, layersHidden) {
+  var odd = Object.keys(it).filter(function (k) { return !DC_ITEM_KEYS[k]; });
+  if (odd.length) throw new Error("item keys not handled: " + odd.join(", "));
+  if (!DC_SHAPES[it.shape]) throw new Error("shape '" + it.shape + "' not drawn yet");
+  var ct = it.content && it.content.type;
+  if (ct !== undefined && ct !== "unassigned") throw new Error("content type '" + ct + "' not drawn yet (" + (ct === "text" ? "text frame, story " + it.content.story : "frame content") + ")");
+  if (it.blend !== undefined && it.blend !== "Normal") throw new Error("blend '" + it.blend + "' not drawn");
+  var ef = it.effects || {};
+  if (ef.dropShadow && ef.dropShadow.on) throw new Error("drop shadow not drawn yet");
+  if (num(ef.feather) && ef.feather > 0) throw new Error("feather not drawn");
+  Object.keys(ef).forEach(function (k) { if (k !== "dropShadow" && k !== "feather") throw new Error("effect '" + k + "' not drawn"); });
+  var f = it.fill || {}, s = it.stroke || {};
+  Object.keys(f).forEach(function (k) { if (!DC_FILL_KEYS[k]) throw new Error("fill key '" + k + "' not handled"); });
+  Object.keys(s).forEach(function (k) { if (!DC_STROKE_KEYS[k]) throw new Error("stroke key '" + k + "' not handled"); });
+  var sps = readSubpaths(it), corners = cornerList(it);
+  if (corners && sps.length !== 1) throw new Error("corner options on a compound path not drawn yet");
+  var d = sps.map(function (sp) { return subpathD(sp, corners); }).join(" ");
+  var anyClosed = sps.some(function (sp) { return sp.closed; });
+  var fill = anyClosed ? dcPaint(f, sw, defs, id + "-f", it, sps, "fill") : "none";
+  if (!anyClosed && f.swatch && sw[f.swatch] && sw[f.swatch].kind !== "none") throw new Error("fill on an open path not drawn");
+  var w = num(s.weight) ? s.weight : 0, stroke = "none", align = s.align || "center";
+  if (w > 0 && s.swatch !== "[None]") {
+    if (s.type && s.type.kind !== "solid") throw new Error("stroke type '" + s.type.kind + "' not drawn yet");
+    if ((s.start && s.start !== "none") || (s.end && s.end !== "none")) throw new Error("stroke arrowheads not drawn yet");
+    if (s.cap && !STROKE_CAP[s.cap]) throw new Error("stroke cap '" + s.cap + "' not handled");
+    if (s.join && !STROKE_JOIN[s.join]) throw new Error("stroke join '" + s.join + "' not handled");
+    if (["center", "inside", "outside"].indexOf(align) < 0) throw new Error("stroke align '" + align + "' not handled");
+    stroke = dcPaint(s, sw, defs, id + "-s", it, sps, "stroke");
+  }
+  var tr = xfAttr(it.xf), op = num(it.opacity) ? it.opacity : 1;
+  var sAttr = stroke === "none" ? "" : ' stroke="' + stroke + '" stroke-linecap="' + (STROKE_CAP[s.cap] || "butt") + '" stroke-linejoin="' + (STROKE_JOIN[s.join] || "miter") + '"' + (num(s.miterLimit) ? ' stroke-miterlimit="' + s.miterLimit + '"' : "");
+  var out = "";
+  if (stroke === "none" || align === "center" || !anyClosed) {
+    out = '<path d="' + d + '" fill="' + fill + '"' + (stroke === "none" ? "" : sAttr + ' stroke-width="' + w + '"') + "/>";
+  } else if (align === "inside") {
+    defs.push('<clipPath id="' + id + '-clip"><path d="' + d + '"/></clipPath>');
+    out = '<path d="' + d + '" fill="' + fill + '"/><path d="' + d + '" fill="none"' + sAttr + ' stroke-width="' + 2 * w + '" clip-path="url(#' + id + '-clip)"/>';
+  } else {
+    defs.push('<mask id="' + id + '-mask" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><path d="' + d + '" fill="#000"/></mask>');
+    out = '<path d="' + d + '" fill="none"' + sAttr + ' stroke-width="' + 2 * w + '" mask="url(#' + id + '-mask)"/><path d="' + d + '" fill="' + fill + '"/>';
+  }
+  return "<g" + tr + (op !== 1 ? ' opacity="' + f2(op) + '"' : "") + ">" + out + "</g>";
+}
+function outline(node, depth) {
+  if (depth > 5) return "...";
+  if (Array.isArray(node)) return node.length ? [node.length + " x", outline(node[0], depth + 1)] : [];
+  if (node && typeof node === "object") { var o = {}; Object.keys(node).slice(0, 60).forEach(function (k) { o[k] = outline(node[k], depth + 1); }); return o; }
+  return typeof node;
+}
+function docToSvg(doc, label) {
+  var area = "DesignCraft reader (" + label + ")";
+  var sw = dcSwatches(doc), defs = [], body = [], ok = 0, failed = 0, total = 0, shapes = {}, keySets = {};
+  var spreads = doc.spreads;
+  if (!Array.isArray(spreads) || !spreads.length) throw new Error("spreads missing");
+  var sp0 = spreads[0], pg = sp0.pages && sp0.pages[0];
+  var st = doc.settings || {};
+  var W = pg && num(pg.width) ? pg.width : (num(st.pageWidth) ? st.pageWidth : null);
+  var H = pg && num(pg.height) ? pg.height : (num(st.pageHeight) ? st.pageHeight : null);
+  var X = pg && num(pg.x) ? pg.x : 0, Y = pg && num(pg.y) ? pg.y : 0;
+  if (W === null || H === null) throw new Error("page size missing (spreads[0].pages[0].width/height and settings.pageWidth/pageHeight)");
+  var hiddenLayers = {};
+  (doc.layers || []).forEach(function (l) { if (l && l.visible === false) hiddenLayers[l.id] = l.name; });
+  if (spreads.length > 1) setRow("dc-spreads-" + label, area, "spreads 2.." + spreads.length, "FAIL", "the probe draws spread 1 only; " + (spreads.length - 1) + " left out");
+  if ((sp0.pages || []).length > 1) setRow("dc-pages-" + label, area, "pages on spread 1", "FAIL", "the probe draws page 1 only; " + (sp0.pages.length - 1) + " left out");
+  var parentItems = (doc.parents || []).reduce(function (n, p) { return n + ((p && p.items) ? p.items.length : 0); }, 0);
+  if (parentItems) setRow("dc-parents-" + label, area, "parent (master) page items", "FAIL", parentItems + " parent items not drawn yet");
+  (sp0.items || []).forEach(function (it, i) {
+    total++;
+    var id = "dc-" + label + "-" + i, nm = (it.shape || "?") + " #" + it.id;
+    shapes[it.shape] = (shapes[it.shape] || 0) + 1;
+    var ks = Object.keys(it).sort().join(","); keySets[ks] = (keySets[ks] || 0) + 1;
+    try {
+      if (it.hidden === true) { setRow(id, area, nm, "INFO", "hidden in DesignCraft, not drawn"); return; }
+      if (hiddenLayers[it.layer] !== undefined) { setRow(id, area, nm, "INFO", "on hidden layer '" + hiddenLayers[it.layer] + "', not drawn"); return; }
+      body.push(dcItemSvg(it, sw, defs, id));
+      ok++;
+      setRow(id, area, nm, "PASS", "drawn" + (it.content && it.content.type ? "" : ""));
+    } catch (e) { failed++; setRow(id, area, nm, "FAIL", e.message + " (left out, the rest carry on)"); }
+  });
+  extra["designcraft_" + label] = { shapes: shapes, itemKeySets: keySets, drawn: ok, failedAlone: failed };
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [X, Y, W, H].join(" ") + '" width="' + W + '" height="' + H + '"><rect x="' + X + '" y="' + Y + '" width="' + W + '" height="' + H + '" fill="#fff"/><defs>' + defs.join("") + "</defs>" + body.join("") + "</svg>";
+  return { svg: svg, ok: ok, failed: failed, total: total };
+}
+function showSvg(svg) { var box = document.getElementById("svgbox"); box.innerHTML = svg; }
+function readDesignCraft(buf, label) {
+  var area = "DesignCraft reader (" + label + ")";
+  return guard("dc-zip-" + label, area, "unzip and parse document.json", function () {
+    var z = readZip(buf);
+    var e = z.entries.filter(function (x) { return /(^|\/)document\.json$/.test(x.name); })[0];
+    extra["designcraft_" + label + "_entries"] = z.entries.map(function (x) { return x.name + " (method " + x.method + ", " + x.usize + " B)"; });
+    if (!e) throw new Error("no document.json; entries: " + z.entries.map(function (x) { return x.name; }).join(", "));
+    return zipEntryBytes(z, e).then(function (bytes) {
+      var doc = JSON.parse(new TextDecoder().decode(bytes));
+      extra["designcraft_" + label + "_outline"] = outline(doc, 0);
+      setRow("dc-zip-" + label, area, "unzip and parse document.json", "PASS", z.entries.length + " entries, document.json method " + e.method + ", " + bytes.length + " B");
+      var res = docToSvg(doc, label);
+      showSvg(res.svg);
+      setRow("dc-sum-" + label, area, "items drawn to SVG", res.ok > 0 ? "PASS" : "FAIL", res.ok + " of " + res.total + " drawn, " + res.failed + " failed alone");
+    });
+  });
+}
+function probeDesignCraftSample() {
+  var area = "DesignCraft reader (sample)";
+  setRow("dc-deflate", "DesignCraft reader", "DecompressionStream('deflate-raw')", (function () { try { new DecompressionStream("deflate-raw"); return "PASS"; } catch (e) { return "UNSUPPORTED"; } })(), "");
+  var json = document.getElementById("sample-designcraft-document").textContent;
+  var raw = new TextEncoder().encode(json);
+  return guard("dc-build", area, "build sample zip in page (stored + deflate entries)", function () {
+    return deflateRaw(raw).then(function (comp) {
+      var meta = new TextEncoder().encode('{"app":"sample"}');
+      return makeZip([{ name: "meta.json", data: meta, comp: meta, method: 0 }, { name: "document.json", data: raw, comp: comp, method: 8 }]);
+    }).then(function (buf) {
+      setRow("dc-build", area, "build sample zip in page (stored + deflate entries)", "PASS", buf.byteLength + " B");
+      return readDesignCraft(buf, "sample");
+    });
+  });
+}
+
+/* ---------- WebRTC loopback ---------- */
+function candType(c) { var m = / typ (\w+)/.exec(c || ""); var addr = (c || "").split(" ")[4] || ""; return (m ? m[1] : "?") + (/\.local$/.test(addr) ? "/mdns" : ""); }
+function probeRTCLoopback() {
+  var area = "WebRTC (Interop 2026)";
+  if (typeof RTCPeerConnection !== "function") { setRow("rtc-loop", area, "loopback data channel, no server", "UNSUPPORTED", "RTCPeerConnection missing"); return Promise.resolve(); }
+  return guard("rtc-loop", area, "loopback data channel, no server", function () {
+    var t0 = performance.now(), a = new RTCPeerConnection(), b = new RTCPeerConnection(), types = [];
+    function trickle(from, to) {
+      var q = [];
+      from.onicecandidate = function (e) { if (!e.candidate) return; if (from === a) types.push(candType(e.candidate.candidate)); if (to.remoteDescription) to.addIceCandidate(e.candidate).catch(function () {}); else q.push(e.candidate); };
+      return function () { q.splice(0).forEach(function (c) { to.addIceCandidate(c).catch(function () {}); }); };
+    }
+    var flushB = trickle(a, b), flushA = trickle(b, a);
+    var ch = a.createDataChannel("exp7");
+    var done = new Promise(function (res, rej) {
+      b.ondatachannel = function (e) { e.channel.onmessage = function (m) { e.channel.send("echo:" + m.data); }; };
+      ch.onopen = function () { var tOpen = performance.now(); ch.onmessage = function (m) { res({ open: tOpen - t0, rtt: performance.now() - tOpen, msg: m.data }); }; ch.send("hello from exp7"); };
+      ch.onerror = function (e) { rej(new Error("channel error")); };
+    });
+    return a.createOffer().then(function (o) { return a.setLocalDescription(o); })
+      .then(function () { return b.setRemoteDescription(a.localDescription); }).then(flushB)
+      .then(function () { return b.createAnswer(); }).then(function (o) { return b.setLocalDescription(o); })
+      .then(function () { return a.setRemoteDescription(b.localDescription); }).then(flushA)
+      .then(function () { return withTimeout(done, 10000, "data channel").catch(function (e) {
+        var why = e.message + "; candidates gathered: " + (types.length ? types.join(",") : "none") + ", ice " + a.iceConnectionState + ", gathering " + a.iceGatheringState;
+        a.close(); b.close(); throw new Error(why); }); })
+      .then(function (r) {
+        setRow("rtc-loop", area, "loopback data channel, no server", r.msg === "echo:hello from exp7" ? "PASS" : "FAIL",
+          "open " + Math.round(r.open) + " ms, echo " + r.rtt.toFixed(1) + " ms, candidates " + types.join(",") + ", ice " + a.iceConnectionState);
+        a.close(); b.close();
+      });
+  });
+}
+
+/* ---------- WebRTC two tabs over BroadcastChannel ---------- */
+var rtcTab = null;
+function rtcMsg(t) { var el = document.getElementById("rtcMsg"); if (el) el.textContent = t || ""; }
+function rtcPeerUrl() {
+  var base = location.href.split("#")[0];
+  if (/[?&]exp7rtc=1(?:&|$)/.test(base)) return location.href;
+  return base + (base.indexOf("?") >= 0 ? "&" : "?") + "exp7rtc=1" + (location.hash || "");
+}
+function openSecondTab() {
+  var area = "WebRTC (Interop 2026)";
+  if (typeof BroadcastChannel !== "function") {
+    setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "FAIL", "BroadcastChannel missing. The manual SDP fields below are a separate test, not a fallback.");
+    setRow("rtc-tabs", area, "two tabs, BroadcastChannel signaling, 50 echoes and 1 MB", "FAIL", "not started; BroadcastChannel missing");
+    rtcMsg("BroadcastChannel missing. Manual SDP is a separate test, not a fallback.");
+    return;
+  }
+  var w = window.open(rtcPeerUrl(), "_blank");
+  if (!w) {
+    setRow("rtc-tabs", area, "two tabs, BroadcastChannel signaling, 50 echoes and 1 MB", "FAIL", "window.open was blocked. Allow pop-ups for this file, or open the same file in a second tab and press Join.");
+    rtcMsg("Pop-up blocked. Allow pop-ups, or open this file in a second tab and press Join.");
+    rtcJoin();
+    return;
+  }
+  rtcMsg("Opened a second tab. Both tabs will join over BroadcastChannel.");
+  rtcJoin();
+}
+function rtcSendChunks(ch, bytes, chunk) {
+  return new Promise(function (res, rej) {
+    var sent = 0, payload = new Uint8Array(chunk);
+    for (var i = 0; i < payload.length; i++) payload[i] = i & 255;
+    function more() {
+      try {
+        while (sent < bytes && ch.bufferedAmount < 262144) {
+          var n = Math.min(chunk, bytes - sent);
+          ch.send(n === chunk ? payload : payload.slice(0, n));
+          sent += n;
+        }
+      } catch (e) { rej(e); return; }
+      if (sent >= bytes) res(sent);
+      else { ch.bufferedAmountLowThreshold = 65536; ch.onbufferedamountlow = more; }
+    }
+    more();
+  });
+}
+function rtcBench(ch, offerer, st) {
+  var area = "WebRTC (Interop 2026)", rid = "rtc-tabs", nm = "two tabs, BroadcastChannel signaling, 50 echoes and 1 MB";
+  var N = 50, BYTES = 1048576, CHUNK = 16384;
+  ch.binaryType = "arraybuffer";
+  if (!offerer) {
+    var got = 0, need = 0, x0 = 0;
+    ch.onmessage = function (m) {
+      var d = m.data;
+      if (typeof d === "string") {
+        if (d.indexOf("e:") === 0) ch.send("r:" + d.slice(2));
+        else if (d.indexOf("xstart:") === 0) { need = +d.slice(7); got = 0; x0 = performance.now(); }
+      } else if (d) {
+        got += d.byteLength || 0;
+        if (need && got >= need) {
+          var ms = performance.now() - x0;
+          ch.send("xdone:" + got + ":" + ms.toFixed(1));
+          setRow(rid, area, nm, "PASS", "answering tab: open " + Math.round(st.tOpen - st.t0) + " ms, received " + got + " B in " + ms.toFixed(1) + " ms (" + ((got / 1048576) / (ms / 1000)).toFixed(2) + " MB/s)");
+          extra.webrtc_tabs = { role: "answerer", openMs: Math.round(st.tOpen - st.t0), receivedBytes: got, receiveMs: +ms.toFixed(1) };
+        }
+      }
+    };
+    return;
+  }
+  var rtts = [], n = 0;
+  function finish(msg, ev) {
+    extra.webrtc_tabs = ev;
+    var avg = rtts.reduce(function (a, b) { return a + b; }, 0) / (rtts.length || 1);
+    var min = Math.min.apply(null, rtts), max = Math.max.apply(null, rtts);
+    var bits = ev.mbps !== undefined ? ev.mbps.toFixed(2) + " MB/s" : "no transfer";
+    var det = "open " + ev.openMs + " ms, 50 echoes min/avg/max " + min.toFixed(2) + "/" + avg.toFixed(2) + "/" + max.toFixed(2) + " ms, 1 MB in " + ev.xferMs.toFixed(1) + " ms (" + bits + "), ice " + (st.pc ? st.pc.iceConnectionState : "?");
+    setRow(rid, area, nm, msg === "ok" ? "PASS" : "FAIL", det + (msg === "ok" ? "" : "; " + msg));
+    rtcMsg(det);
+  }
+  function startXfer() {
+    var tX = performance.now();
+    ch.onmessage = function (m) {
+      var d = m.data;
+      if (typeof d === "string" && d.indexOf("xdone:") === 0) {
+        var parts = d.split(":"), xferMs = performance.now() - tX;
+        var mbps = (BYTES / 1048576) / (xferMs / 1000);
+        finish("ok", { role: "offerer", openMs: Math.round(st.tOpen - st.t0), rtts: rtts.slice(), xferMs: xferMs, bytes: BYTES, mbps: mbps, answererReceiveMs: +parts[2] || null });
+      }
+    };
+    ch.send("xstart:" + BYTES);
+    rtcSendChunks(ch, BYTES, CHUNK).catch(function (e) { setRow(rid, area, nm, "FAIL", "1 MB send failed: " + errText(e)); });
+  }
+  function sendEcho() {
+    if (n >= N) { startXfer(); return; }
+    var id = String(n++), t0 = performance.now();
+    ch.onmessage = function (m) {
+      if (m.data !== "r:" + id) return;
+      rtts.push(performance.now() - t0);
+      sendEcho();
+    };
+    ch.send("e:" + id);
+  }
+  ch.onmessage = function () {};
+  sendEcho();
+}
+function rtcJoin() {
+  var area = "WebRTC (Interop 2026)", rid = "rtc-tabs", nm = "two tabs, BroadcastChannel signaling, 50 echoes and 1 MB";
+  if (typeof BroadcastChannel !== "function") {
+    setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "FAIL", "BroadcastChannel missing. The manual SDP fields below are a separate test, not a fallback.");
+    setRow(rid, area, nm, "FAIL", "BroadcastChannel missing");
+    rtcMsg("BroadcastChannel missing. Manual SDP is a separate test, not a fallback.");
+    return;
+  }
+  if (typeof RTCPeerConnection !== "function") { setRow(rid, area, nm, "UNSUPPORTED", "RTCPeerConnection missing"); return; }
+  if (rtcTab) { try { rtcTab.bc.close(); } catch (e) {} if (rtcTab.pc) rtcTab.pc.close(); }
+  var me = Math.random().toString(36).slice(2, 10), bc = new BroadcastChannel("exp7-probe-rtc");
+  var st = { bc: bc, pc: null, peer: null, t0: performance.now(), q: [], cands: 0, done: false };
+  rtcTab = st;
+  setRow(rid, area, nm, "NOT RUN", "waiting for the other tab (id " + me + ")");
+  rtcMsg("Waiting for the other tab (id " + me + ").");
+  function send(m) { m.from = me; m.to = st.peer; bc.postMessage(JSON.stringify(m)); }
+  function mkpc() {
+    var pc = new RTCPeerConnection(); st.pc = pc;
+    pc.onicecandidate = function (e) { if (e.candidate) { st.cands++; send({ t: "cand", c: e.candidate.toJSON() }); } };
+    return pc;
+  }
+  function flush() { st.q.splice(0).forEach(function (c) { st.pc.addIceCandidate(c).catch(function () {}); }); }
+  function wire(ch, offerer) {
+    ch.onopen = function () {
+      st.tOpen = performance.now();
+      setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "PASS", "paired with tab " + st.peer + "; data channel open in " + Math.round(st.tOpen - st.t0) + " ms");
+      rtcMsg("Data channel open. Running 50 echoes and a 1 MB transfer.");
+      rtcBench(ch, offerer, st);
+    };
+    ch.onerror = function () { if (!st.done) setRow(rid, area, nm, "FAIL", "data channel error"); };
+  }
+  bc.onmessage = function (ev) {
+    var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.from === me || (m.to && m.to !== me)) return;
+    if (m.t === "hello" || m.t === "hello-ack") {
+      if (st.peer) return;
+      st.peer = m.from;
+      setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "PASS", "hello from tab " + m.from + " on file origin " + (location.protocol === "file:" ? "file://" : location.origin));
+      setRow(rid, area, nm, "NOT RUN", "paired with tab " + m.from + " over BroadcastChannel; connecting");
+      if (m.t === "hello") send({ t: "hello-ack" });
+      if (me < m.from) {
+        var pc = mkpc(), ch = pc.createDataChannel("exp7-tabs"); wire(ch, true);
+        pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { send({ t: "offer", sdp: pc.localDescription.toJSON() }); })
+          .catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); });
+      }
+    } else if (m.t === "offer") {
+      var pc2 = mkpc(); pc2.ondatachannel = function (e) { wire(e.channel, false); };
+      pc2.setRemoteDescription(m.sdp).then(flush).then(function () { return pc2.createAnswer(); }).then(function (o) { return pc2.setLocalDescription(o); })
+        .then(function () { send({ t: "answer", sdp: pc2.localDescription.toJSON() }); }).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); });
+    } else if (m.t === "answer") { st.pc.setRemoteDescription(m.sdp).then(flush).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); }); }
+    else if (m.t === "cand") { if (st.pc && st.pc.remoteDescription) st.pc.addIceCandidate(m.c).catch(function () {}); else st.q.push(m.c); }
+  };
+  send({ t: "hello" });
+  setTimeout(function () {
+    var r = rows.filter(function (x) { return x.id === rid; })[0];
+    if (r && r.status === "NOT RUN") {
+      var why = st.peer
+        ? "paired with tab " + st.peer + " but no data channel within 30 s; my candidates " + st.cands + ", ice " + (st.pc ? st.pc.iceConnectionState : "no connection")
+        : "no answer from another tab within 30 s (is the page open and joined in a second tab? on file:// some browsers keep tabs apart). The manual SDP fields below are a separate test, not a fallback.";
+      setRow(rid, area, nm, "FAIL", why);
+      if (!st.peer) setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "FAIL", "no hello from another tab within 30 s on this origin. The manual SDP fields below are a separate test, not a fallback.");
+    }
+  }, 30000);
+}
+
+/* ---------- WebRTC manual SDP (separate test, not a fallback) ---------- */
+var sdpSt = null;
+function sdpNote(t) { var el = document.getElementById("sdpMsg"); if (el) el.textContent = t || ""; }
+function waitIce(pc, ms) {
+  if (pc.iceGatheringState === "complete") return Promise.resolve();
+  return withTimeout(new Promise(function (res) {
+    pc.addEventListener("icegatheringstatechange", function fn() {
+      if (pc.iceGatheringState === "complete") { pc.removeEventListener("icegatheringstatechange", fn); res(); }
+    });
+  }), ms, "ICE gathering");
+}
+function wireManual(ch, offerer) {
+  var area = "WebRTC manual signaling (separate test)", rid = "rtc-manual", nm = "manual copy/paste SDP data channel";
+  ch.binaryType = "arraybuffer";
+  ch.onopen = function () { if (offerer) ch.send("ping"); };
+  ch.onmessage = function (m) {
+    if (m.data === "ping") { ch.send("pong"); setRow(rid, area, nm, "PASS", "answering tab: data channel open over manual SDP"); sdpNote("Data channel open (answerer)."); }
+    else if (m.data === "pong") { setRow(rid, area, nm, "PASS", "offering tab: data channel open over manual SDP"); sdpNote("Data channel open (offerer)."); }
+  };
+}
+function sdpCreateOffer() {
+  var area = "WebRTC manual signaling (separate test)", rid = "rtc-manual", nm = "manual copy/paste SDP data channel";
+  if (typeof RTCPeerConnection !== "function") { setRow(rid, area, nm, "UNSUPPORTED", "RTCPeerConnection missing"); return; }
+  if (sdpSt && sdpSt.pc) sdpSt.pc.close();
+  var pc = new RTCPeerConnection(), ch = pc.createDataChannel("exp7-manual");
+  sdpSt = { pc: pc, offerer: true };
+  wireManual(ch, true);
+  setRow(rid, area, nm, "NOT RUN", "creating offer and gathering ICE");
+  pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { return waitIce(pc, 10000).catch(function () {}); })
+    .then(function () {
+      document.getElementById("sdpOut").value = JSON.stringify(pc.localDescription.toJSON());
+      setRow(rid, area, nm, "NOT RUN", "offer ready (" + pc.iceGatheringState + "). Paste it into the other tab, then set the answer here.");
+      sdpNote("Offer ready. Copy Local SDP into the other tab.");
+    }).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); sdpNote(errText(e)); });
+}
+function sdpAcceptOffer() {
+  var area = "WebRTC manual signaling (separate test)", rid = "rtc-manual", nm = "manual copy/paste SDP data channel";
+  if (typeof RTCPeerConnection !== "function") { setRow(rid, area, nm, "UNSUPPORTED", "RTCPeerConnection missing"); return; }
+  var raw = document.getElementById("sdpIn").value.trim();
+  if (!raw) { setRow(rid, area, nm, "FAIL", "no offer pasted"); return; }
+  var desc; try { desc = JSON.parse(raw); } catch (e) { setRow(rid, area, nm, "FAIL", "SDP is not JSON: " + errText(e)); return; }
+  if (sdpSt && sdpSt.pc) sdpSt.pc.close();
+  var pc = new RTCPeerConnection();
+  sdpSt = { pc: pc, offerer: false };
+  pc.ondatachannel = function (e) { wireManual(e.channel, false); };
+  setRow(rid, area, nm, "NOT RUN", "accepting offer and gathering ICE");
+  pc.setRemoteDescription(desc).then(function () { return pc.createAnswer(); }).then(function (o) { return pc.setLocalDescription(o); })
+    .then(function () { return waitIce(pc, 10000).catch(function () {}); })
+    .then(function () {
+      document.getElementById("sdpOut").value = JSON.stringify(pc.localDescription.toJSON());
+      setRow(rid, area, nm, "NOT RUN", "answer ready (" + pc.iceGatheringState + "). Paste Local SDP back into the offering tab and press Set remote answer.");
+      sdpNote("Answer ready. Copy Local SDP back to the offering tab.");
+    }).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); sdpNote(errText(e)); });
+}
+function sdpSetAnswer() {
+  var area = "WebRTC manual signaling (separate test)", rid = "rtc-manual", nm = "manual copy/paste SDP data channel";
+  if (!sdpSt || !sdpSt.pc) { setRow(rid, area, nm, "FAIL", "create an offer in this tab first"); return; }
+  var raw = document.getElementById("sdpIn").value.trim();
+  if (!raw) { setRow(rid, area, nm, "FAIL", "no answer pasted"); return; }
+  var desc; try { desc = JSON.parse(raw); } catch (e) { setRow(rid, area, nm, "FAIL", "SDP is not JSON: " + errText(e)); return; }
+  sdpSt.pc.setRemoteDescription(desc).then(function () {
+    setRow(rid, area, nm, "NOT RUN", "remote answer set; waiting for the data channel");
+    sdpNote("Remote answer set. Waiting for the data channel.");
+  }).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); sdpNote(errText(e)); });
+}
+
+/* ---------- WebGPU ---------- */
+function probeWebGPU() {
+  var area = "WebGPU (Exp7 renderer)";
+  if (!navigator.gpu) { setRow("gpu", area, "navigator.gpu adapter and device", "UNSUPPORTED", "navigator.gpu missing (isSecureContext=" + window.isSecureContext + ")"); return Promise.resolve(); }
+  return guard("gpu", area, "navigator.gpu adapter and device", function () {
+    return navigator.gpu.requestAdapter().then(function (ad) {
+      if (!ad) throw new Error("requestAdapter returned null");
+      var info = ad.info || {}, L = ad.limits, feats = Array.from(ad.features).sort();
+      var lim = ["maxTextureDimension2D", "maxBufferSize", "maxStorageBufferBindingSize", "maxComputeWorkgroupSizeX", "maxBindGroups"].map(function (k) { return k + "=" + L[k]; }).join(", ");
+      extra.webgpu = { vendor: info.vendor, architecture: info.architecture, features: feats, preferredFormat: navigator.gpu.getPreferredCanvasFormat() };
+      return ad.requestDevice().then(function (dev) {
+        setRow("gpu", area, "navigator.gpu adapter and device", "PASS", (info.vendor || "?") + " " + (info.architecture || "") + "; " + feats.length + " features; " + lim + "; format " + navigator.gpu.getPreferredCanvasFormat());
+        dev.destroy();
+      });
+    });
+  });
+}
+
+/* ---------- Interop 2026 feature checks ---------- */
+function sup(s) { try { return CSS.supports(s); } catch (e) { return false; } }
+function containerStyleQuery() {
+  var st = document.createElement("style"), host = document.createElement("div"), kid = document.createElement("span");
+  st.textContent = "#csq-host{--csq:1} @container style(--csq: 1){#csq-kid{color:rgb(1, 2, 3)}}";
+  host.id = "csq-host"; kid.id = "csq-kid"; host.appendChild(kid); host.style.position = "absolute"; host.style.left = "-9999px";
+  document.head.appendChild(st); document.body.appendChild(host);
+  var ok = getComputedStyle(kid).color === "rgb(1, 2, 3)";
+  st.remove(); host.remove(); return ok;
+}
+function requestStreams() {
+  try { var dup = false; var has = new Request("data:,", { body: new ReadableStream(), method: "POST", get duplex() { dup = true; return "half"; } }).headers.has("Content-Type"); return dup && !has; } catch (e) { return false; }
+}
+function popoverHint() { try { var d = document.createElement("div"); d.setAttribute("popover", "hint"); return d.popover === "hint"; } catch (e) { return false; } }
+function scopedRegistry() { try { new CustomElementRegistry(); return true; } catch (e) { return false; } }
+var INTEROP = [
+  ["Anchor positioning", "anchor-name and position-anchor", function () { return sup("anchor-name: --a") && sup("position-anchor: --a") && sup("top: anchor(bottom)"); }, "tooltips and menus tied to a row without JS layout"],
+  ["Advanced attr()", "typed attr(type(<color>))", function () { return sup("color: attr(data-c type(<color>), red)"); }, ""],
+  ["Container style queries", "@container style(--x: 1) applies", containerStyleQuery, "theme tokens switching per container"],
+  ["contrast-color()", "contrast-color(lavender)", function () { return sup("color: contrast-color(lavender)"); }, "readable ink on token colors"],
+  ["CSS zoom", "zoom property", function () { return sup("zoom: 1.5"); }, ""],
+  ["Custom highlights", "CSS.highlights and Highlight", function () { return !!(window.CSS && CSS.highlights) && typeof Highlight === "function"; }, ""],
+  ["Dialogs and popovers", "dialog closedby", function () { return "closedBy" in HTMLDialogElement.prototype; }, "date picker and sheets close rules"],
+  ["Dialogs and popovers", ":open pseudo-class", function () { return sup("selector(:open)"); }, ""],
+  ["Dialogs and popovers", "popover=hint", popoverHint, ""],
+  ["Fetch uploads and ranges", "ReadableStream request body (duplex)", requestStreams, ""],
+  ["IndexedDB", "getAllRecords()", function () { return typeof IDBObjectStore !== "undefined" && "getAllRecords" in IDBObjectStore.prototype; }, "fast reads of large local data"],
+  ["JSPI for Wasm", "WebAssembly.Suspending and promising", function () { return typeof WebAssembly !== "undefined" && typeof WebAssembly.Suspending === "function" && typeof WebAssembly.promising === "function"; }, "JRender wasm can await GPU and file work"],
+  ["Media pseudo-classes", ":playing", function () { return sup("selector(:playing)"); }, ""],
+  ["Navigation API", "window.navigation", function () { return "navigation" in window && typeof window.navigation.addEventListener === "function"; }, "one-file app routing and back button"],
+  ["Navigation API", "NavigateEvent.intercept", function () { return typeof NavigateEvent === "function" && "intercept" in NavigateEvent.prototype; }, ""],
+  ["Scoped custom element registries", "new CustomElementRegistry()", scopedRegistry, "each Exp7 app's tags kept apart"],
+  ["Scroll-driven animations", "animation-timeline: scroll()", function () { return sup("animation-timeline: scroll()") && typeof ScrollTimeline === "function"; }, "scroll-linked motion off the main thread"],
+  ["Scroll snap", "scroll-snap-type and scrollsnapchange", function () { return sup("scroll-snap-type: x mandatory") && "onscrollsnapchange" in window; }, "date strip and month paging"],
+  ["CSS shape()", "clip-path: shape()", function () { return sup("clip-path: shape(from 0 0, line to 10px 10px, close)"); }, ""],
+  ["View transitions", "document.startViewTransition", function () { return typeof document.startViewTransition === "function"; }, "page to page motion inside the one file"],
+  ["View transitions", ":active-view-transition-type()", function () { return sup("selector(:active-view-transition-type(x))"); }, ""],
+  ["View transitions", "blocking=render", function () { return "blocking" in HTMLScriptElement.prototype; }, ""],
+  ["Web compat", "unprefixed user-select", function () { return sup("user-select: none"); }, ""],
+  ["WebRTC", "RTCPeerConnection and data channels", function () { return typeof RTCPeerConnection === "function" && typeof RTCDataChannel === "function"; }, "peer to peer between Exp7 copies"],
+  ["WebTransport", "window.WebTransport", function () { return typeof WebTransport === "function"; }, "needs an HTTP/3 server, so not for the one file alone"]
+];
+var OTHER = [
+  ["Files and storage (not Interop)", "showOpenFilePicker", function () { return typeof window.showOpenFilePicker === "function"; }, "Safari has no picker; <input type=file> works everywhere"],
+  ["Files and storage (not Interop)", "OPFS navigator.storage.getDirectory", function () { return !!(navigator.storage && navigator.storage.getDirectory); }, ""],
+  ["Files and storage (not Interop)", "CompressionStream deflate-raw", function () { try { new CompressionStream("deflate-raw"); return true; } catch (e) { return false; } }, ""],
+  ["Local network (not Interop)", "Permissions name loopback-network", null, ""]
+];
+function probeInterop() {
+  INTEROP.concat(OTHER).forEach(function (r, i) {
+    if (!r[2]) return;
+    var ok = false, err = "";
+    try { ok = !!r[2](); } catch (e) { err = errText(e); }
+    setRow("io-" + i, r[0], r[1], ok ? "PASS" : (err ? "FAIL" : "UNSUPPORTED"), (r[3] ? "Exp7 use: " + r[3] : "") + (err ? " " + err : ""));
+  });
+  var pid = "io-lna", area = "Local network (not Interop)", nm = "permissions.query loopback-network";
+  if (!navigator.permissions) { setRow(pid, area, nm, "UNSUPPORTED", "navigator.permissions missing"); return Promise.resolve(); }
+  return navigator.permissions.query({ name: "loopback-network" }).then(function (s) { setRow(pid, area, nm, "PASS", "state " + s.state); },
+    function (e) { setRow(pid, area, nm, "UNSUPPORTED", errText(e)); });
+}
+
+/* ---------- local bridge ---------- */
+function probeBridge() {
+  var area = "Local bridge (optional)", nm = "fetch http://127.0.0.1:PORT/";
+  var port = document.getElementById("port").value.trim();
+  if (!port) { setRow("bridge", area, nm, "NOT RUN", "no port entered"); return Promise.resolve(); }
+  if (!/^\d{1,5}$/.test(port) || +port < 1 || +port > 65535) { setRow("bridge", area, nm, "FAIL", "bad port"); return Promise.resolve(); }
+  var url = "http://127.0.0.1:" + port + "/";
+  nm = "fetch " + url;
+  var opt = { method: "GET", mode: "cors", cache: "no-store", targetAddressSpace: "loopback" };
+  return withTimeout(fetch(url, opt), 8000, "cors fetch").then(function (r) {
+    return r.text().then(function (t) { setRow("bridge", area, nm, "PASS", "cors read ok, status " + r.status + ", " + t.length + " chars, starts " + JSON.stringify(t.slice(0, 60))); });
+  }, function (e1) {
+    return withTimeout(fetch(url, { mode: "no-cors", cache: "no-store", targetAddressSpace: "loopback" }), 8000, "no-cors fetch").then(function () {
+      setRow("bridge", area, nm, "FAIL", "server reached but the page may not read it (CORS or local network permission): " + errText(e1));
+    }, function (e2) { setRow("bridge", area, nm, "FAIL", "not reachable: " + errText(e1) + " / " + errText(e2)); });
+  });
+}
+
+/* ---------- skill action on the sample form ---------- */
+var SKILL_ACTIONS = {
+  "fill-sample-form": function () {
+    var slot = document.getElementById("sample-slot"), note = document.getElementById("sample-note");
+    slot.value = "home.amount-row";
+    note.value = "probe sample (made up)";
+    return { slot: slot.value, note: note.value };
+  }
+};
+function probeSkillAction() {
+  var area = "Skills inside the HTML", nm = "declared data-action fills the sample form";
+  return guard("skill-action", area, nm, function () {
+    var el = document.querySelector('script[type="text/markdown"][data-skill][data-action]');
+    if (!el) throw new Error("no skill block declared a data-action");
+    var action = el.dataset.action, skill = parseSkill(el);
+    skill.action = action;
+    if (typeof SKILL_ACTIONS[action] !== "function") throw new Error("skill " + skill.name + " declared data-action=" + action + " but the page has no action by that name");
+    document.getElementById("sample-slot").value = "";
+    document.getElementById("sample-note").value = "";
+    SKILL_ACTIONS[action]();
+    var slot = document.getElementById("sample-slot").value, note = document.getElementById("sample-note").value;
+    var ok = slot === "home.amount-row" && note === "probe sample (made up)";
+    if (!ok) throw new Error("fields after action: slot=" + slot + ", note=" + note);
+    setRow("skill-action", area, nm, "PASS", "skill " + skill.name + " ran data-action " + action + "; slot=" + slot + ", note=" + note);
+  });
+}
+
+/* ---------- agent-readable HTML / ARIA ---------- */
+function probeA11yAuthored() {
+  var area = "Agent-readable HTML/ARIA", root = document.getElementById("sample-app");
+  var issues = [];
+  if (!root) { setRow("a11y-authored", area, "sample form has named buttons, labelled fields, landmarks, dialog", "FAIL", "sample-app missing"); return; }
+  if (!root.querySelector("header") && !root.querySelector("[role=banner]")) issues.push("no header/banner landmark");
+  if (!root.querySelector("main") && !root.querySelector("[role=main]")) issues.push("no main landmark");
+  if (!root.querySelector("form")) issues.push("no form");
+  if (!root.querySelector("dialog")) issues.push("no dialog");
+  root.querySelectorAll("button").forEach(function (btn) {
+    var name = (btn.textContent || "").trim() || btn.getAttribute("aria-label") || btn.getAttribute("aria-labelledby");
+    if (!name) issues.push("unnamed button#" + (btn.id || ""));
+  });
+  root.querySelectorAll("input, textarea, select").forEach(function (inp) {
+    var labelled = (inp.labels && inp.labels.length) || inp.getAttribute("aria-label") || inp.getAttribute("aria-labelledby");
+    if (!labelled) issues.push("unlabelled field#" + (inp.id || inp.name || ""));
+  });
+  setRow("a11y-authored", area, "sample form has named buttons, labelled fields, landmarks, dialog", issues.length ? "FAIL" : "PASS",
+    issues.length ? issues.join("; ") : "header, main, labelled Slot name and Note, named buttons, dialog with title");
+}
+function probeA11yComputed() {
+  var area = "Agent-readable HTML/ARIA", nm = "computedRole / computedName tree", root = document.getElementById("sample-app");
+  return guard("a11y-computed", area, nm, function () {
+    if (!root) throw new Error("sample-app missing");
+    var hasRole = "computedRole" in Element.prototype || "computedRole" in root;
+    var hasName = "computedName" in Element.prototype || "computedName" in root;
+    var getNode = (typeof root.getComputedAccessibleNode === "function") ? function (el) { return el.getComputedAccessibleNode(); }
+      : (typeof window.getComputedAccessibleNode === "function") ? function (el) { return window.getComputedAccessibleNode(el); } : null;
+    if (!hasRole && !hasName && !getNode) {
+      setRow("a11y-computed", area, nm, "UNSUPPORTED", "computedRole and computedName are not on elements in this browser. An assistive agent would still see the authored HTML and ARIA (see the authored row).");
+      return;
+    }
+    var interesting = root.querySelectorAll("header, main, form, h2, h3, label, input, button, dialog, [popover], [role]");
+    function one(el) {
+      var rec = { tag: el.tagName.toLowerCase(), id: el.id || "" };
+      if (hasRole) rec.computedRole = el.computedRole;
+      if (hasName) rec.computedName = el.computedName;
+      return rec;
+    }
+    function report(tree) {
+      extra.a11y_computed = tree;
+      setRow("a11y-computed", area, nm, "PASS", tree.map(function (t) { return (t.id || t.tag) + "=" + t.computedRole + ":" + t.computedName; }).join("; "));
+    }
+    if (getNode && !hasRole && !hasName) {
+      return Promise.all(Array.from(interesting).slice(0, 24).map(function (el) {
+        return Promise.resolve(getNode(el)).then(function (n) {
+          return { tag: el.tagName.toLowerCase(), id: el.id || "", computedRole: n && n.role, computedName: n && n.name };
+        });
+      })).then(report);
+    }
+    report(Array.from(interesting).slice(0, 24).map(one));
+  });
+}
+function probeA11yNotify() {
+  var area = "Agent-readable HTML/ARIA", root = document.getElementById("sample-app");
+  return guard("a11y-notify", area, "ariaNotify", function () {
+    var fn = null, where = "";
+    if (typeof document.ariaNotify === "function") { fn = document.ariaNotify.bind(document); where = "document.ariaNotify"; }
+    else if (root && typeof Element.prototype.ariaNotify === "function") { fn = root.ariaNotify.bind(root); where = "Element.ariaNotify"; }
+    if (!fn) { setRow("a11y-notify", area, "ariaNotify", "UNSUPPORTED", "ariaNotify is not on document or elements"); return; }
+    fn("Exp7 probe sample announcement (made-up).");
+    setRow("a11y-notify", area, "ariaNotify", "PASS", where + " called");
+  });
+}
+function probeA11yReflection() {
+  var area = "Agent-readable HTML/ARIA", nm = "ARIA reflection (role, ariaLabel)";
+  return guard("a11y-reflection", area, nm, function () {
+    var el = document.getElementById("sample-save");
+    if (!el) throw new Error("sample-save missing");
+    if (!("role" in el) || !("ariaLabel" in el)) { setRow("a11y-reflection", area, nm, "UNSUPPORTED", "role or ariaLabel not reflected on the element"); return; }
+    var prev = el.ariaLabel;
+    el.ariaLabel = "Save sample entry (reflection check)";
+    var ok = el.getAttribute("aria-label") === "Save sample entry (reflection check)" && el.ariaLabel === "Save sample entry (reflection check)";
+    var roleNow = el.role;
+    if (prev == null) el.removeAttribute("aria-label"); else el.ariaLabel = prev;
+    if (!ok) throw new Error("setting ariaLabel did not reflect to the aria-label attribute");
+    setRow("a11y-reflection", area, nm, "PASS", "ariaLabel reflects to the attribute; role=" + JSON.stringify(roleNow) + "; labelledByElements=" + ("ariaLabelledByElements" in el));
+  });
+}
+function probeA11yInternals() {
+  var area = "Agent-readable HTML/ARIA", nm = "ElementInternals role and ariaLabel on a custom element";
+  return guard("a11y-internals", area, nm, function () {
+    if (typeof customElements === "undefined" || typeof HTMLElement.prototype.attachInternals !== "function") {
+      setRow("a11y-internals", area, nm, "UNSUPPORTED", "custom elements or attachInternals missing");
+      return;
+    }
+    if (!customElements.get("exp7-probe-action")) {
+      class Exp7ProbeAction extends HTMLElement {
+        constructor() {
+          super();
+          try {
+            this._i = this.attachInternals();
+            this._i.role = "button";
+            this._i.ariaLabel = "Sample custom action";
+          } catch (e) { this._err = e; }
+        }
+      }
+      customElements.define("exp7-probe-action", Exp7ProbeAction);
+    }
+    var host = document.getElementById("sample-app") || document.body;
+    var node = document.getElementById("exp7-probe-action-el");
+    if (!node) {
+      node = document.createElement("exp7-probe-action");
+      node.id = "exp7-probe-action-el";
+      host.appendChild(node);
+    }
+    if (node._err) throw node._err;
+    var i = node._i;
+    if (!i) throw new Error("attachInternals did not stick");
+    var ok = i.role === "button" && i.ariaLabel === "Sample custom action";
+    if (!ok) throw new Error("internals role=" + i.role + ", ariaLabel=" + i.ariaLabel);
+    var extraBit = ("computedRole" in node) ? ("; computedRole=" + node.computedRole + ", computedName=" + node.computedName) : "; computedRole not available";
+    setRow("a11y-internals", area, nm, "PASS", "ElementInternals role=button, ariaLabel=Sample custom action" + extraBit);
+  });
+}
+function probeA11yAll() {
+  probeA11yAuthored();
+  return Promise.resolve().then(probeA11yComputed).then(probeA11yNotify).then(probeA11yReflection).then(probeA11yInternals);
+}
+
+/* ---------- WebGPU compute and OffscreenCanvas in a worker ---------- */
+function probeWebGPUCompute() {
+  var area = "WebGPU (Exp7 renderer)", nm = "compute shader round trip (buffer add)";
+  if (!navigator.gpu) { setRow("gpu-compute", area, nm, "UNSUPPORTED", "navigator.gpu missing"); return Promise.resolve(); }
+  return guard("gpu-compute", area, nm, function () {
+    return withTimeout(navigator.gpu.requestAdapter().then(function (ad) {
+      if (!ad) throw new Error("requestAdapter returned null");
+      return ad.requestDevice().then(function (dev) {
+        var t0 = performance.now(), n = 16, srcData = new Uint32Array(n);
+        for (var i = 0; i < n; i++) srcData[i] = i + 1;
+        var src = dev.createBuffer({ size: srcData.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+        var dst = dev.createBuffer({ size: srcData.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+        var read = dev.createBuffer({ size: srcData.byteLength, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+        dev.queue.writeBuffer(src, 0, srcData);
+        var shader = dev.createShaderModule({ code: [
+          "@group(0) @binding(0) var<storage, read> src: array<u32>;",
+          "@group(0) @binding(1) var<storage, read_write> dst: array<u32>;",
+          "@compute @workgroup_size(16)",
+          "fn main(@builtin(global_invocation_id) id: vec3<u32>) {",
+          "  let i = id.x;",
+          "  if (i < arrayLength(&src)) { dst[i] = src[i] + 1u; }",
+          "}"
+        ].join("\n") });
+        var pipeline = dev.createComputePipeline({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
+        var bg = dev.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
+          { binding: 0, resource: { buffer: src } },
+          { binding: 1, resource: { buffer: dst } }
+        ] });
+        var enc = dev.createCommandEncoder();
+        var pass = enc.beginComputePass();
+        pass.setPipeline(pipeline); pass.setBindGroup(0, bg); pass.dispatchWorkgroups(1); pass.end();
+        enc.copyBufferToBuffer(dst, 0, read, 0, srcData.byteLength);
+        dev.queue.submit([enc.finish()]);
+        return read.mapAsync(GPUMapMode.READ).then(function () {
+          var out = new Uint32Array(read.getMappedRange()).slice();
+          read.unmap();
+          var ms = performance.now() - t0, bad = [];
+          for (var i = 0; i < n; i++) if (out[i] !== srcData[i] + 1) bad.push(i + ":" + out[i]);
+          try { src.destroy(); dst.destroy(); read.destroy(); dev.destroy(); } catch (e) {}
+          if (bad.length) throw new Error("compute output mismatch at " + bad.join(","));
+          setRow("gpu-compute", area, nm, "PASS", n + " u32 values each +1, " + ms.toFixed(1) + " ms");
+          extra.webgpu_compute_ms = +ms.toFixed(1);
+        });
+      });
+    }), 15000, "WebGPU compute");
+  });
+}
+function probeOffscreenWebGPU() {
+  var area = "WebGPU (Exp7 renderer)", nm = "OffscreenCanvas WebGPU in a worker";
+  if (typeof OffscreenCanvas !== "function") { setRow("gpu-offscreen", area, nm, "UNSUPPORTED", "OffscreenCanvas missing"); return Promise.resolve(); }
+  if (typeof Worker !== "function") { setRow("gpu-offscreen", area, nm, "UNSUPPORTED", "Worker missing"); return Promise.resolve(); }
+  return guard("gpu-offscreen", area, nm, function () {
+    var canvas = document.createElement("canvas");
+    canvas.width = 8; canvas.height = 8;
+    if (typeof canvas.transferControlToOffscreen !== "function") { setRow("gpu-offscreen", area, nm, "UNSUPPORTED", "transferControlToOffscreen missing"); return; }
+    var off = canvas.transferControlToOffscreen();
+    var code = [
+      "self.onmessage = function (e) {",
+      "  var canvas = e.data.canvas, t0 = performance.now();",
+      "  Promise.resolve().then(function () {",
+      "    if (!navigator.gpu) throw new Error('navigator.gpu missing in worker');",
+      "    return navigator.gpu.requestAdapter().then(function (ad) {",
+      "      if (!ad) throw new Error('requestAdapter returned null in worker');",
+      "      return ad.requestDevice().then(function (dev) {",
+      "        var ctx = canvas.getContext('webgpu');",
+      "        if (!ctx) throw new Error(\"getContext('webgpu') returned null on OffscreenCanvas\");",
+      "        var fmt = navigator.gpu.getPreferredCanvasFormat();",
+      "        ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });",
+      "        var tex = ctx.getCurrentTexture();",
+      "        var enc = dev.createCommandEncoder();",
+      "        var pass = enc.beginRenderPass({ colorAttachments: [{ view: tex.createView(), clearValue: { r: 0.1, g: 0.2, b: 0.3, a: 1 }, loadOp: 'clear', storeOp: 'store' }] });",
+      "        pass.end(); dev.queue.submit([enc.finish()]);",
+      "        return dev.queue.onSubmittedWorkDone().then(function () {",
+      "          var ms = performance.now() - t0; try { dev.destroy(); } catch (e) {}",
+      "          self.postMessage({ ok: true, ms: ms, format: fmt, size: [canvas.width, canvas.height] });",
+      "        });",
+      "      });",
+      "    });",
+      "  }).catch(function (err) { self.postMessage({ ok: false, error: (err && err.message) ? err.message : String(err) }); });",
+      "};"
+    ].join("\n");
+    var url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    var w = new Worker(url);
+    return withTimeout(new Promise(function (res, rej) {
+      w.onmessage = function (e) {
+        w.terminate(); URL.revokeObjectURL(url);
+        if (!e.data || !e.data.ok) {
+          var err = (e.data && e.data.error) || "worker reported failure";
+          if (/navigator\.gpu missing/.test(err)) { setRow("gpu-offscreen", area, nm, "UNSUPPORTED", err); res(); }
+          else rej(new Error(err));
+        } else { setRow("gpu-offscreen", area, nm, "PASS", "cleared 8x8 " + e.data.format + " in " + Number(e.data.ms).toFixed(1) + " ms"); extra.webgpu_offscreen_ms = +Number(e.data.ms).toFixed(1); res(); }
+      };
+      w.onerror = function (e) { w.terminate(); URL.revokeObjectURL(url); rej(new Error(e.message || "worker error")); };
+      w.postMessage({ canvas: off }, [off]);
+    }), 15000, "OffscreenCanvas WebGPU worker");
+  });
+}
+
+/* ---------- extra WebKit-relevant checks ---------- */
+function probeBroadcastChannel() {
+  var area = "Files and storage (not Interop)", nm = "BroadcastChannel same-document delivery";
+  if (typeof BroadcastChannel !== "function") { setRow("xk-bc", area, nm, "UNSUPPORTED", "BroadcastChannel missing"); return Promise.resolve(); }
+  return guard("xk-bc", area, nm, function () {
+    var name = "exp7-probe-bc-" + Math.random().toString(36).slice(2), a = new BroadcastChannel(name), b = new BroadcastChannel(name), t0 = performance.now();
+    return withTimeout(new Promise(function (res, rej) {
+      b.onmessage = function (e) {
+        a.close(); b.close();
+        if (!e.data || e.data.ping !== "exp7") rej(new Error("unexpected payload"));
+        else { setRow("xk-bc", area, nm, "PASS", "delivered in " + (performance.now() - t0).toFixed(2) + " ms on " + (location.protocol === "file:" ? "file://" : location.origin)); res(); }
+      };
+      a.postMessage({ ping: "exp7" });
+    }), 3000, "BroadcastChannel");
+  });
+}
+function probeWebLocks() {
+  var area = "Files and storage (not Interop)", nm = "Web Locks request and query";
+  if (!navigator.locks || typeof navigator.locks.request !== "function") { setRow("xk-locks", area, nm, "UNSUPPORTED", "navigator.locks missing"); return Promise.resolve(); }
+  return guard("xk-locks", area, nm, function () {
+    return withTimeout(navigator.locks.request("exp7-probe-lock", { mode: "exclusive" }, function (lock) {
+      if (!lock) throw new Error("lock was not granted");
+      return navigator.locks.query().then(function (q) {
+        var held = (q.held || []).some(function (h) { return h.name === "exp7-probe-lock"; });
+        setRow("xk-locks", area, nm, held ? "PASS" : "FAIL", held ? "exclusive lock held and visible in query()" : "lock granted but not listed in query()");
+      });
+    }), 5000, "Web Locks");
+  });
+}
+function probeOpfs5MB() {
+  var area = "Files and storage (not Interop)", nm = "OPFS write/read 5 MB file";
+  if (!(navigator.storage && typeof navigator.storage.getDirectory === "function")) { setRow("xk-opfs", area, nm, "UNSUPPORTED", "navigator.storage.getDirectory missing"); return Promise.resolve(); }
+  return guard("xk-opfs", area, nm, function () {
+    var fname = "exp7-probe-5mb.bin", bytes = 5 * 1024 * 1024;
+    return withTimeout(navigator.storage.getDirectory().then(function (root) {
+      return root.getFileHandle(fname, { create: true }).then(function (fh) {
+        return fh.createWritable().then(function (w) {
+          var chunk = 512 * 1024, first = new Uint8Array(chunk), last = new Uint8Array(chunk);
+          first[0] = 0xE7; first[1] = 0x07; last[chunk - 1] = 0xA5;
+          var t0 = performance.now(), nChunks = bytes / chunk, chain = Promise.resolve(), i;
+          for (i = 0; i < nChunks; i++) chain = (function (i, chain) {
+            return chain.then(function () { return w.write(i === 0 ? first : (i === nChunks - 1 ? last : first)); });
+          })(i, chain);
+          return chain.then(function () { return w.close(); }).then(function () {
+            var writeMs = performance.now() - t0;
+            return fh.getFile().then(function (f) {
+              if (f.size !== bytes) throw new Error("size " + f.size + " != " + bytes);
+              var t1 = performance.now();
+              return Promise.all([f.slice(0, 2).arrayBuffer(), f.slice(bytes - 1, bytes).arrayBuffer()]).then(function (parts) {
+                var readMs = performance.now() - t1;
+                var head = new Uint8Array(parts[0]), tail = new Uint8Array(parts[1]);
+                var ok = head[0] === 0xE7 && head[1] === 0x07 && tail[0] === 0xA5;
+                return root.removeEntry(fname).catch(function () {}).then(function () {
+                  if (!ok) throw new Error("readback mismatch (head " + head[0] + "," + head[1] + ", tail " + tail[0] + ")");
+                  setRow("xk-opfs", area, nm, "PASS", "wrote 5 MB in " + writeMs.toFixed(1) + " ms (512 KB chunks), read ends in " + readMs.toFixed(1) + " ms");
+                  extra.opfs_5mb = { writeMs: +writeMs.toFixed(1), readMs: +readMs.toFixed(1) };
+                });
+              });
+            });
+          });
+        });
+      });
+    }), 20000, "OPFS 5 MB");
+  });
+}
+function blobWorker(code, type, timeout, onCreate) {
+  var url = URL.createObjectURL(new Blob([code], { type: type || "text/javascript" }));
+  var w = onCreate(url);
+  return withTimeout(new Promise(function (res, rej) {
+    w.onmessage = function (e) { res(e.data); };
+    w.onerror = function (e) { rej(new Error(e.message || "worker error")); };
+  }), timeout, "worker").then(function (d) { w.terminate(); URL.revokeObjectURL(url); return d; }, function (e) { try { w.terminate(); } catch (x) {} URL.revokeObjectURL(url); throw e; });
+}
+function probeWorkerBlob() {
+  var area = "Files and storage (not Interop)", nm = "Worker from blob URL";
+  if (typeof Worker !== "function") { setRow("xk-worker", area, nm, "UNSUPPORTED", "Worker missing"); return Promise.resolve(); }
+  return guard("xk-worker", area, nm, function () {
+    return blobWorker("self.onmessage=function(e){self.postMessage('echo:'+e.data);};", "text/javascript", 5000, function (url) {
+      var w = new Worker(url); w.postMessage("exp7"); return w;
+    }).then(function (d) {
+      if (d !== "echo:exp7") throw new Error("unexpected reply " + d);
+      setRow("xk-worker", area, nm, "PASS", "blob worker echoed");
+    });
+  });
+}
+function probeSharedWorkerBlob() {
+  var area = "Files and storage (not Interop)", nm = "SharedWorker from blob URL";
+  if (typeof SharedWorker !== "function") { setRow("xk-shared", area, nm, "UNSUPPORTED", "SharedWorker missing"); return Promise.resolve(); }
+  return guard("xk-shared", area, nm, function () {
+    var code = "self.onconnect=function(e){var p=e.ports[0];p.onmessage=function(m){p.postMessage('echo:'+m.data);};};";
+    var url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    var w = new SharedWorker(url, "exp7-probe-sw");
+    return withTimeout(new Promise(function (res, rej) {
+      w.onerror = function (e) { rej(new Error(e.message || "SharedWorker error")); };
+      w.port.onmessage = function (e) { res(e.data); };
+      w.port.start();
+      w.port.postMessage("exp7");
+    }), 5000, "SharedWorker").then(function (d) {
+      URL.revokeObjectURL(url);
+      if (d !== "echo:exp7") throw new Error("unexpected reply " + d);
+      setRow("xk-shared", area, nm, "PASS", "blob SharedWorker echoed");
+    }, function (e) { URL.revokeObjectURL(url); throw e; });
+  });
+}
+function probeModuleWorker() {
+  var area = "Files and storage (not Interop)", nm = "module worker from blob URL";
+  if (typeof Worker !== "function") { setRow("xk-modworker", area, nm, "UNSUPPORTED", "Worker missing"); return Promise.resolve(); }
+  return guard("xk-modworker", area, nm, function () {
+    var code = "self.onmessage=function(e){self.postMessage({ok:true,data:e.data,mod:true});};";
+    return blobWorker(code, "text/javascript", 5000, function (url) {
+      var w = new Worker(url, { type: "module" }); w.postMessage("exp7"); return w;
+    }).then(function (d) {
+      if (!d || d.data !== "exp7") throw new Error("unexpected reply " + JSON.stringify(d));
+      setRow("xk-modworker", area, nm, "PASS", "module blob worker echoed");
+    });
+  });
+}
+function probeCompressionRoundTrip() {
+  var area = "Files and storage (not Interop)", nm = "compression round trip (deflate-raw)";
+  if (typeof CompressionStream !== "function" || typeof DecompressionStream !== "function") {
+    setRow("xk-comp", area, nm, "UNSUPPORTED", "CompressionStream or DecompressionStream missing"); return Promise.resolve();
+  }
+  return guard("xk-comp", area, nm, function () {
+    var raw = new TextEncoder().encode("exp7-probe-".repeat(2000)), t0 = performance.now();
+    var cs = new CompressionStream("deflate-raw");
+    return new Response(new Blob([raw]).stream().pipeThrough(cs)).arrayBuffer().then(function (comp) {
+      var ds = new DecompressionStream("deflate-raw");
+      return new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer().then(function (back) {
+        var out = new Uint8Array(back), ms = performance.now() - t0;
+        if (out.length !== raw.length) throw new Error("length " + out.length + " != " + raw.length);
+        for (var i = 0; i < raw.length; i++) if (out[i] !== raw[i]) throw new Error("mismatch at " + i);
+        setRow("xk-comp", area, nm, "PASS", raw.length + " B -> " + comp.byteLength + " B -> " + out.length + " B in " + ms.toFixed(1) + " ms");
+      });
+    });
+  });
+}
+function probeStructuredCloneTransfer() {
+  var area = "Files and storage (not Interop)", nm = "structuredClone transfer an ArrayBuffer";
+  return guard("xk-clone", area, nm, function () {
+    if (typeof structuredClone !== "function") { setRow("xk-clone", area, nm, "UNSUPPORTED", "structuredClone missing"); return; }
+    var buf = new ArrayBuffer(4096);
+    new Uint8Array(buf)[0] = 42; new Uint8Array(buf)[4095] = 99;
+    var copy = structuredClone(buf, { transfer: [buf] });
+    if (buf.byteLength !== 0) throw new Error("source not detached (byteLength " + buf.byteLength + ")");
+    var out = new Uint8Array(copy);
+    if (copy.byteLength !== 4096 || out[0] !== 42 || out[4095] !== 99) throw new Error("transferred copy mismatch");
+    setRow("xk-clone", area, nm, "PASS", "4096 B detached from the source and intact in the copy");
+  });
+}
+function probeStoragePersist() {
+  var area = "Files and storage (not Interop)", nm = "navigator.storage.persist()";
+  if (!(navigator.storage && typeof navigator.storage.persist === "function")) { setRow("xk-persist", area, nm, "UNSUPPORTED", "storage.persist missing"); return Promise.resolve(); }
+  return guard("xk-persist", area, nm, function () {
+    return withTimeout(navigator.storage.persist(), 8000, "storage.persist").then(function (v) {
+      setRow("xk-persist", area, nm, "PASS", "persisted=" + v);
+    });
+  });
+}
+function probeStorageEstimate() {
+  var area = "Files and storage (not Interop)", nm = "navigator.storage.estimate()";
+  if (!(navigator.storage && typeof navigator.storage.estimate === "function")) { setRow("xk-estimate", area, nm, "UNSUPPORTED", "storage.estimate missing"); return Promise.resolve(); }
+  return guard("xk-estimate", area, nm, function () {
+    return withTimeout(navigator.storage.estimate(), 8000, "storage.estimate").then(function (e) {
+      extra.storage_estimate = { usage: e.usage, quota: e.quota };
+      setRow("xk-estimate", area, nm, "PASS", "usage " + e.usage + " / quota " + e.quota);
+    });
+  });
+}
+function probePopoverBasic() {
+  var area = "Dialogs and popovers", nm = "Popover API showPopover / hidePopover";
+  return guard("xk-popover", area, nm, function () {
+    var el = document.getElementById("sample-popover");
+    if (!el) throw new Error("sample-popover missing");
+    if (typeof el.showPopover !== "function") { setRow("xk-popover", area, nm, "UNSUPPORTED", "showPopover missing"); return; }
+    el.showPopover();
+    var state = "not matching";
+    try { if (el.matches(":popover-open")) state = ":popover-open"; else if (el.matches(":open")) state = ":open"; } catch (e) {}
+    el.hidePopover();
+    if (state === "not matching") throw new Error("showPopover ran but the element did not match :popover-open or :open");
+    setRow("xk-popover", area, nm, "PASS", "showPopover matched " + state + ", then hidePopover");
+  });
+}
+function probeDialogShowModal() {
+  var area = "Dialogs and popovers", nm = "dialog showModal";
+  return guard("xk-dialog", area, nm, function () {
+    var d = document.getElementById("sample-dialog");
+    if (!d) throw new Error("sample-dialog missing");
+    if (typeof d.showModal !== "function") { setRow("xk-dialog", area, nm, "UNSUPPORTED", "showModal missing"); return; }
+    if (d.open) d.close();
+    d.showModal();
+    var ok = d.open === true, modal = false;
+    try { modal = d.matches(":modal"); } catch (e) {}
+    d.close();
+    if (!ok) throw new Error("showModal did not set dialog.open");
+    setRow("xk-dialog", area, nm, "PASS", "showModal opened" + (modal ? " and matched :modal" : "") + ", then close()");
+  });
+}
+function probeViewTransitionCrossElement() {
+  var area = "View transitions", nm = "View Transition cross-element (same name on A then B)";
+  return guard("xk-vt", area, nm, function () {
+    if (typeof document.startViewTransition !== "function") { setRow("xk-vt", area, nm, "UNSUPPORTED", "document.startViewTransition missing"); return; }
+    var a = document.getElementById("vt-a"), b = document.getElementById("vt-b");
+    if (!a || !b) throw new Error("vt-a/vt-b missing");
+    a.style.viewTransitionName = "exp7-probe-slot";
+    b.style.viewTransitionName = "none";
+    var t0 = performance.now();
+    var vt = document.startViewTransition(function () {
+      a.style.viewTransitionName = "none";
+      b.style.viewTransitionName = "exp7-probe-slot";
+    });
+    return withTimeout(vt.finished, 8000, "view transition").then(function () {
+      b.style.viewTransitionName = "none";
+      setRow("xk-vt", area, nm, "PASS", "finished in " + (performance.now() - t0).toFixed(1) + " ms");
+    }, function (e) {
+      a.style.viewTransitionName = "none"; b.style.viewTransitionName = "none";
+      throw e;
+    });
+  });
+}
+function probeExtras() {
+  return Promise.resolve()
+    .then(probeBroadcastChannel)
+    .then(probeWebLocks)
+    .then(probeOpfs5MB)
+    .then(probeWorkerBlob)
+    .then(probeSharedWorkerBlob)
+    .then(probeModuleWorker)
+    .then(probeCompressionRoundTrip)
+    .then(probeStructuredCloneTransfer)
+    .then(probeStoragePersist)
+    .then(probeStorageEstimate)
+    .then(probePopoverBasic)
+    .then(probeDialogShowModal)
+    .then(probeViewTransitionCrossElement);
+}
+
+function ingestDesignCraftFile(f) {
+  if (!f) return;
+  extra.designcraft_file_name = f.name;
+  extra.designcraft_file_size = f.size;
+  return f.arrayBuffer().then(function (b) { return readDesignCraft(b, "file"); });
+}
+
+/* ---------- wiring ---------- */
+function runAll() {
+  document.body.dataset.result = "running";
+  probeEnv(); probeSkills();
+  return Promise.resolve()
+    .then(probeSkillAction)
+    .then(probeA11yAll)
+    .then(probeWebMCP)
+    .then(probeDesignCraftSample)
+    .then(probeRTCLoopback)
+    .then(probeWebGPU)
+    .then(probeWebGPUCompute)
+    .then(probeOffscreenWebGPU)
+    .then(probeInterop)
+    .then(probeExtras)
+    .then(function () { if (!rows.some(function (r) { return r.id === "bridge"; })) setRow("bridge", "Local bridge (optional)", "fetch http://127.0.0.1:PORT/", "NOT RUN", "no port entered"); })
+    .then(function () { document.body.dataset.result = "done"; });
+}
+
+document.getElementById("runAll").onclick = runAll;
+document.getElementById("dcSample").onclick = probeDesignCraftSample;
+document.getElementById("dcFile").onchange = function (e) {
+  var f = e.target.files && e.target.files[0]; if (!f) return;
+  ingestDesignCraftFile(f);
+};
+document.getElementById("dcPicker").onclick = function () {
+  if (typeof window.showOpenFilePicker !== "function") { setRow("dc-picker", "DesignCraft reader", "showOpenFilePicker", "UNSUPPORTED", "use the file input instead"); return; }
+  window.showOpenFilePicker({ multiple: false, types: [{ description: "DesignCraft", accept: { "application/zip": [".designcraft"] } }] }).then(function (h) { return h[0].getFile(); })
+    .then(function (f) { return ingestDesignCraftFile(f); }, function (e) { setRow("dc-picker", "DesignCraft reader", "showOpenFilePicker", "FAIL", errText(e)); });
+};
+(function () {
+  var zone = document.getElementById("dcDrop");
+  if (!zone) return;
+  zone.addEventListener("dragover", function (e) { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragenter", function (e) { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragleave", function () { zone.classList.remove("over"); });
+  zone.addEventListener("drop", function (e) {
+    e.preventDefault(); zone.classList.remove("over");
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) { setRow("dc-drop", "DesignCraft reader (file)", "drop a .designcraft file", "FAIL", "drop had no file"); return; }
+    ingestDesignCraftFile(f);
+  });
+  zone.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("dcFile").click(); } });
+})();
+document.getElementById("rtcOpen").onclick = openSecondTab;
+document.getElementById("rtcJoin").onclick = rtcJoin;
+document.getElementById("sdpOffer").onclick = sdpCreateOffer;
+document.getElementById("sdpAnswer").onclick = sdpAcceptOffer;
+document.getElementById("sdpSetAnswer").onclick = sdpSetAnswer;
+document.getElementById("runSkill").onclick = function () { probeSkills(); probeSkillAction(); };
+document.getElementById("sample-open-dialog").onclick = function () { document.getElementById("sample-dialog").showModal(); };
+document.getElementById("sample-dialog-close").onclick = function () { document.getElementById("sample-dialog").close(); };
+document.getElementById("sample-save").onclick = function () { /* sample only, no save */ };
+document.getElementById("bridge").onclick = probeBridge;
+document.getElementById("copy").onclick = function () {
+  var txt = JSON.stringify(report(), null, 1), msg = document.getElementById("copyMsg");
+  document.getElementById("report").value = txt;
+  if (!navigator.clipboard || !navigator.clipboard.writeText) { msg.textContent = "Clipboard API missing here. Select the report box below and copy it by hand."; return; }
+  navigator.clipboard.writeText(txt).then(function () { msg.textContent = "Report copied (" + txt.length + " characters). Paste it back in chat."; },
+    function (e) { msg.textContent = "Copy failed (" + errText(e) + "). Select the report box below and copy it by hand."; });
+};
+probeEnv(); probeSkills();
+if (/[?&]exp7rtc=1(?:&|$)/.test(location.search)) {
+  rtcMsg("This tab was opened for the two-tab WebRTC test and will join automatically.");
+  setTimeout(rtcJoin, 200);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+run 060308: only exp7-workflow.html in the clean folder; md5 e56cec24327803f517e72a96df898c77
+== 1 verify
+PASS fixtures-art/object-parts-views.json 664134 B sha256 236685c575c5...
+PASS exp7-jrender/REVISION.txt 194 B sha256 e9413d5ec76d...
+PASS no 48-hex bridge-token-shaped string anywhere in the file
+all checks passed
+== 2 pack
+pack folder /Users/user-rodri/Downloads/exp7-workflow/standalone/run-060308/clean/composer: 48 written, 0 already identical
+all checks passed
+== 3 start (the page's own one-liner)
+bridge PID 54320 is the one from the clean folder
+== 4 health
+PASS GET /composer/gizmo-probe/lean-1.8.125.html 200 sha256 5c245e36fba1...
+PASS GET /composer/fixtures-art/d20-views.json 200 sha256 6150bf926882...
+PASS GET /composer/fixtures-art/object-box-views.json 200 sha256 9c8d26c2bc9b...
+PASS GET /composer/fixtures-art/object-parts-views.json 200 sha256 236685c575c5...
+PASS GET /composer/exp7-jrender/REVISION.txt 200 sha256 e9413d5ec76d...
+all checks passed
+== 5 real-mouse Chrome e2e
+28 pass, 0 fail
+== 5b stills of the standalone page
+shots written; page errors: []
+== 6 WKWebView host proof (file://, composer from the pack this bridge serves, page connected to this bridge; held 40 s so /health can be read)
+bridge /health pageConnected while the WKWebView page is open: yes
+{'title': 'hostproof-done 88/0', 'embedMode': 'in-document', 'origin': 'file://', 'proofs pass/fail': '88/0'}
+bridge saw the page connect:
+06:05:06.269 page connected, origin="null"
+06:05:18.916 page connected, origin="file://"
+== 7 stop
+test bridge stopped
+outdir /Users/user-rodri/Downloads/exp7-workflow/standalone/run-060308/out
