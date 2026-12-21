@@ -8174,7 +8174,7 @@ window.x7 = window.x7 || function (t) {
       l.forEach(function (x) {
         var keep = b.length ? (x.builtIn && b.length === 1) : (!p && l.length === 1);
         if (keep) { apps.push(x); return; }
-        alone('apps:' + id, function () { return bad(id, x.builtIn ? 'two built-in apps are ' + id : (b.length || p ? id + ' is a built-in app' + (p ? ' (paused)' : '') : 'two apps are ' + id)); });
+        alone('apps:' + id, function () { return bad(id, x.builtIn ? 'two built-in apps are ' + id : b.length ? id + ' is a built-in app' : p ? id + ' is a built-in app (paused)' : 'two apps are ' + id); });
       });
     });
     /* 2b. base: the built-in it names is one that is here (an app made from one that isn't is left out alone) */

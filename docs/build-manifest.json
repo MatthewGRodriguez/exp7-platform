@@ -2,8 +2,8 @@
  "format": "exp7-build-manifest/1",
  "lean": {
   "version": "1.8.204",
-  "bytes": 2619514,
-  "sha256": "df5440575ace174dd938f76916a53f2fae1f28a7f2a898a9a921bbbafbf657f6"
+  "bytes": 2619523,
+  "sha256": "31ba01d2d20cffc2b85d1d9eaf344c04ea3976a3df3f04e55786b1c011a1e4d7"
  },
  "exp7_jrender_commit": "9f44843d23a763382ce9bc8a57f2cc1e6d7ee39c",
  "exp7_jrender_dirty": false,
@@ -409,8 +409,8 @@
   {
    "block": "atlas-apps",
    "type": "text/javascript",
-   "bytes": 20324,
-   "sha256": "8b45870e0ff3d2a18789c239e84d1bc53d790eed6810cdb8058da461046fe4da",
+   "bytes": 20333,
+   "sha256": "0591796cc16fa19f1581ef99eee2843cefd1a6e7b4c895d06fdb40287b0c2e2f",
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-platform",
     "path": "exp7-platform/exp7-platform-lean.html",
