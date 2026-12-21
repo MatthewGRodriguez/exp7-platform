@@ -155,6 +155,7 @@ void TMetalRenderPassDescriptorPool<RenderPassDescType>::ReleaseDescriptor(FMeta
 	Stencil->setStoreAction(MTL::StoreActionStore);
 
 	Desc->setVisibilityResultBuffer(nullptr);
+	Desc->setDefaultRasterSampleCount(0);   // an attachment-less pass sets 1; a later pass with MSAA attachments must not inherit it
 
 	if (Device.SupportsFeature(EMetalFeaturesLayeredRendering))
 	{
