@@ -12536,7 +12536,9 @@ if __name__ == '__main__':
     ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(function (w, j) { cells.push({ t: 'dow', k: 'w' + j, text: w }); });
     for (var e = 0; e < mp.w; e++) cells.push({ t: 'pad', k: 'p' + e });
     for (var d = 0; d < len; d++) { var dv = first + d; cells.push({ t: 'day', k: 'd' + (d + 1), num: d + 1, risk: 'none', today: dv === pk.today, sel: dv === pk.sel, act: 'userapp:pickday:' + dv }); }
-    return X.col('picker' + i, [X.row('head', [X.btn('prev', 'Previous month', 'userapp:pickmonth:-1'), X.text('m', MONTHS[mp.m - 1] + ' ' + pad(mp.y, 4), 'body', { bold: true }),
+    /* the month on its own line, then Previous and Next month, so the header keeps its order however narrow (1.8.202's Chrome
+     * check: on one row they wrapped at 390 with Previous month alone above the month) */
+    return X.col('picker' + i, [X.text('m', MONTHS[mp.m - 1] + ' ' + pad(mp.y, 4), 'body', { bold: true }), X.row('head', [X.btn('prev', 'Previous month', 'userapp:pickmonth:-1'),
       X.btn('next', 'Next month', 'userapp:pickmonth:1')], { alignLast: 'end' }), { t: 'grid', k: 'days', cols: 7, cellH: 34, kids: cells }], { role: 'view' });
   }
   /* show(u) -> the screen of a person's app, or FAIL (composer.app:ID): u is { id, name, views, names, view, v, why, art, groups, parts }:
