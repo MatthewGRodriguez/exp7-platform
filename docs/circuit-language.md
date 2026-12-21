@@ -1796,6 +1796,28 @@ Budget still claimed `items`, `joys` and `components`, so an app made in the com
   built-in's part is. An app remade in the composer under Budget's names is what Budget's data moves into (the long goal's next
   steps); moving the data is not part of this release.
 
+**Layers that grow (1.8.205).** Matthew, 2026-12-21: "Do all of them before we try and make our app", after Streaks, a habit
+app made in the composer alone, showed seven gaps. The fourth: a list placed on a layer only shrank, every part getting smaller
+as rows were added, with no way for the layer to grow.
+
+- **grow.** A screen of an app's screens file may have `grow`, a list of the ids of layers of that view, 1 to 64, each once
+  (`"grow": ["rows"]`). It is taken out of the screen before the screen is read, as `shows` is, and a `grow` that is not such a
+  list fails the screens file whole, saying why.
+- **While the app runs** (and in Try it), each layer in `grow` that has parts on it is as tall as those parts at their own size:
+  never shrunk for height, each line still shrinking to fit the layer's width. Its art stretches with it as its fit says. Every
+  layer whose top is at or below the grown layer's bottom moves down by what it grew, so the view keeps its order; a layer beside
+  it stays where it is. The view is shown as wide as its column and as tall as that makes it, and the page scrolls.
+- A layer in `grow` whose parts fit its box does not grow, and a layer not in `grow` shrinks its parts to fit its box as before
+  (shrink to fit).
+- **Bound.** A grown layer stays within the view's bound (`BOX.max`, 100,000 view pixels). A growth past it fails alone, recorded
+  (`composer.app:ID:grow:LAYER`, `BOUNDS_UNSAT`), and that layer is drawn at its own size as if it were not in `grow`.
+- **The composer's checks** refuse a result whose `grow` names a layer the view does not have, a section or a turned layer. Its
+  prompt says to use `grow` for a layer that holds a list.
+
+```json
+{"screens":{"view1":{"grow":["layer1"],"parts":[{"each":"rows","as":"r","parts":[{"c":"Line","key":"row","start":{"$":"r.name"},"end":{"$":"r.streak"},"on":"layer1"}]}]}}}
+```
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

@@ -1056,3 +1056,14 @@
   uniform and ranges are byte-identical to the shipped wasm's on his Mac; Unreal and Chrome use Metal's default 4x sample
   positions. The cause was the plugin's: the scene was laid out at the fractional local size (about 569.2 points) but
   drawn into the snapped 1138-pixel rect, about 0.04% short. The scene is now sized from the snapped rect.
+
+## 2026-12-21 — 1.8.205: layers that grow to their parts (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the fourth gap Streaks showed (a list on a layer only
+  shrank). A screen's `grow` names layers that grow to their parts at their own size; the layers below move down and the stage
+  is as tall as that makes it (`Exp7VM` stage `height`, `placedNeed`; `Exp7Composer.grownView`).
+- `tests/layer-composer.mjs` (a 1.8.205 block, 11 checks): `grow` read and taken out of the screen, and appOn giving it; a bad
+  `grow` failing the file whole, saying why; the composer refusing a grow naming a missing or turned layer, its check beside
+  `pagesWhy`; at 390 and 1240, forty rows at body size inside a taller stage, the button layer moved below the last row and a
+  layer beside it not moved; two rows that fit drawn exactly as without `grow`; a growth past `BOX.max` failing alone,
+  recorded, drawn as without `grow`; the prompt and the shell's line.

@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.204 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.205 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -90,6 +90,11 @@ amount like 1234.5 and a negative one: they should read $1,234.50 and -$12.50, t
 
 Nothing new to check by device: who owns a part is worked out the same in every browser. If you open your atlas apps in Mac
 Safari or the Shortcuts WKWebView, an app of your own that owns `items` should load there with no "Left out" line.
+
+## 9. Layers that grow (1.8.205)
+In Mac Safari and iPhone Safari, open an app of your own whose list layer is in `grow` (any made-up list) and add ten or more
+rows: each row should stay at the size of the first, the layers below should move down, and the page should scroll to them,
+with nothing drawn on top of anything else at 390.
 
 ## What to send back
 

@@ -6295,6 +6295,11 @@ window.x7 = window.x7 || function (t) {
        whose only line is a Button is that Button: the whole box is pressed and its label is centred in it; one whose only line
        is a field is that field, the whole box typed into. A field's node keeps the size and padding its live text field takes
        (tfSize, tfPad; tfArt: it draws no box of its own). Nothing is drawn behind them: the layer's art under them is their look. */
+    /* placedNeed(lines) (1.8.205, a layer that grows): the height the lines of a placed box take at their own size, as placeBox
+       stacks them (a field T.fieldH, any other line its text size times 1.45), or 0 for a box whose only line is a Button or a
+       field (that box is the part: it never needs more room) */
+    function placedNeed(lines) { var L = vmLs(lines).filter(Boolean); if (!L.length || (L.length === 1 && (L[0].t === 'btn' || L[0].t === 'field'))) return 0;
+      return L.reduce(function (a, l) { return a + (l.t === 'field' ? T.fieldH : (l.t === 'btn' ? FS : size(l.s)) * 1.45); }, 0); }
     function placeBox(pl, key, owner) { var b = pl.box, L = vmLs(pl.lines).filter(Boolean); if (!L.length || !Array.isArray(b) || !(b[2] > 0) || !(b[3] > 0)) return;
       function sz0(l) { return l.t === 'btn' ? FS : size(l.s); }
       function heavy(l) { return l.t === 'btn' || l.s === 'h'; }
@@ -6337,7 +6342,10 @@ window.x7 = window.x7 || function (t) {
       /* stage (1.8.157, the composer): a box as wide as it is given and aspect times as tall (at most maxH); nothing is drawn
          behind it. Its draw(rect, S) gives the items in it (placed and resolved, as Exp7Art gives them); the node keeps its
          rect (n.stage) for the pointer. */
-      if (nm.t === 'stage') { var sth = Math.round(Math.min(w * nm.aspect, nm.maxH * D)); if (!(sth > 0) || !(w > 0)) return 0;
+      /* 1.8.205: a stage with height (a function of its width and placedNeed) is as tall as that gives, uncapped: a person's app
+         whose layers grow to their parts (Exp7Composer.show) sizes its view from what its parts need, and the page scrolls.
+         When nothing grows it gives null and the stage is sized by its aspect as any other */
+      if (nm.t === 'stage') { var sgh = typeof nm.height === 'function' ? nm.height(w, placedNeed) : null, sth = sgh !== null ? Math.round(sgh) : Math.round(Math.min(w * nm.aspect, nm.maxH * D)); if (!(sth > 0) || !(w > 0)) return 0;
         var stn = nd(key, nm, owner); stn.stage = [x, y, w, sth]; stn.flags = NF.HIT | NF.DRAG; stn.hit = [x, y, w, sth]; /* 1.8.163: the stage is a drag node with no act: a press on it never scroll-drags the page (the composer drags its layers) */ vmLs(nm.draw([x, y, w, sth], S)).forEach(function (it) { stn.items.push(it); counts.items++; });
         /* 1.8.199: places(rect) gives the parts placed on its layers, each box drawn over the stage (placeBox) */
         if (typeof nm.places === 'function') vmLs(nm.places([x, y, w, sth])).forEach(function (pl) { if (pl) placeBox(pl, key + '/' + pl.k, owner); }); return sth; }
@@ -11705,6 +11713,11 @@ if __name__ == '__main__':
       '   when it does not; the others are drawn as the view says. So pages are overlapping layers: keep which page is open in',
       '   the app\'s data, give the screen facts that say it, name each page\'s layer in shows, and give Buttons that fire',
       '   events whose handlers change it. A condition that fails leaves its layer out. Name only layers the view has.',
+      '   Layers that grow: a screen may also have grow, a list of the ids of layers of that view (1 to ' + GROW_MAX + ', each once, an art',
+      '   layer or a copy of a group, not turned). Each such layer with parts on it is as tall as its parts at their own size',
+      '   (each line still shrinks to fit its width), its art stretching with it, and the layers below it move down; the page',
+      '   scrolls. Use it for a layer that holds a list (an each), so rows never shrink as the list grows. A layer not in grow',
+      '   shrinks its parts to fit its box.',
       '   An instance of a built-in: its circuit, owns, its screens file and its art pack (exp7-art-pack/1, the same pieces as a',
       '   layer\'s art pack, one for each component and slot its screens draw), from.art null when it has none there. Your result',
       '   always has the whole pack: when from.art is null, make it: a piece for every slot, variant and state of every component',
@@ -12570,10 +12583,16 @@ if __name__ == '__main__':
         X.text('what', v === null ? u.why : v.layers.length ? v.name : v.name + ' has no layers yet.', v === null ? 'flag' : 'muted')];
       var oa = onArt(u);
       if (v !== null && v.layers.length) {
-        kids.push({ t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(v, u.art, rect, S, u.groups, u.fit); },
+        /* 1.8.205: with layers that grow (u.grow), the stage is as tall as the grown view needs at its width (grownView), and
+         * the art and the parts are drawn from that view; gv is the grown view for the width the stage was last sized at */
+        var grows = Array.isArray(u.grow) && u.grow.length > 0 && !u.fit, gv = null, vv = function () { return gv !== null ? gv : v; };
+        var stg = { t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(vv(), u.art, rect, S, u.groups, u.fit); },
           /* 1.8.199: the parts placed on its layers, each layer's box where it shows on the stage */
-          places: function (rect) { var f = frameOf(v, rect, u.fit); if (f === null) return [];
-            return oa.on.map(function (a) { return { k: 'on:' + a.id, box: [f.ox + a.box.x * f.s, f.oy + a.box.y * f.s, a.box.w * f.s, a.box.h * f.s], lines: a.list.map(function (q) { return placedLine(q.p, q.i); }) }; }); } });
+          places: function (rect) { var cur = vv(), f = frameOf(cur, rect, u.fit); if (f === null) return [];
+            return oa.on.map(function (a) { var b = cur.layers.filter(function (l) { return l.id === a.id; })[0].box;
+              return { k: 'on:' + a.id, box: [f.ox + b.x * f.s, f.oy + b.y * f.s, b.w * f.s, b.h * f.s], lines: a.list.map(function (q) { return placedLine(q.p, q.i); }) }; }); } };
+        if (grows) stg.height = function (w, need) { var g = grownView(u, oa, w, need); gv = g === null ? null : g.v; return g === null ? null : g.h; };
+        kids.push(stg);
         v.layers.forEach(function (l) {
           var x = own(u.art, l.id) ? u.art[l.id] : null; if (x !== null && typeof x.why === 'string') kids.push(X.text('why:' + l.id, l.name + ' shows nothing: ' + x.why + '.', 'muted'));
           var g = isCopy(l) && u.groups !== null && own(u.groups, l.group) && u.groups[l.group].layers ? u.groups[l.group] : null;
@@ -12787,18 +12806,75 @@ if __name__ == '__main__':
    * (APP_INVALID): { pieces, screens, shows }, shows each screen's { LAYER: condition } (1.8.195), taken out of the screen
    * before it is read, so a screen is { parts }, { parts, facts }, { parts, shows } or { parts, facts, shows } */
   function appScreens(id, value) {
-    var shows = {}, given = value;
+    var shows = {}, grow = {}, given = value;
     if (isMap(value) && isMap(value.screens)) {
       var sc = {}, rs = Object.keys(value.screens);
       for (var i = 0; i < rs.length; i++) { var s = value.screens[rs[i]];
-        if (!isMap(s) || !own(s, 'shows')) { sc[rs[i]] = s; continue; }
-        var w = showsWhy(s.shows); if (w) return F.with('APP_INVALID', { app: id, detail: 'screens/' + id + '.json: screen ' + rs[i] + ': ' + w });
-        shows[rs[i]] = s.shows; var t = {}; Object.keys(s).forEach(function (k) { if (k !== 'shows') t[k] = s[k]; }); sc[rs[i]] = t; }
+        if (!isMap(s) || (!own(s, 'shows') && !own(s, 'grow'))) { sc[rs[i]] = s; continue; }
+        var w = own(s, 'shows') ? showsWhy(s.shows) : ''; if (w) return F.with('APP_INVALID', { app: id, detail: 'screens/' + id + '.json: screen ' + rs[i] + ': ' + w });
+        var wg = own(s, 'grow') ? growWhy(s.grow) : ''; if (wg) return F.with('APP_INVALID', { app: id, detail: 'screens/' + id + '.json: screen ' + rs[i] + ': ' + wg });
+        if (own(s, 'shows')) shows[rs[i]] = s.shows; if (own(s, 'grow')) grow[rs[i]] = s.grow.slice();
+        var t = {}; Object.keys(s).forEach(function (k) { if (k !== 'shows' && k !== 'grow') t[k] = s[k]; }); sc[rs[i]] = t; }
       given = {}; Object.keys(value).forEach(function (k) { given[k] = k === 'screens' ? sc : value[k]; });
     }
     var file = root.Exp7Screens.read(id, given); if (file === FAIL) return FAIL;
     var w2 = appPartsWhy(file);
-    return w2 ? F.with('APP_INVALID', { app: id, detail: 'screens/' + id + '.json: ' + w2 }) : { pieces: file.pieces, screens: file.screens, shows: shows };
+    return w2 ? F.with('APP_INVALID', { app: id, detail: 'screens/' + id + '.json: ' + w2 }) : { pieces: file.pieces, screens: file.screens, shows: shows, grow: grow };
+  }
+  /* ---------------- layers that grow to their parts (1.8.205) ----------------
+   * Matthew 2026-12-21, "Do all of them before we try and make our app", the fourth gap Streaks showed: a list placed on a
+   * layer only shrank, every part getting smaller as rows were added, with no way to grow. A screen of an app's screens file
+   * may have grow, a list of the ids of layers of that view (1 to 64, each once): while the app runs (and in Try it), each one
+   * that has parts on it is as tall as its parts at their own size, never shrunk for height (each line still shrinks to fit
+   * the layer's width), and its art stretches with it as its fit says. Every layer whose top is at or below a grown layer's
+   * bottom moves down by what that layer grew, so the view keeps its order; the view is shown as wide as its column and as
+   * tall as that makes it, and the page scrolls. A layer whose parts fit its box does not grow, and one not in grow shrinks
+   * its parts as before (shrink to fit). Bound: a grown layer's box stays within the view's bounds (BOX.max); a growth past
+   * them fails alone, recorded (composer.app:ID:grow:LAYER), and that layer is drawn at its own size as if it were not in grow.
+   * The composer refuses a result whose grow names a layer the view does not have, a section or a turned layer. */
+  var GROW_MAX = 64;
+  /* growWhy(v) -> '' when v is a screen's grow: a list of 1 to 64 layer ids, each once, or why not */
+  function growWhy(v) {
+    if (!Array.isArray(v) || !v.length || v.length > GROW_MAX) return 'grow is a list of 1 to ' + GROW_MAX + ' layer ids';
+    for (var i = 0; i < v.length; i++) { if (typeof v[i] !== 'string' || !ID_RE.test(v[i])) return 'grow names layers by their ids: ' + JSON.stringify(v[i]);
+      if (v.indexOf(v[i]) !== i) return 'grow names ' + v[i] + ' twice'; }
+    return '';
+  }
+  /* growLayersWhy(st, file) -> '' when every layer a screen's grow names (1.8.205) is an art layer or a copy of a group of that
+   * view as the composer has it, not turned, or why not */
+  function growLayersWhy(st, file) {
+    var r = isMap(file.grow) ? Object.keys(file.grow) : [];
+    for (var i = 0; i < r.length; i++) {
+      var v = viewOf(st, r[i]); if (!v) return 'screen ' + r[i] + ' grows layers of ' + r[i] + ', which is not one of your views here';
+      for (var j = 0; j < file.grow[r[i]].length; j++) { var id = file.grow[r[i]][j], l = v.layers.filter(function (x) { return x.id === id; })[0];
+        if (!l) return 'screen ' + r[i] + ' grows ' + id + ', which is not a layer of ' + r[i];
+        if (isSection(l)) return 'screen ' + r[i] + ' grows ' + l.name + ', a section; only an art layer or a copy of a group grows';
+        if (l.box.turn !== 0) return 'screen ' + r[i] + ' grows ' + l.name + ', which is turned; only a layer that is not turned grows'; }
+    }
+    return '';
+  }
+  /* grownView(u, oa, w, need) -> { v, h } (1.8.205): view u.v with the layers u.grow names that have parts on them (oa.on) grown
+   * to what their parts need at the scale the view shows at in a column w wide (frameOf's, the stage as tall as it must be),
+   * the layers below each moved down by its growth, and h the stage's height for it; need(lines) gives the placed lines'
+   * height on screen (Exp7VM's placedNeed). A growth past BOX.max fails alone, recorded, and that layer keeps its box. */
+  function grownView(u, oa, w, need) {
+    var v = u.v, r = reach(v.layers.map(function (l) { return l.box; })); if (r === null) return null;
+    var m = Math.min(PAD, w / 4), s = Math.min(1, (w - 2 * m) / (r[2] - r[0])); if (!(s > 0)) return null;
+    var add = {};
+    oa.on.forEach(function (a) { if (u.grow.indexOf(a.id) < 0) return;
+      var g = need(a.list.map(function (q) { return placedLine(q.p, q.i); })) / s - a.box.h; if (!(g > 0)) return;
+      var ok = F.context('composer.app:' + u.id + ':grow:' + a.id, function () {
+        return a.box.y + a.box.h + g <= BOX.max ? true : F.with('BOUNDS_UNSAT', { app: u.id, screen: u.view, detail: 'layer ' + a.id + ' would grow to ' + Math.ceil(a.box.y + a.box.h + g) + ', past the view\'s bound ' + BOX.max });
+      }, function (f) { F.record(f); });
+      if (ok === true) add[a.id] = g; });
+    var ids = Object.keys(add); if (!ids.length) return null;
+    var out = {}; Object.keys(v).forEach(function (k) { out[k] = v[k]; });
+    out.layers = v.layers.map(function (l) {
+      var dy = 0; ids.forEach(function (id) { var gl = v.layers.filter(function (x) { return x.id === id; })[0]; if (gl !== l && gl.box.y + gl.box.h <= l.box.y + 1e-6) dy += add[id]; });
+      var c = {}; Object.keys(l).forEach(function (k) { c[k] = l[k]; }); c.box = copyBox(l.box); c.box.y += dy; if (own(add, l.id)) c.box.h += add[l.id];
+      return c; });
+    var r2 = reach(out.layers.map(function (l) { return l.box; }));
+    return { v: out, h: Math.ceil((r2[3] - r2[1]) * s + 2 * m) };
   }
   /* showsWhy(v) -> '' when v is a screen's shows: an object of at most 64 layer ids, each a condition, or why not */
   function showsWhy(v) {
@@ -12817,8 +12893,8 @@ if __name__ == '__main__':
    * screen's shows names (1.8.195), whether it is drawn (true) or left out (false, its condition false or failed). The
    * screen's facts are worked out once, for both; when they fail no part is shown and every layer shows names is left out. */
   function appOn(id, circuit, file, view, atlas) {
-    var shown = {}, sh = isMap(file.shows) && own(file.shows, view) ? file.shows[view] : {};
-    if (!own(file.screens, view)) return { parts: [], shown: shown };
+    var shown = {}, sh = isMap(file.shows) && own(file.shows, view) ? file.shows[view] : {}, grow = isMap(file.grow) && own(file.grow, view) ? file.grow[view].slice() : [];
+    if (!own(file.screens, view)) return { parts: [], shown: shown, grow: grow };
     var sc = file.screens[view], scope = F.context('userapp:' + id + ':' + view + ':facts', function () {
       return root.Exp7Screens.facts(id, file, view, { today: today() }, APP_FMT, circuit, atlas); /* 1.8.202: today and the day formatters */
     }, function () {});
@@ -12827,7 +12903,7 @@ if __name__ == '__main__':
       var ok = F.context('userapp:' + id + ':' + view + ':shows:' + l, function () { return root.Exp7Screens.test(sh[l], scope, { app: id, screen: view }); }, function () {});
       shown[l] = ok === true;
     });
-    if (scope === FAIL) return { parts: [], shown: shown };
+    if (scope === FAIL) return { parts: [], shown: shown, grow: grow };
     var out = [];
     sc.parts.forEach(function (p, i) {
       var one = { pieces: file.pieces, screens: {} }; one.screens[view] = { parts: [p] };
@@ -12838,7 +12914,7 @@ if __name__ == '__main__':
       }, function () {});
       if (got !== FAIL) out = out.concat(got);
     });
-    return { parts: out, shown: shown };
+    return { parts: out, shown: shown, grow: grow };
   }
   /* shownView(id, view, v, shown) -> view v as an app shows it (1.8.195): each layer shown names is drawn (true) or left out
    * (false); the rest as v says. A name v has no layer for is recorded (userapp:ID:VIEW:shows:LAYER) and changes nothing. */
@@ -13208,7 +13284,7 @@ if __name__ == '__main__':
       /* 1.8.178: each screen's facts call a function its circuit has, with the args it takes */
       else { var cw = root.Exp7Screens.callsWhy(sf, l.circuit.decls); if (cw) why = 'its screens: ' + cw;
         /* 1.8.194: each Button fires an event its circuit's handlers take (1.8.196: each Field too, its handlers taking its arg) */
-        else if (views) { var fw = firesWhy(sf, l.circuit.decls) || pagesWhy(st, sf); if (fw) why = 'its screens: ' + fw; } } }
+        else if (views) { var fw = firesWhy(sf, l.circuit.decls) || pagesWhy(st, sf) || growLayersWhy(st, sf); if (fw) why = 'its screens: ' + fw; } } }
     if (why === null) why = views ? (r.result.art === null ? null : 'an app made from views has no art pack: its art is its views\' layers, so its art is null') : r.result.art === null ? 'its art is not an exp7-art-pack/1 pack' : packWhy(m.repo.record.base.app, r.result.art);
     st.checks[id] = { key: key, why: why };
     return why;
@@ -13440,7 +13516,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy,
+    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -14914,7 +14990,7 @@ function userAppPartsOf(a,u){const C=window.Exp7Composer;u.parts=[];
  if(UA.atlas===null){u.partsWhy="Its parts show nothing: "+(UA.dataWhy||"its data on this computer has not been read")+".";return}
  /* 1.8.200: its facts are scored on the kept atlas */
  const K=userAppKept(a);if(!K){u.partsWhy="Its parts show nothing: its data could not be kept for its circuit (recorded).";return}
- const on=C.appOn(a.id,K,UA.screens.file,u.view,UA.atlas);u.parts=on.parts;
+ const on=C.appOn(a.id,K,UA.screens.file,u.view,UA.atlas);u.parts=on.parts;u.grow=on.grow; /* 1.8.205: the layers that grow to their parts */
  /* 1.8.195: the layers its data shows or leaves out (pages) */
  if(u.v)u.v=C.shownView(a.id,u.view,u.v,on.shown)}
 async function userAppDraw(){if(UA.drawing){UA.again=true;return true}UA.drawing=true;let ok=false;
@@ -15327,7 +15403,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.204",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.205",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which

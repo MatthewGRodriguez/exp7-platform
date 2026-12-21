@@ -2325,5 +2325,64 @@ Break.Subscribe(Broken)
     C.ok('1.8.204: the prompt tells the agent a paused built-in owns nothing, so an app may keep Budget\'s names (items, joys, components)',
       /A paused built-in app owns nothing: while Budget is paused, its part names \(items, joys, components\) are free for an app of the person's own/.test(pst));
   }
+
+  /* 1.8.205 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the fourth gap Streaks, a habit app made in the
+   * composer alone, showed: a list placed on a layer only shrank as rows were added): a screen's grow names layers that grow to
+   * their parts at their own size, the layers below moving down and the view as tall as that makes it. Made-up data. */
+  { const recs = () => F.records().map(r => r.code + ' ' + r.context + ' ' + r.detail);
+    const gscr = (o) => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: Object.assign({ parts: [{ c: 'Note', key: 'n', text: 'x', on: 'rows' }] }, o || {}) } });
+    F.clear(); const gf = CO.appScreens('streaks', gscr({ grow: ['rows'] })), gon = gf === F.FAIL ? null : CO.appOn('streaks', null, gf, 'home', {});
+    C.ok('1.8.205: a screen may have grow, a list of layer ids; the screens file reads with it taken out of the screen, and appOn gives the view\'s grow',
+      gf !== F.FAIL && JSON.stringify(gf.grow) === '{"home":["rows"]}' && !('grow' in gf.screens.home) && !!gon && JSON.stringify(gon.grow) === '["rows"]' && F.records().length === 0
+      && JSON.stringify(CO.appOn('streaks', null, CO.appScreens('streaks', gscr()), 'home', {}).grow) === '[]' && CO.GROW_MAX === 64, JSON.stringify([gf, F.records()]));
+    const gwhy = v => { F.clear(); const f = CO.appScreens('streaks', gscr({ grow: v })); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
+    const gbad = [[[], /grow is a list of 1 to 64 layer ids/], ['rows', /grow is a list of 1 to 64 layer ids/], [['1rows'], /grow names layers by their ids: "1rows"/], [[{ $: 'r' }], /grow names layers by their ids/],
+      [['rows', 'rows'], /grow names rows twice/], [Array.from({ length: 65 }, (_, i) => 'l' + i), /grow is a list of 1 to 64 layer ids/]];
+    const gws = gbad.map(([v, re]) => [gwhy(v), re]);
+    C.ok('...a grow that is not a list of 1 to 64 layer ids, each once, fails the screens file whole and says why', gws.every(([w, re]) => re.test(w)), JSON.stringify(gws.map(x => x[0])));
+    /* the composer's check: grow names layers of the view, not a section, not turned */
+    const gst = CO.start(); CO.act(gst, 'composer:dismiss');
+    CO.repo(gst, [{ id: 'home', value: { format: 'exp7-view/5', id: 'home', name: 'Home', layers: [{ id: 'rows', name: 'Rows', box: { x: 0, y: 0, w: 300, h: 200, turn: 0 }, depth: 2, art: JS('rows') },
+      { id: 'tilt', name: 'Tilt', box: { x: 0, y: 300, w: 100, h: 30, turn: 10 }, depth: 1, art: JS('tilt') }] } }]);
+    const glw = g => CO.growLayersWhy(gst, { grow: g });
+    C.ok('...the composer refuses a grow naming a layer the view does not have, or a turned one, and passes one naming its layers; its check runs with the other screens checks',
+      glw({ home: ['rows'] }) === '' && glw({ home: ['nope'] }) === 'screen home grows nope, which is not a layer of home' && glw({ home: ['tilt'] }) === 'screen home grows Tilt, which is turned; only a layer that is not turned grows'
+      && glw({ park: ['rows'] }) === 'screen park grows layers of park, which is not one of your views here' && glw({}) === '' && /\|\| growLayersWhy\(st, sf\)/.test(String(CO.appState)) === false, JSON.stringify([glw({ home: ['nope'] }), glw({ home: ['tilt'] })]));
+    const lsrc = W.__blocks.find(b => b.key === 'composer').code;
+    C.ok('...the result check calls growLayersWhy beside pagesWhy', /firesWhy\(sf, l\.circuit\.decls\) \|\| pagesWhy\(st, sf\) \|\| growLayersWhy\(st, sf\)/.test(lsrc));
+    /* drawn: a top band, a rows layer, a button layer below it and a layer beside the rows that does not move */
+    const LB = (id, x, y, w, h) => ({ id: id, name: id[0].toUpperCase() + id.slice(1), box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) });
+    const gv = { name: 'Home', layers: [LB('top', 0, 0, 300, 60), LB('rows', 0, 60, 300, 200), LB('btn', 90, 280, 120, 40), LB('side', 320, 100, 40, 40)] };
+    const rowsOf = n => Array.from({ length: n }, (_, i) => ({ c: 'Line', key: 'row', start: 'Habit ' + i, end: i + ' days', on: 'rows' }));
+    const gu = (parts, grow, v) => ({ id: 'streaks', name: 'Streaks', views: ['home'], names: { home: 'Home' }, view: 'home', v: v || gv, why: null, art: {}, groups: null, parts: parts, grow: grow });
+    const partsOf = n => [{ c: 'Heading', key: 'title', text: 'Streaks', on: 'top' }].concat(rowsOf(n), [{ c: 'Button', key: 'add', label: 'Add habit', fires: 'Add', on: 'btn' }, { c: 'Note', key: 'side', text: 'S', on: 'side' }]);
+    const bsh = await show(gu([{ c: 'Note', key: 'b', text: 'Body' }]), 390), bn = bsh.failed ? null : bsh.L.nodes.find(n => n.vm && n.vm.text === 'Body'), FSz = bn ? bn.items[0][3] : 0;
+    for (const w of [390, 1240]) {
+      const a = await show(gu(partsOf(40), undefined), w), b = await show(gu(partsOf(40), ['rows']), w);
+      const nn = sh => sh.failed ? [] : sh.L.nodes, stg = sh => nn(sh).find(n => Array.isArray(n.stage)), rows = sh => nn(sh).filter(n => n.vm && /^part[0-9]+:row$/.test(n.vm.k));
+      const add = sh => nn(sh).find(n => n.vm && n.vm.k === 'part41:add'), side = sh => nn(sh).find(n => n.vm && n.vm.k === 'part42:side'), sa = stg(a), sb = stg(b), ra = rows(a), rb = rows(b);
+      const lastY = rb.length ? rb[rb.length - 1].items[0][2] : Infinity;
+      C.ok('...at ' + w + ': with rows in grow, forty rows draw at body size (not shrunk), one under the other, inside a stage taller than the one that shrinks them; the button layer below moves down under the last row; nothing is recorded',
+        !b.failed && b.records.length === 0 && rb.length === 40 && rb.every(n => n.items[0][3] === FSz) && rb.every((n, i) => i === 0 || n.items[0][2] > rb[i - 1].items[0][2]) && ra.length === 40 && ra[0].items[0][3] < FSz
+        && !!sa && !!sb && sb.stage[3] > sa.stage[3] && !!add(b) && add(b).hit[1] > lastY && add(b).hit[1] + add(b).hit[3] <= sb.stage[1] + sb.stage[3] + 0.5 && rb.every(n => n.items[0][2] <= sb.stage[1] + sb.stage[3])
+        && FSz > 0, JSON.stringify(b.failed ? b.records : [sa && sa.stage, sb && sb.stage, rb.length && rb[0].items[0][3], FSz, add(b) && add(b).hit, lastY]));
+      const sd = side(b), sdA = side(a), ttl = sh => nn(sh).find(n => n.vm && n.vm.k === 'part0:title').items[0], sc = sh => { const t = ttl(sh), d = side(sh).items[0]; return d[2] - t[2]; };
+      const fr = sh => { const r0 = nn(sh).find(n => n.vm && n.vm.k === 'part0:title').items[0], s0 = side(sh).items[0]; return (s0[1] - r0[1]); };
+      C.ok('...at ' + w + ': a layer beside the grown one (its top above the grown layer\'s bottom) does not move: from the title it is as far down and across, in proportion, as without grow',
+        !!sd && !!sdA && Math.abs(sc(b) / fr(b) - sc(a) / fr(a)) < 0.02, JSON.stringify([sd && sd.items[0], sdA && sdA.items[0], ttl(b), ttl(a)]));
+    }
+    const c2 = await show(gu(partsOf(2), ['rows']), 390), c2n = await show(gu(partsOf(2), undefined), 390), st2 = sh => sh.L.nodes.find(n => Array.isArray(n.stage)).stage;
+    C.ok('...rows that fit their layer do not grow it: two rows in grow draw exactly as without grow', !c2.failed && !c2n.failed && JSON.stringify(st2(c2)) === JSON.stringify(st2(c2n)) && c2.records.length === 0
+      && JSON.stringify(c2.L.nodes.filter(n => n.vm && /^part/.test(n.vm.k)).map(n => n.items)) === JSON.stringify(c2n.L.nodes.filter(n => n.vm && /^part/.test(n.vm.k)).map(n => n.items)));
+    /* bound: a layer that would grow past BOX.max fails alone, recorded, and is drawn at its own size as if it were not in grow */
+    const far = { name: 'Home', layers: [LB('top', 0, 0, 300, 60), LB('rows', 0, 99900, 300, 60)] };
+    const fb = await show(gu(partsOf(40).filter(p => p.on !== 'btn' && p.on !== 'side'), ['rows'], far), 390), fa = await show(gu(partsOf(40).filter(p => p.on !== 'btn' && p.on !== 'side'), undefined, far), 390);
+    C.ok('...a layer that would grow past the view\'s bound (BOX.max) fails alone, recorded (composer.app:streaks:grow:rows, BOUNDS_UNSAT), and draws as without grow', !fb.failed && fb.records.length === 1 && fb.records[0].context === 'composer.app:streaks:grow:rows'
+      && fb.records[0].code === 'BOUNDS_UNSAT' && JSON.stringify(st2(fb)) === JSON.stringify(st2(fa)), JSON.stringify(fb.records));
+    const gpr = CO.steps().replace(/\s+/g, ' ');
+    C.ok('1.8.205: the prompt tells the agent about grow (a list layer\'s rows never shrink as it grows), and the shell gives the app its grow',
+      /Layers that grow: a screen may also have grow, a list of the ids of layers of that view \(1 to 64, each once/.test(gpr) && /so rows never shrink as the list grows/.test(gpr)
+      && /u\.parts=on\.parts;u\.grow=on\.grow;/.test((W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || ''));
+  }
   return C;
 }
