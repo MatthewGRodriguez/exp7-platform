@@ -1153,3 +1153,12 @@
 - `tests/layer-composer.mjs` (a 1.8.213 block, 10 checks): a made-up sketch read into items, colours with opacity, the
   group's transform and dash; every path command and an arc; transforms; files that do not draw and why; the bounds; Open
   on an .svg in the composer at 390 and 1240 with nothing recorded; a broken .svg failing with why.
+
+## 2026-12-21 — 1.8.214: Markdown drawn on Open (tests)
+
+- Matthew, 2026-12-21: "we need to do mark down rendering". `Exp7Composer.mdBlocks` reads the lines an opened .md shows into
+  blocks (`mdInline` for bold, inline code, links and escapes) and what it leaves out; `mdNodes` draws them as titles,
+  headings, runs, code and a quote panel, and names what is left out.
+- `tests/layer-composer.mjs` (a 1.8.214 block, 6 checks): blocks and their kinds, the text's runs, what is left out with its
+  line, the bound, and Open on an .md at 390 and 1240 with nothing recorded. The 1.8.210 block now opens a .txt, which still
+  shows as text.

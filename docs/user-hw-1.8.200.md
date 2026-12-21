@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.213 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.214 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -131,6 +131,9 @@ within a few seconds (its --watch returns). In the UE editor, copy the new SKILL
 ## 17. SVG stage files drawn on Open (1.8.213)
 In Mac Safari, press Open on a stage's .svg file: its picture should draw under it at the panel's width (not larger than the
 file), with its text in place, and a line naming anything it leaves out.
+
+## 18. Markdown drawn on Open (1.8.214)
+In Mac Safari, press Open on a stage's .md file: its headings, lists and code should draw as Markdown, not as # and - marks.
 
 ## What to send back
 

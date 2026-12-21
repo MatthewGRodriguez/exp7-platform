@@ -12580,6 +12580,7 @@ if __name__ == '__main__':
       var shown = ls.slice(0, READ.lines), cut = shown.filter(function (x) { return x.length > READ.line; }).length;
       left.lines = ls.length; left.more = ls.length - shown.length; left.cut = cut;
       left.text = shown.map(function (x) { return x.length > READ.line ? x.slice(0, READ.line) + '\u2026' : x; }).join('\n');
+      if (typeOf(o.name) === 'md') left.md = mdBlocks(left.text); /* 1.8.214: Markdown drawn */
       tx.stage(function () { st.file = left; });
       return true;
     }, function (failure) { if (ours) { left.why = failure.detail; st.file = left; } });
@@ -12770,6 +12771,74 @@ if __name__ == '__main__':
           if (!(w > 1) || !(h > 1)) return null;
           return { k: 'st' + i, box: [t.align === 'center' ? x - w / 2 : t.align === 'end' ? x - w : x, y - t.size * f.k * 1.02, w, h], lines: [{ t: 'text', k: 't', text: t.text, s: 'body', align: t.align }] }; }); } };
   }
+  /* ---------------- Markdown, drawn (1.8.214) ----------------
+   * Matthew 2026-12-21: "we need to do mark down rendering". An opened .md file draws as Markdown, not as its source:
+   * headings (# a title, ## to ###### a heading), paragraphs, lists (-, * or + with a bullet, a nested item with a dash;
+   * 1. or 1) numbered), quotes (>, in muted ink in a panel), fenced code (```) and, in the text, **bold** or __bold__,
+   * `code` (in the accent ink) and [text](address) (the text, then the address in muted ink: nothing is opened); \ before a
+   * mark keeps it. Exp7 has no italic face, so *text* and _text_ draw upright with their marks taken off. A rule (---, ***
+   * or ___) is a gap between blocks. Strict fail and carry on: what the composer does not draw (a table, HTML, a picture) is
+   * left out alone and named in a line under the text with its line number; the rest draws. Bound driven: it works on the
+   * lines the open file already shows (READ), at most MD.blocks blocks. */
+  var MD = Object.freeze({ blocks: 400 });
+  /* mdInline(s) -> { runs: [{ text, bold?, color? }], pics: n }: one line of Markdown text as runs */
+  function mdInline(s) {
+    var runs = [], pics = 0, cur = '', bold = false, i = 0;
+    function put(t, o) { if (!t.length) return; var r = { text: t }; if (o && o.bold) r.bold = true; if (o && o.color) r.color = o.color; runs.push(r); }
+    function flush() { put(cur, { bold: bold }); cur = ''; }
+    while (i < s.length) {
+      var c = s.charAt(i), two = s.substr(i, 2), m;
+      if (c === '\\' && i + 1 < s.length && /[\\`*_\[\]()#!>+\-.|{}]/.test(s.charAt(i + 1))) { cur += s.charAt(i + 1); i += 2; continue; }
+      if ((m = /^!\[[^\]]*\]\([^)]*\)/.exec(s.slice(i)))) { pics++; i += m[0].length; continue; }
+      if ((m = /^\[([^\]]+)\]\(([^)\s]+)\)/.exec(s.slice(i)))) { flush(); put(m[1], { bold: bold }); put(' (' + m[2] + ')', { color: 'muted' }); i += m[0].length; continue; }
+      if (c === '`' && (m = /^`([^`]+)`/.exec(s.slice(i)))) { flush(); put(m[1], { color: 'accent' }); i += m[0].length; continue; }
+      if (two === '**' || two === '__') { flush(); bold = !bold; i += 2; continue; }
+      if ((c === '*' || c === '_') && (m = /^([*_])(?=\S)([^*_]*\S)\1/.exec(s.slice(i)))) { cur += m[2]; i += m[0].length; continue; }
+      cur += c; i++;
+    }
+    flush();
+    return { runs: runs, pics: pics };
+  }
+  /* mdBlocks(text) -> { blocks, left, more }: the blocks Markdown text draws as, each { kind, runs } (kind h1, h2, p, li,
+   * quote; li with level and mark) or { kind: 'code', text }, at most MD.blocks (more: how many past that), and what is
+   * left out, each { what, line } (line counted from 1) */
+  function mdBlocks(text) {
+    var ls = String(text).split('\n'), blocks = [], left = [], para = null, code = null, MARKS = ['\u2022', '\u2013', '\u00b7'];
+    function inl(t, n) { var r = mdInline(t); if (r.pics) left.push({ what: r.pics === 1 ? 'a picture' : r.pics + ' pictures', line: n }); return r.runs; }
+    function end() { if (para !== null) { var r = inl(para.text, para.line); if (r.length) blocks.push({ kind: para.kind, runs: r }); para = null; } }
+    for (var k = 0; k < ls.length; k++) {
+      var L = ls[k], n = k + 1, m;
+      if (code !== null) { if (/^\s*```/.test(L)) { blocks.push({ kind: 'code', text: code.join('\n') }); code = null; } else code.push(L); continue; }
+      if (/^\s*```/.test(L)) { end(); code = []; continue; }
+      if (!L.trim()) { end(); continue; }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(L)) { end(); continue; }
+      if (/^\s*\|/.test(L)) { end(); var lt = left.length ? left[left.length - 1] : null; if (lt !== null && lt.what === 'a table' && lt.to === n - 1) lt.to = n; else left.push({ what: 'a table', line: n, to: n }); continue; }
+      if (/^\s*<(!--|\/?[A-Za-z])/.test(L)) { end(); left.push({ what: 'HTML', line: n }); continue; }
+      if ((m = /^\s*(#{1,6})\s+(.*?)\s*#*\s*$/.exec(L))) { end(); var hr = inl(m[2], n); if (hr.length) blocks.push({ kind: m[1].length === 1 ? 'h1' : 'h2', runs: hr }); continue; }
+      if ((m = /^(\s*)([-*+]|[0-9]{1,9}[.)])\s+(.*)$/.exec(L))) { end(); var lv = Math.min(2, Math.floor(m[1].replace(/\t/g, '  ').length / 2));
+        blocks.push({ kind: 'li', level: lv, mark: /[0-9]/.test(m[2]) ? m[2].replace(')', '.') : MARKS[lv], runs: inl(m[3], n) }); continue; }
+      if ((m = /^\s*>\s?(.*)$/.exec(L))) { if (para !== null && para.kind !== 'quote') end(); if (para === null) para = { kind: 'quote', text: m[1], line: n }; else para.text += ' ' + m[1]; continue; }
+      var last = blocks.length ? blocks[blocks.length - 1] : null;
+      if (para === null && last !== null && last.kind === 'li' && /^\s{2,}\S/.test(L)) { last.runs = last.runs.concat([{ text: ' ' }], inl(L.trim(), n)); continue; }
+      if (para !== null && para.kind !== 'p') end();
+      if (para === null) para = { kind: 'p', text: L.trim(), line: n }; else para.text += ' ' + L.trim();
+    }
+    end(); if (code !== null) blocks.push({ kind: 'code', text: code.join('\n') });
+    return { blocks: blocks.slice(0, MD.blocks), left: left.map(function (x) { return { what: x.what, line: x.line }; }), more: Math.max(0, blocks.length - MD.blocks) };
+  }
+  /* mdNodes(md) -> the view nodes the blocks draw as, and a line naming what is left out */
+  function mdNodes(md) {
+    var out = md.blocks.map(function (b, i) {
+      if (b.kind === 'code') return X.text('b' + i, b.text, 'code');
+      if (b.kind === 'h1') return X.text('b' + i, '', 'title', { runs: b.runs });
+      if (b.kind === 'h2') return X.text('b' + i, '', 'h', { runs: b.runs });
+      if (b.kind === 'quote') return X.col('b' + i, [X.text('q', '', 'muted', { runs: b.runs })], { role: 'detail' });
+      if (b.kind === 'li') return X.text('b' + i, '', 'body', { runs: [{ text: b.mark + ' ' }].concat(b.runs) });
+      return X.text('b' + i, '', 'body', { runs: b.runs });
+    });
+    if (md.left.length || md.more) out.push(X.text('left', 'Not drawn: ' + md.left.map(function (x) { return x.what + ' (line ' + x.line + ')'; }).concat(md.more ? [md.more + ' more blocks'] : []).join(', ') + '.', 'flag'));
+    return out;
+  }
   /* fileShown(st, k, i) -> the open file under stage k's file i, or null when it is not the one open */
   function fileShown(st, r, k, i) {
     var o = st.file;
@@ -12778,8 +12847,8 @@ if __name__ == '__main__':
     if (typeof o.why === 'string') return X.text('why', o.why + '.', 'flag');
     if (o.svg) return X.col('shown', [svgNode(o)].concat(o.svg.left.length ? [X.text('left', 'Not drawn: ' + o.svg.left.map(function (x) { return x.what + (x.count > 1 ? ' (' + x.count + ')' : ''); }).join(', ') + '.', 'flag')] : []), { role: 'section' });
     var tail = [o.more ? o.more + (o.more === 1 ? ' more line is' : ' more lines are') + ' not shown' : '', o.cut ? o.cut + (o.cut === 1 ? ' line is' : ' lines are') + ' cut at ' + READ.line + ' characters' : ''].filter(Boolean);
-    return X.col('shown', [X.text('text', o.text, 'code'),
-      X.text('lines', o.lines + (o.lines === 1 ? ' line' : ' lines') + (tail.length ? '; ' + tail.join(', ') : '') + '.', 'muted')], { role: 'section' });
+    return X.col('shown', (o.md ? mdNodes(o.md) : [X.text('text', o.text, 'code')]).concat([
+      X.text('lines', o.lines + (o.lines === 1 ? ' line' : ' lines') + (tail.length ? '; ' + tail.join(', ') : '') + '.', 'muted')]), { role: 'section' });
   }
   var SAYS = { later: 'Waits for the stage before it.', agent: 'Waiting on your agent.', changes: 'You asked for changes; waiting on your agent.', review: 'Waiting for your review.', approved: 'Approved.' };
   /* stagesOf(st, v, l) -> the brief and the stages of a layer's run, each with what the agent made and, on the stage waiting
@@ -13910,7 +13979,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8, artOnly: artOnly, SVG_ART: SVG_ART, xmlTree: xmlTree, svgColour: svgColour, svgTransform: svgTransform, svgPath: svgPath, svgArt: svgArt, svgNode: svgNode,
+    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8, artOnly: artOnly, MD: MD, mdInline: mdInline, mdBlocks: mdBlocks, mdNodes: mdNodes, SVG_ART: SVG_ART, xmlTree: xmlTree, svgColour: svgColour, svgTransform: svgTransform, svgPath: svgPath, svgArt: svgArt, svgNode: svgNode,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -15811,7 +15880,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.213",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.214",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which

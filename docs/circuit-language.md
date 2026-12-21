@@ -1927,6 +1927,18 @@ References stage: "I should not need to brief the agent that I approved".
   and says why. Any other element (a gradient, a `<use>`, an image, a filter, a clip) and a paint that is not a plain colour
   is left out alone and named in a line under the picture. Bounds: 4096 elements, 32 deep, 8192 drawn items.
 
+**Markdown drawn on Open (1.8.214).** Matthew, 2026-12-21: "we need to do mark down rendering".
+
+- **Drawn.** Open on a stage's .md file draws it as Markdown: `#` a title, `##` to `######` a heading, paragraphs (lines
+  joined), lists (`-`, `*` or `+` with a bullet, a nested item with a dash; `1.` or `1)` numbered), quotes (`>`, muted, in a
+  panel), fenced code (```` ``` ````, as code) and, in the text, `**bold**` or `__bold__`, `` `code` `` in the accent ink and
+  `[text](address)` as the text and then the address in muted ink (nothing is opened). `\` before a mark keeps it.
+- **No italic face.** Exp7 has none, so `*text*` and `_text_` draw upright with their marks taken off. A rule (`---`) is a gap.
+- **Strict fail and carry on.** A table, HTML and a picture are left out alone and named in a line under the text with
+  their line numbers; the rest draws.
+- **Bound driven.** It works on the lines Open already shows (the first 200, 240 characters each), at most 400 blocks,
+  and says how many more there are. Other text files (.json, .txt and the rest) still show as text.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

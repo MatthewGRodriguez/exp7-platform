@@ -2494,14 +2494,14 @@ Break.Subscribe(Broken)
     const spec = '# Spec\n' + Array.from({ length: 260 }, (_, i) => 'line ' + (i + 1)).join('\n') + '\n' + 'x'.repeat(300) + '\n', specB = enc(spec), specH = await hex(specB);
     const o1 = CO.start(); CO.act(o1, 'composer:dismiss'); o1.fields.view = 'Streaks'; CO.act(o1, 'composer:newview'); o1.fields.layer = 'Card'; CO.act(o1, 'composer:add');
     CO.act(o1, 'composer:open:layer1'); o1.fields.brief = 'A card'; CO.act(o1, 'composer:brief');
-    const od = CO.draft(o1, 'view1'); od.layers[0].run.stages[0] = { input: 'a'.repeat(64), result: { text: 'Refs', files: [{ name: 'notes/spec.md', sha256: specH }, { name: 'refs/card.png', sha256: 'b'.repeat(64) }] } };
+    const od = CO.draft(o1, 'view1'); od.layers[0].run.stages[0] = { input: 'a'.repeat(64), result: { text: 'Refs', files: [{ name: 'notes/spec.txt', sha256: specH }, { name: 'refs/card.png', sha256: 'b'.repeat(64) }] } };
     CO.take(o1, [{ id: 'view1', value: od }], []);
     const g0 = await lay(o1, 390);
     C.ok('1.8.210: each of a stage\'s files has Open, and nothing shows before it is pressed', !g0.failed && g0.hits.includes('composer:file:0_0') && g0.hits.includes('composer:file:0_1') && !g0.hits.includes('composer:closefile'), JSON.stringify(g0.records));
     F.clear();
-    C.ok('...Open on a text file asks the shell to read it from the bridge at the run\'s path', CO.act(o1, 'composer:file:0_0') === true && o1.file.reading === true && o1.file.path === '/art/view1/layer1/run1/notes/spec.md' && o1.file.sha256 === specH);
+    C.ok('...Open on a text file asks the shell to read it from the bridge at the run\'s path', CO.act(o1, 'composer:file:0_0') === true && o1.file.reading === true && o1.file.path === '/art/view1/layer1/run1/notes/spec.txt' && o1.file.sha256 === specH);
     const g1 = await lay(o1, 390);
-    C.ok('...while it is read it says so, with Close in place of Open', !g1.failed && texts(g1.L).includes('Reading notes/spec.md from the bridge.') && g1.hits.includes('composer:closefile') && !g1.hits.includes('composer:file:0_0'));
+    C.ok('...while it is read it says so, with Close in place of Open', !g1.failed && texts(g1.L).includes('Reading notes/spec.txt from the bridge.') && g1.hits.includes('composer:closefile') && !g1.hits.includes('composer:file:0_0'));
     C.ok('...what comes back for another file is not taken', CO.fileRead(o1, { path: '/art/view1/layer1/run1/other.md', bytes: specB, sha256: specH }) === F.FAIL && o1.file.reading === true);
     C.ok('...the file\'s text shows, bounded: ' + CO.READ.lines + ' lines, each cut at ' + CO.READ.line + ' characters, and a line says how many more there are', CO.fileRead(o1, { path: o1.file.path, bytes: specB, sha256: specH }) === true
       && o1.file.lines === 262 && o1.file.more === 62 && o1.file.cut === 0 && o1.file.text.split('\n').length === 200 && o1.file.text.startsWith('# Spec\nline 1\n'));
@@ -2519,7 +2519,7 @@ Break.Subscribe(Broken)
     CO.act(o1, 'composer:file:0_0'); o1.file.sha256 = specH;
     C.ok('...a file the bridge does not give fails and says why', CO.fileRead(o1, { path: o1.file.path, why: 'the bridge said 404' }) === F.FAIL && /could not be read from the bridge \(the bridge said 404\)/.test(o1.file.why));
     const g3 = await lay(o1, 390);
-    C.ok('...and the why shows under the file', !g3.failed && texts(g3.L).some(t => /notes\/spec\.md could not be read from the bridge/.test(t)));
+    C.ok('...and the why shows under the file', !g3.failed && texts(g3.L).some(t => /notes\/spec\.txt could not be read from the bridge/.test(t)));
     C.ok('...a picture is not read: it says it is not text', CO.act(o1, 'composer:file:0_1') === true && o1.file.reading !== true && /refs\/card\.png is a picture, not text/.test(o1.file.why));
     C.ok('...Close, Back or opening another layer closes it', CO.act(o1, 'composer:closefile') === true && o1.file === null && (CO.act(o1, 'composer:file:0_0'), CO.act(o1, 'composer:back') === true && o1.file === null));
     CO.act(o1, 'composer:open:layer1'); F.clear();
@@ -2622,6 +2622,31 @@ Break.Subscribe(Broken)
         && tx.includes('Not drawn: <linearGradient>, a fill that is not a plain colour.'), JSON.stringify(g.failed ? g.records : [stn && stn.stage, stn && stn.items.length, tx.slice(-3)])); }
     CO.act(o3, 'composer:file:0_1'); F.clear();
     C.ok('...an .svg that does not draw fails (composer:file) and shows why', CO.fileRead(o3, { path: o3.file.path, bytes: bB, sha256: bH }) === F.FAIL && /bad\.svg does not draw: it is not XML: <\/svg> comes while <g> is open/.test(o3.file.why) && F.records().some(x => x.context === 'composer:file'), o3.file.why);
+  }
+  /* 1.8.214 (Matthew 2026-12-21: "we need to do mark down rendering"): an opened .md file draws as Markdown: headings,
+   * paragraphs, lists, quotes, code, bold, inline code and links; what is not drawn is named with its line. Made-up text. */
+  { const enc = t => new TextEncoder().encode(t), hex = async u => Buffer.from(await crypto.subtle.digest('SHA-256', u)).toString('hex');
+    const md = '# References\n\nBrief, as **written**:\n> a calendar that is\n> a monthly view\n\n## Choices\n- green: `#cfe8c9`, a *big* change\n  that won\'t affect\n  - nested\n1. first\n2) second\n\n---\n```\nconst x = 1;\n  kept\n```\n| a | b |\n|---|---|\n<div>x</div>\nSee [the sketch](month-sketch.svg) and ![pic](p.png) \\*not bold\\*.\n';
+    const B = CO.mdBlocks(md), kinds = B.blocks.map(b => b.kind + (b.level ? b.level : '')).join(' ');
+    C.ok('1.8.214: Markdown reads as blocks: a title, a quote, a heading, list items (nested and numbered), code and paragraphs', kinds === 'h1 p quote h2 li li1 li li code p', kinds);
+    const tx = b => b.runs ? b.runs.map(r => r.text).join('') : b.text;
+    C.ok('...in the text: bold, inline code in the accent ink, italic marks taken off, a link\'s address after its text in muted ink, an escaped mark kept, and a list item that goes on', B.blocks[1].runs.some(r => r.text === 'written' && r.bold)
+      && B.blocks[4].runs.some(r => r.text === '#cfe8c9' && r.color === 'accent') && tx(B.blocks[4]) === 'green: #cfe8c9, a big change that won\'t affect' && B.blocks[4].mark === '\u2022' && B.blocks[5].mark === '\u2013'
+      && B.blocks[6].mark === '1.' && B.blocks[7].mark === '2.' && B.blocks[8].text === 'const x = 1;\n  kept' && tx(B.blocks[9]) === 'See the sketch (month-sketch.svg) and  *not bold*.' && B.blocks[9].runs.some(r => r.text === ' (month-sketch.svg)' && r.color === 'muted')
+      && tx(B.blocks[2]) === 'a calendar that is a monthly view', JSON.stringify(B.blocks.map(tx)));
+    C.ok('...a table, HTML and a picture are left out and named with their line', JSON.stringify(B.left) === JSON.stringify([{ what: 'a table', line: 19 }, { what: 'HTML', line: 21 }, { what: 'a picture', line: 22 }]) && B.more === 0, JSON.stringify(B.left));
+    const many = Array.from({ length: CO.MD.blocks + 5 }, (_, i) => '# h' + i).join('\n');
+    C.ok('...bound driven: at most ' + CO.MD.blocks + ' blocks, and how many more is said', CO.mdBlocks(many).blocks.length === CO.MD.blocks && CO.mdBlocks(many).more === 5 && /5 more blocks/.test(JSON.stringify(CO.mdNodes(CO.mdBlocks(many)))));
+    const mB = enc(md), mH = await hex(mB);
+    const o4 = CO.start(); CO.act(o4, 'composer:dismiss'); o4.fields.view = 'V'; CO.act(o4, 'composer:newview'); o4.fields.layer = 'L'; CO.act(o4, 'composer:add'); CO.act(o4, 'composer:open:layer1'); o4.fields.brief = 'b'; CO.act(o4, 'composer:brief');
+    const od = CO.draft(o4, 'view1'); od.layers[0].run.stages[0] = { input: 'a'.repeat(64), result: { text: 'r', files: [{ name: 'references.md', sha256: mH }] } }; CO.take(o4, [{ id: 'view1', value: od }], []);
+    CO.act(o4, 'composer:file:0_0');
+    C.ok('...Open on an .md file keeps its blocks', CO.fileRead(o4, { path: o4.file.path, bytes: mB, sha256: mH }) === true && !!o4.file.md && o4.file.md.blocks.length === 10);
+    for (const w of [390, 1240]) { const g = await lay(o4, w), nn = g.failed ? [] : g.L.nodes, tt = g.failed ? [] : texts(g.L);
+      const rich = nn.filter(n => n.items.some(it => it[0] === 'rich')).map(n => n.items.find(it => it[0] === 'rich')[3].map(r => r.text).join(''));
+      C.ok('...at ' + w + ': it draws as Markdown, not its source: the title and heading, a bullet item, the quote, the code; what is left out named; nothing is recorded',
+        !g.failed && g.records.length === 0 && rich.includes('References') && rich.includes('Choices') && rich.some(t => t.startsWith('\u2022 green: #cfe8c9')) && rich.includes('a calendar that is a monthly view')
+        && tt.includes('const x = 1;\n  kept') && !tt.some(t => /^# References/.test(t)) && tt.includes('Not drawn: a table (line 19), HTML (line 21), a picture (line 22).') && tt.includes('22 lines.'), JSON.stringify(g.failed ? g.records : [rich.slice(0, 6), tt.slice(-4)])); }
   }
   return C;
 }
