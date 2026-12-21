@@ -15,6 +15,7 @@
  *    Matthew's Mac, with the bridge script stopped.
  *   node tests/run.mjs uebridge */
 import { spawn, spawnSync } from 'node:child_process';
+import { scriptOnStandIn, STANDIN, toStandIn, fromStandIn, bodyFromStandIn } from './lib/bridge_port.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -41,17 +42,20 @@ function build(C) {
   } : null;
 }
 
-/* One request over HTTP to 127.0.0.1:47807, headers exactly as given (no Host unless given; no length unless given or a body is sent). */
-function overHttp(req) {
+/* One request over HTTP to 127.0.0.1:47807 (the editor), or with standIn to the bridge script on its stand-in port
+ * (lib/bridge_port.mjs), headers exactly as given (no Host unless given; no length unless given or a body is sent). */
+function overHttp(req, standIn) {
+  const port = standIn ? STANDIN : 47807, to = standIn ? toStandIn : (v => v), back = standIn ? fromStandIn : (v => v);
   return new Promise(res => {
     const headers = {};
-    if (req.host !== undefined) headers.Host = req.host;
+    if (req.host !== undefined) headers.Host = to(req.host);
     if (req.code !== undefined) headers['X-Exp7-Bridge'] = req.code;
-    if (req.origin !== undefined) headers.Origin = req.origin;
+    if (req.origin !== undefined) headers.Origin = to(req.origin);
     if (req.length !== undefined) headers['Content-Length'] = req.length;
     else if (req.body !== undefined && !req.chunked) headers['Content-Length'] = String(Buffer.byteLength(req.body));
-    const rq = http.request({ host: '127.0.0.1', port: 47807, path: req.target, method: req.method, setHost: false, headers },
-      r => { const parts = []; r.on('data', d => parts.push(d)); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: Buffer.concat(parts) })); });
+    const rq = http.request({ host: '127.0.0.1', port, path: req.target, method: req.method, setHost: false, headers },
+      r => { const parts = []; const h = {}; for (const k of Object.keys(r.headers)) h[k] = Array.isArray(r.headers[k]) ? r.headers[k].map(back) : back(r.headers[k]);
+        r.on('data', d => parts.push(d)); r.on('end', () => res({ status: r.statusCode, headers: h, body: standIn ? bodyFromStandIn(Buffer.concat(parts)) : Buffer.concat(parts) })); });
     rq.on('error', e => res({ status: 0, headers: {}, body: Buffer.from(String(e)) }));
     if (req.body !== undefined) rq.write(req.body);
     rq.end();
@@ -172,8 +176,10 @@ async function runScript(steps, folder, code, send) {
 const tree = f => { const out = []; const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const p = path.join(d, e.name); if (e.isSymbolicLink()) out.push(path.relative(f, p) + ' -> link'); else if (e.isDirectory()) walk(p); else if (e.name !== '.exp7-bridge-code') out.push(path.relative(f, p) + ' ' + sha(fs.readFileSync(p))); }); walk(f); return out.sort(); };
 
 async function startScript(src, folder) {
+  const standin = scriptOnStandIn(src);
+  if (!standin) return { code: undefined, said: 'the bridge script\'s PORT line is not PORT = 47807', stop: async () => {} };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exp7-uebridge-py-')), py = path.join(dir, 'exp7-bridge.py');
-  fs.writeFileSync(py, src);
+  fs.writeFileSync(py, standin);
   const proc = spawn('python3', [py, '--dir', folder], { stdio: ['ignore', 'pipe', 'pipe'] });
   let said = ''; proc.stdout.on('data', d => { said += d; }); proc.stderr.on('data', d => { said += d; });
   const t0 = Date.now(); while (!/Listening on/.test(said) && proc.exitCode === null && Date.now() - t0 < 10000) await new Promise(r => setTimeout(r, 50));
@@ -228,7 +234,7 @@ export async function layerUeBridge() {
   const fPy2 = path.join(tmp, 'script-py'), b1 = await startScript(src, fPy2);
   C.ok('the bridge script starts on a fresh folder', !!b1.code, b1.said);
   let pyOut = [];
-  if (b1.code) { try { pyOut = await runScript(steps, fPy2, b1.code, overHttp); } finally { await b1.stop(); } }
+  if (b1.code) { try { pyOut = await runScript(steps, fPy2, b1.code, req => overHttp(req, true)); } finally { await b1.stop(); } }
   const fCore = path.join(tmp, 'script-core'), pc = run([fCore, 'prepare']);
   const coreOut = await runScript(steps, fCore, pc.code, req => viaCore(run, fCore, pc.code, req));
   const differ = pyOut.map((p, i) => ({ name: p.name, py: p.r, core: coreOut[i] && coreOut[i].r })).filter(d => JSON.stringify(d.py) !== JSON.stringify(d.core));
@@ -241,14 +247,14 @@ export async function layerUeBridge() {
 
   /* 4. live, through the editor */
   if (process.env.EXP7_UE_BRIDGE !== '1') {
-    C.info('live run through the UE6 editor', 'not run here: set EXP7_UE_BRIDGE=1 and EXP7_UE_DRAFTS (a throwaway folder with no drafts, served by the editor) on Matthew\'s Mac, with the bridge script stopped');
+    C.info('live run through the UE6 editor', 'not run here: set EXP7_UE_BRIDGE=1 and EXP7_UE_DRAFTS (a throwaway folder with no drafts, served by the editor) on Matthew\'s Mac (the bridge script runs on a stand-in port, so the editor keeps 47807)');
   } else {
     const f = process.env.EXP7_UE_DRAFTS, home = path.join(os.homedir(), 'Exp7', 'drafts');
     const okFolder = !!f && path.resolve(f) !== path.resolve(home) && fs.existsSync(path.join(f, '.exp7-bridge-code')) && tree(f).length === 0;
     C.ok('the live folder is a throwaway one the editor made, holding no drafts, never ~/Exp7/drafts', okFolder, String(f));
     if (okFolder) {
       const code = fs.readFileSync(path.join(f, '.exp7-bridge-code'), 'utf8').trim();
-      const liveOut = await runScript(steps, f, code, overHttp);
+      const liveOut = await runScript(steps, f, code, req => overHttp(req, false));
       const d2 = pyOut.map((p, i) => ({ name: p.name, py: p.r, ue: liveOut[i] && liveOut[i].r })).filter(d => JSON.stringify(d.py) !== JSON.stringify(d.ue));
       C.ok('the editor answers every request as the bridge script does', liveOut.length === pyOut.length && d2.length === 0, JSON.stringify(d2.slice(0, 4)).slice(0, 1500));
       C.ok('and its folder ends as the script\'s did', JSON.stringify(tree(f)) === JSON.stringify(tree(fPy2)));

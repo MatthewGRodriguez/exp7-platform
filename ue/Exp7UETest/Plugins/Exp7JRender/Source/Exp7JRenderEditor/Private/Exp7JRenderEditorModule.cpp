@@ -1,12 +1,16 @@
 // Adds Window > Exp7 view to the editor, and the console commands Exp7.OpenView and Exp7.CaptureView. The tab holds one
 // SExp7View showing the composer's opening screen at 390 px wide, captured from the Exp7 lean by ue/tools/capture_view.mjs,
 // on opaque black, the same black ue/tools/chrome_view.html clears to, so the two pictures can be compared pixel for pixel
-// (tools/ue/compare_views.mjs). Exp7.CaptureView <file.png> saves what the open view tab shows, at the editor's scale.
+// (tools/ue/compare_views.mjs). Exp7.CaptureView <file.png> saves the view as drawn, at the editor's scale: the window's
+// picture cut to exactly the rect the view drew into, and beside it <file.png>.json with that size in points and the scale,
+// for the Chrome half to draw the same size (the tab gives the view what height the window has room for).
 // Strict fail and carry on: with no view tab open, or a capture or save that fails, it says why in the log and saves nothing.
 #include "Framework/Application/SlateApplication.h"
 #include "ImageCore.h"
 #include "ImageUtils.h"
+#include "Misc/FileHelper.h"
 #include "Styling/CoreStyle.h"
+#include "Widgets/SWindow.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Framework/Docking/TabManager.h"
 #include "HAL/IConsoleManager.h"
@@ -18,7 +22,7 @@
 
 static const FName Exp7ViewTab(TEXT("Exp7View"));
 DEFINE_LOG_CATEGORY_STATIC(LogExp7ViewCapture, Log, All);
-static TWeakPtr<SWidget> GOpenView;
+static TWeakPtr<SExp7View> GOpenView;
 
 class FExp7JRenderEditorModule : public IModuleInterface
 {
@@ -52,15 +56,16 @@ public:
 private:
 	static TSharedRef<SDockTab> Spawn(const FSpawnTabArgs&)
 	{
+		TSharedRef<SExp7View> Exp7View = SNew(SExp7View).ViewFile(TEXT("composer-setup-390.dl")).ViewWidth(390.f);
 		TSharedRef<SWidget> View = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")))
 			.BorderBackgroundColor(FLinearColor::Black).Padding(0.f)
 			[
 				SNew(SBox).WidthOverride(390.f).HeightOverride(844.f)
 				[
-					SNew(SExp7View).ViewFile(TEXT("composer-setup-390.dl")).ViewWidth(390.f)
+					Exp7View
 				]
 			];
-		GOpenView = View;
+		GOpenView = Exp7View;
 		return SNew(SDockTab).TabRole(ETabRole::NomadTab)
 		[
 			SNew(SBox).HAlign(HAlign_Left).VAlign(VAlign_Top)
@@ -72,7 +77,7 @@ private:
 
 	static void CaptureView(const TArray<FString>& Args)
 	{
-		const TSharedPtr<SWidget> View = GOpenView.Pin();
+		const TSharedPtr<SExp7View> View = GOpenView.Pin();
 		if (Args.Num() != 1 || !Args[0].EndsWith(TEXT(".png")))
 		{
 			UE_LOG(LogExp7ViewCapture, Error, TEXT("Exp7.CaptureView: give one file ending in .png"));
@@ -83,19 +88,48 @@ private:
 			UE_LOG(LogExp7ViewCapture, Error, TEXT("Exp7.CaptureView: no Exp7 view tab is open (Exp7.OpenView first)"));
 			return;
 		}
-		TArray<FColor> Pixels;
-		FIntVector Size;
-		if (!FSlateApplication::Get().TakeScreenshot(View.ToSharedRef(), Pixels, Size) || Size.X <= 0 || Size.Y <= 0 || Pixels.Num() != Size.X * Size.Y)
+		const FIntRect Rect = View->GetDrawRect();
+		const float Scale = View->GetDrawScale();
+		const TSharedPtr<SWindow> Window = FSlateApplication::Get().FindWidgetWindow(View.ToSharedRef());
+		if (Rect.Area() <= 0 || !(Scale > 0.f) || !Window.IsValid())
 		{
-			UE_LOG(LogExp7ViewCapture, Error, TEXT("Exp7.CaptureView: the view tab could not be captured"));
+			UE_LOG(LogExp7ViewCapture, Error, TEXT("Exp7.CaptureView: the view has not been drawn in a window yet"));
 			return;
 		}
-		if (!FImageUtils::SaveImageAutoFormat(*Args[0], FImageView(Pixels.GetData(), Size.X, Size.Y)))
+		// The whole window's picture, cut to the rect the view drew into: the same pixels the view's own pass used.
+		TArray<FColor> All;
+		FIntVector Size;
+		if (!FSlateApplication::Get().TakeScreenshot(Window.ToSharedRef(), All, Size) || Size.X <= 0 || Size.Y <= 0 || All.Num() != Size.X * Size.Y)
+		{
+			UE_LOG(LogExp7ViewCapture, Error, TEXT("Exp7.CaptureView: the window could not be captured"));
+			return;
+		}
+		if (Rect.Min.X < 0 || Rect.Min.Y < 0 || Rect.Max.X > Size.X || Rect.Max.Y > Size.Y)
+		{
+			UE_LOG(LogExp7ViewCapture, Error, TEXT("Exp7.CaptureView: the view's rect (%d,%d)-(%d,%d) is not inside the window's picture (%d x %d)"),
+				Rect.Min.X, Rect.Min.Y, Rect.Max.X, Rect.Max.Y, Size.X, Size.Y);
+			return;
+		}
+		const int32 W = Rect.Width(), H = Rect.Height();
+		TArray<FColor> Pixels;
+		Pixels.SetNumUninitialized(W * H);
+		for (int32 Y = 0; Y < H; ++Y)
+		{
+			FMemory::Memcpy(&Pixels[Y * W], &All[(Rect.Min.Y + Y) * Size.X + Rect.Min.X], W * sizeof(FColor));
+		}
+		if (!FImageUtils::SaveImageAutoFormat(*Args[0], FImageView(Pixels.GetData(), W, H)))
 		{
 			UE_LOG(LogExp7ViewCapture, Error, TEXT("Exp7.CaptureView: could not save %s"), *Args[0]);
 			return;
 		}
-		UE_LOG(LogExp7ViewCapture, Display, TEXT("Exp7.CaptureView: saved %s (%d x %d)"), *Args[0], Size.X, Size.Y);
+		const FString Json = FString::Printf(TEXT("{\"pixels\": [%d, %d], \"width\": %g, \"height\": %g, \"dpr\": %g}\n"), W, H, W / Scale, H / Scale, Scale);
+		if (!FFileHelper::SaveStringToFile(Json, *(Args[0] + TEXT(".json"))))
+		{
+			UE_LOG(LogExp7ViewCapture, Error, TEXT("Exp7.CaptureView: saved %s but could not save its size beside it"), *Args[0]);
+			return;
+		}
+		UE_LOG(LogExp7ViewCapture, Display, TEXT("Exp7.CaptureView: saved %s (%d x %d pixels, %g x %g points at scale %g); draw Chrome's with w=%g&h=%g&dpr=%g"),
+			*Args[0], W, H, W / Scale, H / Scale, Scale, W / Scale, H / Scale, Scale);
 	}
 
 	TUniquePtr<FAutoConsoleCommand> Command;

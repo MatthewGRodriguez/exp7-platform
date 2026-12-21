@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Checks } from './lib/check.mjs';
 import { leanPath, leanText, blocksOf } from './lib/lean.mjs';
+import { scriptOnStandIn, STANDIN, bodyFromStandIn } from './lib/bridge_port.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, '../ue/Plugins/Exp7Composer');
@@ -30,10 +31,12 @@ const SRC = path.join(PLUGIN, 'Source/Exp7Composer/Private');
 const sha = b => createHash('sha256').update(b).digest('hex');
 const read = p => fs.readFileSync(p, 'utf8');
 
-/* ---- the real bridge script, on a folder ---- */
+/* ---- the real bridge script, on a folder, on the stand-in port (lib/bridge_port.mjs), since the editor holds 47807 ---- */
 async function startBridge(script, folder) {
+  const standin = scriptOnStandIn(script);
+  if (!standin) return { ok: false, said: 'the bridge script\'s PORT line is not PORT = 47807', code: undefined, ask: async () => ({ status: 0, body: Buffer.alloc(0) }), stop: async () => {} };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exp7-uebridge-')), py = path.join(dir, 'exp7-bridge.py');
-  fs.writeFileSync(py, script);
+  fs.writeFileSync(py, standin);
   const proc = spawn('python3', [py, '--dir', folder], { stdio: ['ignore', 'pipe', 'pipe'] });
   let said = '';
   proc.stdout.on('data', d => { said += d; }); proc.stderr.on('data', d => { said += d; });
@@ -41,9 +44,9 @@ async function startBridge(script, folder) {
   const code = (/Bridge code: ([0-9A-F]{4}-[0-9A-F]{4})/.exec(said) || [])[1];
   const ask = (p, o = {}) => new Promise(res => {
     const body = o.body;
-    const rq = http.request({ host: '127.0.0.1', port: 47807, path: p, method: o.method || 'GET',
-      headers: Object.assign({ Host: '127.0.0.1:47807', 'X-Exp7-Bridge': code }, body !== undefined ? { 'Content-Length': Buffer.byteLength(body) } : {}) },
-      r => { const parts = []; r.on('data', d => parts.push(d)); r.on('end', () => res({ status: r.statusCode, body: Buffer.concat(parts) })); });
+    const rq = http.request({ host: '127.0.0.1', port: STANDIN, path: p, method: o.method || 'GET',
+      headers: Object.assign({ Host: '127.0.0.1:' + STANDIN, 'X-Exp7-Bridge': code }, body !== undefined ? { 'Content-Length': Buffer.byteLength(body) } : {}) },
+      r => { const parts = []; r.on('data', d => parts.push(d)); r.on('end', () => res({ status: r.statusCode, body: bodyFromStandIn(Buffer.concat(parts)) })); });
     rq.on('error', e => res({ status: 0, body: Buffer.from(String(e)) }));
     if (body !== undefined) rq.write(body);
     rq.end();

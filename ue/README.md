@@ -23,15 +23,16 @@ test of that, on his Mac. It is a test, not a product, and it changes nothing in
 ## Compare it with Chrome (step 1 of the composer's UE6 integration, 2026-12-21)
 
 1. `ue/tools/setup_mac.sh <UE6 folder>`, open the project, then in the editor console `Exp7.OpenView` and
-   `Exp7.CaptureView /tmp/exp7-view-ue.png`. The tab shows the view at 390 x 844 points on opaque black; the picture is in
-   pixels at the editor's scale (780 x 1688 on a Retina screen).
+   `Exp7.CaptureView /tmp/exp7-view-ue.png`. The tab shows the view 390 points wide, as tall as the window leaves room
+   for, on opaque black. The picture is exactly the rect the view drew into, in pixels at the editor's scale, and
+   `/tmp/exp7-view-ue.png.json` beside it gives its width and height in points and the scale (the log says them too).
 2. From this repository's root `python3 -m http.server 8790`, then in Chrome
-   `http://127.0.0.1:8790/ue/tools/chrome_view.html?dl=../fixtures/composer-setup-390.dl&w=390&h=844&dpr=2` (dpr is the
-   editor's scale) and save the picture as `/tmp/exp7-view-chrome.png`.
+   `http://127.0.0.1:8790/ue/tools/chrome_view.html?dl=../fixtures/composer-setup-390.dl&w=390&h=H&dpr=S`, with H and S
+   from that file, and save the picture as `/tmp/exp7-view-chrome.png`.
 3. `node tools/ue/compare_views.mjs /tmp/exp7-view-ue.png /tmp/exp7-view-chrome.png --diff /tmp/exp7-view-diff.png`, or
    `EXP7_UE_VIEW_UE=/tmp/exp7-view-ue.png EXP7_UE_VIEW_CHROME=/tmp/exp7-view-chrome.png node tests/run.mjs ueview`. It
-   matches when the sizes match and pixels differ only on edges (both pictures change colour there): the browser draws
-   with 4x MSAA and this test does not yet, so edges may differ, but nothing inside a shape may.
+   matches when the sizes match and pixels differ only on edges (both pictures change colour there). Both draw with 4x
+   MSAA, so edges should differ little, and nothing inside a shape may.
 4. When the composer changes, capture the view again (`node ue/tools/capture_view.mjs 390 ue/fixtures/composer-setup-390.dl`);
    the ueview tests fail until then.
 
@@ -42,5 +43,9 @@ it without JRender); bound driven (the widget asks for the view's width); art st
 Unreal EULA: this project builds against Matthew's local UE6 fork, which is under the Unreal Engine EULA (`LICENSE.md` at the
 fork's root). This folder holds only our own code and calls UE's public APIs; no engine code is copied here.
 
-Known limits of this first test: no 4x MSAA yet (the browser draws with 4x MSAA, so edges look rougher); the scene's height
-is the widget's, so only the top of the view shows; hover is wired, taps and text fields are not.
+4x MSAA (2026-12-21): the view is drawn into a 4x MSAA target the size of its rect, cleared to transparent, resolved, and
+laid over Slate's output premultiplied (one / one-minus-src-alpha, the browser's blend), which gives what drawing straight
+onto Slate's output with 4x MSAA would. The targets keep the output's colour encoding.
+
+Known limits of this first test: the scene's height is the widget's, so only the top of the view shows; hover is wired,
+taps and text fields are not.

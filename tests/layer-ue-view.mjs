@@ -4,8 +4,9 @@
  *    rightly on made-up pictures: the same picture matches, a difference only on edges matches, a difference inside a
  *    shape fails, a line or dot only one picture has fails, a size difference fails.
  * 2. The two halves draw the same thing: the editor's Exp7 view tab and ue/tools/chrome_view.html load the same captured
- *    draw list (today's composer opening screen), the same fonts in the same order, on the same opaque black, at the same
- *    size; and the editor can save its picture (Exp7.CaptureView).
+ *    draw list (today's composer opening screen), the same fonts in the same order, on the same opaque black, at the size
+ *    the editor gave the view (saved beside its picture), both with 4x MSAA; and the editor saves exactly the rect the
+ *    view drew into (Exp7.CaptureView).
  * 3. Live, only with EXP7_UE_VIEW_UE and EXP7_UE_VIEW_CHROME (the two PNGs, made on Matthew's Mac): the view matches.
  *   node tests/run.mjs ueview */
 import fs from 'node:fs';
@@ -95,14 +96,21 @@ export async function layerUeView() {
   const pf = [...(/const fonts = \[([^\]]*)\]/.exec(page) || ['', ''])[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
   C.ok('both halves load the same four fonts in the same order', wf.length === 4 && wf.join() === pf.join(), wf.join() + ' / ' + pf.join());
   C.ok('both halves draw on opaque black', /BorderBackgroundColor\(FLinearColor::Black\)/.test(tab) && /clear: \[0, 0, 0, 1\]/.test(page));
-  C.ok('both halves draw the same view at the same size', /ViewFile\(TEXT\("composer-setup-390\.dl"\)\)\.ViewWidth\(390\.f\)/.test(tab) && /WidthOverride\(390\.f\)\.HeightOverride\(844\.f\)/.test(tab) && /dl=\.\.\/fixtures\/composer-setup-390\.dl&w=390&h=844&dpr=2/.test(page));
-  C.ok('the editor can save its picture', /TEXT\("Exp7\.CaptureView"\)/.test(tab) && /TakeScreenshot\(/.test(tab) && /SaveImageAutoFormat\(/.test(tab));
+  C.ok('both halves draw the same view, at the size the editor gave it', /ViewFile\(TEXT\("composer-setup-390\.dl"\)\)\.ViewWidth\(390\.f\)/.test(tab) && /dl=\.\.\/fixtures\/composer-setup-390\.dl&w=390&h=/.test(page)
+    && /\.png\.json|\+ TEXT\("\.json"\)/.test(tab) && /\\"width\\": %g, \\"height\\": %g, \\"dpr\\": %g/.test(tab));
+  C.ok('the editor saves exactly the rect the view drew into, not the frame around it', /GetDrawRect\(\)/.test(tab) && /TakeScreenshot\(Window\.ToSharedRef\(\)/.test(tab) && /SaveImageAutoFormat\(/.test(tab)
+    && /DrawRect = FIntRect\(/.test(widget) && /Element->SetFrame\(Frame, DrawRect\)/.test(widget));
+  C.ok('Unreal draws with 4x MSAA, as the browser does, cleared to transparent and laid over Slate premultiplied', /FRDGTextureDesc::Create2D\(Size, Format, FClearValueBinding::Transparent,\s*TexCreate_RenderTargetable \| Srgb, 1, 4\)/.test(widget)
+    && /Pso\.NumSamples = 4;/.test(widget) && /FRenderTargetBinding\(Msaa, Resolved, ERenderTargetLoadAction::EClear\)/.test(widget) && (widget.match(/BF_One, BF_InverseSourceAlpha, BO_Add, BF_One, BF_InverseSourceAlpha/g) || []).length === 2
+    && /CompositePS/.test(fs.readFileSync(path.join(ROOT, 'ue/Exp7UETest/Plugins/Exp7JRender/Shaders/Private/Exp7JRenderDL.usf'), 'utf8')));
 
   const ue = process.env.EXP7_UE_VIEW_UE, chrome = process.env.EXP7_UE_VIEW_CHROME;
   if (!ue || !chrome) {
     C.info('live: the view drawn in the UE6 editor against Chrome', 'not run here: set EXP7_UE_VIEW_UE and EXP7_UE_VIEW_CHROME to the two PNGs made on Matthew\'s Mac');
   } else {
     const r = compare(decodePng(fs.readFileSync(ue)), decodePng(fs.readFileSync(chrome)));
+    let side = null; try { side = JSON.parse(fs.readFileSync(ue + '.json', 'utf8')); } catch (e) { side = null; }
+    C.ok('the editor saved its size beside its picture, and the picture is that size', !!side && side.pixels[0] === r.size[0] && side.pixels[1] === r.size[1], JSON.stringify(side));
     C.ok('the two pictures are the same size', r.sameSize, JSON.stringify([r.size, r.sizeOther]));
     C.ok('no pixel off an edge differs', r.sameSize && r.offEdge === 0, JSON.stringify({ differ: r.differ, offEdge: r.offEdge, largest: r.largest, pixels: r.pixels }));
   }

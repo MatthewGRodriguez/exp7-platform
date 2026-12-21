@@ -25,10 +25,16 @@ public:
 	virtual FReply OnMouseMove(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual bool SupportsKeyboardFocus() const override { return false; }
 
+	// Where the view was last drawn in its window's output, in pixels, and at what scale (pixels per point): what
+	// Exp7.CaptureView crops the window's picture to. Empty before the first paint.
+	FIntRect GetDrawRect() const { return DrawRect; }
+	float GetDrawScale() const { return SceneDpr; }
+
 private:
 	uint32 Scene = 0;
 	float Width = 0.f;
 	mutable FVector2f SceneSize = FVector2f::ZeroVector;
 	mutable float SceneDpr = 0.f;
+	mutable FIntRect DrawRect;
 	TSharedPtr<FExp7DLElement, ESPMode::ThreadSafe> Element;
 };

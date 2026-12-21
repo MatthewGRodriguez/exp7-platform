@@ -67,11 +67,12 @@ fork for it.
 3. The live tests, with the bridge script stopped and a throwaway folder that holds no drafts. In the editor console:
    `exp7.Composer.DraftsFolder /tmp/exp7-uetest/drafts`, `exp7.Composer.Bridge stop`, `exp7.Composer.Bridge start`, and
    `AgentMarkdownSkills.Enabled 1` then `AgentMarkdownSkills.Refresh`. Then in exp7-jrender (with `EXP7_LEAN=...` if no
-   exp7-platform checkout sits next to exp7-jrender), first with the editor's bridge stopped (`exp7.Composer.Bridge stop`:
-   this layer runs the bridge script on 47807 itself):
+   exp7-platform checkout sits next to exp7-jrender). The tests run the bridge script on a stand-in port (47817), so the
+   editor keeps 47807 throughout:
    `EXP7_UE_MCP=http://127.0.0.1:8000/mcp EXP7_UE_DRAFTS=/tmp/exp7-uetest/drafts node tests/run.mjs uecomposer`, then
    `EXP7_UE_BRIDGE=1 EXP7_UE_DRAFTS=/tmp/exp7-uetest/drafts node tests/run.mjs uebridge` on a fresh empty folder (stop,
-   delete the folder, start), then `EXP7_UE_MCP=http://127.0.0.1:8000/mcp node tests/run.mjs ueskill`.
+   delete the folder, start; after a stop the editor may need about 30 seconds before it can take 47807 again, which is
+   kept on purpose so two editors never share the port), then `EXP7_UE_MCP=http://127.0.0.1:8000/mcp node tests/run.mjs ueskill`.
 4. For real use, clear the console variable (back to `~/Exp7/drafts`) and restart the bridge in the editor
    (`exp7.Composer.Bridge stop`, then `start`), give the composer the bridge code from the log, and connect the agent to
    the editor's MCP server, for Claude Code `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`.

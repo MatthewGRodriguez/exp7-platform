@@ -1,6 +1,7 @@
 // JRender inside Slate's frame. On the game thread SExp7View feeds JRender (the native Rust runtime) its size and input and
-// takes a copy of each changed frame (vertices, group table, uniform, draw ranges). On the render thread FExp7DLElement adds one
-// raster pass into Slate's own output texture, clipped to the widget's rect, with the draw-list shader (Exp7JRenderDL.usf).
+// takes a copy of each changed frame (vertices, group table, uniform, draw ranges). On the render thread FExp7DLElement draws
+// the frame with the draw-list shader (Exp7JRenderDL.usf) into a 4x MSAA target the size of the widget's rect, cleared to
+// transparent, as the browser draws with 4x MSAA; resolves it; and lays it over Slate's own output texture inside the rect.
 #include "SExp7View.h"
 
 #include "Exp7JRenderABI.h"
@@ -16,6 +17,7 @@
 #include "RenderResource.h"
 #include "RHIStaticStates.h"
 #include "ShaderParameterStruct.h"
+#include "CommonRenderResources.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogExp7View, Log, All);
 
@@ -40,6 +42,27 @@ class FExp7DLPS : public FGlobalShader
 };
 IMPLEMENT_GLOBAL_SHADER(FExp7DLVS, "/Plugin/Exp7JRender/Private/Exp7JRenderDL.usf", "MainVS", SF_Vertex);
 IMPLEMENT_GLOBAL_SHADER(FExp7DLPS, "/Plugin/Exp7JRender/Private/Exp7JRenderDL.usf", "MainPS", SF_Pixel);
+
+BEGIN_SHADER_PARAMETER_STRUCT(FExp7CompositeParameters, )
+	SHADER_PARAMETER_RDG_TEXTURE(Texture2D<float4>, T)
+	SHADER_PARAMETER(FVector4f, RectMin)
+	RENDER_TARGET_BINDING_SLOTS()
+END_SHADER_PARAMETER_STRUCT()
+
+class FExp7CompositeVS : public FGlobalShader
+{
+	DECLARE_GLOBAL_SHADER(FExp7CompositeVS);
+	SHADER_USE_PARAMETER_STRUCT(FExp7CompositeVS, FGlobalShader);
+	using FParameters = FExp7CompositeParameters;
+};
+class FExp7CompositePS : public FGlobalShader
+{
+	DECLARE_GLOBAL_SHADER(FExp7CompositePS);
+	SHADER_USE_PARAMETER_STRUCT(FExp7CompositePS, FGlobalShader);
+	using FParameters = FExp7CompositeParameters;
+};
+IMPLEMENT_GLOBAL_SHADER(FExp7CompositeVS, "/Plugin/Exp7JRender/Private/Exp7JRenderDL.usf", "CompositeVS", SF_Vertex);
+IMPLEMENT_GLOBAL_SHADER(FExp7CompositePS, "/Plugin/Exp7JRender/Private/Exp7JRenderDL.usf", "CompositePS", SF_Pixel);
 
 BEGIN_SHADER_PARAMETER_STRUCT(FExp7DLPassParameters, )
 	SHADER_PARAMETER_STRUCT_INCLUDE(FExp7DLParameters, Shader)
@@ -114,21 +137,30 @@ public:
 		Rect.Clip(FIntRect(FIntPoint::ZeroValue, TargetSize));
 		if (Rect.Area() <= 0) { return; }
 
+		// 4x MSAA target the size of the rect, cleared to transparent, in the output's format; then its resolve.
+		const FIntPoint Size = Rect.Size();
+		const EPixelFormat Format = Inputs.OutputTexture->Desc.Format;
+		const ETextureCreateFlags Srgb = Inputs.OutputTexture->Desc.Flags & TexCreate_SRGB;   // encode as the output does, so colours stay as they were
+		FRDGTextureRef Msaa = GraphBuilder.CreateTexture(FRDGTextureDesc::Create2D(Size, Format, FClearValueBinding::Transparent,
+			TexCreate_RenderTargetable | Srgb, 1, 4), TEXT("Exp7JRender.Msaa"));
+		FRDGTextureRef Resolved = GraphBuilder.CreateTexture(FRDGTextureDesc::Create2D(Size, Format, FClearValueBinding::Transparent,
+			TexCreate_RenderTargetable | TexCreate_ResolveTargetable | TexCreate_ShaderResource | Srgb), TEXT("Exp7JRender.Resolved"));
+
 		FExp7DLPassParameters* Params = GraphBuilder.AllocParameters<FExp7DLPassParameters>();
 		Params->Shader.S = Frame->S;
 		Params->Shader.G = GraphBuilder.CreateSRV(Groups);
 		Params->Vertices = Vertices;
-		Params->RenderTargets[0] = FRenderTargetBinding(Inputs.OutputTexture, ERenderTargetLoadAction::ELoad);
+		Params->RenderTargets[0] = FRenderTargetBinding(Msaa, Resolved, ERenderTargetLoadAction::EClear);
 
 		FGlobalShaderMap* ShaderMap = GetGlobalShaderMap(GMaxRHIFeatureLevel);
 		TShaderMapRef<FExp7DLVS> VS(ShaderMap);
 		TShaderMapRef<FExp7DLPS> PS(ShaderMap);
 		const TArray<uint32> Ranges = Frame->Ranges;
 
-		GraphBuilder.AddPass(RDG_EVENT_NAME("Exp7JRender"), Params, ERDGPassFlags::Raster,
-			[Params, VS, PS, Rect, Ranges](FRHICommandList& RHICmdList)
+		GraphBuilder.AddPass(RDG_EVENT_NAME("Exp7JRender.Draw"), Params, ERDGPassFlags::Raster,
+			[Params, VS, PS, Size, Ranges](FRHICommandList& RHICmdList)
 			{
-				RHICmdList.SetViewport(Rect.Min.X, Rect.Min.Y, 0.f, Rect.Max.X, Rect.Max.Y, 1.f);
+				RHICmdList.SetViewport(0.f, 0.f, 0.f, Size.X, Size.Y, 1.f);
 				FGraphicsPipelineStateInitializer Pso;
 				RHICmdList.ApplyCachedRenderTargets(Pso);
 				Pso.BlendState = TStaticBlendState<CW_RGBA, BO_Add, BF_One, BF_InverseSourceAlpha, BO_Add, BF_One, BF_InverseSourceAlpha>::GetRHI();
@@ -138,6 +170,7 @@ public:
 				Pso.BoundShaderState.VertexShaderRHI = VS.GetVertexShader();
 				Pso.BoundShaderState.PixelShaderRHI = PS.GetPixelShader();
 				Pso.PrimitiveType = PT_TriangleList;
+				Pso.NumSamples = 4;
 				SetGraphicsPipelineState(RHICmdList, Pso, 0);
 				SetShaderParameters(RHICmdList, VS, VS.GetVertexShader(), Params->Shader);
 				SetShaderParameters(RHICmdList, PS, PS.GetPixelShader(), Params->Shader);
@@ -146,6 +179,30 @@ public:
 				{
 					if (Ranges[I + 1] >= 3) { RHICmdList.DrawPrimitive(Ranges[I], Ranges[I + 1] / 3, 1); }
 				}
+			});
+
+		FExp7CompositeParameters* Comp = GraphBuilder.AllocParameters<FExp7CompositeParameters>();
+		Comp->T = Resolved;
+		Comp->RectMin = FVector4f(Rect.Min.X, Rect.Min.Y, 0.f, 0.f);
+		Comp->RenderTargets[0] = FRenderTargetBinding(Inputs.OutputTexture, ERenderTargetLoadAction::ELoad);
+		TShaderMapRef<FExp7CompositeVS> CVS(ShaderMap);
+		TShaderMapRef<FExp7CompositePS> CPS(ShaderMap);
+		GraphBuilder.AddPass(RDG_EVENT_NAME("Exp7JRender.Composite"), Comp, ERDGPassFlags::Raster,
+			[Comp, CVS, CPS, Rect](FRHICommandList& RHICmdList)
+			{
+				RHICmdList.SetViewport(Rect.Min.X, Rect.Min.Y, 0.f, Rect.Max.X, Rect.Max.Y, 1.f);
+				FGraphicsPipelineStateInitializer Pso;
+				RHICmdList.ApplyCachedRenderTargets(Pso);
+				Pso.BlendState = TStaticBlendState<CW_RGBA, BO_Add, BF_One, BF_InverseSourceAlpha, BO_Add, BF_One, BF_InverseSourceAlpha>::GetRHI();
+				Pso.RasterizerState = TStaticRasterizerState<FM_Solid, CM_None>::GetRHI();
+				Pso.DepthStencilState = TStaticDepthStencilState<false, CF_Always>::GetRHI();
+				Pso.BoundShaderState.VertexDeclarationRHI = GEmptyVertexDeclaration.VertexDeclarationRHI;
+				Pso.BoundShaderState.VertexShaderRHI = CVS.GetVertexShader();
+				Pso.BoundShaderState.PixelShaderRHI = CPS.GetPixelShader();
+				Pso.PrimitiveType = PT_TriangleList;
+				SetGraphicsPipelineState(RHICmdList, Pso, 0);
+				SetShaderParameters(RHICmdList, CPS, CPS.GetPixelShader(), *Comp);
+				RHICmdList.DrawPrimitive(0, 1, 1);
 			});
 	}
 
@@ -258,7 +315,8 @@ int32 SExp7View::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeometry, c
 		jrd_clean(Scene);
 	}
 	const FSlateRect R = AllottedGeometry.GetRenderBoundingRect();
-	Element->SetFrame(Frame, FIntRect(FMath::FloorToInt(R.Left), FMath::FloorToInt(R.Top), FMath::CeilToInt(R.Right), FMath::CeilToInt(R.Bottom)));
+	DrawRect = FIntRect(FMath::FloorToInt(R.Left), FMath::FloorToInt(R.Top), FMath::CeilToInt(R.Right), FMath::CeilToInt(R.Bottom));
+	Element->SetFrame(Frame, DrawRect);
 	FSlateDrawElement::MakeCustom(OutDrawElements, LayerId, Element);
 	return LayerId + 1;
 }

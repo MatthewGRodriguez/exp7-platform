@@ -3,9 +3,9 @@
      (a draw list from ue/tools/capture_view.mjs) with the JRender in src/, the same draw list the UE6 editor's Exp7 view
      tab draws, on the same opaque black, and saves it as a PNG for tools/ue/compare_views.mjs. Serve the repository root
      (python3 -m http.server 8790 from it) and open, in Chrome on the Mac:
-       http://127.0.0.1:8790/ue/tools/chrome_view.html?dl=../fixtures/composer-setup-390.dl&w=390&h=844&dpr=2
-     w and h are the tab's view size in points and dpr the editor's scale (2 on a Retina screen), so both pictures are the
-     same size in pixels. Strict fail and carry on: anything that fails shows why on the page and saves nothing.
+       http://127.0.0.1:8790/ue/tools/chrome_view.html?dl=../fixtures/composer-setup-390.dl&w=390&h=H&dpr=S
+     w, h and dpr are the view's size in points and the editor's scale, from the .json file Exp7.CaptureView saves beside
+     its picture, so both pictures are the same size in pixels. Strict fail and carry on: anything that fails shows why on the page and saves nothing.
      Made-up content only. -->
 <html><head><meta charset="utf-8"><title>Exp7 view, Chrome half</title>
 <style>body{margin:0;background:#222;color:#ddd;font:13px system-ui}#out{padding:8px}canvas{display:block}</style></head>

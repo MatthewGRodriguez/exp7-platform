@@ -1036,3 +1036,13 @@
   from the lean by `tools/ue/make_skill.mjs` (the 1.8.204 prompt). Tests: `ueskill`.
 - Checked on the box (Linux): uebridge 13, ueskill 8, ueview 18, uecomposer 49 passed. The engine-layer files are only
   syntax-checked here; building and the live runs wait for Matthew's Mac.
+- First Mac run (2026-12-21) [MEAS]: built in the editor; uecomposer 60 passed, ueskill 12 passed (after its live check read
+  the skill through the Toolset Registry's skill tools), uebridge 9 passed 7 failed (the test ran the bridge script on 47807
+  while the editor held it), view against Chrome no match (no MSAA in Unreal, the tab 569 points tall, one row of the tab's
+  frame in the capture; colours matched to 1/255 and every shape was in place). The Mac session also fixed a crash on
+  quit (release the toolset and bridge at engine pre-exit) and the Chrome page's wasm loading.
+- Fixes after it, at Matthew's "Fix and rerun": the tests run the bridge script on a stand-in port (47817, its one PORT line
+  changed; `tests/lib/bridge_port.mjs`), so the editor keeps 47807; Unreal draws the view with 4x MSAA (a 4x target cleared
+  to transparent, resolved, laid over Slate premultiplied); `Exp7.CaptureView` saves exactly the rect the view drew into
+  and its size in points and scale beside it, for the Chrome half. The editor's 30-second wait before it can take 47807
+  again after a stop is kept (no port reuse, so two editors never share it).

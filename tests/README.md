@@ -267,7 +267,8 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
 - `layer-ue-bridge.mjs` (2026-12-21, no Exp7 release): the UE6 editor serves the composer's bridge on `127.0.0.1:47807`
   (`Exp7BridgeServe.cpp`, standard C++, and `Exp7ComposerBridgeServer.*` on the engine's HTTP server). The code file is
   made once with mode 0600 and the script's own is read as it is; a JSON corpus is read as Python reads it; a 59-request
-  script (Host and code checks, every route, limits, errors, CORS, OPTIONS) gets the same status, body and headers from
+  script (Host and code checks, every route, limits, errors, CORS, OPTIONS; the script on a stand-in port, 47817, with
+  :47807 in Host and Origin mapped to it and back, so the editor keeps 47807) gets the same status, body and headers from
   the core as from the bridge script, each on a fresh folder, and the folders end the same. With `EXP7_UE_BRIDGE=1` and
   `EXP7_UE_DRAFTS` (a throwaway folder with no drafts that the editor serves) the same script goes to the editor.
 - `layer-ue-skill.mjs` (2026-12-21, no Exp7 release): the composer's setup prompt as an agent skill,
