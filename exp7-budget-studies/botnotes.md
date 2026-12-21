@@ -613,6 +613,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-21 CT, Claude (our app in the composer: gaps noted for later)
+
+- Matthew, 2026-12-21: "Well just open a blank composer and I'll design the app with it". A blank 1.8.211 composer (`3b19a29`, sha256 checked) is open in Chrome on his Mac with the stand-in bridge and atlas repo, made-up data. He made the view Background with four layers (Background, Calendar, Plan, Board) and wrote a brief on Background: a month calendar whose days are marked red, yellow or green by how a change from the plan affects its next steps, days selectable and multi-selectable. Claude wrote stage 1, References (references.md and month-sketch.svg); it waits for his review.
+- **Gaps noted for later** (his words for both: "note it for later"; not built, each would be its own release):
+  1. Markdown rendering: Open on a stage's .md file (references.md) shows its plain source; he said "we need to do mark down rendering".
+  2. SVG stage files should render: Open on month-sketch.svg should show the picture, not its text; his words: "the svg file attached needs to render when I press open".
+- Seen while he worked: pressing Add layer with an empty name was refused twice by the circuit (`composer:add`), with the composer's usual note.
+
 ### 2026-12-21 CT, Claude (1.8.205 to 1.8.211: the seven gaps Streaks found, each its own release)
 
 - Matthew, 2026-12-21, his words: "Do all of them before we try and make our app". Versions read first and again before the PR: `ue6-main` is 1.8.204 (`19a2a27`), so these are 1.8.205 to 1.8.211, composer 11, language 15, no Rust change, the paused file unchanged. Each release has its own lean, tests in exp7-jrender, docs, build manifest and provenance commits, on `claude/project-thread-7s7k90` (fork PR #14, which also holds the Streaks notes).
