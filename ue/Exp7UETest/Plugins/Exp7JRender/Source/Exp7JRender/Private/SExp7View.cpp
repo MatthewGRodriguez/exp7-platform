@@ -293,8 +293,16 @@ int32 SExp7View::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeometry, c
 	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle&, bool) const
 {
 	if (Scene == 0) { return LayerId; }
-	const FVector2f Size(AllottedGeometry.GetLocalSize());
+	// Whole pixels, as Slate snaps the boxes around the view (round half up): the top left rounded and the size rounded to
+	// pixels, so the view lands exactly where its black backing does, never partway into a pixel of the frame around it (seen
+	// 2026-12-21: a 569.5-point-tall tab gave one row of the frame). The scene is then sized from that snapped rect, so one
+	// point is exactly Dpr pixels as in the browser (a scene laid out 569.2 points tall in 1138 rows drew about 0.04% short).
 	const float Dpr = AllottedGeometry.GetAccumulatedLayoutTransform().GetScale();
+	const FVector2f Local(AllottedGeometry.GetLocalSize());
+	const FSlateRect R = AllottedGeometry.GetRenderBoundingRect();
+	const FIntPoint Min(FMath::FloorToInt(R.Left + 0.5f), FMath::FloorToInt(R.Top + 0.5f));
+	DrawRect = FIntRect(Min, Min + FIntPoint(FMath::RoundToInt(Local.X * Dpr), FMath::RoundToInt(Local.Y * Dpr)));
+	const FVector2f Size = Dpr > 0.f ? FVector2f(DrawRect.Width() / Dpr, DrawRect.Height() / Dpr) : FVector2f::ZeroVector;
 	if (Size != SceneSize || Dpr != SceneDpr)
 	{
 		jrd_resize(Scene, Size.X, Size.Y, Dpr);
@@ -314,12 +322,6 @@ int32 SExp7View::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeometry, c
 		Frame->Ranges = TArray<uint32>(reinterpret_cast<const uint32*>(jrd_ptr(Scene, 3)), jrd_len(Scene, 3) / sizeof(uint32));
 		jrd_clean(Scene);
 	}
-	// Whole pixels, as Slate snaps the boxes around the view (round half up): the top left rounded, and the size the scene's
-	// own size in pixels, so the view lands exactly where its black backing does and the draw maps one to one, never
-	// partway into a pixel of the frame around it (seen 2026-12-21: a 569.5-point-tall tab gave one row of the frame).
-	const FSlateRect R = AllottedGeometry.GetRenderBoundingRect();
-	const FIntPoint Min(FMath::FloorToInt(R.Left + 0.5f), FMath::FloorToInt(R.Top + 0.5f));
-	DrawRect = FIntRect(Min, Min + FIntPoint(FMath::RoundToInt(Size.X * Dpr), FMath::RoundToInt(Size.Y * Dpr)));
 	Element->SetFrame(Frame, DrawRect);
 	FSlateDrawElement::MakeCustom(OutDrawElements, LayerId, Element);
 	return LayerId + 1;

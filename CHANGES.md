@@ -1052,3 +1052,7 @@
   fork's MetalRHI (local commit, not pushed) stopped it; the view drew with 4x MSAA and matched Chrome but for one grey row
   of the tab's frame (the view 569.5 points tall). At his "Fix both and rerun": the view now sits on whole pixels as Slate
   snaps, and uebridge checks those two hand-made requests for Unreal's own answers (400; written) instead of the script's.
+- Diagnosis at Matthew's "Find the sample cause" (Mac, 2026-12-21) [MEAS]: the native runtime's vertices, group table,
+  uniform and ranges are byte-identical to the shipped wasm's on his Mac; Unreal and Chrome use Metal's default 4x sample
+  positions. The cause was the plugin's: the scene was laid out at the fractional local size (about 569.2 points) but
+  drawn into the snapped 1138-pixel rect, about 0.04% short. The scene is now sized from the snapped rect.
