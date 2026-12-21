@@ -8,6 +8,7 @@
 #include "Rendering/SlateRenderer.h"
 #include "Misc/Paths.h"
 #include "Misc/EngineVersion.h"
+#include "Misc/ForkNotice.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SWindow.h"
@@ -56,6 +57,7 @@ void SAboutScreen::Construct(const FArguments& InArgs)
 #pragma warning(push)
 #pragma warning(disable : 4428)	// universal-character-name encountered in source
 #endif
+	AboutLines.Add(MakeShareable(new FLineDefinition(INVTEXT(UE_FORK_NOTICE), 11, FLinearColor(1.f, 1.f, 1.f), FMargin(0.f, 2.f) )));
 	AboutLines.Add(MakeShareable(new FLineDefinition(LOCTEXT("Copyright1", "Copyright Epic Games, Inc. All rights reserved.  Epic, Epic Games, Unreal, and their respective logos are trademarks or registered trademarks of Epic Games, Inc. in the United States of America and elsewhere."), 9, FLinearColor(1.f, 1.f, 1.f), FMargin(0.f, 2.f) )));
 
 #ifdef _MSC_VER

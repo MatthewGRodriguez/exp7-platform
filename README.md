@@ -1,10 +1,13 @@
 Unreal Engine
 =============
 
+> [!IMPORTANT]
+> **This is an independently maintained fork of Unreal Engine.** It is maintained by the owner of `MatthewGRodriguez/exp7-platform`, not by Epic Games, and its engine code is modified. Unreal Engine and this fork are used under the [Unreal Engine EULA](LICENSE.txt).
+
 > [!NOTE]
 > **This repository is `MatthewGRodriguez/exp7-platform`: a fork of Unreal Engine 6 (`ue6-main`) that also carries the Exp7 Platform.**
 > The Exp7 Platform files (`exp7-platform/`, `launcher/`, `docs/`) live at the repository root next to the engine. The original Exp7 README is preserved verbatim in [EXP7_README.md](EXP7_README.md).
-> `ue6-main` tracks upstream `UnrealEngine/UnrealEngine` `ue6-main` unchanged. The previous standalone repository is kept as `MatthewGRodriguez/exp7-platform-archive`.
+> `ue6-main` follows upstream `UnrealEngine/UnrealEngine` `ue6-main`. The engine changes of this fork are the `JRenderSlate` module ([its readme](Engine/Source/Runtime/JRenderSlate/README.md)), its start-up hook, and this notice in the editor and the start-up log. The previous standalone repository is kept as `MatthewGRodriguez/exp7-platform-archive`.
 
 Unreal&reg; Engine, Copyright 1998 - 2026, Epic Games, Inc. All rights reserved.
 

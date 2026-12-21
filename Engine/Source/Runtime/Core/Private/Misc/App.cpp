@@ -13,6 +13,7 @@
 #include "AutoRTFM.h"
 #include "UObject/DevObjectVersion.h"
 #include "Misc/EngineVersion.h"
+#include "Misc/ForkNotice.h"
 #include "Misc/NetworkVersion.h"
 #include "Misc/SecureHash.h"
 
@@ -383,6 +384,7 @@ bool FApp::HasFocus()
 void FApp::PrintStartupLogMessages()
 {
 	UE_LOGF(LogInit, Log, "ExecutableName: %ls", FPlatformProcess::ExecutableName(false));
+	UE_LOGF(LogInit, Display, UE_FORK_NOTICE);
 	UE_LOGF(LogInit, Log, "Build: %ls", FApp::GetBuildVersion());
 
 	UE_LOGF(LogInit, Log, "Platform=%s", FPlatformProperties::PlatformName());

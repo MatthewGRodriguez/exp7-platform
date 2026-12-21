@@ -1,0 +1,53 @@
+// HLSL port of exp7-jrender rust/runtime/src/dl.wgsl (draw-list shader), plus the composite into Slate's target.
+#include "/Engine/Public/Platform.ush"
+
+struct FJrGroup { float4 O; float4 C; float4 M; float4 P; float4 K0; float4 K1; float4 K2; float4 R; };
+StructuredBuffer<FJrGroup> JrGroups;
+float4 JrNdc; // ndc = p * xy + zw
+
+struct FJrVaryings
+{
+	float4 Position : SV_POSITION;
+	noperspective float2 ScenePos : TEXCOORD0;
+	float4 Color : TEXCOORD1;
+	nointerpolation uint Group : TEXCOORD2;
+};
+
+FJrVaryings MainVS(float2 InPos : ATTRIBUTE0, float4 InColor : ATTRIBUTE1, uint InGroup : ATTRIBUTE2)
+{
+	const FJrGroup T = JrGroups[InGroup];
+	const float2 Q = T.M.xy * InPos.x + T.M.zw * InPos.y + T.O.xy;
+	const float W = T.P.x * InPos.x + T.P.y * InPos.y + T.P.z;
+	FJrVaryings Out;
+	Out.Position = float4(Q * JrNdc.xy + JrNdc.zw * W, 0.0, W);
+	Out.ScenePos = Q / W;
+	Out.Color = float4(InColor.rgb, InColor.a * (1.0 - T.O.z));
+	Out.Group = InGroup;
+	return Out;
+}
+
+float4 MainPS(FJrVaryings In) : SV_Target0
+{
+	const float4 C = JrGroups[In.Group].C;
+	if (any(In.ScenePos < C.xy) || any(In.ScenePos >= C.zw)) { discard; }
+	uint J = uint(JrGroups[In.Group].P.w);
+	const float3 H = float3(In.ScenePos, 1.0);
+	for (uint N = 0u; J != 0u && N < 64u; ++N)
+	{
+		const FJrGroup E = JrGroups[J - 1u];
+		const float3 V = float3(dot(E.K0.xyz, H), dot(E.K1.xyz, H), dot(E.K2.xyz, H));
+		if (!(V.z > 0.0)) { discard; }
+		const float2 X = V.xy / V.z;
+		if (any(X < E.R.xy) || any(X >= E.R.zw)) { discard; }
+		J = uint(E.K0.w);
+	}
+	return float4(In.Color.rgb * In.Color.a, In.Color.a);
+}
+
+// 1:1 copy of the resolved scene (premultiplied, display encoded, as the browser canvas has it); the blend state composites it
+Texture2D<float4> JrScene;
+int2 JrOrigin;
+float4 CompositePS(float4 SvPosition : SV_POSITION) : SV_Target0
+{
+	return JrScene.Load(int3(int2(SvPosition.xy) - JrOrigin, 0));
+}

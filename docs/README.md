@@ -1,5 +1,8 @@
 # Exp7 Platform documentation
 
+> [!IMPORTANT]
+> **This is an independently maintained fork of Unreal Engine.** It is maintained by the owner of `MatthewGRodriguez/exp7-platform`, not by Epic Games, and its engine code is modified. Unreal Engine and this fork are used under the [Unreal Engine EULA](../LICENSE.txt).
+
 **Scope:** project notes + **historical source archives** for the public software repo `MatthewGRodriguez/exp7-platform`.  
 **Rule:** documentation / inert archive work must not silently change release HTML or `release.json` (docs-only PRs are an authorized exception to the two-file release rule).
 

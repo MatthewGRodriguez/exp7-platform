@@ -764,6 +764,10 @@ void FEngineLoop::LoadPreInitModules()
 		{
 			// This needs to be loaded before InitializeShaderTypes is called
 			FModuleManager::Get().LoadModuleChecked<ISlateRHIRendererModule>("SlateRHIRenderer");
+#if PLATFORM_MAC
+			// Exp7 fork: has global shaders, so it is loaded here too
+			FModuleManager::Get().LoadModule(TEXT("JRenderSlate"));
+#endif
 		}
 	}
 #endif

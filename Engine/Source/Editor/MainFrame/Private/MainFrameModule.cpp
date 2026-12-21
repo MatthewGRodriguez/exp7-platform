@@ -33,6 +33,7 @@
 #include "HAL/PlatformFileManager.h"
 #include "ToolMenuContext.h"
 #include "Toolkits/FConsoleCommandExecutor.h"
+#include "Misc/ForkNotice.h"
 #include "Misc/MessageDialog.h"
 #include "ProfilingDebugging/StallDetector.h"
 #include "Interfaces/IEditorMainFrameProvider.h"
@@ -68,7 +69,7 @@ static FAutoConsoleCommand ResizeMainFrameCommand(
 
 const FText StaticGetApplicationTitle( const bool bIncludeGameName )
 {
-	static const FText ApplicationTitle = NSLOCTEXT("UnrealEditor", "ApplicationTitle", "Unreal Editor");
+	static const FText ApplicationTitle = FText::Format(INVTEXT("{0} (" UE_FORK_NOTICE_SHORT ")"), NSLOCTEXT("UnrealEditor", "ApplicationTitle", "Unreal Editor"));
 
 	if (bIncludeGameName && FApp::HasProjectName())
 	{
