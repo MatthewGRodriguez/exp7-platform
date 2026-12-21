@@ -99,7 +99,8 @@ export async function layerUeView() {
   C.ok('both halves draw the same view, at the size the editor gave it', /ViewFile\(TEXT\("composer-setup-390\.dl"\)\)\.ViewWidth\(390\.f\)/.test(tab) && /dl=\.\.\/fixtures\/composer-setup-390\.dl&w=390&h=/.test(page)
     && /\.png\.json|\+ TEXT\("\.json"\)/.test(tab) && /\\"width\\": %g, \\"height\\": %g, \\"dpr\\": %g/.test(tab));
   C.ok('the view sits on whole pixels with its scene sized from them (one point is Dpr pixels), and the editor saves exactly the rect it drew into, not the frame around it', /GetDrawRect\(\)/.test(tab) && /TakeScreenshot\(Window\.ToSharedRef\(\)/.test(tab) && /SaveImageAutoFormat\(/.test(tab)
-    && /DrawRect = FIntRect\(/.test(widget) && /Element->SetFrame\(Frame, DrawRect\)/.test(widget));
+    && /FloorToInt\(R\.Top \+ 0\.5f\)/.test(widget) && /DrawRect = FIntRect\(Min, Min \+ FIntPoint\(FMath::RoundToInt\(Local\.X \* Dpr\), FMath::RoundToInt\(Local\.Y \* Dpr\)\)\)/.test(widget)
+    && /FVector2f\(DrawRect\.Width\(\) \/ Dpr, DrawRect\.Height\(\) \/ Dpr\)/.test(widget) && /jrd_resize\(Scene, Size\.X, Size\.Y, Dpr\)/.test(widget) && /Element->SetFrame\(Frame, DrawRect\)/.test(widget));
   C.ok('Unreal draws with 4x MSAA, as the browser does, cleared to transparent and laid over Slate premultiplied', /FRDGTextureDesc::Create2D\(Size, Format, FClearValueBinding::Transparent,\s*TexCreate_RenderTargetable \| Srgb, 1, 4\)/.test(widget)
     && /Pso\.NumSamples = 4;/.test(widget) && /FRenderTargetBinding\(Msaa, Resolved, ERenderTargetLoadAction::EClear\)/.test(widget) && (widget.match(/BF_One, BF_InverseSourceAlpha, BO_Add, BF_One, BF_InverseSourceAlpha/g) || []).length === 2
     && /CompositePS/.test(fs.readFileSync(path.join(ROOT, 'ue/Exp7UETest/Plugins/Exp7JRender/Shaders/Private/Exp7JRenderDL.usf'), 'utf8')));
