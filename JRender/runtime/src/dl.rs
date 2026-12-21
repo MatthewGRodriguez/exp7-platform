@@ -5,12 +5,16 @@
 use crate::geom::{flatten_into, rrect};
 use crate::jrb::Sub;
 use crate::tess::tess;
-use std::collections::BTreeMap;
+use crate::paint::Paint;
+use crate::stroke::{outline, Style};
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const SHADER_DL: &str = include_str!(concat!(env!("OUT_DIR"), "/dl.min.wgsl"));
 // dirty / return bits
 pub const F_VERTS: u32 = 1; pub const F_GROUPS: u32 = 2; pub const F_UNI: u32 = 4; pub const F_RANGES: u32 = 8; pub const F_REALLOC: u32 = 16;
 pub const F_EVENTS: u32 = 32; pub const F_CURSOR: u32 = 64; pub const F_CURSOR_PTR: u32 = 128;
+/// jrd_flags only: off-screen-margin nodes still wait for tessellation (budget on); jrd_work continues them
+pub const F_PENDING: u32 = 256;
 // event kinds
 pub const EV_ENTER: u32 = 1; pub const EV_LEAVE: u32 = 2; pub const EV_DOWN: u32 = 3; pub const EV_UP: u32 = 4; pub const EV_CLICK: u32 = 5;
 pub const EV_SCROLL: u32 = 6; pub const EV_WHEEL: u32 = 7; pub const EV_KEYDOWN: u32 = 8; pub const EV_KEYUP: u32 = 9; pub const EV_MOVE: u32 = 10; pub const EV_CANCEL: u32 = 11;
@@ -195,12 +199,16 @@ pub fn rich_hits(t: &Rich) -> Vec<(u32, [f32; 4])> { let (ls, fs) = rich_layout(
 pub enum Item {
     Rect([f32; 4], u32), RRect([f32; 5], u32), Border([f32; 6], u32),
     Path { eo: bool, col: u32, subs: Vec<Sub> },
+    /// stroked path (subpaths keep `closed` from Z); filled nonzero from its outline pieces
+    Stroke { st: Style, col: u32, subs: Vec<Sub> },
+    /// a gradient paint over any other item (PAINT op before it)
+    Painted(Box<Paint>, Box<Item>),
     Text { x: f32, y: f32, size: f32, col: u32, font: u32, maxw: f32, align: u32, flags: u32, lh: f32, maxl: u32, cps: Vec<u32> },
     Rich(Rich),
 }
 #[derive(Clone)]
 pub struct Node { pub id: u32, pub group: u32, pub flags: u32, pub xf: [f32; 6], pub items: Vec<Item>, pub hit: Option<[f32; 4]>,
-    pub start: u32, pub len: u32, pub cap: u32, pub bb: [f32; 4], pub lazy: bool, pub ix: Vec<u32>, pub sh: Vec<(u32, [f32; 4])> }
+    pub start: u32, pub len: u32, pub cap: u32, pub bb: [f32; 4], pub lazy: bool, pub ix: Vec<u32>, pub sh: Vec<(u32, [f32; 4])>, pub be: u32 }
 #[derive(Clone, Copy, PartialEq)] pub enum Ch { N(u32), G(u32) }
 #[derive(Clone)]
 pub struct Group { pub id: u32, pub parent: u32, pub flags: u32, pub rect: [f32; 4], pub content: [f32; 2], pub scroll: [f32; 2], pub kids: Vec<Ch>,
@@ -214,7 +222,21 @@ pub struct DlScene {
     pub events: Vec<u32>, pub flags: u32, pub w: f32, pub h: f32, pub dpr: f32, order: Vec<u32>,
     hover: u32, press: u32, focus: u32, down: Option<[f32; 2]>, last: [f32; 2], drag: u32, dragging: bool, buttons: u32, cursor: bool,
     pdrag: bool, pid: u32, mods: u32, vp: [f32; 2], pub thr: f32,
+    // index (none of it is visible to the host): free slots, paint rank, tessellated / empty nodes, y buckets
+    nfree: BTreeSet<u32>, gfree: BTreeSet<u32>, rank: Vec<u64>, resident: BTreeSet<u32>, zeros: BTreeSet<u32>,
+    idx: BTreeMap<(u32, i32), Vec<u32>>, wide: BTreeMap<u32, Vec<u32>>, always: BTreeSet<u32>, reg: Vec<Reg>, rstale: bool,
+    /// vertices a sweep may tessellate for off-screen-margin nodes (0 = no limit); whether some were left for later
+    pub budget: u32, pub pending: bool,
 }
+/// where a node sits in the spatial index: y buckets [b0, b1] of its group, the group's wide list, or the always list (hidden)
+#[derive(Clone, Copy, PartialEq)] enum Reg { No, B(u32, i32, i32), Wide(u32), Always }
+/// bucket height in content px, and the widest span (in buckets) kept in buckets
+const BK: f32 = 512.0; const BMAX: i32 = 64;
+/// spacing of fresh paint ranks (room for inserts between neighbours)
+const RGAP: u32 = 20;
+fn bk(v: f32) -> i32 { (v / BK).floor().max(-1e9).min(1e9) as i32 }
+/// bumped when a font is added: text bounds measured before then are measured again by compact()
+pub static mut FEPOCH: u32 = 1;
 fn f(v: f32) -> u32 { v.to_bits() }
 fn xf(m: &[f32; 6], p: [f32; 2]) -> [f32; 2] { [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]] }
 const IDM: [f32; 6] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
@@ -226,6 +248,9 @@ fn est(n: &Node) -> [f32; 4] {
     for it in &n.items { match it {
         Item::Rect(r, _) => add(r[0], r[1], r[0] + r[2], r[1] + r[3]), Item::RRect(r, _) => add(r[0], r[1], r[0] + r[2], r[1] + r[3]), Item::Border(r, _) => add(r[0], r[1], r[0] + r[2], r[1] + r[3]),
         Item::Path { subs, .. } => for s in subs { let (mut x0, mut y0, mut x1, mut y1) = (s.start[0], s.start[1], s.start[0], s.start[1]); for p in &s.pts { x0 = x0.min(p[0]); y0 = y0.min(p[1]); x1 = x1.max(p[0]); y1 = y1.max(p[1]) } add(x0, y0, x1, y1) },
+        Item::Stroke { st, subs, .. } => { let hw = st.width.max(0.0) * 0.5; let k: f32 = if st.join == crate::stroke::JOIN_MITER { st.miter.max(1.0) } else { 1.0 }; let pad = hw * k.max(std::f32::consts::SQRT_2);
+            for s in subs { let (mut x0, mut y0, mut x1, mut y1) = (s.start[0], s.start[1], s.start[0], s.start[1]); for p in &s.pts { x0 = x0.min(p[0]); y0 = y0.min(p[1]); x1 = x1.max(p[0]); y1 = y1.max(p[1]) } add(x0 - pad, y0 - pad, x1 + pad, y1 + pad) } }
+        Item::Painted(_, inner) => { let b = est(&solo(IDM, n.group, (**inner).clone())); if b[2] > b[0] || b[3] > b[1] { add(b[0], b[1], b[2], b[3]) } }
         Item::Text { x, y, size, font, maxw, align, flags, lh, maxl, cps, .. } => unsafe { let Some(Some(fo)) = FONTS.get(*font as usize) else { continue }; let k = size / fo.upm;
             if flags & 2 != 0 { let nl = fo.wrap(cps, *size, *maxw, *maxl, flags & 1 != 0).len() as f32; let lh = line_h(fo, *size, *lh);
                 let w = if *maxw > 0.0 { *maxw } else { fo.width(cps, *size) }; add(*x, y - fo.asc.max(fo.upm * 0.8) * k, x + w, y + (nl - 1.0).max(0.0) * lh - fo.desc.min(0.0) * k); continue }
@@ -238,6 +263,11 @@ fn est(n: &Node) -> [f32; 4] {
     if bb[0] > bb[2] { [0.0; 4] } else { bb }
 }
 /// bounds and per-run hit regions of a node (call after items or the transform change)
+/// a one-item node (paint and bounds helpers)
+fn solo(xf: [f32; 6], group: u32, it: Item) -> Node { Node { id: 0, group, flags: 0, xf, items: vec![it], hit: None, start: 0, len: 0, cap: 0, bb: [0.0; 4], lazy: false, ix: vec![], sh: vec![], be: 0 } }
+/// set an item's colour (Color / ColorItem patches); a painted item becomes its solid inner item
+fn set_col(it: &mut Item, c: u32) { if let Item::Painted(_, inner) = it { let mut x = core::mem::replace(&mut **inner, Item::Rect([0.0; 4], 0)); set_col(&mut x, c); *it = x; return }
+    match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Stroke { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c }, Item::Painted(..) => {} } }
 fn bound(n: &mut Node) { n.bb = est(n); n.sh.clear(); for it in &n.items { if let Item::Rich(t) = it { let h = rich_hits(t); n.sh.extend(h) } } }
 /// line height: explicit, else 1.25 x size
 pub fn line_h(_fo: &Font, size: f32, lh: f32) -> f32 { if lh > 0.0 { lh } else { size * 1.25 } }
@@ -262,6 +292,16 @@ fn emit(n: &Node, dpr: f32, out: &mut Vec<[u32; 4]>) -> Vec<u32> {
         Item::Path { eo, col, subs } => { let mut cs: Vec<Vec<[f32; 2]>> = vec![]; let mut b = vec![];
             for s in subs { flatten_into(s, &IDM, tol, &mut b); cs.push(b.clone()) }
             let c: Vec<&[[f32; 2]]> = cs.iter().map(|v| &v[..]).collect(); tri.clear(); tess(&c, *eo, &mut tri); for &p in &tri { put(out, p, *col) } }
+        Item::Stroke { st, col, subs } => { let mut lines: Vec<(Vec<[f32; 2]>, bool)> = vec![]; let mut b = vec![];
+            for s in subs { flatten_into(s, &IDM, tol, &mut b); let end = if s.verbs.is_empty() { s.start } else { *s.pts.last().unwrap_or(&s.start) };
+                // flatten drops a last point equal to the first; an open path that returns to its start keeps it (it is not joined)
+                if !s.closed && b.len() >= 2 && (end[0] - s.start[0]).hypot(end[1] - s.start[1]) < 1e-6 { let f0 = b[0]; b.push(f0) }
+                if s.verbs.is_empty() || b.len() == 1 { b.truncate(1) } lines.push((b.clone(), s.closed)) }
+            let pc = outline(&lines, st, tol); let c: Vec<&[[f32; 2]]> = pc.iter().map(|v| &v[..]).collect(); tri.clear(); tess(&c, false, &mut tri); for &p in &tri { put(out, p, *col) } }
+        Item::Painted(pt, inner) => { // the inner item in local space, refined and coloured by the paint, then placed like any item
+            let mut tmp: Vec<[u32; 4]> = vec![]; emit(&solo(IDM, g, (**inner).clone()), dpr * s, &mut tmp);
+            let loc: Vec<[f32; 2]> = tmp.iter().map(|v| [f32::from_bits(v[0]), f32::from_bits(v[1])]).collect();
+            let mut sh = vec![]; pt.shade(&loc, dpr.max(0.01) * s, &mut sh); for (p, c) in sh { put(out, p, c) } }
         Item::Text { x, y, size, col, font, maxw, align, flags, lh, maxl, cps } => unsafe {
             let Some(Some(fo)) = FONTS.get_mut(*font as usize) else { ix.push((out.len() - base) as u32); continue }; if !(*size > 0.0) { ix.push((out.len() - base) as u32); continue }
             let k = size / fo.upm;
@@ -302,7 +342,9 @@ impl DlScene {
     pub fn new() -> DlScene {
         let root = Group { id: 0, parent: NONE, flags: 0, rect: [-1e9, -1e9, 2e9, 2e9], content: [0.0; 2], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [-1e9, -1e9, 1e9, 1e9] };
         DlScene { nodes: vec![], groups: vec![Some(root)], nid: BTreeMap::new(), gid: BTreeMap::new(), verts: vec![], free: vec![], dirty: vec![], gtab: vec![], uni: [0.0; 8],
-            ranges: vec![], events: vec![], flags: 0, w: 1.0, h: 1.0, dpr: 1.0, order: vec![], hover: NONE, press: NONE, focus: NONE, down: None, last: [0.0; 2], drag: NONE, dragging: false, buttons: 0, cursor: false, pdrag: false, pid: 0, mods: 0, vp: [0.0; 2], thr: 4.0 }
+            ranges: vec![], events: vec![], flags: 0, w: 1.0, h: 1.0, dpr: 1.0, order: vec![], hover: NONE, press: NONE, focus: NONE, down: None, last: [0.0; 2], drag: NONE, dragging: false, buttons: 0, cursor: false, pdrag: false, pid: 0, mods: 0, vp: [0.0; 2], thr: 4.0,
+            nfree: BTreeSet::new(), gfree: BTreeSet::new(), rank: vec![], resident: BTreeSet::new(), zeros: BTreeSet::new(),
+            idx: BTreeMap::new(), wide: BTreeMap::new(), always: BTreeSet::new(), reg: vec![], rstale: false, budget: 0, pending: false }
     }
     fn uniform(&mut self) { self.uni = [2.0 / self.w, -2.0 / self.h, -1.0, 1.0, self.dpr, self.w, self.h, 0.0]; self.flags |= F_UNI }
     pub fn resize(&mut self, w: f32, h: f32, dpr: f32) -> u32 {
@@ -315,12 +357,68 @@ impl DlScene {
         self.order.clear(); let mut st: Vec<(u32, usize)> = vec![(0, 0)];
         while let Some((g, i)) = st.pop() { let Some(Some(gr)) = self.groups.get(g as usize) else { continue };
             if i < gr.kids.len() { let k = gr.kids[i]; st.push((g, i + 1)); match k { Ch::N(n) => self.order.push(n), Ch::G(c) => st.push((c, 0)) } } }
+        self.rank.clear(); self.rank.resize(self.nodes.len(), u64::MAX); for (k, &n) in self.order.iter().enumerate() { self.rank[n as usize] = (k as u64 + 1) << RGAP }
+    }
+    fn rk(&self, ni: u32) -> u64 { self.rank.get(ni as usize).copied().unwrap_or(u64::MAX) }
+    /// last node in paint order inside group g (None if it has none)
+    fn last_node(&self, g: u32) -> Option<u32> { let gr = self.groups.get(g as usize)?.as_ref()?;
+        for k in gr.kids.iter().rev() { match *k { Ch::N(n) => return Some(n), Ch::G(c) => if let Some(x) = self.last_node(c) { return Some(x) } } } None }
+    fn first_node(&self, g: u32) -> Option<u32> { let gr = self.groups.get(g as usize)?.as_ref()?;
+        for k in gr.kids.iter() { match *k { Ch::N(n) => return Some(n), Ch::G(c) => if let Some(x) = self.first_node(c) { return Some(x) } } } None }
+    /// where group g sits in its parent: (parent, index)
+    fn gpos(&self, g: u32) -> Option<(u32, usize)> { let p = self.groups.get(g as usize)?.as_ref()?.parent; if p == NONE { return None }
+        let k = self.groups.get(p as usize)?.as_ref()?.kids.iter().position(|&c| c == Ch::G(g))?; Some((p, k)) }
+    /// the paint-order neighbours of child slot k of group p: the last node before it and the first node at or after it
+    fn around(&self, p: u32, k: usize) -> (Option<u32>, Option<u32>) {
+        let prev = { let (mut g, mut k) = (p, k); loop { let Some(Some(gr)) = self.groups.get(g as usize) else { break None };
+            let mut hit = None; for i in (0..k.min(gr.kids.len())).rev() { match gr.kids[i] { Ch::N(n) => { hit = Some(n); break } Ch::G(c) => if let Some(x) = self.last_node(c) { hit = Some(x); break } } }
+            if hit.is_some() { break hit } match self.gpos(g) { Some((pp, pk)) => { g = pp; k = pk } None => break None } } };
+        let next = { let (mut g, mut k) = (p, k); loop { let Some(Some(gr)) = self.groups.get(g as usize) else { break None };
+            let mut hit = None; for i in k..gr.kids.len() { match gr.kids[i] { Ch::N(n) => { hit = Some(n); break } Ch::G(c) => if let Some(x) = self.first_node(c) { hit = Some(x); break } } }
+            if hit.is_some() { break hit } match self.gpos(g) { Some((pp, pk)) => { g = pp; k = pk + 1 } None => break None } } };
+        (prev, next)
+    }
+    /// give the nodes just inserted (in paint order) ranks between their neighbours; renumber everything if the gap is too small
+    fn rank_new(&mut self, made: &[u32], prev: Option<u32>, next: Option<u32>) {
+        if made.is_empty() { return } if self.rank.len() < self.nodes.len() { self.rank.resize(self.nodes.len(), u64::MAX) }
+        let a = prev.map(|n| self.rk(n)).unwrap_or(0); let b = next.map(|n| self.rk(n)).unwrap_or(u64::MAX - 1);
+        let m = made.len() as u64;
+        if a == u64::MAX || b == u64::MAX || b <= a || b - a <= m { self.reorder(); return }
+        let step = ((b - a) / (m + 1)).min(1 << RGAP).max(1); for (i, &n) in made.iter().enumerate() { self.rank[n as usize] = a + step * (i as u64 + 1) }
+    }
+    /// keep the resident (tessellated) and zero (empty, not lazy) sets in step with a node's slot state
+    fn track(&mut self, ni: u32) {
+        let (res, zero) = match self.nodes.get(ni as usize) { Some(Some(n)) => (n.cap > 0, n.cap == 0 && n.len == 0 && !n.lazy), _ => (false, false) };
+        if res { self.resident.insert(ni); } else { self.resident.remove(&ni); }
+        if zero { self.zeros.insert(ni); } else { self.zeros.remove(&ni); }
+    }
+    fn unindex(&mut self, ni: u32) {
+        let Some(&r) = self.reg.get(ni as usize) else { return };
+        match r { Reg::No => {}, Reg::Always => { self.always.remove(&ni); }
+            Reg::Wide(g) => { if let Some(v) = self.wide.get_mut(&g) { if let Some(k) = v.iter().position(|&x| x == ni) { v.swap_remove(k); } } }
+            Reg::B(g, a, b) => { for k in a..=b { if let Some(v) = self.idx.get_mut(&(g, k)) { if let Some(j) = v.iter().position(|&x| x == ni) { v.swap_remove(j); } if v.is_empty() { self.idx.remove(&(g, k)); } } } } }
+        self.reg[ni as usize] = Reg::No;
+    }
+    /// file a node under its current bounds (call after bound())
+    fn reindex(&mut self, ni: u32) {
+        self.unindex(ni); let Some(Some(n)) = self.nodes.get(ni as usize) else { return };
+        let r = if n.flags & NF_HIDDEN != 0 { Reg::Always } else { let (a, b) = (bk(n.bb[1]), bk(n.bb[3])); if b - a > BMAX { Reg::Wide(n.group) } else { Reg::B(n.group, a, b) } };
+        match r { Reg::Always => { self.always.insert(ni); } Reg::Wide(g) => self.wide.entry(g).or_default().push(ni),
+            Reg::B(g, a, b) => for k in a..=b { self.idx.entry((g, k)).or_default().push(ni) }, Reg::No => {} }
+        if self.reg.len() <= ni as usize { self.reg.resize(ni as usize + 1, Reg::No) } self.reg[ni as usize] = r;
+    }
+    /// nodes of group g filed in buckets that overlap content y [y0, y1] (one extra bucket each side), plus g's wide nodes
+    fn near_y(&self, g: u32, y0: f32, y1: f32, out: &mut Vec<u32>) {
+        let (a, b) = (bk(y0.min(y1)) - 1, bk(y0.max(y1)) + 1);
+        for (_, v) in self.idx.range((g, a)..=(g, b)) { out.extend_from_slice(v) }
+        if let Some(v) = self.wide.get(&g) { out.extend_from_slice(v) }
     }
     /// group table: offset and clip (snapped to device px) per group, parents first
     fn groups_update(&mut self) {
         let snap = |v: f32, d: f32| (v * d).round() / d; let d = self.dpr;
-        let mut st = vec![0u32]; let mut vis = vec![];
-        while let Some(g) = st.pop() { vis.push(g); if let Some(Some(gr)) = self.groups.get(g as usize) { for k in gr.kids.iter().rev() { if let Ch::G(c) = k { st.push(*c) } } } }
+        let depth = |g: u32| { let mut d = 0u32; let mut q = g; while let Some(Some(gr)) = self.groups.get(q as usize) { if gr.parent == NONE { return Some(d) } q = gr.parent; d += 1; if d > 1 << 20 { return None } } None };
+        let mut vis: Vec<(u32, u32)> = (0..self.groups.len() as u32).filter_map(|g| depth(g).map(|d| (d, g))).collect(); vis.sort_unstable();
+        let vis: Vec<u32> = vis.into_iter().map(|x| x.1).collect();
         for &g in &vis { let (poff, pclip) = match self.groups[g as usize].as_ref().map(|x| x.parent) { Some(p) if p != NONE => { let pg = self.groups[p as usize].as_ref().unwrap(); (pg.off, pg.clip) } _ => ([0.0; 2], [-1e9, -1e9, 1e9, 1e9]) };
             let gr = self.groups[g as usize].as_mut().unwrap();
             if g == 0 { gr.off = [0.0; 2]; gr.clip = [-1e9, -1e9, 1e9, 1e9]; continue }
@@ -334,35 +432,41 @@ impl DlScene {
     /// full relayout: every node re-tessellated, packed in paint order with no slack (this is what a fresh load produces)
     pub fn compact(&mut self) {
         self.reorder(); self.verts.clear(); self.free.clear(); self.dirty.clear(); let dpr = self.dpr;
-        for k in 0..self.order.len() { let ni = self.order[k]; let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { continue }; bound(n);
+        let fe = unsafe { FEPOCH };
+        for k in 0..self.order.len() { let ni = self.order[k]; let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { continue };
+            if n.be != fe { bound(n); n.be = fe; self.reindex(ni) }
             let vis = { let n = self.nodes[ni as usize].as_ref().unwrap(); self.near(n, 1.0) }; let s = self.verts.len() as u32;
-            let n = self.nodes[ni as usize].as_mut().unwrap(); n.start = s; n.lazy = !vis; n.ix = if vis { emit(n, dpr, &mut self.verts) } else { vec![] }; n.len = self.verts.len() as u32 - s; n.cap = n.len; }
+            let n = self.nodes[ni as usize].as_mut().unwrap(); n.start = s; n.lazy = !vis; n.ix = if vis { emit(n, dpr, &mut self.verts) } else { vec![] }; n.len = self.verts.len() as u32 - s; n.cap = n.len; self.track(ni) }
         // nodes not reachable (none in practice) keep no slot
         self.flags |= F_REALLOC | F_VERTS | F_RANGES; self.ranges_update();
     }
-    fn ranges_update(&mut self) {
+    /// the draw ranges are stale; they are rebuilt once, when read (ranges()) or checked at the end of a patch
+    fn ranges_update(&mut self) { self.rstale = true; self.flags |= F_RANGES; }
+    /// draw ranges: tessellated nodes in paint order, contiguous slots merged
+    pub fn ranges(&mut self) -> &Vec<u32> { if self.rstale { self.ranges_build() } &self.ranges }
+    fn ranges_build(&mut self) {
+        self.rstale = false; let mut res: Vec<(u64, u32)> = self.resident.iter().map(|&n| (self.rk(n), n)).collect(); res.sort_unstable();
         self.ranges.clear(); let (mut a, mut e) = (0u32, 0u32); let mut have = false;
-        for &ni in &self.order { let Some(Some(n)) = self.nodes.get(ni as usize) else { continue }; if n.cap == 0 { continue }
+        for &(_, ni) in &res { let Some(Some(n)) = self.nodes.get(ni as usize) else { continue }; if n.cap == 0 { continue }
             if have && n.start == e { e = n.start + n.cap } else { if have && e > a { self.ranges.extend_from_slice(&[a, e - a]) } a = n.start; e = n.start + n.cap; have = true } }
         if have && e > a { self.ranges.extend_from_slice(&[a, e - a]) }
-        self.flags |= F_RANGES;
     }
     fn mark(&mut self, s: u32, n: u32) { if n == 0 { return } self.flags |= F_VERTS;
         if let Some(l) = self.dirty.last_mut() { if l[0] + l[1] == s { l[1] += n; return } } self.dirty.push([s, n]) }
     /// re-tessellate one node into its slot (in place when it fits, else a new slot); pads the slot with degenerate zero vertices
     fn retess(&mut self, ni: u32) {
         let dpr = self.dpr; let mut tmp = vec![];
-        let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { return }; bound(n);
+        let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { return }; bound(n); n.be = unsafe { FEPOCH }; self.reindex(ni);
         if !self.near(self.nodes[ni as usize].as_ref().unwrap(), 1.0) { self.evict(ni); return }
         let n = self.nodes[ni as usize].as_mut().unwrap(); n.lazy = false; n.ix = emit(n, dpr, &mut tmp); let len = tmp.len() as u32;
         let (start, cap) = if len <= n.cap && n.cap > 0 { (n.start, n.cap) } else {
             if n.cap > 0 { self.free.push((n.start, n.cap)) }
             let want = if len == 0 { 0 } else { (len + len / 4 + 2) / 3 * 3 };
             match self.free.iter().position(|&(_, c)| c >= len && c <= want.max(len) * 2 && len > 0) { Some(k) => { let (s, c) = self.free.swap_remove(k); (s, c) }
-                None => { let s = self.verts.len() as u32; if want > 0 { self.verts.resize(self.verts.len() + want as usize, [0; 4]); self.flags |= F_REALLOC } (s, want) } } };
+                None => { let s = self.verts.len() as u32; if want > 0 { self.verts.resize(self.verts.len() + want as usize, [0; 4]) } (s, want) } } };
         let n = self.nodes[ni as usize].as_mut().unwrap(); let moved = n.start != start || n.cap != cap; n.start = start; n.cap = cap; n.len = len;
         let sl = &mut self.verts[start as usize..(start + cap) as usize]; sl[..len as usize].copy_from_slice(&tmp); for v in &mut sl[len as usize..] { *v = [0; 4] }
-        self.mark(start, cap); if moved { self.ranges_update() }
+        self.mark(start, cap); self.track(ni); if moved { self.ranges_update() }
     }
     /// is the node within `k` margins of its visible clip (scene rect and group clips)? margin = half the scene's larger side
     fn near(&self, n: &Node, k: f32) -> bool {
@@ -373,24 +477,39 @@ impl DlScene {
     }
     /// drop a node's vertices (it is far outside its clip); it is tessellated again when it comes near
     fn evict(&mut self, ni: u32) { let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { return }; let had = n.cap > 0; let (s, c) = (n.start, n.cap);
-        n.lazy = true; n.start = 0; n.len = 0; n.cap = 0; if had { for v in &mut self.verts[s as usize..(s + c) as usize] { *v = [0; 4] } self.free.push((s, c)); self.mark(s, c); self.ranges_update() } }
+        n.lazy = true; n.start = 0; n.len = 0; n.cap = 0; self.track(ni); if had { for v in &mut self.verts[s as usize..(s + c) as usize] { *v = [0; 4] } self.free.push((s, c)); self.mark(s, c); self.ranges_update() } }
     /// after a scroll / resize / patch: tessellate lazy nodes that came near, evict far ones (bounded memory for long lists)
     fn sweep(&mut self) {
-        for k in 0..self.order.len() { let ni = self.order[k]; let Some(Some(n)) = self.nodes.get(ni as usize) else { continue };
-            if n.lazy { if self.near(n, 1.0) { self.retess(ni) } } else if n.cap > 0 && !self.near(n, 3.0) { self.evict(ni) } }
+        // candidates: tessellated nodes (may go far) and lazy nodes filed near a group's clip (may come near), in paint order
+        let mut c: Vec<u32> = self.resident.iter().copied().collect(); let m = self.w.max(self.h) * 0.5; let mut near = vec![];
+        for (gi, g) in self.groups.iter().enumerate() { let Some(g) = g else { continue };
+            let (y0, y1) = (g.clip[1].max(0.0) - m - g.off[1], g.clip[3].min(self.h) + m - g.off[1]); self.near_y(gi as u32, y0, y1, &mut near) }
+        near.extend(self.always.iter().copied());
+        for ni in near { if let Some(Some(n)) = self.nodes.get(ni as usize) { if n.lazy { c.push(ni) } } }
+        let mut c: Vec<(u64, u32)> = c.into_iter().map(|n| (self.rk(n), n)).collect(); c.sort_unstable(); c.dedup();
+        let (lim, mut spent, mut left) = (self.budget, 0u32, false);
+        for (_, ni) in c { let Some(Some(n)) = self.nodes.get(ni as usize) else { continue };
+            if n.lazy { if self.near(n, 1.0) {
+                    // over budget: what touches the visible clip is still done now, the off-screen margin waits
+                    if lim > 0 && spent >= lim && !self.near(n, 0.0) { left = true; continue }
+                    self.retess(ni); spent = spent.saturating_add(self.nodes[ni as usize].as_ref().map(|n| n.len).unwrap_or(0)) } }
+            else if n.cap > 0 && !self.near(n, 3.0) { self.evict(ni) } }
+        self.pending = left;
     }
-    fn free_node(&mut self, ni: u32) { if let Some(Some(n)) = self.nodes.get(ni as usize) { if n.cap > 0 { self.free.push((n.start, n.cap)) } if n.id != 0 { self.nid.remove(&n.id); } } self.nodes[ni as usize] = None; }
+    /// continue margin tessellation left by a budgeted sweep, up to `verts` vertices (0 = all of it); returns jrd_flags
+    pub fn work(&mut self, verts: u32) -> u32 { if self.pending { let b = self.budget; self.budget = verts; self.sweep(); self.budget = b } self.flags }
+    fn free_node(&mut self, ni: u32) { if let Some(Some(n)) = self.nodes.get(ni as usize) { if n.cap > 0 { self.free.push((n.start, n.cap)) } if n.id != 0 { self.nid.remove(&n.id); } } self.unindex(ni); self.nodes[ni as usize] = None; self.track(ni); self.nfree.insert(ni); }
     fn remove_group(&mut self, g: u32) { let kids = match self.groups.get(g as usize) { Some(Some(gr)) => gr.kids.clone(), _ => return };
         for k in kids { match k { Ch::N(n) => self.free_node(n), Ch::G(c) => self.remove_group(c) } }
-        if let Some(gr) = self.groups[g as usize].take() { if gr.id != 0 { self.gid.remove(&gr.id); } } }
+        if let Some(gr) = self.groups[g as usize].take() { if gr.id != 0 { self.gid.remove(&gr.id); } self.gfree.insert(g); self.wide.remove(&g); } }
     fn new_node(&mut self, mut n: Node) -> Option<u32> {
         if n.id != 0 && (self.nid.contains_key(&n.id) || self.gid.contains_key(&n.id)) { return None }
-        n.start = 0; n.len = 0; n.cap = 0; let i = match self.nodes.iter().position(|x| x.is_none()) { Some(i) => i, None => { self.nodes.push(None); self.nodes.len() - 1 } } as u32;
-        if n.id != 0 { self.nid.insert(n.id, i); } self.nodes[i as usize] = Some(n); Some(i)
+        n.start = 0; n.len = 0; n.cap = 0; let i = match self.nfree.pop_first() { Some(i) => i as usize, None => { self.nodes.push(None); self.nodes.len() - 1 } } as u32;
+        if n.id != 0 { self.nid.insert(n.id, i); } self.nodes[i as usize] = Some(n); self.track(i); Some(i)
     }
     fn new_group(&mut self, g: Group) -> Option<u32> {
         if g.id != 0 && (self.nid.contains_key(&g.id) || self.gid.contains_key(&g.id)) { return None }
-        let i = match self.groups.iter().skip(1).position(|x| x.is_none()) { Some(i) => i + 1, None => { self.groups.push(None); self.groups.len() - 1 } } as u32;
+        let i = match self.gfree.pop_first() { Some(i) => i as usize, None => { self.groups.push(None); self.groups.len() - 1 } } as u32;
         if g.id != 0 { self.gid.insert(g.id, i); } self.groups[i as usize] = Some(g); Some(i)
     }
     /// where a child (node or group by id) sits: (parent group, index)
@@ -400,18 +519,23 @@ impl DlScene {
         let k = self.groups.get(p as usize)?.as_ref()?.kids.iter().position(|&c| c == ch)?; Some((p, k, ch))
     }
     /// insert parsed content (list of top-level children with nested groups) into group p at index at
-    fn insert(&mut self, p: u32, mut at: usize, content: Vec<Content>, skipped: &mut i32) {
+    fn insert(&mut self, p: u32, at: usize, content: Vec<Content>, skipped: &mut i32) { let mut made = vec![]; self.insert_r(p, at, content, skipped, &mut made); }
+    /// insert into group p at child slot `at` and rank the new nodes between their paint-order neighbours
+    fn insert_ranked(&mut self, p: u32, at: usize, content: Vec<Content>, skipped: &mut i32) {
+        let (prev, next) = self.around(p, at); let mut made = vec![]; self.insert_r(p, at, content, skipped, &mut made); self.rank_new(&made, prev, next);
+    }
+    fn insert_r(&mut self, p: u32, mut at: usize, content: Vec<Content>, skipped: &mut i32, made: &mut Vec<u32>) {
         for c in content { match c {
-            Content::N(mut n) => { n.group = p; match self.new_node(n) { Some(i) => { if let Some(Some(g)) = self.groups.get_mut(p as usize) { let at2 = at.min(g.kids.len()); g.kids.insert(at2, Ch::N(i)); at = at2 + 1 } } None => *skipped += 1 } }
-            Content::G(mut g, kids) => { g.parent = p; g.kids.clear(); match self.new_group(g) { Some(i) => { if let Some(Some(gr)) = self.groups.get_mut(p as usize) { let at2 = at.min(gr.kids.len()); gr.kids.insert(at2, Ch::G(i)); at = at2 + 1 } self.insert(i, 0, kids, skipped) } None => *skipped += 1 } }
+            Content::N(mut n) => { n.group = p; match self.new_node(n) { Some(i) => { made.push(i); if let Some(Some(g)) = self.groups.get_mut(p as usize) { let at2 = at.min(g.kids.len()); g.kids.insert(at2, Ch::N(i)); at = at2 + 1 } } None => *skipped += 1 } }
+            Content::G(mut g, kids) => { g.parent = p; g.kids.clear(); match self.new_group(g) { Some(i) => { if let Some(Some(gr)) = self.groups.get_mut(p as usize) { let at2 = at.min(gr.kids.len()); gr.kids.insert(at2, Ch::G(i)); at = at2 + 1 } self.insert_r(i, 0, kids, skipped, made) } None => *skipped += 1 } }
         } }
     }
     /// replace the whole scene with a draw list. Returns 0 or a negative error (scene unchanged).
     pub fn load(&mut self, b: &[u8]) -> i32 {
         let Some(w) = words(b, b"JRDL") else { return -1 }; let mut r = Ops { w: &w, i: 2 };
         let Some(content) = parse_content(&mut r, false) else { return -2 };
-        let (wd, hd, dd, th) = (self.w, self.h, self.dpr, self.thr); let ev = std::mem::take(&mut self.events);
-        *self = DlScene::new(); self.w = wd; self.h = hd; self.dpr = dd; self.events = ev; self.thr = th; self.uniform();
+        let (wd, hd, dd, th, bu) = (self.w, self.h, self.dpr, self.thr, self.budget); let ev = std::mem::take(&mut self.events);
+        *self = DlScene::new(); self.w = wd; self.h = hd; self.dpr = dd; self.events = ev; self.thr = th; self.budget = bu; self.uniform();
         let mut sk = 0; self.insert(0, 0, content, &mut sk); self.groups_update(); self.compact(); sk
     }
     /// apply a patch (JRDP). Returns the number of ops skipped (unknown or duplicate ids), or a negative error (nothing applied).
@@ -426,33 +550,33 @@ impl DlScene {
                 None => sk += 1 } }
             P::Insert(before, c) => { let (p, k) = if before == 0 { (0, usize::MAX) } else { match self.locate(before) { Some((p, k, _)) => (p, k), None => { sk += 1; continue } } };
                 let k = if k == usize::MAX { self.groups[0].as_ref().map(|g| g.kids.len()).unwrap_or(0) } else { k };
-                let n0 = self.nodes.len(); let _ = n0; self.insert(p, k, c, &mut sk); structure = true; gdirty = true }
-            P::Append(gidv, c) => { let Some(&g) = self.gid.get(&gidv) else { sk += 1; continue }; let k = self.groups[g as usize].as_ref().map(|x| x.kids.len()).unwrap_or(0); self.insert(g, k, c, &mut sk); structure = true; gdirty = true }
+                self.insert_ranked(p, k, c, &mut sk); structure = true; gdirty = true }
+            P::Append(gidv, c) => { let Some(&g) = self.gid.get(&gidv) else { sk += 1; continue }; let k = self.groups[g as usize].as_ref().map(|x| x.kids.len()).unwrap_or(0); self.insert_ranked(g, k, c, &mut sk); structure = true; gdirty = true }
             // REPLACE: the node's items and hit rect become exactly the new ones (as after a fresh load); REPLACE_F also sets flags
             P::Replace(id, items, hit, nf) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap();
                 if let Some(fl) = nf { nd.flags = fl & !NF_XF } nd.items = items; nd.hit = hit; if nd.hit.is_some() { nd.flags |= NF_HIT } re.push(n) }
             P::Xform(id, m) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; self.nodes[n as usize].as_mut().unwrap().xf = m; re.push(n) }
             P::Flags(id, fl) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap(); let geo = (nd.flags ^ fl) & NF_HIDDEN != 0; nd.flags = fl & !NF_XF;
                 // dropping HIT also drops an explicit hit rect, so the node answers hit() exactly like a freshly loaded one
-                if fl & NF_HIT == 0 && nd.hit.is_some() { nd.hit = None; bound(nd) } if geo { re.push(n) } }
+                if fl & NF_HIT == 0 && nd.hit.is_some() { nd.hit = None; bound(nd); nd.be = unsafe { FEPOCH }; self.reindex(n) } if geo { re.push(n) } }
             P::Color(id, c) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap();
-                for it in &mut nd.items { match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c } } }
+                for it in &mut nd.items { set_col(it, c) }
                 // colour only: rewrite the colour word of the slot in place (no re-tessellation)
                 let (s, l) = (nd.start, nd.len); for v in &mut self.verts[s as usize..(s + l) as usize] { v[2] = c } self.mark(s, l) }
             P::ColorItem(id, i, c) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap();
                 let Some(it) = nd.items.get_mut(i as usize) else { sk += 1; continue };
-                match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c } }
+                set_col(it, c);
                 // recolour only this item's vertices in place (its range inside the node slot)
                 if nd.ix.len() == nd.items.len() { let a = if i == 0 { 0 } else { nd.ix[i as usize - 1] }; let b = nd.ix[i as usize]; let s = nd.start + a; let l = b - a;
                     for v in &mut self.verts[s as usize..(s + l) as usize] { v[2] = c } self.mark(s, l) } }
             P::Scroll(g, x, y) => { if !self.set_scroll(g, x, y, false) { sk += 1 } }
             P::GRect(g, rc, ct) => { let Some(&gi) = self.gid.get(&g) else { sk += 1; continue }; let gr = self.groups[gi as usize].as_mut().unwrap(); gr.rect = rc; gr.content = ct; gdirty = true; let (x, y) = (gr.scroll[0], gr.scroll[1]); self.set_scroll(g, x, y, false); }
         } }
-        if structure { self.reorder(); for i in 0..self.order.len() { let n = self.order[i]; if self.nodes[n as usize].as_ref().map(|x| x.cap == 0 && x.len == 0 && !x.lazy).unwrap_or(false) { re.push(n) } } }
+        if structure { re.extend(self.zeros.iter().copied()) }
         re.sort(); re.dedup(); for n in re { self.retess(n) }
         if structure { self.ranges_update() } if gdirty { self.groups_update() } self.sweep();
-        let live: u32 = self.order.iter().filter_map(|&n| self.nodes[n as usize].as_ref()).map(|n| n.cap).sum();
-        if self.ranges.len() > 128 || (self.verts.len() as u32 > 4096 && self.verts.len() as u32 > 2 * live) { self.compact() }
+        let live: u32 = self.resident.iter().filter_map(|&n| self.nodes[n as usize].as_ref()).map(|n| n.cap).sum();
+        if self.ranges().len() > 128 || (self.verts.len() as u32 > 4096 && self.verts.len() as u32 > 2 * live) { self.compact() }
         sk
     }
     fn set_scroll(&mut self, gidv: u32, x: f32, y: f32, ev: bool) -> bool {
@@ -466,7 +590,12 @@ impl DlScene {
     fn push_ev(&mut self, k: u32, id: u32, p: [f32; 2], a: u32, b: u32, c: u32) { if self.events.len() < 1024 * EVW { self.events.extend_from_slice(&[k, id, f(p[0]), f(p[1]), self.buttons, a, b, c, f(self.vp[0]), f(self.vp[1]), self.pid, self.mods]); } self.flags |= F_EVENTS }
     /// topmost node with a hit region under p (scene px), and the point in that node's content space
     pub fn hit(&self, p: [f32; 2]) -> (u32, [f32; 2]) {
-        for &ni in self.order.iter().rev() { let Some(Some(n)) = self.nodes.get(ni as usize) else { continue }; if n.flags & NF_HIDDEN != 0 { continue }
+        // candidates: nodes filed at the point's content y in every group whose clip holds the point; the topmost match wins
+        let mut c = vec![];
+        for (gi, g) in self.groups.iter().enumerate() { let Some(g) = g else { continue }; let k = g.clip;
+            if p[0] >= k[0] && p[1] >= k[1] && p[0] < k[2] && p[1] < k[3] { let y = p[1] - g.off[1]; self.near_y(gi as u32, y, y, &mut c) } }
+        let mut c: Vec<(u64, u32)> = c.into_iter().map(|n| (self.rk(n), n)).collect(); c.sort_unstable_by(|a, b| b.cmp(a)); c.dedup();
+        for (_, ni) in c { let Some(Some(n)) = self.nodes.get(ni as usize) else { continue }; if n.flags & NF_HIDDEN != 0 { continue }
             // per-run hit regions of rich text (their own ids), checked before the node's own region
             if !n.sh.is_empty() { let Some(Some(g)) = self.groups.get(n.group as usize) else { continue }; let c = g.clip;
                 if p[0] >= c[0] && p[1] >= c[1] && p[0] < c[2] && p[1] < c[3] { let q = [p[0] - g.off[0], p[1] - g.off[1]];
@@ -571,9 +700,29 @@ fn path_subs(p: &[u32]) -> Option<Vec<Sub>> {
             _ => { let s = cur.get_or_insert_with(|| Sub { start: [0.0, 0.0], verbs: vec![], pts: vec![], closed: true }); s.verbs.push(v as u8 - 1); s.pts.extend(pts) } } }
     fin(&mut cur, &mut subs); Some(subs)
 }
-/// shape item ops: 2 rect, 3 rrect, 4 path, 5 text, 6 border, 7 hit
-fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 4]>) -> Option<()> {
+/// path verbs for a stroke: like path_subs, but a subpath is closed only by Z (verb 4)
+fn stroke_subs(p: &[u32]) -> Option<Vec<Sub>> {
+    let mut subs: Vec<Sub> = vec![]; let mut i = 0; let mut cur: Option<Sub> = None;
+    let fin = |c: &mut Option<Sub>, subs: &mut Vec<Sub>| { if let Some(s) = c.take() { subs.push(s) } };
+    while i < p.len() { let v = p[i]; i += 1;
+        let np = match v { 0 | 1 => 1, 2 => 2, 3 => 3, 4 => 0, _ => return None }; need(&p[i..], np * 2)?;
+        let pts: Vec<[f32; 2]> = (0..np).map(|k| [fl(p, i + 2 * k), fl(p, i + 2 * k + 1)]).collect(); i += np * 2;
+        match v { 0 => { fin(&mut cur, &mut subs); cur = Some(Sub { start: pts[0], verbs: vec![], pts: vec![], closed: false }) }
+            4 => { if let Some(s) = cur.as_mut() { s.closed = true; let st = s.start; fin(&mut cur, &mut subs); cur = Some(Sub { start: st, verbs: vec![], pts: vec![], closed: false }) } }
+            _ => { let s = cur.get_or_insert_with(|| Sub { start: [0.0, 0.0], verbs: vec![], pts: vec![], closed: false }); s.verbs.push(v as u8 - 1); s.pts.extend(pts) } } }
+    fin(&mut cur, &mut subs);
+    // a subpath left open with only its MoveTo after Z is not drawn; a lone MoveTo + nothing else draws nothing either (canvas)
+    subs.retain(|s| !s.verbs.is_empty()); Some(subs)
+}
+/// shape item ops: 2 rect, 3 rrect, 4 path, 5 text, 6 border, 7 hit, 8 text box, 9 rich text, 10 stroke, 11 paint (applies to the next item)
+fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 4]>, pend: &mut Option<Paint>) -> Option<()> {
+    let n0 = items.len();
     match op {
+        // STROKE: width, join, cap, miter limit, rgba, ndash, dash offset, ndash dash lengths, then path verbs
+        10 => { need(p, 7)?; let nd = p[5] as usize; if nd > 4096 { return None } need(p, 7 + nd)?;
+            let st = Style { width: fl(p, 0), join: p[1].min(2), cap: p[2].min(2), miter: if fl(p, 3).is_finite() { fl(p, 3) } else { 10.0 }, dash: (0..nd).map(|k| fl(p, 7 + k)).collect(), dash_off: fl(p, 6) };
+            items.push(Item::Stroke { st, col: p[4], subs: stroke_subs(&p[7 + nd..])? }) }
+        11 => { *pend = Some(crate::paint::parse(p)?); }
         2 => { need(p, 5)?; items.push(Item::Rect([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3)], p[4])) }
         3 => { need(p, 6)?; items.push(Item::RRect([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4)], p[5])) }
         6 => { need(p, 7)?; items.push(Item::Border([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5)], p[6])) }
@@ -584,9 +733,11 @@ fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 
         7 => { need(p, 4)?; *hit = Some([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3)]) }
         9 => items.push(Item::Rich(parse_rich(p)?)),
         _ => return None,
-    } Some(())
+    }
+    if items.len() > n0 { if let Some(pt) = pend.take() { let it = items.pop().unwrap(); items.push(Item::Painted(Box::new(pt), Box::new(it))) } }
+    Some(())
 }
-fn is_item(op: u32) -> bool { (2..=9).contains(&op) }
+fn is_item(op: u32) -> bool { (2..=11).contains(&op) }
 /// RICH: x, y (top of the first line), maxw, align, flags (bit 0 ellipsis), lh (line height factor, 0 = 1.25), maxl, nruns, then per
 /// run: font, size, rgba, style (RS_*), bg rgba, pad, radius, hit id (0 = none), n, n codepoints
 pub fn parse_rich(p: &[u32]) -> Option<Rich> { need(p, 8)?; let nr = p[7] as usize; if nr > 100_000 { return None } let mut i = 8; let mut runs = Vec::with_capacity(nr.min(256));
@@ -603,8 +754,8 @@ fn parse_content(r: &mut Ops, inner: bool) -> Option<Vec<Content>> {
         let list = match stack.last_mut() { Some(s) => &mut s.1, None => &mut top };
         match op {
             1 => { need(p, 2)?; let fl_ = p[1]; let xf_ = if fl_ & NF_XF != 0 { need(p, 8)?; [fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5), fl(p, 6), fl(p, 7)] } else { IDM };
-                let mut n = Node { id: p[0], group: 0, flags: fl_ & !NF_XF, xf: xf_, items: vec![], hit: None, start: 0, len: 0, cap: 0, bb: [0.0; 4], lazy: false, ix: vec![], sh: vec![] };
-                while let Some((o2, _)) = r.peek() { if !is_item(o2) { break } let (o2, p2) = r.take()?; parse_item(o2, p2, &mut n.items, &mut n.hit)? }
+                let mut n = Node { id: p[0], group: 0, flags: fl_ & !NF_XF, xf: xf_, items: vec![], hit: None, start: 0, len: 0, cap: 0, bb: [0.0; 4], lazy: false, ix: vec![], sh: vec![], be: 0 };
+                let mut pend = None; while let Some((o2, _)) = r.peek() { if !is_item(o2) { break } let (o2, p2) = r.take()?; parse_item(o2, p2, &mut n.items, &mut n.hit, &mut pend)? }
                 if n.hit.is_some() { n.flags |= NF_HIT } // a HIT item implies the HIT flag (one source of truth for hit())
                 list.push(Content::N(n)) }
             0x10 => { need(p, 8)?; stack.push((Group { id: p[0], parent: 0, flags: p[1], rect: [fl(p, 2), fl(p, 3), fl(p, 4).max(0.0), fl(p, 5).max(0.0)], content: [fl(p, 6), fl(p, 7)], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [0.0; 4] }, vec![])) }
@@ -622,7 +773,7 @@ fn parse_patch_op(r: &mut Ops) -> Option<P> {
         0x21 => { need(p, 1)?; P::Insert(p[0], parse_content(r, true)?) }
         0x22 => { need(p, 1)?; P::Append(p[0], parse_content(r, true)?) }
         0x23 | 0x29 => { need(p, if op == 0x29 { 2 } else { 1 })?; let mut items = vec![]; let mut hit = None;
-            loop { let (o2, _) = r.peek()?; if o2 == 0x2F { r.take(); break } let (o2, p2) = r.take()?; if !is_item(o2) { return None } parse_item(o2, p2, &mut items, &mut hit)? }
+            let mut pend = None; loop { let (o2, _) = r.peek()?; if o2 == 0x2F { r.take(); break } let (o2, p2) = r.take()?; if !is_item(o2) { return None } parse_item(o2, p2, &mut items, &mut hit, &mut pend)? }
             P::Replace(p[0], items, hit, if op == 0x29 { Some(p[1]) } else { None }) }
         0x2A => { need(p, 3)?; P::ColorItem(p[0], p[1], p[2]) }
         0x24 => { need(p, 7)?; P::Xform(p[0], [fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5), fl(p, 6)]) }
@@ -662,19 +813,23 @@ fn sc(h: u32) -> Option<&'static mut DlScene> { unsafe { SC.get_mut((h as usize)
 /// flags of node `id` (0 if unknown)
 #[no_mangle] pub extern "C" fn jrd_node_flags(h: u32, id: u32) -> u32 { sc(h).map(|s| s.nflags(id)).unwrap_or(0) }
 #[no_mangle] pub extern "C" fn jrd_hit(h: u32, x: f32, y: f32) -> u32 { sc(h).map(|s| s.hit([x, y]).0).unwrap_or(NONE) }
-#[no_mangle] pub extern "C" fn jrd_flags(h: u32) -> u32 { sc(h).map(|s| s.flags | if s.cursor { F_CURSOR_PTR } else { 0 }).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrd_flags(h: u32) -> u32 { sc(h).map(|s| s.flags | if s.cursor { F_CURSOR_PTR } else { 0 } | if s.pending { F_PENDING } else { 0 }).unwrap_or(0) }
+/// vertex budget for tessellating off-screen-margin nodes per sweep (scroll, patch, resize); 0 (default) = no limit
+#[no_mangle] pub extern "C" fn jrd_budget(h: u32, verts: u32) { if let Some(s) = sc(h) { s.budget = verts } }
+/// tessellate margin nodes a budgeted sweep left lazy, up to `verts` vertices (0 = all); returns jrd_flags (F_PENDING while some remain)
+#[no_mangle] pub extern "C" fn jrd_work(h: u32, verts: u32) -> u32 { sc(h).map(|s| { s.work(verts); 0 }).unwrap_or(0); jrd_flags(h) }
 #[no_mangle] pub extern "C" fn jrd_clean(h: u32) { if let Some(s) = sc(h) { s.clean() } }
 #[no_mangle] pub extern "C" fn jrd_events_clear(h: u32) { if let Some(s) = sc(h) { s.take_events() } }
 /// k: 0 vertices (16 B each), 1 group table (32 B each), 2 uniform (32 B), 3 draw ranges (u32 first, count), 4 dirty vertex ranges
 /// (u32 first, count), 5 events (32 B each), 6 WGSL source
 #[no_mangle] pub extern "C" fn jrd_ptr(h: u32, k: u32) -> *const u8 {
     if k == 6 { return SHADER_DL.as_ptr() }
-    match sc(h) { Some(s) => match k { 0 => s.verts.as_ptr() as _, 1 => s.gtab.as_ptr() as _, 2 => s.uni.as_ptr() as _, 3 => s.ranges.as_ptr() as _, 4 => s.dirty.as_ptr() as _, 5 => s.events.as_ptr() as _, _ => core::ptr::null() }, None => core::ptr::null() } }
+    match sc(h) { Some(s) => match k { 0 => s.verts.as_ptr() as _, 1 => s.gtab.as_ptr() as _, 2 => s.uni.as_ptr() as _, 3 => s.ranges().as_ptr() as _, 4 => s.dirty.as_ptr() as _, 5 => s.events.as_ptr() as _, _ => core::ptr::null() }, None => core::ptr::null() } }
 #[no_mangle] pub extern "C" fn jrd_len(h: u32, k: u32) -> u32 {
     if k == 6 { return SHADER_DL.len() as u32 }
-    match sc(h) { Some(s) => (match k { 0 => s.verts.len() * 16, 1 => s.gtab.len() * 4, 2 => 32, 3 => s.ranges.len() * 4, 4 => s.dirty.len() * 8, 5 => s.events.len() * 4, _ => 0 }) as u32, None => 0 } }
+    match sc(h) { Some(s) => (match k { 0 => s.verts.len() * 16, 1 => s.gtab.len() * 4, 2 => 32, 3 => s.ranges().len() * 4, 4 => s.dirty.len() * 8, 5 => s.events.len() * 4, _ => 0 }) as u32, None => 0 } }
 /// load a JRF font from the input buffer; returns a font id (>= 0) or -1
-#[no_mangle] pub extern "C" fn jrd_font() -> i32 { unsafe { match Font::parse(&DIN) { Some(f) => { FONTS.push(Some(f)); FONTS.len() as i32 - 1 } None => -1 } } }
+#[no_mangle] pub extern "C" fn jrd_font() -> i32 { unsafe { match Font::parse(&DIN) { Some(f) => { FONTS.push(Some(f)); FEPOCH = FEPOCH.wrapping_add(1).max(1); FONTS.len() as i32 - 1 } None => -1 } } }
 fn cps_in() -> Vec<u32> { unsafe { DIN.chunks_exact(4).map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect() } }
 /// width in px of the codepoints (u32 LE) in the input buffer at this size
 #[no_mangle] pub extern "C" fn jrd_measure(font: u32, size: f32) -> f32 { unsafe { match FONTS.get(font as usize) { Some(Some(f)) => f.width(&cps_in(), size), _ => -1.0 } } }
@@ -705,7 +860,7 @@ static mut RFR: u32 = 0;
     RFR = fs.len() as u32; ls.len() as u32 } }
 #[no_mangle] pub extern "C" fn jrd_rich_frags() -> u32 { unsafe { RFR } }
 #[no_mangle] pub extern "C" fn jrd_wrap_ptr() -> *const u8 { unsafe { WOUT.as_ptr() as _ } }
-#[no_mangle] pub extern "C" fn jrd_mem_pages() -> u32 { core::arch::wasm32::memory_size(0) as u32 }
+#[cfg(target_arch = "wasm32")] #[no_mangle] pub extern "C" fn jrd_mem_pages() -> u32 { core::arch::wasm32::memory_size(0) as u32 }
 /// test hook: tessellate the contours in the input buffer (u32 n contours, then per contour u32 npts + f32 pairs) with rule eo;
 /// returns the triangle point count; triangles are readable at jrd_ptr(0, 7)-like buffer via jrt_ptr/jrt_len
 static mut TOUT: Vec<[f32; 2]> = Vec::new();
