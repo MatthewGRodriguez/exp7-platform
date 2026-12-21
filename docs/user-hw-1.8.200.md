@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.209 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.210 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -113,6 +113,10 @@ that works.
 In iPhone Safari and the Shortcuts web view, open an app of your own: its view should run edge to edge of the screen (less a
 small inset), its name shown once above it, and the page should scroll to the bottom of a tall view. In Mac Safari it should
 fill the window's column.
+
+## 14. Stage files you can open (1.8.210)
+In Mac Safari, open a layer whose stages have files and press Open on a .md or .json file: its text should show under it,
+with a line saying how many lines it has. Press Open on a .png: it should say it is a picture, not text. Close should close it.
 
 ## What to send back
 

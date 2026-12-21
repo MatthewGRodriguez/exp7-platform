@@ -11007,7 +11007,7 @@ if __name__ == '__main__':
    * the shell deletes their draft files and their repo files, and a draft or repo file of one is never taken back while the
    * composer is open; dropping is the view the person asked to remove, waiting for them to say so again, or null. grid is the
    * positioning grid's step in view pixels while it shows, or null (the composer's own, not saved). */
-  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '', x: '', y: '', grid: '20', app: '', group: '', base: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {}, left: {}, removed: {}, copied: {}, ticked: {}, groups: null, gart: {}, dropping: null, grid: null, stale: null, win: null, mine: {}, yours: {}, deleting: null, apps: {}, appLeft: {}, checks: {}, app: null }; }
+  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '', x: '', y: '', grid: '20', app: '', group: '', base: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {}, left: {}, removed: {}, copied: {}, ticked: {}, groups: null, gart: {}, dropping: null, grid: null, stale: null, win: null, mine: {}, yours: {}, deleting: null, apps: {}, appLeft: {}, checks: {}, app: null, file: null }; }
   /* 1.8.185: a view the composer changed in place, told to its kept atlas */
   function touched(st, id) { if (st.kept && st.kept.atlas() === st.atlas) st.kept.put(['views/' + id]); }
   function viewOf(st, id) { return typeof id === 'string' && own(st.atlas.views, id) ? st.atlas.views[id] : null; }
@@ -11054,15 +11054,25 @@ if __name__ == '__main__':
     return F.context('composer:' + verb, function (tx) {
       if (!m) return bad('no composer act ' + a);
       var arg = m[2], to = {};
-      if (verb === 'dismiss' || verb === 'back') to = { route: 'layers', layer: null, app: null };
+      if (verb === 'dismiss' || verb === 'back') to = { route: 'layers', layer: null, app: null, file: null };
       else if (verb === 'setup') to = { route: 'setup' };
-      else if (verb === 'view') { if (!viewOf(st, arg)) return bad('no view ' + arg); to = { view: arg, route: 'layers', layer: null, pick: null, drag: null }; }
+      else if (verb === 'view') { if (!viewOf(st, arg)) return bad('no view ' + arg); to = { view: arg, route: 'layers', layer: null, pick: null, drag: null, file: null }; }
       else if (verb === 'pick') { if (!layerOf(st, arg)) return bad('no layer ' + arg + ' in this view'); to = { pick: arg }; tx.stage(function () { var p = layerOf(st, arg); st.fields.x = String(p.box.x); st.fields.y = String(p.box.y); }); }
       else if (verb === 'eye') { var E = layerOf(st, arg); if (!E) return bad('no layer ' + arg + ' in this view');
         /* 1.8.193: hidden is saved in the view (Layers.Hide and Layers.Show), so a hidden layer stays hidden in the app and the viewer */
         if (fire(st, E.hidden === true ? 'Show' : 'Hide', { View: st.view, Id: arg }) === FAIL) return FAIL; }
       else if (verb === 'open') { if (!layerOf(st, arg)) return bad('no layer ' + arg + ' in this view');
-        to = { layer: arg, route: 'layer' }; }
+        to = { layer: arg, route: 'layer', file: null }; }
+      else if (verb === 'file') {
+        /* 1.8.210: Open on a stage's file; the shell reads it from the bridge and hands it to fileRead */
+        var fm = typeof arg === 'string' ? /^([0-9]+)_([0-9]+)$/.exec(arg) : null, fl = st.route === 'layer' ? layerOf(st, st.layer) : undefined, fr = fl ? runOf(st, st.view, fl.id) : null;
+        var fk = fm ? Number(fm[1]) : -1, fg = fr && fk >= 0 && fk < STAGES.length ? fr.stages[fk] : null, ff = fg ? fg.result.files[Number(fm[2])] : undefined;
+        if (!ff || stageState(st, st.view, fl.id, fk) === 'later') return bad('no stage file ' + arg + ' on this layer');
+        var fo = { view: st.view, layer: fl.id, run: fr.id, stage: fk, i: Number(fm[2]), name: ff.name, sha256: ff.sha256, path: '/art/' + st.view + '/' + fl.id + '/' + fr.id + '/' + ff.name };
+        if (READ.pictures.indexOf(typeOf(ff.name)) >= 0) fo.why = ff.name + ' is a picture, not text, so it is not shown here';
+        else fo.reading = true;
+        to = { file: fo }; }
+      else if (verb === 'closefile') to = { file: null };
       else if (verb === 'newview') {
         var vid = fresh(Object.keys(st.atlas.views).concat(Object.keys(st.left), Object.keys(st.removed)), 'view');
         if (fire(st, 'NewView', { View: vid, Name: st.fields.view }) === FAIL) return FAIL;
@@ -12433,6 +12443,52 @@ if __name__ == '__main__':
     return [X.col('art', [X.text('h', rel ? 'Its art goes to your atlas repo with the view' : 'Its art in your atlas repo', 'h')].concat(
       files.map(function (f, i) { return X.text('a' + i, f.name + '  ' + f.sha256.slice(0, 12), 'code'); })), { role: 'section' })];
   }
+  /* ---------------- a stage's files, opened (1.8.210) ----------------
+   * Matthew 2026-12-21, "Do all of them before we try and make our app" (the gaps the Streaks app found): a stage lists its
+   * files by name and sha256, and Open shows a file's text under it, read from the bridge (GET /art/VIEW/LAYER/RUN/PATH) and
+   * checked against the sha256 the stage lists. Bound driven: the first READ.lines lines show, each cut at READ.line
+   * characters, and a line under them says how many more lines there are and how many were cut. One file is open at a time.
+   * A picture (READ.pictures) is not text: it says so and nothing is read. Strict fail: a file the bridge does not give, whose
+   * sha256 differs or that is not UTF-8 text (or holds a NUL) fails (composer:file) and shows why, nothing of it. */
+  var READ = Object.freeze({ lines: 200, line: 240, pictures: Object.freeze(['png', 'webp', 'jpg', 'jpeg', 'gif', 'avif', 'bmp']) });
+  /* utf8(bytes) -> the text the bytes hold, or null when they are not UTF-8 or hold a NUL: UTF-8 is what comes back the same
+   * when it is decoded and encoded again (a broken sequence decodes as U+FFFD, which encodes as other bytes) */
+  function utf8(bytes) {
+    if (Object.prototype.toString.call(bytes) !== '[object Uint8Array]' || bytes.indexOf(0) >= 0) return null;
+    var t = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes), back = new TextEncoder().encode(t);
+    if (back.length !== bytes.length) return null;
+    for (var i = 0; i < back.length; i++) if (back[i] !== bytes[i]) return null;
+    return t;
+  }
+  /* fileRead(st, got) -> true, or FAIL (composer:file): what the shell read for the open file. got is { path, bytes, sha256 }
+   * (the bytes the bridge gave and their sha256) or { path, why } (why nothing came). It is taken only for the file still
+   * open and being read; on a fail the open file shows why. */
+  function fileRead(st, got) {
+    var o = st.file, ours = o !== null && o.reading === true && got !== null && typeof got === 'object' && got.path === o.path;
+    var left = ours ? { view: o.view, layer: o.layer, run: o.run, stage: o.stage, i: o.i, name: o.name, sha256: o.sha256, path: o.path } : null;
+    return F.context('composer:file', function (tx) {
+      if (!ours) return bad('that file is not the one being opened');
+      if (typeof got.why === 'string') return F.with('DATA_MISSING', { app: ID, detail: o.name + ' could not be read from the bridge (' + got.why + ')' });
+      if (Object.prototype.toString.call(got.bytes) !== '[object Uint8Array]' || got.sha256 !== o.sha256) return F.with('ART_INVALID', { app: ID, detail: o.name + ' on the bridge is not the file the stage lists (its sha256 differs)' });
+      var t = utf8(got.bytes); if (t === null) return F.with('ART_INVALID', { app: ID, detail: o.name + ' is not text: it is not UTF-8, or it holds a NUL' });
+      var ls = t.split(/\r?\n/); if (ls.length > 1 && ls[ls.length - 1] === '') ls.pop();
+      var shown = ls.slice(0, READ.lines), cut = shown.filter(function (x) { return x.length > READ.line; }).length;
+      left.lines = ls.length; left.more = ls.length - shown.length; left.cut = cut;
+      left.text = shown.map(function (x) { return x.length > READ.line ? x.slice(0, READ.line) + '\u2026' : x; }).join('\n');
+      tx.stage(function () { st.file = left; });
+      return true;
+    }, function (failure) { if (ours) { left.why = failure.detail; st.file = left; } });
+  }
+  /* fileShown(st, k, i) -> the open file under stage k's file i, or null when it is not the one open */
+  function fileShown(st, r, k, i) {
+    var o = st.file;
+    if (o === null || o.view !== st.view || o.layer !== st.layer || o.run !== r.id || o.stage !== k || o.i !== i) return null;
+    if (o.reading === true) return X.text('reading', 'Reading ' + o.name + ' from the bridge.', 'muted');
+    if (typeof o.why === 'string') return X.text('why', o.why + '.', 'flag');
+    var tail = [o.more ? o.more + (o.more === 1 ? ' more line is' : ' more lines are') + ' not shown' : '', o.cut ? o.cut + (o.cut === 1 ? ' line is' : ' lines are') + ' cut at ' + READ.line + ' characters' : ''].filter(Boolean);
+    return X.col('shown', [X.text('text', o.text, 'code'),
+      X.text('lines', o.lines + (o.lines === 1 ? ' line' : ' lines') + (tail.length ? '; ' + tail.join(', ') : '') + '.', 'muted')], { role: 'section' });
+  }
   var SAYS = { later: 'Waits for the stage before it.', agent: 'Waiting on your agent.', changes: 'You asked for changes; waiting on your agent.', review: 'Waiting for your review.', approved: 'Approved.' };
   /* stagesOf(st, v, l) -> the brief and the stages of a layer's run, each with what the agent made and, on the stage waiting
    * for review, Approve and Ask for changes */
@@ -12446,7 +12502,9 @@ if __name__ == '__main__':
         X.text('name', (k + 1) + '. ' + g.name, 'body', { bold: true }), X.text('state', SAYS[x], x === 'review' ? 'h' : 'muted')];
       if (made !== null && x !== 'later') {
         if (made.result.text.length) kids.push(X.text('text', made.result.text));
-        made.result.files.forEach(function (f, i) { kids.push(X.text('f' + i, f.name + '  ' + f.sha256.slice(0, 12), 'code')); });
+        made.result.files.forEach(function (f, i) { var sh = fileShown(st, r, k, i);
+          kids.push(X.row('f' + i, [X.text('name', f.name + '  ' + f.sha256.slice(0, 12), 'code'), sh ? X.btn('close', 'Close', 'composer:closefile') : X.btn('open', 'Open', 'composer:file:' + k + '_' + i)]));
+          if (sh) kids.push(sh); });
       }
       if (x === 'changes') { var q = st.asks[st.view][l.id]; kids.push(X.text('ask', 'You asked: ' + q.text, 'muted')); }
       if (x === 'review') kids.push(X.row('do', [X.btn('approve', 'Approve', 'composer:approve:' + k, { kind: 'primary' }), X.btn('changes', 'Ask for changes', 'composer:changes:' + k)]),
@@ -13558,7 +13616,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf,
+    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf, READ: READ, fileRead: fileRead, utf8: utf8,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -14533,9 +14591,15 @@ function composerAct(a){if(!CM.st||typeof a!=="string")return;const C=window.Exp
   composerLink(c,true).then(()=>composerDraw());return}
  if(C.act(CM.st,a)===F.FAIL)rec("composer_act","fail",{act:a,note:CM.st.note&&CM.st.note.text});else{kvPut("global|composerDecisions",C.decisions(CM.st)).catch(()=>rec("composer_decisions","fail",{why:"not kept"}));composerSave().then(()=>composerPush());
   {const m=/^composer:appedit:([A-Za-z][A-Za-z0-9_]{0,39})$/.exec(a);if(m)composerAppRepo(m[1])}
+  if(/^composer:file:/.test(a)&&CM.st.file&&CM.st.file.reading===true)composerReadFile();
   /* a section opened in an instance's layout (1.8.171): its page reads the instance's screens, as the app screen does */
   if(/^composer:open:/.test(a)&&CM.st.route==="layer"&&Object.prototype.hasOwnProperty.call(CM.st.mine,CM.st.view))composerAppRepo(CM.st.view);
   {const m=/^composer:appdelete:([A-Za-z][A-Za-z0-9_]{0,39})$/.exec(a);if(m){composerDeleteApp(m[1]);return}}}composerDraw()}
+/* composerReadFile (1.8.210): the open stage file, read from the bridge, its sha256 worked out here, handed to Exp7Composer.fileRead */
+async function composerReadFile(){const C=window.Exp7Composer,o=CM.st&&CM.st.file;if(!o||o.reading!==true)return;
+ const b=CM.st.bridge?await bridgeBytes(o.path):{ok:false,why:"no bridge is connected"};
+ const got=b.ok?{path:o.path,bytes:b.bytes,sha256:await digestHex(b.bytes)}:{path:o.path,why:b.why};
+ if(C.fileRead(CM.st,got)===window.Exp7Fail.FAIL)rec("composer_file","fail",{name:o.name,why:CM.st.file&&CM.st.file.why});else rec("composer_file","pass",{name:o.name});composerDraw()}
 addEventListener("resize",()=>{if(UI.mountedAppId==="composer"&&CM.st)composerDraw()});
 /* the stage (composer 4, 1.8.157): a press on the stage picks a layer or grabs the picked layer's gizmo; the drag moves, scales
    (Shift: free) or turns (Shift: 15 degree steps) it; the release places it (Layers.Place), saved and, on an established view,
@@ -15453,7 +15517,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.209",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.210",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which

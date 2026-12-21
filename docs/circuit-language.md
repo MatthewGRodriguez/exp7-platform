@@ -1873,6 +1873,18 @@ view was shrunk to about 230 wide by the panel's padding and the stage's margin.
 - At a phone's width (500 or less) the app's page has no side padding and the shell no side inset while it shows, as Budget's
   journal has. The composer's stage and the public viewer are unchanged.
 
+**Stage files you can open (1.8.210).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The first gap
+Streaks showed: each stage listed only its files' names and sha256s, so a stage was approved without seeing the work.
+
+- **Open.** Each file a stage lists has Open. The composer reads it from the bridge (GET /art/VIEW/LAYER/RUN/PATH, the run's
+  folder), checks it against the sha256 the stage lists and shows its text under it. One file is open at a time: Close, Back or
+  opening another layer closes it.
+- **Bound driven.** The first 200 lines show, each cut at 240 characters, with a line under them saying how many lines the file
+  has, how many more are not shown and how many were cut.
+- **Not text.** A picture (.png, .webp, .jpg, .jpeg, .gif, .avif, .bmp) is not read: it says it is not text.
+- **Strict fail.** A file the bridge does not give, whose sha256 differs from the stage's, or that is not UTF-8 text (or holds a
+  NUL) fails (`composer:file`) and shows why, and none of it shows. The bridge and the setup prompt are unchanged.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

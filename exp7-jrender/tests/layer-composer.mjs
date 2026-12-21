@@ -2487,5 +2487,46 @@ Break.Subscribe(Broken)
     C.ok('1.8.209: the shell shows a person\'s app full, and at a phone\'s width its page has no side padding and the shell no side inset while it shows', /pick:UA\.pick,full:true\}/.test(sh9)
       && /@media \(max-width:500px\)\{#appSlot-user \.userAppPage\{padding:12px 0 24px\}#appShell:has\(#appSlot-user\.is-active\)\{left:env\(safe-area-inset-left,0px\);right:env\(safe-area-inset-right,0px\)\}\}/.test(leanTxt));
   }
+  /* 1.8.210 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the first gap Streaks showed: a stage card
+   * listed its files only by name and sha256): Open on a stage's file reads it from the bridge, checks it against the stage's
+   * sha256 and shows its text, bounded; a picture says it is not text, and a file that fails shows why. */
+  { const enc = t => new TextEncoder().encode(t), hex = async u => Buffer.from(await crypto.subtle.digest('SHA-256', u)).toString('hex');
+    const spec = '# Spec\n' + Array.from({ length: 260 }, (_, i) => 'line ' + (i + 1)).join('\n') + '\n' + 'x'.repeat(300) + '\n', specB = enc(spec), specH = await hex(specB);
+    const o1 = CO.start(); CO.act(o1, 'composer:dismiss'); o1.fields.view = 'Streaks'; CO.act(o1, 'composer:newview'); o1.fields.layer = 'Card'; CO.act(o1, 'composer:add');
+    CO.act(o1, 'composer:open:layer1'); o1.fields.brief = 'A card'; CO.act(o1, 'composer:brief');
+    const od = CO.draft(o1, 'view1'); od.layers[0].run.stages[0] = { input: 'a'.repeat(64), result: { text: 'Refs', files: [{ name: 'notes/spec.md', sha256: specH }, { name: 'refs/card.png', sha256: 'b'.repeat(64) }] } };
+    CO.take(o1, [{ id: 'view1', value: od }], []);
+    const g0 = await lay(o1, 390);
+    C.ok('1.8.210: each of a stage\'s files has Open, and nothing shows before it is pressed', !g0.failed && g0.hits.includes('composer:file:0_0') && g0.hits.includes('composer:file:0_1') && !g0.hits.includes('composer:closefile'), JSON.stringify(g0.records));
+    F.clear();
+    C.ok('...Open on a text file asks the shell to read it from the bridge at the run\'s path', CO.act(o1, 'composer:file:0_0') === true && o1.file.reading === true && o1.file.path === '/art/view1/layer1/run1/notes/spec.md' && o1.file.sha256 === specH);
+    const g1 = await lay(o1, 390);
+    C.ok('...while it is read it says so, with Close in place of Open', !g1.failed && texts(g1.L).includes('Reading notes/spec.md from the bridge.') && g1.hits.includes('composer:closefile') && !g1.hits.includes('composer:file:0_0'));
+    C.ok('...what comes back for another file is not taken', CO.fileRead(o1, { path: '/art/view1/layer1/run1/other.md', bytes: specB, sha256: specH }) === F.FAIL && o1.file.reading === true);
+    C.ok('...the file\'s text shows, bounded: ' + CO.READ.lines + ' lines, each cut at ' + CO.READ.line + ' characters, and a line says how many more there are', CO.fileRead(o1, { path: o1.file.path, bytes: specB, sha256: specH }) === true
+      && o1.file.lines === 262 && o1.file.more === 62 && o1.file.cut === 0 && o1.file.text.split('\n').length === 200 && o1.file.text.startsWith('# Spec\nline 1\n'));
+    for (const w of [390, 1240]) { const g2 = await lay(o1, w), tx = g2.failed ? [] : texts(g2.L);
+      C.ok('...at ' + w + ' it lays out under its file, with what is not shown, and nothing is recorded', !g2.failed && g2.records.length === 0 && tx.some(t => t.startsWith('# Spec\nline 1')) && tx.includes('262 lines; 62 more lines are not shown.'), JSON.stringify(g2.failed ? g2.records : tx.slice(-6))); }
+    const longB = enc('a\n' + 'y'.repeat(500) + '\n'); o1.file = null; CO.act(o1, 'composer:file:0_0'); o1.file.sha256 = await hex(longB);
+    C.ok('...a line longer than ' + CO.READ.line + ' characters is cut and counted', CO.fileRead(o1, { path: o1.file.path, bytes: longB, sha256: o1.file.sha256 }) === true && o1.file.cut === 1 && o1.file.more === 0
+      && o1.file.text === 'a\n' + 'y'.repeat(CO.READ.line) + '\u2026');
+    CO.act(o1, 'composer:file:0_0'); F.clear();
+    C.ok('...a file whose sha256 differs fails (composer:file) and shows why, none of its text', CO.fileRead(o1, { path: o1.file.path, bytes: enc('other'), sha256: 'c'.repeat(64) }) === F.FAIL
+      && /sha256 differs/.test(o1.file.why) && o1.file.text === undefined && F.records().some(x => x.context === 'composer:file' && x.code === 'ART_INVALID'));
+    CO.act(o1, 'composer:file:0_0'); const bin = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 1, 0xff]); o1.file.sha256 = await hex(bin);
+    C.ok('...a file that is not UTF-8 text fails and says so', CO.fileRead(o1, { path: o1.file.path, bytes: bin, sha256: o1.file.sha256 }) === F.FAIL && /is not text/.test(o1.file.why)
+      && CO.utf8(enc('é ok')) === 'é ok' && CO.utf8(new Uint8Array([0xc3])) === null && CO.utf8(enc('a\u0000b')) === null);
+    CO.act(o1, 'composer:file:0_0'); o1.file.sha256 = specH;
+    C.ok('...a file the bridge does not give fails and says why', CO.fileRead(o1, { path: o1.file.path, why: 'the bridge said 404' }) === F.FAIL && /could not be read from the bridge \(the bridge said 404\)/.test(o1.file.why));
+    const g3 = await lay(o1, 390);
+    C.ok('...and the why shows under the file', !g3.failed && texts(g3.L).some(t => /notes\/spec\.md could not be read from the bridge/.test(t)));
+    C.ok('...a picture is not read: it says it is not text', CO.act(o1, 'composer:file:0_1') === true && o1.file.reading !== true && /refs\/card\.png is a picture, not text/.test(o1.file.why));
+    C.ok('...Close, Back or opening another layer closes it', CO.act(o1, 'composer:closefile') === true && o1.file === null && (CO.act(o1, 'composer:file:0_0'), CO.act(o1, 'composer:back') === true && o1.file === null));
+    CO.act(o1, 'composer:open:layer1'); F.clear();
+    C.ok('...a stage file that is not there, or a stage still waiting, cannot be opened', CO.act(o1, 'composer:file:0_2') === F.FAIL && CO.act(o1, 'composer:file:1_0') === F.FAIL && CO.act(o1, 'composer:file:9_0') === F.FAIL && CO.act(o1, 'composer:file:x') === F.FAIL);
+    const sh10 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    C.ok('1.8.210: the shell reads the open file with bridgeBytes, works out its sha256 and hands both to fileRead', /async function composerReadFile\(\)\{/.test(sh10) && /await bridgeBytes\(o\.path\)/.test(sh10)
+      && /sha256:await digestHex\(b\.bytes\)/.test(sh10) && /C\.fileRead\(CM\.st,got\)/.test(sh10) && /if\(\/\^composer:file:\/\.test\(a\)&&CM\.st\.file&&CM\.st\.file\.reading===true\)composerReadFile\(\);/.test(sh10));
+  }
   return C;
 }

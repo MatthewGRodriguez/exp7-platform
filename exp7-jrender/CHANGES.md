@@ -1106,3 +1106,15 @@
   with no margin and as tall as the width makes it, the name once; the panels above and below; the view's name still shown for
   no layers or no view; the shell's line and the phone CSS. Older checks updated: the tab names the view, and the app's input
   carries `full`.
+
+## 2026-12-21 — 1.8.210: stage files you can open in the composer (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the first gap Streaks showed (stages listed only their
+  files' names and sha256s). `composer:file:K_I` opens stage K's file I; the shell (`composerReadFile`) reads it with
+  `bridgeBytes`, works out its sha256 and hands both to `Exp7Composer.fileRead`, which shows its text bounded by `READ` (200
+  lines, 240 characters a line) or fails (`composer:file`) and shows why. `composer:closefile` closes it; pictures are not read.
+  `Exp7Composer.utf8` decodes UTF-8 with no try (what decodes and encodes back the same).
+- `tests/layer-composer.mjs` (a 1.8.210 block, 17 checks): Open on each file; reading, then the text bounded at 390 and 1240 with
+  nothing recorded; another file's bytes not taken; a long line cut and counted; a sha256 that differs, bytes that are not
+  UTF-8 and a file the bridge does not give each failing with why; a picture not read; Close, Back; files and stages that are
+  not there; the shell's lines.
