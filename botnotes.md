@@ -613,6 +613,21 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-21 CT, Claude (composer integration with UE6: more engine integrations, one renderer, the web; research only)
+
+- Matthew, 2026-12-21, his words: "review the current project, see what other engine integrations we could do into the composer, and combination of the two renderers into one, and web platform ..etc", then "Do these" for the steps below. Read from ue6-main's plugin and web platform folders (paths and interfaces only, no Epic code copied). Project standard (Matthew, Dec 20): Exp7 code may live inside Epic's source in the fork, shared only as the Unreal EULA allows licensees; the fork is needed only where the composer runs.
+- **Where Exp7 stands:** 1.8.203, composer 11, language 15; of the cash list's gaps only Budget's owned data names are left. The bridge tools are merged in exp7-jrender (PR 131) and live in the fork's Toolset Registry source on his Mac (`local/exp7-composer-source`, not pushed). A live Exp7 board drawn by JRender inside the engine sits on `local/jrender-slate` (his Mac, not pushed).
+- **One renderer, two thin back ends:** JRender's Rust core builds the geometry once (native output already byte-identical to the shipped wasm, checked Dec 20). The browser back end stays WebGPU in the lean; the fork's back end draws the same geometry inside Slate's own frame through a custom element (`ICustomSlateElement`), never laid over it, with JRender's two small shaders written as Unreal shaders and checked pixel for pixel against the browser. Not worth it: Slate/UMG or UE text in JRender's place (loses Exp7's look and the one file).
+- **More engine integrations for the composer:**
+  - The editor serves `exp7-bridge/1` on 127.0.0.1:47807 itself (Unreal MCP already uses the engine's HTTP server), so the bridge script is not needed while the editor runs; both keep the same folder and checks.
+  - The composer's setup prompt as an editor agent skill: the Toolset Registry publishes any plugin's `skills/<name>/SKILL.md` (when `AgentMarkdownSkills.Enabled`), matched to the composer version.
+  - Composer views drawn natively in the editor (the renderer step above).
+  - Real Verse as a checker (`VerseCmd` on his Mac against Exp7's language tests), needing nothing in Exp7 itself.
+  - Later, for the life simulator: Exp7 views on panels in a 3D scene with UE6's scene graph (EntityFramework).
+  - Not recommended: the engine's embedded browser (CEF) as a composer panel (one renderer over another; WebGPU there unchecked); A2UI except for editor-only panels (it fills defaults).
+- **Web:** Exp7 apps stay one light HTML file on WebGPU, no fork. A UE web build is a page, wasm and a service worker (not one file) and can't carry the editor-only MCP and Toolset Registry, so a composer on the web keeps the bridge script. Biggest risk for JRender inside a UE web build: Rust's `wasm64-unknown-emscripten` is tier 3. A way around it, unchecked: JRender stays its own wasm32 module and shares the page's GPU device with the UE build.
+- **Steps, in order (Matthew: "Do these"), each its own feature test:** 1) one composer view drawn through Unreal's renderer on his Mac and compared with Chrome; 2) the editor-served bridge on port 47807; 3) the setup prompt as an editor agent skill. Mac work through a Mac session; the Unreal EULA ships with the fork and its rules are followed.
+
 ### 2026-12-20 CT, Claude (1.8.204: Budget's data names, the last gap of the cash list)
 
 - Matthew, 2026-12-20, his words: "Start data names". Versions read first: `ue6-main` is 1.8.203 (fork PR #9, `0b0d3e0`), so this is 1.8.204. Exp7 files only; no engine or licence file changed. Composer 11 and language 15 stay; the paused file is unchanged.
