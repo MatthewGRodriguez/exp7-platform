@@ -2,6 +2,8 @@
 
 Working source mirror of the **JRender** WebGPU renderer that Exp7 and Budget actually load. This is not the Render hosting service.
 
+This folder lives in the platform repo, `MatthewGRodriguez/exp7-platform`, at `exp7-jrender/`, beside `exp7-platform/` (the lean) and `exp7-budget-studies/` (botnotes and art). It was the separate `MatthewGRodriguez/exp7-jrender` repository until 2026-12-21; its history came with it. `Engine/` is Epic's Unreal Engine source, shared under the Unreal Engine EULA in the repo's `LICENSE.md`.
+
 What ships is still the JRender code embedded in `exp7-platform/exp7-platform-lean.html` on `MatthewGRodriguez/exp7-platform` main. This repository holds two things so Grok Bot and Claude Duet can work on the renderer together:
 
 - `src/` — the live JS host, fonts, and decoded wasm extracted from that HTML.

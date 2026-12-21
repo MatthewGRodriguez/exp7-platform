@@ -11,8 +11,8 @@ node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
 
-By default the lean file is `../exp7-platform/exp7-platform/exp7-platform-lean.html`, an exp7-platform checkout next to this
-one. Exit code 1 means a check failed; each failure names the case and what it found.
+By default the lean file is `../exp7-platform/exp7-platform-lean.html`, the one in this platform repo (exp7-jrender sits at
+the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 1 means a check failed; each failure names the case and what it found.
 
 - `layer1-static.mjs`: components registered with bounds, slots, states and fixtures, and each fixture lays out at 320 and
   390; both token sets complete and above the floors, and broken sets fail with the right code; no `throw`, `try`/`catch`

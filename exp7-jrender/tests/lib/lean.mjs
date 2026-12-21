@@ -6,10 +6,10 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-/* The lean file under test: EXP7_LEAN, or an exp7-platform checkout next to this repository. */
+/* The lean file under test: EXP7_LEAN, or the one in this platform repo (exp7-jrender sits at the repo's root, beside exp7-platform/). */
 export function leanPath() {
   if (process.env.EXP7_LEAN) return path.resolve(process.env.EXP7_LEAN);
-  return path.resolve(HERE, '../../../exp7-platform/exp7-platform/exp7-platform-lean.html');
+  return path.resolve(HERE, '../../../exp7-platform/exp7-platform-lean.html');
 }
 /* 1.8.201: the paused apps' packages (apppkg, budgetpkg) and Budget's scripts and data are in exp7-paused-apps.json next to the lean
  * (or EXP7_PAUSED), not in it. withPaused(text, file) puts each back after the lean block it followed, exactly as it was, so

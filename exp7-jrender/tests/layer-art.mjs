@@ -1,7 +1,7 @@
 /* Art (design system phase 3, docs/design-system.md section 7): Budget's art pack and the art slots.
  * Checks:
  * - the pack embedded in the lean is exactly what tools/art compiles from its SVG sources (EXP7_ART, default the studies
- *   checkout next to this one: ../exp7-budget-studies/art/budget-journal), and it loads, passes the validator and covers
+ *   folder in this platform repo: ../exp7-budget-studies/art/budget-journal), and it loads, passes the validator and covers
  *   every slot, variant and state of every registered component;
  * - the validator (7.6): every piece stays inside its slot at its smallest, largest and drawn sizes; a piece drawn outside
  *   its box fails with ART_OUTSIDE, a malformed piece with ART_INVALID, a missing state with ART_MISSING; fit pieces shrink

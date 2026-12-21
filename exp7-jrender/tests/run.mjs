@@ -1,7 +1,7 @@
 /* Runs the Exp7 design-system test layers (docs/design-system.md section 9) against an exp7-platform lean file.
  *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|art|xform|frames|paints|idle|views|chrome|journal|demo|app|states|lang|screensdata|perf|lower|exec|resident|keep|jfgpu|host|codec|viewer|testpage|paused|uecomposer|uebridge|ueskill|ueview|parity ...]
  *   (default: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang screensdata composer perf lower exec resident keep jfgpu host codec viewer testpage paused uecomposer uebridge ueskill ueview)
- * EXP7_LEAN picks the lean file (default: ../exp7-platform/exp7-platform/exp7-platform-lean.html).
+ * EXP7_LEAN picks the lean file (default: ../exp7-platform/exp7-platform-lean.html, in this platform repo).
  * Exit code 1 when any check fails. */
 import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
 import { print } from './lib/check.mjs';

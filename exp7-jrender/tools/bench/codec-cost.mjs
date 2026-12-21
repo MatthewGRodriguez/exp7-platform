@@ -20,7 +20,7 @@ import { createRequire } from 'node:module';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../../..');
 const puppeteer = createRequire(process.env.PUPPETEER_DIR ? path.join(path.resolve(process.env.PUPPETEER_DIR), 'index.js') : import.meta.url)('puppeteer-core');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : d; };
-const OUT = arg('--out', null), LEAN = arg('--lean', 'exp7-platform/exp7-platform/exp7-platform-lean.html');
+const OUT = arg('--out', null), LEAN = arg('--lean', 'exp7-platform/exp7-platform-lean.html');
 const mk = n => { const items = { rent: { name: 'Rent', values: { amount: -900 } } }, cal = ['item:rent']; for (let i = 0; i < n; i++) { items['i' + i] = { name: 'Item ' + i, values: { amount: -i, date: '2026-11-14', every: i % 30 } }; if (i < 900) cal.push('item:i' + i); }
   return { atlas: { format: 'jeditor-atlas', rev: 1, items, joys: {}, components: { costs: { items: [] }, cal: { items: cal } }, meta: { calId: 'cal', boardIds: { expense: 'costs' } } }, at: 1765000000000, viewsModule: 'exp7-views@1', presentation: null }; };
 const sizes = {}; for (const n of [2000, 10000]) { const r = mk(n); sizes[n] = { v8_serialized_bytes: v8.serialize(r).length, json_bytes: Buffer.byteLength(JSON.stringify(r)) }; }
