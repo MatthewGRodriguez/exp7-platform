@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.202 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.203 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -80,6 +80,11 @@ From 1.8.202 a Field may take a date, with Pick a day beside it ([circuit-langua
    then press Pick a day, move a month on and back, and press a day. The box should show that day and the list should show it.
 2. On the iPhone at 390 wide, does the month fit the width with nothing cut, and is each day easy to press?
 3. Is the day marked as today your own date (not a day off, near midnight)?
+
+## 7. Money (1.8.203)
+
+In Mac Safari and iPhone Safari, open an app of your own whose rows show amounts with `dollars` (any made-up list). Add an
+amount like 1234.5 and a negative one: they should read $1,234.50 and -$12.50, the same as in Chrome, with nothing cut at 390.
 
 ## What to send back
 

@@ -1757,6 +1757,28 @@ A date in a cash list, all made up:
 Out of this release: a circuit that writes a day out in words itself (a year or month built-in, language 16). The formatters
 cover showing one.
 
+**Money (1.8.203).** Matthew, 2026-12-20: "Money formatting", a gap the cash list showed (its rows read `42.1`). Every app made
+from views has three formatters that take an amount, a number, rounded to the cent:
+
+| `fmt` | 1234.5 | -12.5 | 0 |
+|---|---|---|---|
+| `money` (Budget's journal look, its screens' formatter of that name) | `1,234.50` | `-12.50` | `0.00` |
+| `dollars` | `$1,234.50` | `-$12.50` | `$0.00` |
+| `signed` | `+1,234.50` | `-12.50` | `0.00` |
+
+- The cents come from the amount's own 15 digits, so `1.005` is `1.01` and `0.1 + 0.2` is `0.30`; an amount that rounds to no
+  cents (`-0.004`) has no minus. Thousands are grouped with commas.
+- **Bound:** an amount past 90,000,000,000,000 either way is refused, so every cent shown is exact (a float holds whole cents
+  exactly up to there).
+- **Strict fail and carry on:** a value given a money formatter that is not a number (text such as `"12"`, nothing, true) or is
+  past the bound fails its part alone, recorded, saying why (`the formatter money takes an amount ...`); the parts beside it show.
+- The composer's prompt tells the agent to show every amount through one of these, never as the number alone. A number Field's
+  box still shows what its value is, as typed.
+
+```json
+{"each":"rows","as":"r","parts":[{"c":"Line","key":"row","start":{"$":"r.name"},"end":{"$":"r.amount","fmt":"dollars"}}]}
+```
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
