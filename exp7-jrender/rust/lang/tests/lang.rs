@@ -2358,3 +2358,121 @@ fn only_a_suspends_function_awaits_a_host_job() {
     let c = own("G()<computes><suspends>:float =\n  V := HostFloats(1.0)\n  Sum(V)\n", &[]);
     assert!(!bad(&c).is_empty());
 }
+
+// ---------- Exp7 1.8.217: the undo log and the planners ----------
+const NEST: &str = "part := struct{n:int, m:[string]int, o:?int}\natlas := struct{t:int, l:[]int, r:[string]part}\n";
+fn nest() -> Val { j(r#"{"t":1,"l":[1,2],"r":{"a":{"n":1,"m":{"x":1}},"b":{"n":2,"m":{},"o":7}}}"#) }
+fn go(body: &str) -> String {
+    let c = own(&format!("{}Go()<transacts><decides>:void =\n{}\nE.Subscribe(Go)\n", NEST, body), &["t", "l", "r"]);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    ops(&fire(&c, "E", &j("{}"), &nest())[0].1)
+}
+
+#[test]
+fn a_context_that_fails_puts_back_each_kind_of_change() {
+    // a new key inside a place already written, a place written over its own parts, an entry dropped, an option emptied
+    for change in ["set Atlas.r[\"a\"].m[\"new\"] = 5", "set Atlas.r[\"a\"] = part{n := 9, m := map{}, o := false}", "set Atlas.r -= array{\"b\"}",
+        "set Atlas.r[\"b\"].o = false", "set Atlas.l += array{8}", "set Atlas.r[\"a\"].m[\"x\"] += 4"] {
+        let body = format!("  set Atlas.r[\"a\"].n = 3\n  if ({}, 1 > 2) {{}}\n  P := Atlas.r[\"a\"]\n  Q := Atlas.r[\"b\"]\n  P.n = 3\n  P.m.Length = 1\n  P.m[\"x\"] = 1\n  Q.o? = 7\n  Atlas.l.Length = 2\n  set Atlas.t = 2", change);
+        assert_eq!(go(&body), "set r/a/n 3; set t 2", "{}", change);
+    }
+}
+
+#[test]
+fn a_failed_context_inside_one_that_works_takes_back_only_its_own() {
+    assert_eq!(go("  if (set Atlas.t += 1, set Atlas.r[\"a\"].n = 4) {}\n  if (set Atlas.t += 10, not (Atlas.t > 0)) {} else { if (set Atlas.t += 100) {} }\n  Atlas.t = 102"), "delta t 1; set r/a/n 4; delta t 100");
+    // an outer context that fails takes back what an inner one that worked kept
+    let c = own(&format!("{}In()<transacts><decides>:void =\n  if (set Atlas.t = 5, set Atlas.r[\"a\"] = part{{n := 1, m := map{{}}, o := false}}) {{}}\n  Atlas.t = 5\nGo()<transacts><decides>:void =\n  if (In[], 1 > 2) {{}}\n  Atlas.t = 1\n  Atlas.r[\"a\"].m[\"x\"] = 1\n  set Atlas.t = 3\nE.Subscribe(Go)\n", NEST), &["t", "l", "r"]);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    assert_eq!(ops(&fire(&c, "E", &j("{}"), &nest())[0].1), "set t 3");
+}
+
+#[test]
+fn vars_changed_inside_a_failed_context_are_put_back_part_by_part() {
+    assert_eq!(go("  var L:[]int = array{1, 2, 3}\n  var M:[string]int = map{\"a\" => 1}\n  if (set L[0] = 9, set L[1] = 8, set M[\"b\"] = 2, 1 > 2) {}\n  L[0] = 1\n  L[1] = 2\n  M.Length = 1\n  if (set L[2] = 7) {}\n  set Atlas.t = L[2]"), "set t 7");
+}
+
+const PLAN: &str = "stock := struct{name:string, start:float, down:logic}
+act := struct{name:string, by:string, scale:float, from:string, to:string, x:float, y:float, after:?string}
+step := struct{act:?act, run:?string}
+layer := struct{name:string, atomic:logic, repeat:int, steps:[]step}
+result := struct{held:[string]float, ran:[string]int}
+Go(Stocks:[]stock, Layers:[]layer, Root:string)<computes><decides>:result =
+  R := RunPlan[Stocks, Layers, Root]
+  result{held := R(0), ran := R(1)}
+";
+fn plan(stocks: &str, layers: &str, root: &str) -> Result<Val, (&'static str, String)> {
+    let c = own(PLAN, &[]);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    score(&c, "Go", &j(&format!(r#"{{"Stocks":{},"Layers":{},"Root":"{}"}}"#, stocks, layers, root)), &j("{}")).map_err(|f| (f.code, f.detail))
+}
+const DAY: &str = r#"[{"name":"money","start":100,"down":false},{"name":"energy","start":0,"down":false}]"#;
+
+#[test]
+fn run_plan_sums_a_repeated_day_up() {
+    let layers = r#"[{"name":"Day","atomic":true,"repeat":1000000,"steps":[
+        {"act":{"name":"Sleep","by":"indirect","scale":2,"from":"energy","to":"money","x":-8,"y":0}},
+        {"act":{"name":"Work","by":"indirect","scale":2,"from":"energy","to":"money","x":8,"y":-5,"after":"Sleep"}}]}]"#;
+    let v = plan(DAY, layers, "Day").unwrap();
+    assert_eq!(json::to_string(&v), r#"{"held":{"money":5000100,"energy":0},"ran":{"Sleep":1000000,"Work":1000000}}"#);
+}
+
+#[test]
+fn run_plan_fails_alone_on_what_cant_be_planned() {
+    let act = |f: &str, t: &str, x: &str, after: &str| format!(r#"[{{"name":"D","atomic":true,"repeat":1,"steps":[{{"act":{{"name":"A","by":"direct","scale":0,"from":"{}","to":"{}","x":{},"y":0{}}}}}]}}]"#, f, t, x, after);
+    for (l, root, says) in [
+        (act("money", "energy", "500", ""), "D", "can't be done"),
+        (act("gold", "energy", "1", ""), "D", "no stock"),
+        (act("money", "money", "1", ""), "D", "one stock"),
+        (act("money", "energy", "1", r#","after":"B""#), "D", "isn't before it"),
+        (act("money", "energy", "1", ""), "X", "no layer"),
+        (r#"[{"name":"D","atomic":false,"repeat":1,"steps":[{"run":"D"}]}]"#.into(), "D", "isn't a layer before it"),
+        (r#"[{"name":"D","atomic":false,"repeat":1,"steps":[{}]}]"#.into(), "D", "one of an act and a layer"),
+        (r#"[{"name":"D","atomic":false,"repeat":0,"steps":[]}]"#.into(), "D", "repeats 0"),
+    ] {
+        // the failure is a decision (PLAN), so a context around it carries on; at the top of a <decides> score it is the score's
+        let (code, detail) = plan(DAY, &l, root).unwrap_err();
+        assert!(code == "PLAN" && detail.contains(says), "{} {} / {}", code, detail, says);
+    }
+}
+
+const JOBS: &str = "need := struct{of:string, choices:[]int}
+choice := struct{rank:int, miss:int, length:int, uses:[string]int, needs:[]need}
+window := struct{from:int, to:int}
+place := struct{choice:int, start:int}
+job := struct{choices:[]choice, after:[]string, windows:[]window, only:?int, pin:?int, was:?place}
+Go(Jobs:[string]job, Free:[string][]int, Seed:int, Changes:int)<computes><decides>:[string]place =
+  R := FindSchedule[Jobs, Free, Seed, Changes]
+  var Out:[string]place = map{}
+  for (K -> P : R) { if (set Out[K] = place{choice := P(0), start := P(1)}) {} }
+  Out
+";
+fn jobs(l: &str, free: &str, n: i64) -> Result<String, (&'static str, String)> {
+    let c = own(JOBS, &[]);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    score(&c, "Go", &j(&format!(r#"{{"Jobs":{},"Free":{},"Seed":1,"Changes":{}}}"#, l, free, n)), &j("{}")).map(|v| json::to_string(&v)).map_err(|f| (f.code, f.detail))
+}
+
+#[test]
+fn find_schedule_keeps_the_rules_and_fails_alone() {
+    let two = r#"{"b":{"choices":[{"rank":0,"miss":0,"length":2,"uses":{"me":1},"needs":[]}],"after":["a"],"windows":[{"from":0,"to":5}]},
+                  "a":{"choices":[{"rank":0,"miss":0,"length":2,"uses":{"me":1},"needs":[]}],"after":[],"windows":[{"from":0,"to":5}]}}"#;
+    // slot 2 is taken, so a goes first at 0 and b after it at 3
+    assert_eq!(jobs(two, r#"{"me":[1,1,0,1,1]}"#, 50).unwrap(), r#"{"b":{"choice":0,"start":3},"a":{"choice":0,"start":0}}"#);
+    let e = jobs(two, r#"{"me":[1,1,0,1]}"#, 50).unwrap_err();
+    assert!(e.0 == "SCHEDULE" && e.1.contains("no place"), "{:?}", e);
+    let e = jobs(two, r#"{"you":[1]}"#, 50).unwrap_err();
+    assert!(e.0 == "SCHEDULE" && e.1.contains("has no slots"), "{:?}", e);
+    assert_eq!(jobs(two, r#"{"me":[1,1,1,1]}"#, 100_001).unwrap_err().0, "LIMIT");
+}
+
+#[test]
+fn the_planners_take_structs_that_hold_what_they_need() {
+    let c = own("s := struct{name:string}\nF(L:[]s)<computes><decides>:int =\n  R := RunPlan[L, L, \"a\"]\n  1\n", &[]);
+    assert_eq!(bad(&c), vec![("F", "TYPE")]);
+    assert!(c.invalid[0].detail.contains("s has no start"), "{}", c.invalid[0].detail);
+    let c = own("F(J:[string]int, R:[string][]int)<computes><decides>:int =\n  X := FindSchedule[J, R, 1, 1]\n  1\n", &[]);
+    assert_eq!(bad(&c), vec![("F", "TYPE")]);
+    let c = own(&JOBS.replace("start:int", "start:float"), &[]);
+    assert!(c.invalid.iter().any(|b| b.detail.contains("place.start")), "{:?}", c.invalid);
+}

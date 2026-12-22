@@ -1186,3 +1186,19 @@
   carry an artboard; a new layer covers it. The bridge refuses an exp7-view-draft/5. `tests/layer-ue-bridge.mjs` and
   `tests/layer-ue-composer.mjs` write exp7-view-draft/6; `tests/layer-paused.mjs` expects composer 13; `tests/layer-screens-data.mjs` gives Budget's layout view its artboard.
 - The skill (both copies) and `ue/fixtures/composer-setup-390.dl` are made again for the composer 13 prompt.
+
+## 2026-12-22 — 1.8.217: exp6's planner, a schedule search, and cheap failure contexts (Rust, tests)
+
+- Matthew, 2026-12-22: "Sad to see exp7 / userApp to degrade from the exp6", then "do it all". Language 15 stays: the
+  built-ins are an addition, and a new number would refuse every app saved before.
+- `rust/lang/src/plan.rs` and `RunPlan`: JFactor Exp6's FastBest. It remembers amounts by the amounts themselves, not by
+  exp6's 32-bit fingerprint, which two different amounts can share, and refuses an act from and to one stock, where exp6
+  could take more than the stock held.
+- `rust/lang/src/schedule.rs` and `FindSchedule`: take a few jobs out, put them back another way, keep it when no worse.
+- `rust/lang/src/planning.rs`: both as built-ins, their structs checked at load, their bounds.
+- `rust/lang/src/eval.rs`: the writes of a handler keep a log of what each replaced; a context that fails goes back by it.
+  Parts of local values are read where they lie.
+- `rust/web/circuit.wasm`: 475,973 bytes, sha256 `be9c31d3cf71a843af351a5f8e7fde7285ec72dc05489c499d36cf45a7fa80cb` (was
+  411,990), built with Ubuntu's rustc 1.97 and wasm-opt 123, not the rustup rustc 1.97.0 of the builds before: the
+  unchanged language builds to 411,416 bytes there, so a rebuild with rustup's will not be byte for byte this file.
+- Tests: 7 in `rust/lang/tests/lang.rs`; the new `planners` layer (`tests/layer-planners.mjs`, 31 checks).

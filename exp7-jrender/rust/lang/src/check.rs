@@ -47,13 +47,14 @@ use crate::types::{fits, join, settle, Ty, Types, TYPE_NAMES};
 /// Built-in functions: name, number of arguments, whether it can fail (called with brackets). Verse's own names where
 /// Verse has the function (`Min`, `Max`, `Abs`, `Floor`, `Ceil`, `Round`, `Int`, `ToString`); Exp7's library
 /// functions are named the Verse way (`Clamp01`, `Sum`, `Keys`, and from language 15 the calendar's `Day`, `DayText`,
-/// `Weekday`, `MonthDay` and `MonthLength`).
+/// `Weekday`, `MonthDay` and `MonthLength`, and from Exp7 1.8.217 the planners `RunPlan` and `FindSchedule`, see `planning`).
 pub const BUILTINS: &[(&str, usize, bool)] = &[
     ("Min", 2, false), ("Max", 2, false), ("Abs", 1, false), ("Clamp01", 1, false), ("Sum", 1, false), ("Keys", 1, false),
     ("ToString", 1, false), ("Sleep", 1, false), ("HostFloats", 1, false), ("HostInts", 1, false),
     ("Weekday", 1, false), ("MonthDay", 1, false), ("MonthLength", 1, false),
     ("Floor", 1, true), ("Ceil", 1, true), ("Round", 1, true), ("Int", 1, true),
     ("Day", 1, true), ("DayText", 1, true),
+    ("RunPlan", 3, true), ("FindSchedule", 4, true),
     // Bitwise and bit-vector operations on 64-bit ints (runtime upgrade phase 1, for combinational-logic circuits). Verse
     // has none, so they are Exp7 library functions named the Verse way. A shift by a count outside 0 to 63 fails, so the
     // shifts are called with brackets.
@@ -62,7 +63,7 @@ pub const BUILTINS: &[(&str, usize, bool)] = &[
 ];
 
 /// A built-in's result for arguments of these types, or what is wrong.
-pub fn builtin_ty(name: &str, a: &[Ty]) -> Result<Ty, String> {
+pub fn builtin_ty(name: &str, a: &[Ty], types: &Types) -> Result<Ty, String> {
     let num = |t: &Ty| matches!(t, Ty::Int | Ty::Float | Ty::Empty);
     let bad = || Err(format!("{} can't take {}", name, a.iter().map(|t| t.show()).collect::<Vec<_>>().join(" and ")));
     match name {
@@ -87,6 +88,7 @@ pub fn builtin_ty(name: &str, a: &[Ty]) -> Result<Ty, String> {
         "HostInts" => if fits(&a[0], &Ty::Str) { Ok(Ty::List(Box::new(Ty::Int))) } else { bad() },
         "BitAnd" | "BitOr" | "BitXor" | "ShiftLeft" | "ShiftRight" | "ShiftRightLogical" =>
             if fits(&a[0], &Ty::Int) && fits(&a[1], &Ty::Int) { Ok(Ty::Int) } else { bad() },
+        "RunPlan" | "FindSchedule" => crate::planning::ty(name, a, types),
         "BitNot" | "PopCount" => if fits(&a[0], &Ty::Int) { Ok(Ty::Int) } else { bad() },
         _ => bad(),
     }
@@ -1145,7 +1147,7 @@ impl<'a> Ck<'a> {
             if fails && !brackets { self.fail("CALL_BRACKETS", pos, format!("{} can fail and is called with parentheses", n)); return Ty::Empty; }
             if !fails && brackets { self.fail("CALL_BRACKETS", pos, format!("{} can't fail and is called with brackets", n)); return Ty::Empty; }
             if fails { self.outside(ctx, pos, &format!("calling {}", n)); }
-            return match builtin_ty(n, &tys) {
+            return match builtin_ty(n, &tys, self.types) {
                 Ok(t) => { if n == "Sum" && t == Ty::Float { self.float_sums.push(pos); } t }
                 Err(w) => self.ty_wrong(pos, w),
             };

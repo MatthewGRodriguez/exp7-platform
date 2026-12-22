@@ -256,6 +256,10 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
 - `layer-paused.mjs` (1.8.201): the paused apps' code out of the lean, into `exp7-paused-apps.json` beside it. Every other layer
   reads the lean with that file's blocks put back where they were (`tests/lib/lean.mjs` `withPaused`, or `EXP7_PAUSED` for
   another path); `loadLean(file, { noPaused: true })` loads the lean alone, as the trace checks do.
+- `layer-planners.mjs` (1.8.217): `RunPlan` gives JFactor Exp6's amounts, counts and failures on 400 random plans
+  (`JRender/scheduler_v19/provenance/JFactor_exp6.original.js`); every `FindSchedule` schedule for scheduler_v20's twelve
+  datasets passes v20's own checker, gives up no more rank than v20's 2 second answers and is the same for the same seed;
+  a press that changes many values takes time in line with how many.
 - `layer-ue-composer.mjs` (2026-12-20, no Exp7 release): the composer's agent bridge as an Unreal MCP toolset,
   `ue/Plugins/Exp7Composer`, for the UE6 fork. The plugin's composer version, draft formats, limits and names must be the
   bridge script's; exactly six tools, no delete, every tool but Bridge taking the composer version; no Epic code in the

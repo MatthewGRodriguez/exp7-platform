@@ -19,7 +19,9 @@
 //!
 //! Rollback: everything a context writes to the Atlas is held in its journal (`Tx`). Reads see the journal over the
 //! atlas snapshot. When a context fails, its journal goes back to how it was when the context began, and every var it
-//! changed gets back the value it had then (the undo log), as Verse rolls back a `var`.
+//! changed gets back the value it had then, as Verse rolls back a `var`. Both work by an undo log (the journal's since
+//! Exp7 1.8.217): each change notes what it replaced, and only a context that fails pays for going back. Before, every
+//! context copied the whole journal, so a handler with many changes slowed down with each one.
 //!
 //! Tasks (phase V6): the steps that suspend run in `task`, which keeps one frame of names per task and hands this
 //! evaluator the frame of the task running now; `spawn` only starts a task here. Cancelling travels up as `CANCEL`, a
@@ -30,6 +32,7 @@ use crate::lex::Pos;
 use crate::parse::{Bin, Cmp, Decl, Expr, Gen, IPart, Pat, Root, Seg, SetOp, Stmt};
 use crate::task::MAX_TASKS;
 use crate::types::{Ty, Types};
+use std::collections::HashMap;
 
 /// Bounds: every evaluation is bounded in steps and call depth, so it always ends.
 pub const MAX_STEPS: u32 = 200_000;
@@ -52,12 +55,77 @@ pub fn is_jump(f: &Fail) -> bool { f.code == "BREAK" || f.code == "RETURN" || f.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OutOp { pub op: &'static str, pub path: Vec<String>, pub value: Val }
 
-#[derive(Clone, Default)]
+/// How to take back one change to the journal's `writes` (see `Tx::back_to`).
+enum Back {
+    /// a write was put at the end
+    Pop,
+    /// writes inside the place written were taken out: each with where it was, first to last
+    Out(Vec<(usize, (Vec<String>, Val))>),
+    /// a value inside the write at this index changed at this path: what was there, or nothing (a key that was new)
+    In(usize, Vec<String>, Option<Val>),
+    /// every write was replaced by one (a top-level field dropped)
+    All(Vec<(Vec<String>, Val)>),
+}
+
+#[derive(Default)]
+struct Spot { at: Option<usize>, inside: usize }
+
+#[derive(Default)]
 pub(crate) struct Tx {
     pub(crate) writes: Vec<(Vec<String>, Val)>,
     pub(crate) ops: Vec<OutOp>,
     /// for each op, the task that made it and where, so a task that fails can be rolled back (see `task`)
     pub(crate) by: Vec<(u32, Pos)>,
+    /// what each change to `writes` replaced, oldest first, kept while a failure context is open
+    log: Vec<Back>,
+    /// for each path written, and each place one lies in: the write exactly there, and how many lie inside it. So a read
+    /// finds the write it lies in, or that there is none, without going through them all.
+    spots: HashMap<Vec<String>, Spot>,
+}
+
+impl Tx {
+    /// The write that `path` is, or lies in.
+    fn over(&self, path: &[String]) -> Option<usize> {
+        if self.writes.is_empty() { return None; }
+        (0..=path.len()).find_map(|n| self.spots.get(&path[..n]).and_then(|s| s.at))
+    }
+    /// Whether a write lies inside `path`.
+    fn within(&self, path: &[String]) -> bool { self.spots.get(path).is_some_and(|s| s.inside > 0) }
+    fn mark(&mut self, i: usize) {
+        let p = &self.writes[i].0;
+        for n in 0..p.len() { self.spots.entry(p[..n].to_vec()).or_default().inside += 1; }
+        self.spots.entry(p.clone()).or_default().at = Some(i);
+    }
+    fn push(&mut self, path: Vec<String>, v: Val) { self.writes.push((path, v)); self.mark(self.writes.len() - 1); }
+    fn pop(&mut self) {
+        let p = match self.writes.pop() { Some((p, _)) => p, None => return };
+        for n in 0..=p.len() {
+            let empty = match self.spots.get_mut(&p[..n]) {
+                Some(s) => { if n == p.len() { s.at = None; } else { s.inside -= 1; } s.at.is_none() && s.inside == 0 }
+                None => false,
+            };
+            if empty { self.spots.remove(&p[..n]); }
+        }
+    }
+    /// Every write replaced: the index is made again.
+    fn replace(&mut self, w: Vec<(Vec<String>, Val)>) -> Vec<(Vec<String>, Val)> {
+        let old = std::mem::replace(&mut self.writes, w);
+        self.spots.clear();
+        for i in 0..self.writes.len() { self.mark(i); }
+        old
+    }
+    /// Takes back every change to `writes` made since the log was `n` long, the last first.
+    fn back_to(&mut self, n: usize) {
+        while self.log.len() > n {
+            match self.log.pop() {
+                Some(Back::Pop) => self.pop(),
+                Some(Back::Out(l)) => { let mut w = std::mem::take(&mut self.writes); for (i, x) in l { w.insert(i, x); } self.replace(w); }
+                Some(Back::In(i, rel, old)) => { take_back(&mut self.writes[i].1, &rel, old); }
+                Some(Back::All(w)) => { self.replace(w); }
+                None => {}
+            }
+        }
+    }
 }
 
 /// What a task runs (see `task`): an arm of `sync`, `race` or `rush`, a `branch`'s body, or the call a `spawn` starts.
@@ -112,6 +180,13 @@ fn walk<'v>(v: &'v Val, path: &[String]) -> Option<&'v Val> {
     if matches!(cur, Val::Null) { None } else { Some(cur) }
 }
 
+/// What is at `rel` inside `v`, a null included.
+fn at<'v>(v: &'v Val, rel: &[String]) -> Option<&'v Val> {
+    let mut cur = v;
+    for k in rel { cur = cur.get(k)?; }
+    Some(cur)
+}
+
 /// Puts `val` at `rel` inside `root`; the parent must exist. Returns false when it doesn't.
 fn put(root: &mut Val, rel: &[String], val: Val) -> bool {
     let (last, head) = match rel.split_last() { Some(x) => x, None => { *root = val; return true; } };
@@ -121,6 +196,18 @@ fn put(root: &mut Val, rel: &[String], val: Val) -> bool {
         Val::Rec(r) => { r.insert(last.clone(), val); true }
         Val::List(l) => match index_of(last) { Some(i) if i < l.len() => { l[i] = val; true } _ => false },
         _ => false,
+    }
+}
+
+/// Undoes a `put` at `rel` inside `root`: the old value goes back, or the key that was new goes.
+fn take_back(root: &mut Val, rel: &[String], old: Option<Val>) {
+    match old {
+        Some(v) => { put(root, rel, v); }
+        None => if let Some((last, head)) = rel.split_last() {
+            let mut cur = root;
+            for k in head { cur = match cur.get_mut(k) { Some(c) => c, None => return }; }
+            if let Val::Rec(r) = cur { r.remove(last); }
+        },
     }
 }
 
@@ -162,8 +249,11 @@ impl<'a> Ev<'a> {
         if let (Ty::Opt(_), Some((k, parent))) = (&t, path.split_last()) {
             if self.peek(parent, |v| matches!(v, Some(Val::Rec(r)) if r.get(k).is_none())) { return Ok(Val::Bool(false)); }
         }
-        let raw = match self.read(path) { Some(v) => v, None => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(path))) };
-        match self.types.from_json(&raw, &t, 0) { Some(v) => Ok(v), None => soft("SHAPE", pos, format!("{} isn't {}", shown(path), t.show())) }
+        // read as its type where it lies, with no copy of the JSON first
+        self.peek(path, |raw| match raw {
+            None => soft("MISSING", pos, format!("{} isn't in the Atlas", shown(path))),
+            Some(raw) => match self.types.from_json(raw, &t, 0) { Some(v) => Ok(v), None => soft("SHAPE", pos, format!("{} isn't {}", shown(path), t.show())) },
+        })
     }
 
     pub(crate) fn tick(&mut self, pos: Pos) -> R<()> {
@@ -177,10 +267,9 @@ impl<'a> Ev<'a> {
 
     // ---------- the atlas, seen through the journal ----------
     fn read(&self, path: &[String]) -> Option<Val> {
-        for (p, v) in &self.tx.writes {
-            if path.starts_with(p) { return walk(v, &path[p.len()..]).cloned(); }
-        }
+        if let Some(i) = self.tx.over(path) { let (p, v) = &self.tx.writes[i]; return walk(v, &path[p.len()..]).cloned(); }
         let mut base = walk(self.atlas, path)?.clone();
+        if !self.tx.within(path) { return Some(base); }
         for (p, v) in &self.tx.writes {
             if p.len() > path.len() && p.starts_with(path) { put(&mut base, &p[path.len()..], v.clone()); }
         }
@@ -189,29 +278,40 @@ impl<'a> Ev<'a> {
     /// What `read` would give, lent to `f` instead of cloned when no staged write lies inside it (Step 1, exp7 1.8.185:
     /// a set on Atlas.items/K no longer copies all of Atlas.items to see that it is a record).
     fn peek<T>(&self, path: &[String], f: impl FnOnce(Option<&Val>) -> T) -> T {
-        for (p, v) in &self.tx.writes {
-            if path.starts_with(p) { return f(walk(v, &path[p.len()..])); }
-        }
-        if self.tx.writes.iter().any(|(p, _)| p.len() > path.len() && p.starts_with(path)) { let v = self.read(path); return f(v.as_ref()); }
+        if let Some(i) = self.tx.over(path) { let (p, v) = &self.tx.writes[i]; return f(walk(v, &path[p.len()..])); }
+        if self.tx.within(path) { let v = self.read(path); return f(v.as_ref()); }
         f(walk(self.atlas, path))
     }
     fn write(&mut self, path: &[String], val: Val, pos: Pos) -> R<()> {
         let missing = |p: &[String]| format!("{} isn't in the Atlas", shown(p));
-        for (p, v) in self.tx.writes.iter_mut() {
-            if path.starts_with(p) {
-                return if put(v, &path[p.len()..], val) { Ok(()) } else { soft("MISSING", pos, missing(&path[..path.len() - 1])) };
-            }
+        let noted = !self.marks.is_empty();
+        if let Some(i) = self.tx.over(path) {
+            let (p, v) = &mut self.tx.writes[i];
+            let rel = &path[p.len()..];
+            let old = if noted { at(v, rel).cloned() } else { None };
+            if !put(v, rel, val) { return soft("MISSING", pos, missing(&path[..path.len() - 1])); }
+            if noted { self.tx.log.push(Back::In(i, rel.to_vec(), old)); }
+            return Ok(());
         }
         let parent = &path[..path.len() - 1];
         let last = &path[path.len() - 1];
-        let ok = self.peek(parent, |v| match v {
+        // no write holds the parent (it would hold `path` too), and one inside it changes neither what it is nor how long
+        // a list is, so the Atlas as it was says it
+        let ok = match walk(self.atlas, parent) {
             Some(Val::Rec(_)) => true,
             Some(Val::List(l)) => matches!(index_of(last), Some(i) if i < l.len()),
             _ => false,
-        });
+        };
         if !ok { return soft("MISSING", pos, missing(parent)); }
-        self.tx.writes.retain(|(p, _)| !p.starts_with(path));
-        self.tx.writes.push((path.to_vec(), val));
+        if self.tx.within(path) {
+            let mut out = Vec::new();
+            let mut kept = Vec::with_capacity(self.tx.writes.len());
+            for (i, w) in std::mem::take(&mut self.tx.writes).into_iter().enumerate() { if w.0.starts_with(path) { out.push((i, w)); } else { kept.push(w); } }
+            self.tx.replace(kept);
+            if noted { self.tx.log.push(Back::Out(out)); }
+        }
+        self.tx.push(path.to_vec(), val);
+        if noted { self.tx.log.push(Back::Pop); }
         Ok(())
     }
 
@@ -323,12 +423,13 @@ impl<'a> Ev<'a> {
     pub(crate) fn set_local(&mut self, n: &str, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Pos) -> R<()> {
         let at = match self.local_at(n) { Some(i) => i, None => return hard("UNKNOWN_NAME", pos, format!("{} has no value here", n)) };
         if matches!(val, Val::Unit) { return hard("TYPE", pos, "set needs a value".into()); }
-        let mut cur = self.locals[at].1.clone();
-        change(&mut cur, keys, op, val, pos)?;
-        if let Some(&m) = self.marks.last() {
-            if !self.undo[m..].iter().any(|(i, _)| *i == at) { let old = self.locals[at].1.clone(); self.undo.push((at, old)); }
-        }
-        self.locals[at].1 = cur;
+        let old = match self.marks.last() {
+            Some(&m) if !self.undo[m..].iter().any(|(i, _)| *i == at) => Some(self.locals[at].1.clone()),
+            _ => None,
+        };
+        // `change` works its value out before it writes it, so a change that fails has changed nothing
+        change(&mut self.locals[at].1, keys, op, val, pos)?;
+        if let Some(old) = old { self.undo.push((at, old)); }
         Ok(())
     }
 
@@ -451,8 +552,8 @@ impl<'a> Ev<'a> {
         if r.remove(k).is_none() { return Ok(()); }
         if parent.is_empty() {
             // a top-level field: the whole Atlas as the journal has it, without the key
-            self.tx.writes.clear();
-            self.tx.writes.push((Vec::new(), Val::Rec(r)));
+            let old = self.tx.replace(vec![(Vec::new(), Val::Rec(r))]);
+            if !self.marks.is_empty() { self.tx.log.push(Back::All(old)); }
             return Ok(());
         }
         self.write(parent, Val::Rec(r), pos)
@@ -503,7 +604,7 @@ impl<'a> Ev<'a> {
     /// Runs `f` with rollback: the journal, the names and the vars go back to where they were when it fails (soft), or
     /// always when `always` is set (`not`).
     fn trial<X>(&mut self, f: impl FnOnce(&mut Self) -> R<X>, always: bool) -> R<X> {
-        let saved = self.tx.clone();
+        let (log, ops) = (self.tx.log.len(), self.tx.ops.len());
         let n = self.locals.len();
         let m = self.undo.len();
         self.marks.push(m);
@@ -511,13 +612,17 @@ impl<'a> Ev<'a> {
         self.marks.pop();
         let back = match &r { Ok(_) => always, Err(e) => !e.hard };
         if back {
-            self.tx = saved;
+            self.tx.back_to(log);
+            self.tx.ops.truncate(ops);
+            self.tx.by.truncate(ops);
             self.locals.truncate(n);
             while self.undo.len() > m {
                 let (i, v) = self.undo.pop().expect("undo has an entry");
                 if i < n { self.locals[i].1 = v; }
             }
         }
+        // no context is left open to go back to: what the logs hold is never read again
+        if self.marks.is_empty() { self.tx.log.clear(); self.undo.clear(); }
         r
     }
 
@@ -539,9 +644,13 @@ impl<'a> Ev<'a> {
                 if let Expr::Name(n, _) = &**a {
                     if self.local(n).is_none() && self.types.values(n).is_some() { return Ok(Val::Str(f.clone())); }
                 }
-                let v = self.expr(a)?; self.member(&v, f, *pos)
+                if let Some(keys) = self.lent(e)? { return self.lent_at(&keys, |v| Ok(v.clone())); }
+                let v = self.expr(a)?; member(&v, f, *pos).cloned()
             }
-            Expr::Index(a, i, pos) => { let v = self.expr(a)?; let i = self.expr(i)?; self.index(&v, &i, *pos) }
+            Expr::Index(a, i, pos) => {
+                if let Some(keys) = self.lent(e)? { return self.lent_at(&keys, |v| Ok(v.clone())); }
+                let v = self.expr(a)?; let i = self.expr(i)?; index(&v, &i, *pos).cloned()
+            }
             Expr::Query(a, pos) => match self.expr(a)? {
                 Val::Bool(true) => Ok(Val::Bool(true)),
                 Val::Bool(false) => soft("FALSE", *pos, "it is false".into()),
@@ -566,8 +675,11 @@ impl<'a> Ev<'a> {
                 match r { Ok(_) => soft("NOT", *pos, "what follows not succeeded".into()), Err(f) if f.hard => Err(f), Err(_) => Ok(Val::Unit) }
             }
             Expr::Call(n, args, named, brackets, pos) => {
+                if self.local(n).is_some() {
+                    if let Some(keys) = self.lent(e)? { return self.lent_at(&keys, |v| Ok(v.clone())); }
+                }
                 if let Some(v) = self.local(n).cloned() {
-                    if *brackets && args.len() == 1 && named.is_empty() { let i = self.expr(&args[0])?; return self.index(&v, &i, *pos); }
+                    if *brackets && args.len() == 1 && named.is_empty() { let i = self.expr(&args[0])?; return index(&v, &i, *pos).cloned(); }
                     if let (false, [Expr::Int(i)], true) = (*brackets, args.as_slice(), named.is_empty()) { return item(&v, *i as usize, *pos); }
                     return hard("TYPE", *pos, format!("{} is a value, not a function", n));
                 }
@@ -578,12 +690,14 @@ impl<'a> Ev<'a> {
                 self.call(n, vals, nv, *pos)
             }
             Expr::List(l) => { let mut v = Vec::with_capacity(l.len()); for x in l { v.push(self.expr(x)?); } Ok(Val::List(v)) }
-            Expr::Length(a, pos) => match self.expr(a)? {
-                Val::List(l) => Ok(Val::Int(l.len() as i64)),
-                Val::Rec(r) => Ok(Val::Int(r.len() as i64)),
-                Val::Str(t) => Ok(Val::Int(t.chars().count() as i64)),
-                x => hard("TYPE", *pos, format!(".Length takes a list, a map or a string, not {}", x.kind())),
-            },
+            Expr::Length(a, pos) => {
+                if self.steady(a) {
+                    self.tick(pos_of(a))?;
+                    if let Some(keys) = self.lent(a)? { return self.lent_at(&keys, |v| length(v, *pos)); }
+                }
+                let v = self.expr(a)?;
+                length(&v, *pos)
+            }
             Expr::Interp(parts, pos) => {
                 let mut out = String::new();
                 for p in parts {
@@ -739,21 +853,52 @@ impl<'a> Ev<'a> {
         }
     }
 
-    fn member(&self, v: &Val, f: &str, pos: Pos) -> R<Val> {
-        match v {
-            Val::Rec(_) => match v.get(f) { Some(Val::Null) | None => hard("TYPE", pos, format!("it has no {}", f)), Some(x) => Ok(x.clone()) },
-            x => hard("TYPE", pos, format!(".{} reads a struct, not {}", f, x.kind())),
+    /// Whether `e` is a part of a local value (`L[I]`, `P.x`, `M[K].f[2]`) whose keys are plain: names, numbers, text,
+    /// sums of them and other such parts. Working such keys out changes nothing, so the part can be read where it lies.
+    fn steady(&self, e: &Expr) -> bool {
+        match e {
+            Expr::Name(n, _) => self.local(n).is_some(),
+            Expr::Field(a, _, _) => self.steady(a),
+            Expr::Index(a, i, _) => self.steady(a) && self.plain(i),
+            Expr::Call(n, args, named, true, _) => args.len() == 1 && named.is_empty() && self.local(n).is_some() && self.plain(&args[0]),
+            _ => false,
         }
     }
-    fn index(&self, v: &Val, i: &Val, pos: Pos) -> R<Val> {
-        let got = match (v, i) {
-            (Val::List(l), Val::Int(n)) => if *n >= 0 && *n < l.len() as i64 { l.get(*n as usize) } else { None },
-            (Val::Rec(_), Val::Str(k)) => v.get(k),
-            (Val::List(_), x) | (Val::Rec(_), x) => return hard("TYPE", pos, format!("{} can't index {}", x.kind(), v.kind())),
-            (x, _) => return hard("TYPE", pos, format!("{} can't be indexed", x.kind())),
-        };
-        match got { Some(Val::Null) | None => soft("MISSING", pos, "no entry there".into()), Some(x) => Ok(x.clone()) }
+    fn plain(&self, e: &Expr) -> bool {
+        match e {
+            Expr::Int(_) | Expr::Str(_) => true,
+            Expr::Bin(_, a, b, _) => self.plain(a) && self.plain(b),
+            Expr::Neg(a, _) => self.plain(a),
+            _ => self.steady(e),
+        }
     }
+    /// The part of a local value `e` names, read where it lies instead of copying what it is in (Exp7 1.8.217): the name
+    /// and its keys, worked out in the order `expr` would, counting the same steps and failing the same way. The step for
+    /// `e` itself is already counted. None when `e` isn't such a part.
+    fn lent(&mut self, e: &Expr) -> R<Option<(usize, Vec<Val>)>> {
+        if !self.steady(e) { return Ok(None); }
+        let mut keys = Vec::new();
+        let at = self.lend(e, &mut keys)?;
+        Ok(Some((at, keys)))
+    }
+    fn lend(&mut self, e: &Expr, keys: &mut Vec<Val>) -> R<usize> {
+        let (at, key, pos) = match e {
+            Expr::Field(a, f, pos) => { self.tick(pos_of(a))?; (self.lend(a, keys)?, Val::Str(f.clone()), *pos) }
+            Expr::Index(a, i, pos) => { self.tick(pos_of(a))?; let at = self.lend(a, keys)?; (at, self.expr(i)?, *pos) }
+            Expr::Call(n, args, _, _, pos) => {
+                let at = match self.local_at(n) { Some(at) => at, None => return hard("UNKNOWN_NAME", *pos, format!("{} has no value here", n)) };
+                (at, self.expr(&args[0])?, *pos)
+            }
+            Expr::Name(n, pos) => return match self.local_at(n) { Some(at) => Ok(at), None => hard("UNKNOWN_NAME", *pos, format!("{} has no value here", n)) },
+            _ => return hard("TYPE", pos_of(e), "it isn't a part of a value".into()),
+        };
+        // the part must be there before the next key is worked out, as when each part is read in turn
+        let v = follow(&self.locals[at].1, keys);
+        if let Expr::Field(_, f, _) = e { member(v, f, pos)?; } else { index(v, &key, pos)?; }
+        keys.push(key);
+        Ok(at)
+    }
+    fn lent_at<T>(&self, (at, keys): &(usize, Vec<Val>), f: impl FnOnce(&Val) -> R<T>) -> R<T> { f(follow(&self.locals[*at].1, keys)) }
 
     fn call(&mut self, name: &str, args: Vec<Val>, named: Vec<(String, Val)>, pos: Pos) -> R<Val> {
         if name == crate::check::SUM_FLOAT {
@@ -762,6 +907,7 @@ impl<'a> Ev<'a> {
         if crate::check::builtin(name).is_some() {
             if !named.is_empty() { return hard("ARITY", pos, format!("{} has no named parameters", name)); }
             if name == "Sleep" || crate::task::is_host(name) { return hard("SUSPENDS", pos, format!("{} outside a task", name)); }
+            if crate::planning::is(name) { return crate::planning::run(name, args, &mut self.steps, pos); }
             return builtin(name, args, pos);
         }
         if self.decls.iter().any(|d| matches!(d, Decl::Func { name: n, effects, .. } if n == name && crate::check::suspends(effects))) {
@@ -867,6 +1013,42 @@ pub fn types_of(decls: &[Decl]) -> Types {
         }
     }
     t
+}
+
+/// The part of `v` at keys already known to be there.
+fn follow<'v>(v: &'v Val, keys: &[Val]) -> &'v Val {
+    let mut cur = v;
+    for k in keys {
+        cur = match (cur, k) {
+            (Val::List(l), Val::Int(n)) => match l.get(*n as usize) { Some(x) => x, None => return cur },
+            (_, Val::Str(k)) => match cur.get(k) { Some(x) => x, None => return cur },
+            _ => return cur,
+        };
+    }
+    cur
+}
+fn member<'v>(v: &'v Val, f: &str, pos: Pos) -> R<&'v Val> {
+    match v {
+        Val::Rec(_) => match v.get(f) { Some(Val::Null) | None => hard("TYPE", pos, format!("it has no {}", f)), Some(x) => Ok(x) },
+        x => hard("TYPE", pos, format!(".{} reads a struct, not {}", f, x.kind())),
+    }
+}
+fn index<'v>(v: &'v Val, i: &Val, pos: Pos) -> R<&'v Val> {
+    let got = match (v, i) {
+        (Val::List(l), Val::Int(n)) => if *n >= 0 && *n < l.len() as i64 { l.get(*n as usize) } else { None },
+        (Val::Rec(_), Val::Str(k)) => v.get(k),
+        (Val::List(_), x) | (Val::Rec(_), x) => return hard("TYPE", pos, format!("{} can't index {}", x.kind(), v.kind())),
+        (x, _) => return hard("TYPE", pos, format!("{} can't be indexed", x.kind())),
+    };
+    match got { Some(Val::Null) | None => soft("MISSING", pos, "no entry there".into()), Some(x) => Ok(x) }
+}
+fn length(v: &Val, pos: Pos) -> R<Val> {
+    match v {
+        Val::List(l) => Ok(Val::Int(l.len() as i64)),
+        Val::Rec(r) => Ok(Val::Int(r.len() as i64)),
+        Val::Str(t) => Ok(Val::Int(t.chars().count() as i64)),
+        x => hard("TYPE", pos, format!(".Length takes a list, a map or a string, not {}", x.kind())),
+    }
 }
 
 /// The first value inside `v` that JSON can't carry, if any: an option, a tuple, a rational or nothing.

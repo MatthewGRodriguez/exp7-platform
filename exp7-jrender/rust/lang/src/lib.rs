@@ -39,6 +39,9 @@ pub mod json;
 pub mod lex;
 pub mod module;
 pub mod parse;
+pub mod plan;
+pub mod planning;
+pub mod schedule;
 pub mod task;
 pub mod types;
 
