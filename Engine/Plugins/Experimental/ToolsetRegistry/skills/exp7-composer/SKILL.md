@@ -227,3 +227,47 @@ The bridge only links the composer to the drafts on this computer. It never read
    December 20, 2026) or "shortday" (Sun, Dec 20); or one that takes an amount, a number, rounded to the cent: "money"
    (1,234.50), "dollars" ($1,234.50) or "signed" (+1,234.50, a minus below zero). Show every amount through one of these,
    never as the number alone (42.1). Any other value given one fails its part.
+12. Planning. When an app has to work out when things happen, or what a routine does to its amounts, its circuit calls
+   one of two planners the language has, rather than searching in loops of its own (a call is bounded at 200,000 steps).
+   Neither reads nor sets the Atlas. Each is called with [ ] and fails when there is no answer, so call it in a
+   <decides> function or an if. Call it in a handler a Button fires and set what it gives in the app's data: facts are
+   worked out for every draw. The structs below may have other names; their fields and types are exactly these.
+   FindSchedule[Jobs, Free, Seed, Changes] finds when each job happens and which of its choices it takes, and gives
+   [string]tuple(int, int): each job's choice (0 is its first) and the slot it starts in. Time is whole slots from 0 (say
+   what a slot is, such as 15 minutes, in plan.md). Free is a [string][]int: how much of each resource is free in each
+   slot. A choice takes length slots, uses that much of each resource in each of them, and has a rank (0 the best) and a
+   miss (0 when it is the one asked for); needs says which choices of another job it goes with, and it comes after that job. A job has
+   a window or more, from up to but not including to, ends inside one, and comes after the jobs in after. only fixes its choice, pin
+   its start, and was is where it was, to move as little as it can. The same Seed gives the same schedule. Changes is how
+   long it looks: 20000 to start with, 100000 at most; more is slower and may be better. It holds the page while it
+   looks, and it can miss a schedule there is, so when it fails say none was found, never that none exists:
+      need := struct{of:string, choices:[]int}
+      choice := struct{rank:int, miss:int, length:int, uses:[string]int, needs:[]need}
+      window := struct{from:int, to:int}
+      place := struct{choice:int, start:int}
+      job := struct{choices:[]choice, after:[]string, windows:[]window, only:?int, pin:?int, was:?place}
+      atlas := struct{jobs:[string]job, free:[string][]int, plan:[string]place}
+      Plan()<transacts><decides>:void =
+        Found := FindSchedule[Atlas.jobs, Atlas.free, 1, 20000]
+        var Out:[string]place = map{}
+        for (K -> P : Found) { if (set Out[K] = place{choice := P(0), start := P(1)}) {} }
+        set Atlas.plan = Out
+      PlanPressed.Subscribe(Plan)
+   RunPlan[Stocks, Layers, Root] runs a routine and gives tuple([string]float, [string]int): what each stock holds at the
+   end and how many times each act ran. An act takes x from the stock from and y from the stock to (below 0 it gives),
+   which are two different stocks; with after, it waits for an act written before it in its layer. Of the acts that can
+   run, by ("direct", "indirect" or "neutral") and scale (0.0 for none) score which goes first. A stock can't be taken
+   below 0: hold a debt as a stock of what is owed, and keep down false (with down true a stock may start at 0 and go
+   below it, but only in a layer whose acts have no fixed order). A step is one act or run, the name of a layer before
+   it. A layer repeats 1 time or more. When its acts can only go in one order (one act, or each after the one before)
+   and one can't be done, the plan fails; otherwise an act that can't be done is left out, or fails the layer when
+   atomic is true. Root is the layer to run:
+      stock := struct{name:string, start:float, down:logic}
+      act := struct{name:string, by:string, scale:float, from:string, to:string, x:float, y:float, after:?string}
+      step := struct{act:?act, run:?string}
+      layer := struct{name:string, atomic:logic, repeat:int, steps:[]step}
+      atlas := struct{stocks:[]stock, layers:[]layer, held:[string]float}
+      Run()<transacts><decides>:void =
+        Done := RunPlan[Atlas.stocks, Atlas.layers, "Month"]
+        set Atlas.held = Done(0)
+      RunPressed.Subscribe(Run)

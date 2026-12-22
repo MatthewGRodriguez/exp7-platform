@@ -2779,5 +2779,27 @@ Break.Subscribe(Broken)
     C.ok('...the setup prompt tells the agent the draft\'s artboard and that a box is in artboard units', /exactly \{ format, id, name, board, layers \}/.test(pr) && /board its artboard, exactly \{ w, h \}: its ratio/.test(pr)
       && /1200 units wide and 1200 x h \/ w high, with 12 columns of 100 units and square rows/.test(pr) && /in artboard units from its top-left corner/.test(pr));
   }
+
+  /* 1.8.218: the setup prompt tells the agent about the planners, and the two circuits it shows load and work as written */
+  { const p12 = CO.steps(), s12 = p12.slice(p12.indexOf('12. Planning')), L = W.Exp7Lang, one = s12.replace(/\s+/g, ' ');
+    C.ok('1.8.218: the setup prompt has the planners after the facts, called from a handler, and says a failed search proves nothing', p12.indexOf('12. Planning') > p12.indexOf('11. Facts') && /rather than searching in loops of its own/.test(one)
+      && /Call it in a handler a Button fires/.test(one) && /when it fails say none was found, never that none exists/.test(one));
+    const code = s12.split('\n').reduce((a, l) => { if (/^ {6}/.test(l)) { if (!a.open) { a.out.push([]); a.open = true; } a.out[a.out.length - 1].push(l.slice(6)); } else a.open = false; return a; }, { out: [], open: false }).out.map(l => l.join('\n') + '\n');
+    const sc = L.load('prompt-schedule', code[0], [], ['jobs', 'free', 'plan'], []), pl = L.load('prompt-plan', code[1], [], ['stocks', 'layers', 'held'], []);
+    C.ok('...both circuits it shows load with nothing left out', code.length === 2 && sc !== F.FAIL && sc.invalid.length === 0 && pl !== F.FAIL && pl.invalid.length === 0, JSON.stringify([sc.invalid, pl.invalid]));
+    const jb = (length, after, to, more) => Object.assign({ choices: [{ rank: 0, miss: 0, length, uses: { me: 1 }, needs: [] }], after, windows: [{ from: 0, to }] }, more);
+    const day = to => ({ jobs: { cook: jb(2, ['shop'], to), shop: jb(2, [], to), rest: jb(1, [], to, { pin: 0 }) }, free: { me: [1, 1, 1, 0, 1, 1] }, plan: { old: { choice: 0, start: 9 } } });
+    const A = day(6); F.clear(); const o = L.fire(sc, 'PlanPressed', {}, A, L.apply(A));
+    C.ok('...pressed, the schedule one puts each job in its window, in order, one at a time, and the plan before is gone', o !== F.FAIL && JSON.stringify(Object.entries(A.plan).sort()) === '[["cook",{"choice":0,"start":4}],["rest",{"choice":0,"start":0}],["shop",{"choice":0,"start":1}]]', JSON.stringify(A.plan));
+    const B = day(5); F.clear(); L.fire(sc, 'PlanPressed', {}, B, L.apply(B));
+    C.ok('...with no room it fails alone (SCHEDULE) and the plan stays as it was', JSON.stringify(B.plan) === '{"old":{"choice":0,"start":9}}' && F.records().some(r => /SCHEDULE|no place was found/.test(JSON.stringify(r))), JSON.stringify(F.records().slice(-1)));
+    const act = (name, x, y, after) => ({ act: Object.assign({ name, by: 'indirect', scale: 0, from: 'energy', to: 'money', x, y }, after ? { after } : {}) });
+    const chain = [act('Sleep', -8, 0), act('Shop', 1, 20, 'Sleep')], loose = [act('Shop', -1, 20), act('Sleep', -8, 0)];
+    const go = (steps, money, down, atomic) => { const m = { stocks: [{ name: 'energy', start: 0, down: false }, { name: 'money', start: money, down }], layers: [{ name: 'Day', atomic, repeat: 1, steps }, { name: 'Month', atomic: false, repeat: 30, steps: [{ run: 'Day' }] }], held: {} }; L.fire(pl, 'RunPressed', {}, m, L.apply(m)); return JSON.stringify(m.held); };
+    C.ok('...the routine one sums a month up, and fails when a fixed order runs out', go(chain, 1000, false, true) === '{"energy":210,"money":400}' && go(chain, 500, false, false) === '{}', go(chain, 1000, false, true) + go(chain, 500, false, false));
+    C.ok('...with no fixed order an act that can\'t be done is left out, or fails an atomic layer; down lets a stock go below 0 only there', go(loose, 0, false, false) === '{"energy":240,"money":0}' && go(loose, 0, false, true) === '{}'
+      && go(loose, 0, true, true) === '{"energy":270,"money":-600}' && go(chain, 0, true, true) === '{}', [go(loose, 0, false, false), go(loose, 0, false, true), go(loose, 0, true, true), go(chain, 0, true, true)].join(' '));
+    F.clear();
+  }
   return C;
 }
