@@ -2,11 +2,11 @@
   "source": {
     "repo": "MatthewGRodriguez/exp7-platform",
     "file": "exp7-platform/exp7-platform-lean.html",
-    "sha": "ad6646563de423f09ce39a87593d4ed44e758fa3",
-    "release_version": "1.8.216",
-    "release_sha256": "348e47ff23b9757ad03f4367e6ba062bdb0819d3955463ba6711cde26b5750bd",
-    "html_bytes": 2691583,
-    "html_sha256": "348e47ff23b9757ad03f4367e6ba062bdb0819d3955463ba6711cde26b5750bd"
+    "sha": "4e0cb6897d7910011fb32375aa4778d8144a0583",
+    "release_version": "1.8.217",
+    "release_sha256": "cd0049e5edfaf382b28f79f574f2211eca2417ab7287255ff1462deebb534284",
+    "html_bytes": 2769008,
+    "html_sha256": "cd0049e5edfaf382b28f79f574f2211eca2417ab7287255ff1462deebb534284"
   },
   "boot": {
     "embedded_jr_wasm_calls": 1,
@@ -40,7 +40,7 @@
       },
       {
         "line": 7417,
-        "offset": 1591822,
+        "offset": 1669247,
         "context": "y]) m[key] = dev.createComputePipeline({ layout: 'auto', compute: { module: dev.createShaderModule({ code: code }), entryPoint: 'main' } });"
       }
     ],
