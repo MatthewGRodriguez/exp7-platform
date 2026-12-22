@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.216 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.217 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -140,6 +140,9 @@ In Mac Safari, give an app a brief: its card should list Plan, Data, Circuit and
 
 ## 20. A relative artboard (1.8.216)
 In Mac Safari, add a view and a layer, then press Desktop and Phone portrait: the whole artboard should stay on the stage, and the layer should keep its place across it.
+
+## 21. The rebuilt circuit language (1.8.217)
+In Mac Safari and iPhone Safari, open an app you made before: it should open, press and save as it did.
 
 ## What to send back
 

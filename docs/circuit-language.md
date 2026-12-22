@@ -322,7 +322,8 @@ Tick.Subscribe(CountTick)
   `ToString(X)` (an int, a float or a string) (Verse's), and Exp7's library `Clamp01(X)` (a float), `Sum(L)` (a `[]int`
   or a `[]float`; the sum of a `[]float` is a float, `0.0` when the list is empty, from language 12), `Keys(M)` (a map's keys, `[]string`), and from language 15 the calendar's `Weekday(D)`, `MonthDay(D)` and `MonthLength(D)` (see "Days of the calendar"). Built-ins that can fail, called with `[ ]`, each giving an int:
   `Floor[X]`, `Ceil[X]` (a float or a rational), `Round[X]` (ties to even: `Round[2.5] = 2`), `Int[X]` (toward zero:
-  `Int[-1.5] = -1`), which are Verse's; and from language 15 `Day[S]` (an int) and `DayText[D]` (a string).
+  `Int[-1.5] = -1`), which are Verse's; from language 15 `Day[S]` (an int) and `DayText[D]` (a string); and from 1.8.217 the
+  planners `RunPlan[...]` and `FindSchedule[...]` (see "Planners").
 
 ### Days of the calendar (language 15, 1.8.180)
 
@@ -2529,6 +2530,58 @@ Verse has none of these; they are Exp7 library functions named the Verse way. La
 [runtime-upgrade.md](./runtime-upgrade.md)). An int past 2^53 still can't be given back across JSON.
 
 
+### Planners (1.8.217)
+
+Matthew, 2026-12-22: "Sad to see exp7 / userApp to degrade from the exp6", then "do it all". JFactor Exp6 had a planner
+(FastBest) that the circuit language never took over, and a scheduler written as a circuit was thousands of times slower
+than the same search in JavaScript. Two built-ins, in Rust beside the language (`rust/lang/src/plan.rs`, `schedule.rs`), and
+a cheaper way back for a failure context (below). The language stays 15: they are additions, and an app saved before loads
+as it did. Only a circuit that named a function of its own `RunPlan` or `FindSchedule` is told `NAME_TAKEN`.
+
+Both only work an answer out; neither reads nor changes the Atlas. What can't be done fails alone (`PLAN`, `SCHEDULE`), so
+each is called with `[ ]` in a failure context. The circuit declares the structs it gives them, under any names; a field
+that is missing or of another type is a `TYPE` fault when the circuit loads.
+
+**`RunPlan[Stocks, Layers, Root]`** runs acts that move amounts between stocks, repeated in layers, and gives
+`tuple([string]float, [string]int)`: what each stock holds at the end and how many times each act ran.
+
+```
+stock := struct{name:string, start:float, down:logic}
+act := struct{name:string, by:string, scale:float, from:string, to:string, x:float, y:float, after:?string}
+step := struct{act:?act, run:?string}
+layer := struct{name:string, atomic:logic, repeat:int, steps:[]step}
+```
+
+A step has one of an act and an earlier layer's name. `by` is exp6's method: `direct`, `indirect` or `neutral`, with its
+scale (0 for none). An act can't be from and to one stock: exp6 took it and could take more than the stock held. A layer
+that repeats is summed up rather than walked, so a day repeated a million times costs about what one does.
+
+**`FindSchedule[Jobs, Free, Seed, Changes]`** finds when each job happens and which of its choices it uses, and gives
+`[string]tuple(int, int)`: each job's choice and the slot it starts in.
+
+```
+need := struct{of:string, choices:[]int}
+choice := struct{rank:int, miss:int, length:int, uses:[string]int, needs:[]need}
+window := struct{from:int, to:int}
+place := struct{choice:int, start:int}
+job := struct{choices:[]choice, after:[]string, windows:[]window, only:?int, pin:?int, was:?place}
+```
+
+`Free` is what each resource has free in each slot. A job lies in one of its windows, after the jobs in `after`, with one of
+the choices its needs allow; `only` fixes its choice, `pin` its start, and `was` is where it was before. It gives up as
+little `rank` as it can, then as little `miss`, then moves as few jobs from `was`, then moves them least. It places the
+jobs, then `Changes` times takes a few out, puts them back another way and keeps that when it is no worse. The same `Seed`
+gives the same schedule. It is a search, so it can miss a better schedule, and now and then one that exists; more
+`Changes` help. It runs on the page's thread, about 50 to 100 ms for 40,000 changes on 13 to 60 jobs in Node on a cloud
+machine.
+
+**Failure contexts cost what they changed (1.8.217).** A context used to copy every change made so far when it opened, so a
+handler with many `if (set ...)` slowed with the square of its changes. Now each change notes what it replaced and only a
+context that fails goes back. Reading a part of a local value no longer copies the whole value. Same results and the same
+steps. In Node on a cloud machine: a press that changes 1,600 values from 1,264 ms to 27 ms.
+
+Tests in exp7-jrender `rust/lang/tests/lang.rs` and `tests/layer-planners.mjs`.
+
 ### Resident circuits and column scores (1.8.183, runtime upgrade phase 3)
 
 A circuit is parsed, linked and checked once per circuit-wasm instance (`open`) and kept there under a handle. `score` and `fire`
@@ -2603,6 +2656,8 @@ handler or score alone.
 | one request (circuit, atlas and arguments) | 64 MiB |
 | WebAssembly stack | 8 MiB |
 | tasks in one handler or score | 1,024 |
+| a `RunPlan`: acts, stocks | 2,048, 1,024 |
+| a `FindSchedule`: jobs, choices of one job, slots, `Changes` | 1,024, 64, 20,000, 100,000 |
 | the request's clock | 86,400 seconds |
 
 A 20,000-item atlas: a score over all of it takes about 60 ms in Node, a handler on one item about 40 ms, each including
