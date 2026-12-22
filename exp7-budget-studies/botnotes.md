@@ -613,6 +613,12 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-22 08:10 CT, Claude (1.8.218: the setup prompt tells the agent about the planners)
+
+- 1.8.217 is merged (PR #16). Matthew said "yes" to this one. Step 12 of the composer's setup prompt: when to call `FindSchedule` or `RunPlan`, what each field means, and a whole circuit for each, which the tests load and press. Composer 13, language 15, the bridge and the paused file are unchanged.
+- **exp6's rules, now written down:** a layer in one fixed order that can't be done fails the plan, `atomic` or not; `down` lets a stock go below 0 only in a layer with no fixed order.
+- **Open, for Matthew:** merge the PR, then copy the setup prompt into the agent again (the bridge can keep running). The Unreal skill comes with the merge (`Engine/Plugins/Experimental/ToolsetRegistry/skills`): pull it on the Mac.
+
 ### 2026-12-22 07:45 CT, Claude (1.8.217: exp6's planner back, a schedule search, cheap failure contexts)
 
 - Matthew, 2026-12-22, after comparing the platform's circuits with scheduler_v20 and exp6: "Sad to see exp7 / userApp to degrade from the exp6", then "do it all and then actually make a pr after we test it out". From `ue6-main` 1.8.216 (`b663d30`). Composer 13 and language 15 unchanged; the paused file is unchanged.

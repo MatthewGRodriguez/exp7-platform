@@ -1202,3 +1202,11 @@
   411,990), built with Ubuntu's rustc 1.97 and wasm-opt 123, not the rustup rustc 1.97.0 of the builds before: the
   unchanged language builds to 411,416 bytes there, so a rebuild with rustup's will not be byte for byte this file.
 - Tests: 7 in `rust/lang/tests/lang.rs`; the new `planners` layer (`tests/layer-planners.mjs`, 31 checks).
+
+## 2026-12-22 — 1.8.218: the planners in the setup prompt (tests)
+
+- Matthew, 2026-12-22: "yes" to telling his agent about 1.8.217's planners. Step 12 of `Exp7Composer.steps()`; composer 13
+  and the bridge are unchanged.
+- `tests/layer-composer.mjs`: a 1.8.218 block (6 checks) takes both circuits out of the prompt, loads them and presses
+  them: a schedule, no room, a month summed up, and exp6's rules for fixed and loose orders and for `down`.
+- The skill (both copies) and `ue/fixtures/composer-setup-390.dl` are made again. `rust/lang/src/plan.rs`: a comment only.

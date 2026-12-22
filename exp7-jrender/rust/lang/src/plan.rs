@@ -1,5 +1,5 @@
 //! `Plan` (Exp7 1.8.217): exp6's planner, FastBest, as a built-in. JFactor Exp6's plan compiler and FastBest left the
-//! platform with 1.8.112; this is the same planner in Rust, checked against `JFactor_exp6.js` itself (tests/layer-plan.mjs
+//! platform with 1.8.112; this is the same planner in Rust, checked against `JFactor_exp6.js` itself (tests/layer-planners.mjs
 //! in exp7-jrender), so a circuit can ask what a plan does to its stocks.
 //!
 //! A plan is stocks (money, energy, a gate) and layers of steps. A step takes `x` from one stock and `y` from another (a

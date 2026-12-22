@@ -2556,6 +2556,11 @@ A step has one of an act and an earlier layer's name. `by` is exp6's method: `di
 scale (0 for none). An act can't be from and to one stock: exp6 took it and could take more than the stock held. A layer
 that repeats is summed up rather than walked, so a day repeated a million times costs about what one does.
 
+As in exp6: when a layer's acts can only go in one order (one act, or each after the one before) and one can't be done,
+the plan fails, `atomic` or not; otherwise an act that can't be done is left out, or fails the layer when it is `atomic`.
+`down` lets a stock that starts at 0 go below it, but only in a layer whose acts have no fixed order, so hold a debt as a
+stock of what is owed.
+
 **`FindSchedule[Jobs, Free, Seed, Changes]`** finds when each job happens and which of its choices it uses, and gives
 `[string]tuple(int, int)`: each job's choice and the slot it starts in.
 
@@ -2581,6 +2586,12 @@ context that fails goes back. Reading a part of a local value no longer copies t
 steps. In Node on a cloud machine: a press that changes 1,600 values from 1,264 ms to 27 ms.
 
 Tests in exp7-jrender `rust/lang/tests/lang.rs` and `tests/layer-planners.mjs`.
+
+**In the setup prompt (1.8.218).** Step 12 tells the agent when an app's circuit should call a planner instead of searching
+in loops of its own, what each struct field means, to call it in a handler and keep the answer in the app's data, and that
+a search that fails proves nothing. It has a whole circuit for each, and `tests/layer-composer.mjs` takes both out of the
+prompt, loads them and presses them. Composer 13 and the bridge are unchanged, so a bridge that runs keeps working; the
+prompt has to be copied into the agent again for it to know. No Rust change.
 
 ### Resident circuits and column scores (1.8.183, runtime upgrade phase 3)
 
