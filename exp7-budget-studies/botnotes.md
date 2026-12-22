@@ -613,6 +613,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-22 07:45 CT, Claude (1.8.217: exp6's planner back, a schedule search, cheap failure contexts)
+
+- Matthew, 2026-12-22, after comparing the platform's circuits with scheduler_v20 and exp6: "Sad to see exp7 / userApp to degrade from the exp6", then "do it all and then actually make a pr after we test it out". From `ue6-main` 1.8.216 (`b663d30`). Composer 13 and language 15 unchanged; the paused file is unchanged.
+- **`RunPlan`** is exp6's FastBest in the circuit language, **`FindSchedule`** a schedule search in it; both only work an answer out, and fail alone. A **failure context** goes back by what it changed instead of copying every change before it. See `docs/circuit-language.md` "Planners".
+- **Language number:** left at 15 on purpose. A new number refuses every app saved before, and these are additions (as the bitwise built-ins were).
+- **Tests:** 81 Rust tests; the new `planners` layer (31 checks) and the other default layers pass; the old and new language gave the same results on 6,000 random circuits. Chrome 159 on a cloud machine (software WebGPU): the opening screen is the same picture as 1.8.216's, and `FindSchedule` gives what it gives in Node. Not run on his Mac or in Safari.
+- **Open, for Matthew:** merge the PR; part 21 of `docs/user-hw-1.8.200.md` in Safari. The composer's setup prompt does not tell an agent about the two built-ins yet. The wasm was built with Ubuntu's rustc 1.97, so rustup's gives other bytes.
+
 ### 2026-12-21 CT, Claude (1.8.212 to 1.8.216: five composer features, each its own release)
 
 - Matthew, 2026-12-21, after "stop the bridge": his asks were for the composer itself, not the calendar app: "We need stages for the entire app itself alongside they layers themselves having stages, also I should not need to brief the agent that I approved, we need a artboard that we can size relatively, the artboard will always fit within the bounds of the spot where we can place views, where we can place views can snap to the artboard grid and size will be relative to the artboard", plus "the svg file attached needs to render when I press open" and "we need to do mark down rendering". For app stages and the artboard Claude proposed a design and he answered "Build both that way". Versions read first and again before the PR: `ue6-main` is 1.8.211 (`3b19a29`), so these are 1.8.212 to 1.8.216, language 15, no Rust change, the paused file unchanged. Each has its own lean, tests in exp7-jrender, docs, build manifest and provenance commits on `claude/project-thread-7s7k90`.
