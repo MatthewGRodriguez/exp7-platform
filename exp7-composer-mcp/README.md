@@ -11,9 +11,6 @@ remove the composer app from the platform, since the composer is now a mcp app")
 
 An agent works with a pushed app through a server of its own beside this one, `exp7-apps-mcp`: this one makes apps, that one asks them.
 
-This is Exp7's own code in Exp7's independently maintained fork of Unreal Engine. It contains no engine code; the fork's
-`LICENSE.md` and `LICENSE.txt` (the Unreal EULA) stay at the repository's root.
-
 ## What is here
 
 | Path | What it is |
