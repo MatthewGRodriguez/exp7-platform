@@ -30,6 +30,8 @@ export type RealHere = (app: string, of: { layout: string; uses: string[]; kinds
 export interface Given {
   repo: string; call: Call; key(): Key | null; seal(app: string, data: unknown): Promise<string>; open(app: string, text: string, key: Key): Promise<unknown>;
   ask(what: string, value: unknown, circuit?: string): Promise<Record<string, unknown>>; log?(s: string): void; pace?: ConstructorParameters<typeof Sealed>[3]; real?: RealHere;
+  /* screens(): the platform's own screens as it comes with them, a finished app */
+  screens?: () => string;
 }
 /* My real data in the app (1.8.244): at most this many bytes of it, as JSON, are handed to what runs in the boxes; as much as the boxes may share (screen/link.js) */
 export const REAL_MAX = 1048576;
@@ -37,7 +39,7 @@ export const REAL_MAX = 1048576;
 export function open(given: Given): { tool(name: string, what: unknown): Promise<Said> } {
   const G = (globalThis as unknown as { Exp7ComposerGeometry: Geometry }).Exp7ComposerGeometry, gh = new Signed(given.repo, given.call);
   const ground: Ground = { key: () => given.key(), noKey: 'Give it your key code', otherKey: 'Sign in with the account they belong to, or use the device whose key code opens them', seal: (app, data) => given.seal(app, data), open: (app, t, key) => given.open(app, t, key), trash: null, out: () => fail('a file can\'t be put on this device from here') };
-  const sealed = new Sealed(ground, gh, given.log, given.pace), layouts = new Layouts(G, sealed); let misses = 0; const own = screenTools({ G, layouts, platform: new Platform(gh), ask: given.ask }), T = {
+  const sealed = new Sealed(ground, gh, given.log, given.pace), layouts = new Layouts(G, sealed); let misses = 0; const own = screenTools({ G, layouts, platform: new Platform(gh, given.screens), ask: given.ask }), T = {
     ...own,
     /* Refresh: the layout as it is this moment, and not as it was up to 3 s ago */
     look_again: (what: { layout: string }): Promise<Said> => { sealed.refresh(); return own.read_layout(what); },

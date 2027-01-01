@@ -58,6 +58,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const out = build(), file = path.join(ROOT, 'dist/composer.html');
   fs.writeFileSync(file, out);
   fs.copyFileSync(path.join(ROOT, 'screen/geometry.js'), path.join(ROOT, 'dist/composer-geometry.js'));
+  /* the platform's own screens, to open as a layout (src/platform.ts) */
+  fs.copyFileSync(path.join(ROOT, '../exp7-platform/screens/platform.exp7-app.json'), path.join(ROOT, 'dist/platform-screens.json'));
   fs.copyFileSync(path.join(ROOT, 'screen/model.js'), path.join(ROOT, 'dist/composer-model.js'));
   fs.copyFileSync(path.join(ROOT, 'screen/pieces.js'), path.join(ROOT, 'dist/composer-pieces.js'));
   fs.copyFileSync(path.join(ROOT, 'screen/apps.js'), path.join(ROOT, 'dist/composer-apps.js'));

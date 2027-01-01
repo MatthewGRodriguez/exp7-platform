@@ -2747,6 +2747,17 @@ The GitHub key is never in a box: its field is the shell's own, over the frame a
 is not a theme, and no colour of it is in the platform's page or in any other app. To change them: change the layout in the composer,
 `finish_layout`, put the file in `exp7-platform/screens/` and in the lean, and release. Page and box ids the shell names are in `PLAT`.
 
+**As the person's own app (1.8.247).** Matthew, 2027-01-01: "we make the platform an app that doesn't show on the app list and still stored in the app-data". `layouts/platform.json` in the data repo, pushed or
+taken from another person, runs in the place of the screens in the lean (`platLook`, `platUse`, `platHost`).
+
+- It runs apart, as any app of a person's, and not written: no code of it reaches the page or the GitHub key. So the original's boxes use nothing that is not there when apart.
+- It needs the pages and boxes `PLAT` names (`platWhy`; the composer asks the same before a push). A file without them is not run, and why is said.
+- The person's own run at once, and the shell asks whether to keep them. Another person's (by the note `exp7-app-v1/from/platform.json`, while the file is as it came) run only after a yes, each time the
+  file is another one: their boxes can ask for what the platform's ask, `platform.ask` and `platform.remove`.
+- The shell's own bar (`platBar`) asks, over whatever the screens draw, and has the original ones a press away when a box fails or nothing runs. Nothing goes back by itself.
+- `platform.screens` `{ using }`, `own` or `original`, is there when the person has their own; `platform.ask` `screens` goes to the other.
+- Kept on the computer: `platform|LOGIN`, the file said yes to, and the one put away. Signed out, the original ones run.
+
 ### Resident circuits and column scores (1.8.183, runtime upgrade phase 3)
 
 A circuit is parsed, linked and checked once per circuit-wasm instance (`open`) and kept there under a handle. `score` and `fire`

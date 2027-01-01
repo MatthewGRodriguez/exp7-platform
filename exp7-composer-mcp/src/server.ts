@@ -68,7 +68,7 @@ if (!has('--home') && !has('--dir')) stop('start it with --home <folder>, --plat
 if (home && !has('--platform')) stop('--home needs --platform and --gh, the data repo the layouts are in');
 
 /* with no --platform there is no push: no tool for it, and no button */
-const gh = has('--platform') ? attempt(() => new Gh(value('--platform') || '', value('--gh') || '')) : null, platform = gh && new Platform(gh);
+const gh = has('--platform') ? attempt(() => new Gh(value('--platform') || '', value('--gh') || '')) : null, platform = gh && new Platform(gh, () => fs.readFileSync(new URL('./platform-screens.json', import.meta.url), 'utf8'));
 const G = await waits(loadGeometry()), trash = has('--trash') ? path.resolve(value('--trash') || stop('--trash names a program')) : undefined;
 const store: Store = home ? await waits(openSealed(home, gh!, { trash, log })) : attempt(() => new Local(value('--dir') || stop('--dir names the folder the layouts live in'), trash));
 

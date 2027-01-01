@@ -553,7 +553,7 @@
   });
   $('newName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('newGo').click(); } });
   /* ---- Open an app: the ones on the platform, his own and those shared with him, under New layout ---- */
-  function appSays(a) { return (a.how === 'own' ? 'Yours' + (a.people ? ', used together with ' + a.people.join(', ') : '') : a.how === 'copy' ? 'Your copy, from ' + a.by : 'By ' + a.by + ', used together') + (a.here ? '. Open in the composer already' : '') + (a.sent ? '. Your change: ' + { waiting: 'not answered yet', accepted: 'accepted', declined: 'declined' }[a.sent] : ''); }
+  function appSays(a) { return (a.how === 'original' ? 'Exp7\'s own screens: the top bar, the Apps list and the Account page' : a.how === 'own' ? 'Yours' + (a.people ? ', used together with ' + a.people.join(', ') : '') : a.how === 'copy' ? 'Your copy, from ' + a.by : 'By ' + a.by + ', used together') + (a.here ? '. Open in the composer already' : '') + (a.sent ? '. Your change: ' + { waiting: 'not answered yet', accepted: 'accepted', declined: 'declined' }[a.sent] : ''); }
   function appsIn() {
     $('appsField').hidden = !st.platform; if (!st.platform) return; var list = $('appsList'), note = $('appsNote'); list.replaceChildren(); note.textContent = 'Looking on the platform…';
     var asked = st.appsAsked = {};
