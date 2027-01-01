@@ -37,7 +37,7 @@ node tests/run.mjs                                                 # the platfor
 node tests/run.mjs appsmcp together composermcp composersealed composerlive composeronline composerapp     # the two servers, and the composer app
 ```
 
-Name any layers to run only those. `tests/composer-app/browser.mjs` runs the composer app in Chrome or WebKit, with the whole platform; it needs `playwright-core`, so it is run by hand.
+Name any layers to run only those. `tests/composer-app/browser.mjs` and `tests/composer-app/more.mjs` run the composer app in Chrome or WebKit, with the whole platform; they need `playwright-core`, so they are run by hand.
 
 ## Release
 
@@ -52,6 +52,8 @@ Name any layers to run only those. `tests/composer-app/browser.mjs` runs the com
 ## The Composer app
 
 In Exp7, sign in and open **Composer** in the Apps list, on any device. It has your layouts, the same ones your agent's composer has. Draw boxes, write their briefs, add pictures, and press **Send**. No agent listens there, so what you sent waits in the layout. Tell your agent "build what I sent in Exp7": it finds it with `list_sent` and builds it. You see which box it is on and what it built within seconds, with nothing pressed, and can go on changing the layout meanwhile: [Live, with your agent](exp7-composer-mcp/README.md#live-with-your-agent). What it can and can't do: [In the Exp7 app](exp7-composer-mcp/README.md#in-the-exp7-app).
+
+In Preview, **My real data** runs what is built on your own data, as this device has it, and **Finished file** gives you the app's file to keep (1.8.244): [In the Exp7 app](exp7-composer-mcp/README.md#in-the-exp7-app).
 
 Build the composer's server again when you get a new version: one from before 1.8.242 leaves out a layout that has something waiting, and one from before 1.8.243 can't show which box it is on.
 

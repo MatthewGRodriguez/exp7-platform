@@ -129,7 +129,16 @@ It reads and writes the layouts in your data repo by your sign-in there, with th
 - **Delete layout** puts it in a Trash in your data repo, sealed as it was, since a phone has no Trash of its own. **+** lists it, to put back or to empty. Emptied, it is still in the repo's history, sealed, as
   with any file there. The server on a computer does not show this Trash, and what it deletes goes to that computer's.
 - **Push app** works as here: your sign-in writes the one file `layouts/<id>.json`, and what anyone could read in it is the same.
-- **Not there:** My real data, and a finished file for you to take (`finish_layout`).
+- **My real data** (0.34.0, platform 1.8.244): in Preview, as on a computer. The platform, which has your key and opens your apps' data, hands what runs in the boxes the data of this layout's own app, as
+  this device has it, and only for that run: [My real data](#my-real-data).
+- **Finished file** (0.34.0): in Preview, beside Push app. It is the file `finish_layout` writes (`<layout id>.exp7-app.json`: what is built in each box, no brief, reference image or saved data), made
+  first and then taken with **Save file** or **Copy**, since a browser saves only straight from a press:
+  - in a browser on a computer, Save file puts it where the browser keeps downloads;
+  - on a phone, and in a web view that has it, Save file opens the share sheet, which has Save to Files;
+  - in a web view that is no browser, as the Shortcuts app's, there is no download: a download there has nowhere to go, and following it would take the composer away. If that web view has no share
+    sheet either, Save file is not there, and it says so: Copy puts all of the file on the clipboard, the platform's own way to hand something over (as the key code is copied). Paste it into a new file of
+    that name, in the Files app or a text editor.
+  - At most 8 MiB, the bound of an app file. Nothing is written anywhere.
 - **Fullscreen** takes the platform's top bar too.
 - What you typed is saved when you open another app or sign out. Close the window within a second of typing and the last of it is not.
 - **A server older than 0.32.0 leaves out a layout that has something waiting.** Build it again when the platform is 1.8.242. One older than 0.33.0 works beside 1.8.243, but its agent marks no box and can't wait
@@ -498,7 +507,8 @@ You need Node 22 or newer (`node --version`), this repo on your Mac, GitHub's pr
 4. **A reference image.** Add one from a file, or paste one. Ask the agent what it shows.
 5. **Send.** The message names the boxes to build, and the ones skipped for having no brief. The list says Building…, and each
    result shows in its box when it is written, within a few seconds.
-6. **Preview** (the eye): the results alone, and they can be pressed. The tabs open your other layouts.
+6. **Preview** (the eye): the results alone, and they can be pressed. The tabs open your other layouts. With more than fit, the row fades out at its end with an arrow (0.34.0): the arrow brings in the
+   next tab, and a wheel, a trackpad moved either way and a finger move the row.
 7. **Pages** (the numbers under the list): plus adds an empty page, a number shows that page's boxes and no others, and minus
    takes the page shown away with its boxes; Undo brings them back. Send covers every page.
 8. **Briefs for more than one box:** pick a group, or press the number of the page you are on, and write what its boxes do together.
@@ -525,7 +535,7 @@ Keys, with the artboard picked: arrows move a box, Delete deletes it, Cmd+Z undo
 ## My real data
 
 Matthew, 2026-12-31: "further develop the platform / composer in a way where the composer can get the real data". The composer's own data is test data, and an app can fit
-it and not fit what is really there. In Preview, **My real data** runs what is built on the person's own data, as their app repo has it backed up; **Back to test data** ends it.
+it and not fit what is really there. In Preview, **My real data** runs what is built on the person's own data, as their app repo has it backed up; **Back to test data** ends it. In the Exp7 app it is the data this device has (below).
 
 - It is set up on this computer: `--apps` names the `--home` folder of `exp7-apps-mcp` (0.5.0, built, beside this one), with `--platform` and `--gh`. That server opens the backups, with the key its
   owner typed there, and only of the apps its owner switched on there (`--on budget`). Without `--apps` there is no button.
@@ -540,6 +550,19 @@ it and not fit what is really there. In Preview, **My real data** runs what is b
 ```
 node dist/server.js --home ~/Exp7/apps-mcp --platform you/exp7-app-data --gh /opt/homebrew/bin/gh --apps ~/Exp7/apps-mcp
 ```
+
+**In the Exp7 app** (0.34.0, platform 1.8.244) the button is always there in Preview, when a box has something built: nothing has to be set up or switched on, since the press is what asks for it.
+
+- **Who hands it over:** the platform, which has your key and opens your apps' data on this device anyway. It gives it to the screen, and the screen to what runs in the boxes, as it gives them the test
+  data: each box runs in a worker of its own (`Exp7Apart`), which still can't reach your key, GitHub or anything on the internet, nor the platform's page.
+- **What it can read:** the app of the open layout (the app its Push app made, `layout_<id>` on the platform), as this device has its data: what that app itself would open with here. An app it works
+  with (`exp7.app`, the layout's `uses`, or one of a kind it names) runs beside it on its own data in the same way, 4 at most. No other app's data is opened; another is refused, and says why. An app
+  used together with someone is put together from everyone's copies, as when you open it.
+- **How much:** at most 1 MiB of it as JSON, as much as the boxes may share (`REAL_MAX`). More is refused, says so, and Preview stays on test data.
+- **For how long:** that run only. It ends with Back to test data, Preview, another layout, Change this, Push app and Finished file, and when the composer closes.
+- **Where it never goes:** what the boxes change is kept in memory and saved nowhere: not in the layout, its shared data, what was built, `sent.json`, the repo, the platform's records or the tests. What
+  fails on it goes to the agent as its kind and line, without its words, as on a computer.
+- **None here:** an app that is not in your Apps yet, or has no data on this device (it was never opened here), starts empty and says so. Open the app once on this device to have its data here.
 
 ## On your phone
 
