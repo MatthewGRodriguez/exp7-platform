@@ -2599,6 +2599,24 @@ steps. In Node on a cloud machine: a press that changes 1,600 values from 1,264 
 
 Tests in exp7-jrender `rust/lang/tests/lang.rs` and `tests/layer-planners.mjs`.
 
+**Adding to a list costs what is added (1.8.244).** Adding one item to a list copied the whole list first, so a loop that
+built a list (`set L = L + array{X}` or `set L += array{X}`) took time in the square of its length; so did adding to a text,
+and changing a part of a var in a failure context (`if (set L[I] += 1) {}`, `if (set M[K] = V) {}`), which copied the whole
+var each time for going back. Now:
+
+- a list or a text is added to where it lies, with `set X = X + R` (when `R` holds no block, `if`, `for` or `option{}`)
+  and with `set X += R`;
+- a list or a map given to another name, passed to a function or read from a var shares its items until one of them is
+  changed, which then copies it once (copy on write), so a value is still a value: after `var B:[]int = A` and
+  `set B = B + array{2}`, `A` is as it was;
+- a failure context notes only the part it changed (or a list's or a text's old length) and puts back that alone.
+
+Nothing in the language changes: the same results, the same steps counted, the same failures and bounds (`LIMIT`,
+`OVERFLOW`, `TYPE`, 200,000 steps). A text read from a var is still copied, as it was. Made-up plans in Node on a Mac
+(the platform's own module, the least of three runs): a list built by 32,000 `set L = L + array{I}` from 6,910 ms to
+5 ms; 36 months of 30 entries each, with a total for each month and a map of entries, from 309 ms to 2.5 ms. Tests in
+exp7-jrender `rust/lang/tests/scaling.rs`.
+
 **In the setup prompt (1.8.218).** Step 12 tells the agent when an app's circuit should call a planner instead of searching
 in loops of its own, what each struct field means, to call it in a handler and keep the answer in the app's data, and that
 a search that fails proves nothing. It has a whole circuit for each, and `tests/layer-composer.mjs` takes both out of the

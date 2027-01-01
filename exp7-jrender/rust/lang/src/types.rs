@@ -148,7 +148,7 @@ impl Types {
             (Ty::Float, Val::Float(x)) => Some(Val::Float(*x)),
             (Ty::Logic, Val::Bool(b)) => Some(Val::Bool(*b)),
             (Ty::Str, Val::Str(s)) => Some(Val::Str(s.clone())),
-            (Ty::List(x), Val::List(l)) => l.iter().map(|y| self.from_json(y, x, depth + 1)).collect::<Option<Vec<_>>>().map(Val::List),
+            (Ty::List(x), Val::List(l)) => l.iter().map(|y| self.from_json(y, x, depth + 1)).collect::<Option<Vec<_>>>().map(crate::json::list),
             (Ty::Map(x), Val::Rec(r)) => {
                 let mut out = crate::json::Rec::new();
                 for (k, y) in r.iter() { if let Some(z) = self.from_json(y, x, depth + 1) { out.insert(k.clone(), z); } }
@@ -182,7 +182,7 @@ impl Types {
     pub fn saved(&self, v: &Val, t: &Ty, depth: u32) -> Option<Val> {
         if depth > 256 { return None; }
         match (t, v) {
-            (Ty::List(x), Val::List(l)) => l.iter().map(|y| self.saved(y, x, depth + 1)).collect::<Option<Vec<_>>>().map(Val::List),
+            (Ty::List(x), Val::List(l)) => l.iter().map(|y| self.saved(y, x, depth + 1)).collect::<Option<Vec<_>>>().map(crate::json::list),
             (Ty::Map(x), Val::Rec(r)) => {
                 let mut out = crate::json::Rec::new();
                 for (k, y) in r.iter() { out.insert(k.clone(), self.saved(y, x, depth + 1)?); }
