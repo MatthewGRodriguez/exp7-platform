@@ -1,7 +1,7 @@
 /* build-screen: dist/composer.html, the composer's screen as one self-contained file (the ui:// resource the server serves).
  * It holds, inline: the composer's own functions (screen/geometry.js, also copied to dist/composer-geometry.js for the server), the MCP Apps SDK's
  * App class (@modelcontextprotocol/ext-apps, its bundle with its dependencies, its exports set on globalThis.Exp7McpApps),
- * screen/model.js, screen/link.js, screen/apps.js, screen/pieces.js and screen/screen.js. It loads nothing from the network and keeps nothing in the browser.
+ * screen/model.js, screen/link.js, screen/apps.js, screen/pieces.js, screen/bar.js with the toolbar's boxes, and screen/screen.js. It loads nothing from the network and keeps nothing in the browser.
  *   node build/build-screen.mjs
  * And dist/planner/: the platform's circuit language, out of its lean file, as it is there (language.js: its blocks exp7-perf, design-fail and circuit-lang;
  * circuit.wasm, decoded), with screen/planner.js, for the server to answer exp7.ask as the platform does (src/planner.ts).
@@ -24,6 +24,12 @@ export function appsScript(bundle) {
   if (/\bimport\s*\(|^\s*import\s/m.test(bundle.slice(0, m.index))) throw new Error('the ext-apps bundle still imports something');
   return '(function () {\n"use strict";\n' + bundle.slice(0, m.index) + '\nglobalThis.Exp7McpApps = Object.freeze({ ' + pairs.join(', ') + ' });\n})();\n';
 }
+/* toolbar() -> the boxes of the composer's toolbar, out of its finished file, as a script that sets globalThis.Exp7ComposerToolbar */
+export function toolbar() {
+  const app = JSON.parse(fs.readFileSync(path.join(ROOT, 'screen/composer.exp7-app.json'), 'utf8')), root = {}; new Function('globalThis', fs.readFileSync(path.join(ROOT, 'screen/bar.js'), 'utf8'))(root);
+  const p = root.Exp7ComposerBar.parts(app); if (typeof p === 'string') throw new Error('screen/composer.exp7-app.json: ' + p);
+  return fs.readFileSync(path.join(ROOT, 'screen/bar.js'), 'utf8') + 'globalThis.Exp7ComposerToolbar = ' + JSON.stringify({ pages: app.pages, boxes: p.boxes }).replace(/</g, '\\u003c') + ';\n';
+}
 const inline = s => s.replace(/<\/script/gi, '<\\/script');
 
 export function build() {
@@ -37,7 +43,7 @@ export function build() {
   const pieces = fs.readFileSync(path.join(ROOT, 'screen/pieces.js'), 'utf8');
   const screen = fs.readFileSync(path.join(ROOT, 'screen/screen.js'), 'utf8');
   let out = template;
-  for (const [mark, code] of [['/*@GEOMETRY@*/', geometry], ['/*@APPS@*/', apps], ['/*@MODEL@*/', model], ['/*@LINK@*/', link], ['/*@APPS2@*/', others], ['/*@PIECES@*/', pieces], ['/*@SCREEN@*/', screen]]) {
+  for (const [mark, code] of [['/*@GEOMETRY@*/', geometry], ['/*@APPS@*/', apps], ['/*@MODEL@*/', model], ['/*@LINK@*/', link], ['/*@APPS2@*/', others], ['/*@PIECES@*/', pieces], ['/*@BAR@*/', toolbar()], ['/*@SCREEN@*/', screen]]) {
     if (out.split(mark).length !== 2) throw new Error('screen/composer.html must hold ' + mark + ' once');
     out = out.replace(mark, () => inline(code));
   }
@@ -60,6 +66,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   fs.copyFileSync(path.join(ROOT, 'screen/geometry.js'), path.join(ROOT, 'dist/composer-geometry.js'));
   /* the platform's own screens, to open as a layout (src/platform.ts) */
   fs.copyFileSync(path.join(ROOT, '../exp7-platform/screens/platform.exp7-app.json'), path.join(ROOT, 'dist/platform-screens.json'));
+  fs.copyFileSync(path.join(ROOT, 'screen/composer.exp7-app.json'), path.join(ROOT, 'dist/composer-screens.json'));
   fs.copyFileSync(path.join(ROOT, 'screen/model.js'), path.join(ROOT, 'dist/composer-model.js'));
   fs.copyFileSync(path.join(ROOT, 'screen/pieces.js'), path.join(ROOT, 'dist/composer-pieces.js'));
   fs.copyFileSync(path.join(ROOT, 'screen/apps.js'), path.join(ROOT, 'dist/composer-apps.js'));

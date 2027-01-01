@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { toolbar } from './build-screen.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), ts = createRequire(import.meta.url)('typescript'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const inline = s => s.replace(/<\/script/gi, '<\\/script');
@@ -36,7 +37,7 @@ root.Exp7ComposerKept = Object.freeze({ open: need('app').open });
 export function page() {
   let out = read('screen/composer.html'); const put = (mark, code) => { if (out.split(mark).length !== 2) throw new Error('screen/composer.html must hold ' + mark + ' once'); out = out.replace(mark, () => code); };
   put('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; worker-src blob:; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; form-action \'none\'; base-uri \'none\'">');
-  put('<script>/*@GEOMETRY@*/</script>\n', ''); put('/*@APPS@*/', inline(read('screen/host.js'))); put('<script>/*@MODEL@*/</script>\n', ''); put('<script>/*@LINK@*/\n/*@APPS2@*/</script>\n', ''); put('<script>/*@PIECES@*/</script>\n', ''); put('/*@SCREEN@*/', inline(read('screen/screen.js')));
+  put('<script>/*@GEOMETRY@*/</script>\n', ''); put('/*@APPS@*/', inline(read('screen/host.js'))); put('<script>/*@MODEL@*/</script>\n', ''); put('<script>/*@LINK@*/\n/*@APPS2@*/</script>\n', ''); put('<script>/*@PIECES@*/</script>\n', ''); put('/*@BAR@*/', inline(toolbar())); put('/*@SCREEN@*/', inline(read('screen/screen.js')));
   if (/<(script|link|img|iframe)[^>]+\b(src|href)\s*=/i.test(out)) throw new Error('the screen would load something from outside itself'); return out;
 }
 

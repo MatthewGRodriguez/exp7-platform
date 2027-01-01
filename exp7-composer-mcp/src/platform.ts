@@ -7,6 +7,7 @@
  * shares with this one, which are read from that person's repo, and only read.
  * Sending a change back (Matthew 2026-12-31): only the owner can write an app, so who uses it with them puts what they would have different in their own app repo, CHANGES/SID.json, and the owner's
  * composer finds it there. The owner opens it as a layout, and takes it (it is pushed over their app) or not; what they said is in theirs, CHANGES/SID.answers.json. Both are as open as the apps. */
+import { createHash } from 'node:crypto';
 import { type GitHub, REPO, shaOf } from './github.js';
 import { APP_FORMAT, MAX_APP, type Failed, type Layouts, type Opened, type Read } from './layouts.js';
 import type { Result } from './store.js';
@@ -14,10 +15,13 @@ import type { Result } from './store.js';
 export interface Pushed { repo: string; file: string; name: string; was: 'new' | 'updated' | 'same'; public: boolean; boxes: string[]; left: string[]; older: string[]; uses: string[]; kinds: string[] }
 /* The app platform is Exp7's own screens (Matthew 2027-01-01: "we make the platform an app that doesn't show on the app list and still stored in the app-data"): the top bar, the Apps list and the
  * Account page. The platform lays its own things over some of its boxes, by their ids: where they have to be. Its platWhy asks the same. */
-export const SCREENS = 'platform';
+/* The app composer is the composer's own screen (Matthew 2027-01-01), so far its toolbar: the boxes on the box8 of its first page (screen/bar.js). Neither is in the Apps list. */
+export const SCREENS = 'platform', COMPOSER = 'composer';
+export type Original = (id: string) => string;
 const NEEDS: [string, string][] = [['box1', 'page2'], ['box20', 'page2'], ['box18', 'page3'], ['box16', 'page3']];
-export function screensWhy(text: string): string | null {
-  const a = JSON.parse(text) as { pages?: string[]; boxes: { id: string; page?: string }[] };
+export function screensWhy(text: string, id = SCREENS): string | null {
+  const a = JSON.parse(text) as { pages?: string[]; boxes: { id: string; page?: string; kind: string }[] };
+  if (id === COMPOSER) return a.boxes.some(b => b.id === 'box8' && b.kind === 'html' && (b.page === undefined || b.page === a.pages?.[0])) ? null : 'nothing is built in a box box8, the bar its toolbar is on, on its first page';
   for (const p of ['page1', 'page2', 'page3']) if (!a.pages?.includes(p)) return 'it has no page ' + p;
   for (const [b, p] of NEEDS) if (!a.boxes.some(x => x.id === b && x.page === p)) return 'nothing is built in a box ' + b + ' on ' + p; return null;
 }
@@ -41,7 +45,7 @@ export class Platform {
   private busy: Promise<unknown> = Promise.resolve();
   readonly repo: string;
   /* original: the platform's own screens as Exp7 comes with them, a finished app, which can be opened like any other as long as this person has none of their own */
-  constructor(private gh: GitHub, private original: (() => string) | null = null) { this.repo = gh.repo; }
+  constructor(private gh: GitHub, private original: Original | null = null) { this.repo = gh.repo; }
 
   /* folder(path, repo) -> the plain files in a folder; one that is not there is empty */
   private async folder(path: string, repo = this.repo): Promise<Result<{ name: string; sha: string }[]>> {
@@ -88,8 +92,16 @@ export class Platform {
       if (mineOf) { const l = await this.folder(CHANGES, repo), t = l.ok ? l.value.find(x => x.name === sid + '.answers.json') : undefined, w = t ? ((await this.note(CHANGES + '/' + t.name, t.sha, repo))?.answers as Record<string, { is?: unknown; said?: unknown }> | undefined)?.[me] : undefined; sent = w && w.is === mineOf.sha ? w.said === 'accepted' ? 'accepted' : 'declined' : 'waiting'; }
       return name === null ? null : { sid, ...(sent ? { sent } : {}), id: v.id, app: v.app, name, how: 'together' as const, by: v.by, repo, sha: a.sha };
     }, ({ f, v }) => v && str(v.app) ? v.app + (str(v.by) ? ' (with ' + v.by + ')' : '') : f.name);
-    const first: Found[] = this.original && !mine.value.some(f => f.name === SCREENS + '.json') ? [{ id: SCREENS, app: SCREENS, name: 'Platform', how: 'original', repo: this.repo, sha: '' }] : [];
+    const first: Found[] = (this.original ? [[SCREENS, 'Platform'], [COMPOSER, 'Composer']] : []).filter(([id]) => !mine.value.some(f => f.name === id + '.json')).map(([id, name]) => ({ id, app: id, name, how: 'original', repo: this.repo, sha: '' }));
     return { ok: true, value: { left, apps: [...first, ...own, ...joined].sort((a, b) => a.name.localeCompare(b.name)) } };
+  }
+  /* toolbar() -> the app composer as this person pushed it, which the composer's screen takes its toolbar from, or null. A copy of another person's, as it came, is not used: the note beside it
+   * says which file that was (is), and once this person changed it and pushed it, it is another one */
+  async toolbar(): Promise<Result<Record<string, unknown> | null>> {
+    const l = await this.folder('layouts'); if (!l.ok) return l; const f = l.value.find(x => x.name === COMPOSER + '.json'); if (!f) return { ok: true, value: null };
+    const from = await this.folder('exp7-app-v1/from'); if (!from.ok) return from; const n = from.value.find(x => x.name === COMPOSER + '.json'), copy = n ? await this.note('exp7-app-v1/from/' + n.name, n.sha) : null; const t = await this.text('layouts/' + f.name, f.sha); if (t === null) return no('layouts/composer.json could not be read');
+    if (n && (!copy || copy.is === createHash('sha256').update(t).digest('hex'))) return { ok: true, value: null };
+    const v = await this.note('layouts/' + f.name, f.sha); return v && v.format === APP_FORMAT && v.id === COMPOSER && Array.isArray(v.boxes) && !screensWhy(JSON.stringify(v), COMPOSER) ? { ok: true, value: v } : no('layouts/composer.json is not a finished composer');
   }
   /* here(layouts, a) -> the layout that is this app already: the one its owner's push comes from, or the one opened from it before */
   async here(layouts: Layouts, a: Theirs): Promise<Result<string | null>> {
@@ -102,7 +114,7 @@ export class Platform {
   private async take(layouts: Layouts, id: string): Promise<Result<Open>> {
     const f = await this.find(); if (!f.ok) return f; const a = f.value.apps.find(x => x.id === id); if (!a) return no(f.value.left.includes(id) ? 'the app ' + id + ' did not read' : 'there is no app ' + id + ' on the platform');
     const h = await this.here(layouts, a); if (!h.ok) return h; if (h.value !== null) { const r = await layouts.read(h.value); return r.ok ? { ok: true, value: { read: r.value, left: [], was: 'here' } } : r; }
-    const t = a.how === 'original' ? this.original!() : await this.text('layouts/' + a.app + '.json', a.sha, a.repo); if (t === null) return no('the app ' + id + ' could not be read');
+    const t = a.how === 'original' ? this.original!(a.app) : await this.text('layouts/' + a.app + '.json', a.sha, a.repo); if (t === null) return no('the app ' + id + ' could not be read');
     /* theirs gets an id none of his own apps has, so a push never lands on one */
     const r = await layouts.open(t, { app: a.app, how: a.how, ...(a.by ? { by: a.by } : {}), ...(a.how === 'together' ? { base: a.sha } : {}) }, a.how === 'together' ? f.value.apps.filter(x => x.how !== 'together').map(x => x.app) : []); return r.ok ? { ok: true, value: { ...r.value, was: 'new' } } : r;
   }
@@ -160,7 +172,7 @@ export class Platform {
   push(layouts: Layouts, id: string): Promise<Result<Pushed>> { const r = this.busy.then(() => this.now(layouts, id)); this.busy = r.catch(() => null); return r; }
   private async now(layouts: Layouts, id: string): Promise<Result<Pushed>> {
     const from = await layouts.read(id); if (from.ok && from.value.opened?.how === 'change') return no('this is a change ' + from.value.opened.by + ' sent to ' + from.value.opened.app + ': accept or decline it, in Preview');
-    const f = await layouts.app(id); if (!f.ok) return f; const lacks = id === SCREENS ? screensWhy(f.value.text) : null; if (lacks) return no('the app ' + SCREENS + ' is Exp7\'s own screens, and ' + lacks + ', which it needs there');
+    const f = await layouts.app(id); if (!f.ok) return f; const lacks = id === SCREENS || id === COMPOSER ? screensWhy(f.value.text, id) : null; if (lacks) return no('the app ' + id + ' is ' + (id === SCREENS ? 'Exp7\'s own screens' : 'the composer itself') + ', and ' + lacks + ', which it needs there');
     const { text } = f.value, sha = shaOf(text), file = 'layouts/' + id + '.json', name = (JSON.parse(text) as { name: string }).name;
     const repo = await this.gh.api('GET', '', { jq: '[.default_branch, .private] | @json' }); if (!repo.ok) return no(repo.status === 404 ? 'there is no repo ' + this.repo + ' that this GitHub sign-in can see' : repo.why);
     const [branch, hidden] = JSON.parse(repo.out) as [string, boolean];

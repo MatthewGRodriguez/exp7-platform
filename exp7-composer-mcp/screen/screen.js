@@ -8,7 +8,7 @@
  * (live, below); a change that clashes with one made elsewhere stops and offers Reload, and is never put over it; what is built runs apart, as an app does there; and the Trash is beside the layouts. */
 (function () {
   'use strict';
-  var G = globalThis.Exp7ComposerGeometry, Md = globalThis.Exp7ComposerModel, Lk = globalThis.Exp7ComposerLink, Pc = globalThis.Exp7ComposerPieces, Ap = globalThis.Exp7ComposerApps, M = globalThis.Exp7McpApps, IN = globalThis.Exp7ComposerHost || null;
+  var G = globalThis.Exp7ComposerGeometry, Md = globalThis.Exp7ComposerModel, Lk = globalThis.Exp7ComposerLink, Pc = globalThis.Exp7ComposerPieces, Ap = globalThis.Exp7ComposerApps, Br = globalThis.Exp7ComposerBar, M = globalThis.Exp7McpApps, IN = globalThis.Exp7ComposerHost || null;
   var $ = function (id) { return document.getElementById(id); };
   /* bound driven: inline the composer is this tall; fullscreen it is the window. PANEL: the panel's width beside the artboard */
   var INLINE_H = 603, PANEL = 272, WIDE = 900, GRID = G.BOARD.across / G.BOARD.columns, TRIES = 5, IMAGE_MAX = 1048576, IMAGE_SIDE = 1600, ASK_MS = 3000, ASK_FOR = 30 * 60000, NEW_MS = 4000, DATA_MS = 400, TAP = 'Tap the layout to edit it.', DRAG = 'Drag a box to move it. Changes save as you make them.';
@@ -16,7 +16,7 @@
   var st = { base: null, working: [], fresh: {}, layout: null, failed: [], rev: null, open: null, page: '', gone: null, mode: 'inline', sel: null, folded: {}, grouping: false, drag: null, frame: null,
     wait: [], saving: false, tries: 0, undo: [], typing: null, sendNext: false, notes: [], shots: {}, asked: 0,
     asks: {}, results: {}, changes: {}, built: {}, preview: false, picking: false, changing: null, words: {}, from: false, platform: null, canReal: null, real: null, pushing: false, pushNext: false, up: false, phone: false, modes: [], inset: { top: 0, right: 0, bottom: 0, left: 0 }, watch: null, layouts: [], data: {}, loading: {}, dirty: {}, shut: {}, at: {}, taken: [], fails: {}, sent: [], stale: '', whole: false, offer: null };
-  var app = new M.App({ name: 'Exp7 composer', version: '0.33.0' }, {}, { autoResize: true });
+  var app = new M.App({ name: 'Exp7 composer', version: '0.37.0' }, {}, { autoResize: true });
 
   /* hint(t): said by itself, so not in the place of something that went wrong */
   function hint(t) { if (t && $('status').className !== 'bad') say(t); }
@@ -125,13 +125,56 @@
   }
   /* show(read): a file read afresh, with nothing of ours waiting */
   function show(read) {
-    st.drag = null; st.wait = []; st.undo = []; st.gone = null; st.typing = null; take1(read); st.layout = read.layout; var other = st.open !== read.layout.id || !st.drawn; st.drawn = true; if (other) { if (IN) IN.last(read.layout.id); test(); alone(); if (st.pushing) { st.pushing = false; st.up = false; } st.file = null; st.sel = null; st.watch = null; st.page = ''; } st.open = read.layout.id;
+    st.drag = null; st.wait = []; st.undo = []; st.gone = null; st.typing = null; take1(read); st.layout = read.layout; var other = st.open !== read.layout.id || !st.drawn; st.drawn = true; if (other) { if (IN) IN.last(read.layout.id); test(); alone(); if (st.pushing) { st.pushing = false; st.up = false; } st.file = null; st.sel = null; st.watch = null; st.page = ''; } st.open = read.layout.id; if (!bar.asked) { bar.asked = true; barMine(); }
     turn(st.page); if ((other || st.sel) && !selBoxes().length) st.sel = first1();
-    $('make').hidden = true; $('main').hidden = false; ['newIt', 'undo', 'preview', 'mode', 'send'].forEach(function (i) { $(i).hidden = false; });
+    $('make').hidden = true; $('main').hidden = false;
     draw(); layouts(); say(leftOut() || (glance() ? TAP : DRAG), st.failed.length > 0); if (other) { st.fresh = {}; off = ''; stir(); working([]); }
     /* what was sent before, here or on another device, is waited for again */
     if (other && st.sent.length) { var of = function (d) { return st.sent.filter(function (s) { return s.do === d; }); }, sp = of('split')[0], fx = of('fix')[0]; watch(st.sent.map(function (s) { return s.box; }), sp && sp.box, fx && { id: fx.box, file: fx.file }); }
   }
+
+  /* ---- the toolbar (bar.js): boxes of the layout composer. They are told how things are, and what they ask is done here: DO, a function for each thing they may ask ----
+   * own: the person's own, as they pushed it, when they have one; given: the one that comes with the composer. mine: which of the two is there. data: what its boxes share, which is never saved */
+  var DO = {}, bar = { own: null, given: globalThis.Exp7ComposerToolbar, mine: false, asked: false, p: null, data: {}, run: [] };
+  function barPut(app) {
+    var p = Br.parts(app); if (typeof p === 'string') return p; free($('bar')); $('bar').textContent = ''; bar.p = p; bar.run = []; bar.data = {}; if (st.layout) bar.data['composer.now'] = barNow();
+    p.boxes.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (b) { var m = document.createElement('iframe'); m.title = b.name; m.dataset.id = b.id; bar.run.push({ b: b, el: m }); start(m, b.content, b.id, bar.data, function () { $('bar').appendChild(m); }); });
+    barPlace(); return '';
+  }
+  /* barPlace(): where each box of it is. Before there is a layout nothing of it shows but the bar itself */
+  function barPlace() {
+    var away = {}; if (!bar.p) return; bar.p.boxes.forEach(function (b) { if (bar.data['composer.away.' + b.id] === true) away[b.id] = true; }); var at = Br.place(bar.p, $('bar').clientWidth, 52, away, st.phone);
+    bar.run.forEach(function (f) { var x = at[f.b.id]; f.el.style.visibility = x && (st.layout || f.b === bar.p.bar) ? '' : 'hidden'; if (x) Object.assign(f.el.style, { left: x.x + 'px', top: x.y + 'px', width: x.w + 'px', height: x.h + 'px', transform: f.b.box.turn ? 'rotate(' + f.b.box.turn + 'deg)' : '' }); });
+    $('barThis').hidden = !bar.own || st.preview; $('barThis').textContent = bar.mine ? 'Original toolbar' : 'My toolbar';
+  }
+  function barNow() {
+    var L = st.layout, full = st.mode === 'fullscreen', big = IN ? st.whole : full, all = st.layouts.some(function (l) { return l.id === L.id; }) ? st.layouts : [{ id: L.id, name: L.name }].concat(st.layouts);
+    var n = { layouts: all.map(function (l) { return { id: l.id, name: l.name }; }), open: L.id, undo: st.undo.length > 0, preview: st.preview, whole: big, way: !big ? 'Fullscreen' : IN ? 'Show the top bar' : 'Back to the chat' }; if (full) n.drop = st.layouts.length > 1; return n;
+  }
+  function barSet(key, there, value, from) { bar.run.forEach(function (f) { var w = winOf(f.el); if (w) w.postMessage({ exp7: 'set', key: key, there: there, value: value, yours: f === from }, '*'); }); }
+  function barTell() { var n = barNow(); if (!Md.same(n, bar.data['composer.now'])) { bar.data = Object.assign({}, bar.data, { 'composer.now': n }); barSet('composer.now', true, n); } barPlace(); }
+  /* barSaid(src, m): what a box of the toolbar says, done; false when it is not one of them */
+  function barSaid(src, m) {
+    var from = bar.run.filter(function (f) { return winOf(f.el) === src; })[0]; if (!from) return false; if (!m || typeof m !== 'object' || typeof m.exp7 !== 'string') return true;
+    function post(x) { src.postMessage(x, '*'); } function no(why) { say('The toolbar, ' + from.b.name + ': ' + why + '.' + (bar.own && bar.mine ? ' Original toolbar, here, brings back the one that comes with the composer.' : ''), true); }
+    if (m.exp7 === 'hello') { post({ exp7: 'data', data: bar.data }); post({ exp7: 'seen', seen: true }); }
+    else if (m.exp7 === 'failed') no('it fails: ' + String(m.why));
+    else if (m.exp7 === 'set') {
+      var next = m.key === 'composer.now' ? 'what the composer says of itself is not set by a box' : Lk.set(bar.data, m), bad = typeof next === 'string', there; if (bad) no(next); else bar.data = next;
+      there = typeof m.key === 'string' && Lk.own(bar.data, m.key); barSet(m.key, there, there ? bar.data[m.key] : undefined, from); if (bad) return true;
+      if (m.key === 'composer.ask') { stir(); var a = m.value; if (!st.layout || !a || Br.ASKS.indexOf(a.do) < 0) return true; DO[a.do](a.id); } else if (/^composer\.away\./.test(m.key)) barPlace();
+    } else if (m.exp7 === 'send') bar.run.forEach(function (f) { if (f.b.id === m.to || (typeof m.to === 'string' && f.b.group === m.to)) winOf(f.el).postMessage({ exp7: 'got', name: m.name, value: m.value, from: from.b.id }, '*'); });
+    else if (m.n !== undefined) post({ exp7: m.exp7 === 'look' ? 'lent' : 'answer', n: m.n, answer: { why: 'the toolbar has only what the composer tells it' }, why: 'the toolbar has only what the composer tells it' });
+    return true;
+  }
+  /* barMine(): the person's own toolbar, when they pushed one (the app composer). One that can't be used is said, and the one that comes with the composer stays */
+  function barMine() {
+    tool('read_screens', {}).then(function (r) {
+      var x = r.isError ? null : r.structuredContent.own; if (r.isError) { say('Your own toolbar did not read, so this is the original: ' + text(r), true); return; } if (!x) return;
+      var why = barPut(x); if (why) { say('Your own toolbar can\'t be used, so this is the original: ' + why + '.', true); return; } bar.own = x; bar.mine = true; barPlace();
+    }, function (e) { say('Your own toolbar did not read, so this is the original: ' + e.message, true); });
+  }
+  $('barThis').addEventListener('click', function () { bar.mine = !bar.mine; barPut(bar.mine ? bar.own : bar.given); say(bar.mine ? 'Your own toolbar.' : 'The toolbar that comes with the composer, till you open it again. To keep it, or to change yours, open the layout Composer.'); });
 
   /* ---- drawing ---- */
   /* glance(): in the chat of a phone that can show it full screen, the layout is shown and a tap opens it. Editing happens there */
@@ -154,7 +197,7 @@
     $('main').className = stacked ? 'stacked' : ''; $('main').style.flexDirection = sheet ? 'column' : '';
     /* a phone's artboard has the height to itself: the numbers and the order go under the brief, in the sheet or the panel */
     if (inPanel !== ($('place').parentNode === $('panel'))) { if (inPanel) $('panel').appendChild($('place')); else $('left').insertBefore($('place'), $('openIt')); }
-    $('place').hidden = !full || (inPanel && !selBoxes().length); $('groups').hidden = !full; $('sheetTop').hidden = !sheet; $('openIt').hidden = !look; $('dropIt').hidden = !full; $('dropIt').disabled = st.layouts.length < 2;
+    $('place').hidden = !full || (inPanel && !selBoxes().length); $('groups').hidden = !full; $('sheetTop').hidden = !sheet; $('openIt').hidden = !look; 
     if (sheet) { var b = selBox(), g = selGroup(); $('sheetAdd').hidden = st.pushing; $('sheetName').textContent = st.pushing ? { app: 'Push app', file: 'Finished file', new: 'New layout', drop: 'Delete layout', answer: 'A change' }[st.pushing] : b ? b.name : g ? g.name + (selState() ? ': ' + selState().name : ' (group)') : 'Page ' + (Md.pages(st.layout).indexOf(st.page) + 1); $('sheetIt').setAttribute('aria-expanded', String(st.up)); $('sheetIt').setAttribute('aria-label', $('sheetName').textContent + (st.up ? ': close' : ': name, brief and more')); $('sheetIcon').setAttribute('d', st.up ? 'M4 7l5 5 5-5' : 'M4 11l5-5 5 5'); }
     $('panel').style.maxHeight = sheet && !typing ? Math.round(midH * 0.6) + 'px' : ''; $('panel').style.height = typing ? '100%' : '';
     var left = stacked || look || sheet ? W : full ? W - (st.phone ? Math.max(220, W - Math.round((midH - 32) * ratio) - 32) : W < WIDE ? PANEL : 320) : Math.min(W - PANEL, Math.max(180, Math.round((midH - 32) * ratio) + 32));
@@ -167,9 +210,9 @@
     /* what the panel holds gives it its height on a phone, so it is filled before the artboard is measured */
     shape(); edit();
     var L = st.layout, stage = $('stage'), f = st.frame = Md.boardFrame(G, L, stage.clientWidth, stage.clientHeight), a = G.boardRect(L.board);
-    tabs(); $('undo').disabled = !st.undo.length;
+    barTell();
     Object.assign($('board').style, { left: f.ox + 'px', top: f.oy + 'px', width: a[2] * f.s + 'px', height: a[3] * f.s + 'px' });
-    stage.classList.toggle('preview', st.preview); stage.classList.toggle('real', !!st.real); stage.classList.toggle('picking', st.picking); $('preview').setAttribute('aria-pressed', String(st.preview));
+    stage.classList.toggle('preview', st.preview); stage.classList.toggle('real', !!st.real); stage.classList.toggle('picking', st.picking);
     var picked = st.preview || st.pushing || glance() ? [] : selBoxes().map(function (b) { return b.id; }), old = {};
     Array.prototype.forEach.call(stage.querySelectorAll('.box'), function (e) { old[e.dataset.id] = e; });
     /* one element a box, kept between draws; the front box is last. What is built on the other pages is there too, out of sight, and
@@ -278,7 +321,7 @@
   function frames() { return Array.prototype.map.call($('stage').querySelectorAll('.result > iframe'), function (f) { return { id: f.closest('.box').dataset.id, win: winOf(f) }; }); }
   if (!IN) window.addEventListener('message', function (ev) { hear(ev.source, ev.data); });
   function hear(src, m) {
-    if (!st.layout || !m || typeof m !== 'object' || typeof m.exp7 !== 'string') return;
+    if (barSaid(src, m)) return; if (!st.layout || !m || typeof m !== 'object' || typeof m.exp7 !== 'string') return;
     var all = frames(), from = all.filter(function (f) { return f.win === src; })[0]; if (!from) return besideSaid(src, m);
     function no(why) { say(Md.boxOf(st.layout, from.id).name + ': ' + why + '.', true); }
     function post(f, x) { f.win.postMessage(x, '*'); }
@@ -545,7 +588,7 @@
   function askOut() { st.pushing = false; st.up = false; draw(); }
   function busy() { if (!st.saving && !st.wait.length) return false; if (st.stale) say(st.stale, true); else say('Wait for the save to finish, then do it again.', true); return true; }
   $('newName').maxLength = G.NAME;
-  $('newIt').addEventListener('click', function () { $('newName').value = ''; askIn('new'); $('newName').focus(); say('A new layout: this one stays as it is.'); appsIn(); if (IN) binIn(); });
+  DO.new = function () { $('newName').value = ''; askIn('new'); $('newName').focus(); say('A new layout: this one stays as it is.'); appsIn(); if (IN) binIn(); };
   $('newNo').addEventListener('click', function () { askOut(); say('Nothing was made.'); });
   $('newGo').addEventListener('click', function () {
     var name = $('newName').value.trim(); if (!name) { say('Give it a name first.', true); $('newName').focus(); return; } if (busy()) return;
@@ -588,11 +631,11 @@
     tool('empty_trash', {}).then(function (r) { $('binEmpty').disabled = false; say(r.isError ? text(r) : 'The Trash is empty.', !!r.isError); if (st.pushing === 'new') binIn(); });
   });
   /* ---- Delete layout: full screen only. It asks first, saying what goes; then the whole folder is in the Trash, and the layout beside it is open ---- */
-  $('dropIt').addEventListener('click', function () {
-    var L = st.layout, n = L.boxes.length, made = L.boxes.filter(function (b) { return Lk.own(st.results, b.id); }).length;
+  DO.drop = function () {
+    if (st.mode !== 'fullscreen' || st.layouts.length < 2) return; var L = st.layout, n = L.boxes.length, made = L.boxes.filter(function (b) { return Lk.own(st.results, b.id); }).length;
     $('dropWhat').textContent = L.name + ' has ' + n + (n === 1 ? ' box' : ' boxes') + (made ? ', ' + made + ' built' : '') + (IN ? '. All of it goes to the Trash, with what its boxes saved. You can put it back: press +, and it is in the list. If you pushed it as an app, the app stays.' : '. All of it goes to the Trash on your Mac, with what its boxes saved. There is no other copy. If you pushed it as an app, the app stays.');
     askIn('drop'); $('dropNo').focus(); say('Delete ' + L.name + '?');
-  });
+  };
   $('dropNo').addEventListener('click', function () { askOut(); say('Nothing was deleted.'); });
   $('dropGo').addEventListener('click', function () {
     if (busy()) return; var id = st.layout.id, name = st.layout.name, go = $('dropGo'); go.disabled = true; say('Moving it to the Trash…');
@@ -768,7 +811,7 @@
   function order(by) { take(); if (selGroup()) change({ do: 'order', group: st.sel.group, by: by, page: st.page }); else if (selBox()) change({ do: 'order', id: st.sel.box, by: by, page: st.page }); }
   function undo() { take(true); var u = st.undo.pop(); if (!u) return; change({ do: 'restore', was: u.to, to: u.was }); turn(u.page); if (st.sel && !selBoxes().length) st.sel = first1(); draw(); }
   $('remove').addEventListener('click', remove); $('forward').addEventListener('click', function () { order(-1); }); $('backward').addEventListener('click', function () { order(1); });
-  $('undo').addEventListener('click', undo);
+  DO.undo = undo;
   document.addEventListener('keydown', function (ev) { if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && st.layout && !/^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) { ev.preventDefault(); undo(); } });
   /* a box added while a piece is picked, or the box that draws it, is one more piece of it */
   $('add').addEventListener('click', function () { take(true); st.grouping = false; var sb = selBox(), by = sb ? (sb.by !== undefined ? sb.by : Md.piecesOf(st.layout, sb.id).length ? sb.id : undefined) : undefined, op = Md.added(G, st.layout, st.failed.map(function (f) { return f.box; }).concat(Object.keys(st.results), st.taken), st.page, Md.statesOf(whole()).length || (by && whole()) ? whole().id : undefined, at0(whole()), by); if (change(op)) { st.sel = { box: op.box.id }; draw(); if (!st.phone) { $('boxName').focus(); $('boxName').select(); } } });
@@ -904,47 +947,17 @@
   app.onteardown = function () { take(true); return settled().then(store).then(function () { return {}; }); };
   /* settled(): what was changed is saved, or waits for him. In a chat the host does not wait for it */
   function settled() { return new Promise(function (ok) { (function again() { if (!IN || !(st.saving || st.wait.length) || !$('again').hidden) ok(); else setTimeout(again, 50); })(); }); }
-  $('preview').addEventListener('click', function () { take(true); test(); st.preview = !st.preview; st.picking = false; st.changing = null; st.pushing = false; st.from = false; st.grouping = false; draw(); say(st.preview ? 'Preview: what is built, live. Press the eye again to edit.' : 'Back to editing.'); });
+  DO.preview = function () { take(true); test(); st.preview = !st.preview; st.picking = false; st.changing = null; st.pushing = false; st.from = false; st.grouping = false; draw(); say(st.preview ? 'Preview: what is built, live. Press the eye again to edit.' : 'Back to editing.'); };
 
-  /* ---- layouts: a tab each ---- */
-  function layouts() { tool('list_layouts', {}).then(function (r) { if (!r.isError) { st.layouts = r.structuredContent.layouts; st.platform = r.structuredContent.platform; st.canReal = r.structuredContent.real || null; tabs(); draw(); } }, function () { /* the open one is shown all the same */ }); }
-  function tabs() {
-    var all = st.layouts.some(function (l) { return l.id === st.layout.id; }) ? st.layouts : [{ id: st.layout.id, name: st.layout.name }].concat(st.layouts), key = JSON.stringify([st.layout.id, all]), box = $('tabs');
-    /* the open one stays in sight when the bar gets narrower too */
-    var w = String(box.clientWidth), on = box.querySelector('[aria-current]'); if (box.dataset.shows === key) { if (on && box.dataset.wide !== w) inTabs(on); box.dataset.wide = w; ends(); return; }
-    box.dataset.shows = key; box.dataset.wide = w; box.replaceChildren();
-    all.forEach(function (l) { var b = button('', l.name, function () { open(l.id); }); b.dataset.id = l.id; if (l.id === st.layout.id) b.setAttribute('aria-current', 'true'); box.appendChild(b); });
-    if (box.querySelector('[aria-current]')) inTabs(box.querySelector('[aria-current]')); ends();
-  }
-  /* ends(): an arrow, and a fade, at each end of the tabs that has more past it. Pressed, it brings in the next tab that is not all in sight, beside the arrow at the other end: on a phone there is
-   * room for about one. A wheel or a trackpad moves the row either way it is turned, and a finger as any row that scrolls */
-  function ends() {
-    var t = $('tabs'), more = t.scrollWidth - t.clientWidth, back = more > 1 && t.scrollLeft > 1, on = more > 1 && t.scrollLeft < more - 1;
-    if ($('tabsBack').hidden !== !back) $('tabsBack').hidden = !back; if ($('tabsOn').hidden !== !on) $('tabsOn').hidden = !on; t.classList.toggle('back', back); t.classList.toggle('on', on);
-  }
-  /* inTabs(b): the open tab in sight, and not under an arrow */
-  function inTabs(b) { var t = $('tabs'), r = t.getBoundingClientRect(), c = b.getBoundingClientRect(), pad = t.scrollWidth - t.clientWidth > 1 ? $('tabsOn').offsetWidth || 40 : 0; if (c.left < r.left + pad) along(c.left - r.left - pad); else if (c.right > r.right - pad) along(c.right - r.right + pad); }
-  function along(by) { var t = $('tabs'); t.scrollLeft = Math.max(0, Math.min(t.scrollWidth - t.clientWidth, t.scrollLeft + by)); ends(); }
-  function step(on) {
-    var t = $('tabs'), a = t.getBoundingClientRect(), pad = $((on ? 'tabsOn' : 'tabsBack')).offsetWidth, l = Array.prototype.slice.call(t.children), by = on ? t.scrollWidth : -t.scrollWidth;
-    /* none such: all the way to that end */
-    if (on) l.some(function (b) { var r = b.getBoundingClientRect(), d = r.left - a.left - pad; if (r.right > a.right - pad + 1 && d > 1) { by = d; return true; } return false; });
-    else l.slice().reverse().some(function (b) { var r = b.getBoundingClientRect(), d = r.right - a.right + pad; if (r.left < a.left + pad - 1 && d < -1) { by = d; return true; } return false; });
-    along(by);
-  }
-  $('tabs').addEventListener('scroll', ends, { passive: true });
-  $('tabsOn').addEventListener('click', function () { step(true); });
-  $('tabsBack').addEventListener('click', function () { step(false); });
-  $('tabs').addEventListener('wheel', function (e) {
-    var t = $('tabs'), d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, was = t.scrollLeft; if (!d || t.scrollWidth - t.clientWidth <= 1 || e.ctrlKey) return;
-    along(e.deltaMode === 1 ? d * 16 : e.deltaMode === 2 ? d * t.clientWidth : d); if (t.scrollLeft !== was) e.preventDefault();
-  }, { passive: false });
+  /* ---- layouts ---- */
+  function layouts() { tool('list_layouts', {}).then(function (r) { if (!r.isError) { st.layouts = r.structuredContent.layouts; st.platform = r.structuredContent.platform; st.canReal = r.structuredContent.real || null; draw(); } }, function () { /* the open one is shown all the same */ }); }
   function open(id) {
-    if (id === st.open || !take()) return;
+    if (typeof id !== 'string' || id === st.open || !take()) return;
     if (st.stale) { say(st.stale, true); return; } if (st.saving || st.wait.length) { say('Wait for the save to finish, then open another layout.', true); return; }
     tool('read_layout', { layout: id }).then(function (r) { if (r.isError) say('Not opened: ' + text(r), true); else { st.typing = null; show(r.structuredContent); } }, function (e) { say('Not opened: ' + e.message, true); });
   }
-  $('send').addEventListener('click', function () { if (!take()) return; if (st.saving || st.wait.length) { st.sendNext = true; say('Saving, then sending…'); flush(); } else send(); });
+  DO.open = open;
+  DO.send = function () { if (!take()) return; if (st.saving || st.wait.length) { st.sendNext = true; say('Saving, then sending…'); flush(); } else send(); };
 
   /* ---- the host ---- */
   function first(r) {
@@ -978,11 +991,10 @@
       tool('read_layout', { layout: one.id }).then(function (n) { if (n.isError) offer(one.name + ' could not be opened: ' + text(n) + '.', 'Try again', begin1); else show(n.structuredContent); });
     });
   }
-  function modeLook(big, back) { $('mode').title = big ? back : 'Fullscreen'; $('mode').setAttribute('aria-label', $('mode').title); $('modeIcon').setAttribute('d', big ? 'M14 8h-4V4M4 10h4v4M10 8l5-5M8 10l-5 5' : 'M11 3h4v4M7 15H3v-4M15 3l-5 5M3 15l5-5'); }
-  function setMode(m) { st.mode = m; var full = m === 'fullscreen'; modeLook(IN ? st.whole : full, IN ? 'Show the top bar' : 'Back to the chat'); if (!full) { st.grouping = false; st.up = false; } if ($('status').textContent === TAP) say(DRAG); draw(); }
+  function setMode(m) { st.mode = m; var full = m === 'fullscreen'; if (!full) { st.grouping = false; st.up = false; } if ($('status').textContent === TAP) say(DRAG); draw(); }
   function mode(want) { app.requestDisplayMode({ mode: want }).then(function (r) { setMode(r.mode); if (r.mode !== want) say('The host kept the composer ' + r.mode + '.', true); }, function (e) { say('The host did not change the display mode: ' + e.message, true); }); }
   /* in the Exp7 app the composer fills its place already: fullscreen takes the platform's top bar too */
-  $('mode').addEventListener('click', function () { if (IN) { st.whole = !st.whole; IN.whole(st.whole); host(IN.context()); setMode(st.mode); return; } mode(st.mode === 'fullscreen' ? 'inline' : 'fullscreen'); });
+  DO.mode = function () { if (IN) { st.whole = !st.whole; IN.whole(st.whole); host(IN.context()); setMode(st.mode); return; } mode(st.mode === 'fullscreen' ? 'inline' : 'fullscreen'); };
   /* host(c): what the host says of itself: whether this is a phone, how it can show the composer, and what of the full screen it covers */
   function host(c) {
     if (!c) return; if (c.theme) M.applyDocumentTheme(c.theme); st.phone = c.platform === 'mobile'; st.modes = c.availableDisplayModes || [];
@@ -993,6 +1005,7 @@
   app.onhostcontextchanged = function (c) { host(app.getHostContext()); if (c.displayMode) setMode(c.displayMode); else draw(); };
   window.addEventListener('resize', draw);
   if (IN) IN.watch(function () { if (st.layout) { host(IN.context()); draw(); } }); else if (window.visualViewport) ['resize', 'scroll'].forEach(function (k) { window.visualViewport.addEventListener(k, function () { if (st.phone && st.mode === 'fullscreen') draw(); }); });
+  barPut(bar.given);
   app.connect().then(function () {
     var c = app.getHostContext(); host(c); if (c && c.displayMode) setMode(c.displayMode);
     if (IN) { IN.again = begin1; begin1(); } else if (!st.layout && !st.open) say('Connected. Waiting for the layout…');

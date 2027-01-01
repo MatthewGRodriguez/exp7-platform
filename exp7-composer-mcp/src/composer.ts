@@ -1,7 +1,7 @@
 /* The composer's MCP server: its tools and its screen (one ui:// resource).
  * For the agent: open_composer (shows the screen), read_layout, list_sent, work_on, wait_for_change, read_image, write_result, write_circuit, read_circuit, split_box, read_result, finish_layout, push_app, list_apps, open_app, send_change, read_shape.
  * Only for the screen (visibility ["app"]): list_layouts, create_layout, delete_layout, save_layout, add_image,
- * answer_change, save_errors, read_data, save_data, read_real, ask_exp7, read_app, apps_of_kind. What the built boxes share and ask is never given to the agent: it can hold someone's real data.
+ * answer_change, save_errors, read_data, save_data, read_screens, read_real, ask_exp7, read_app, apps_of_kind. What the built boxes share and ask is never given to the agent: it can hold someone's real data.
  */
 import { McpServer } from '@modelcontextprotocol/server';
 import type { SkillCatalog } from '@modelcontextprotocol/server/ext/skills';
@@ -16,7 +16,7 @@ import { ask, readCircuit } from './planner.js';
 import { LONGEST, waitsOf } from './wait.js';
 
 export const NAME = 'exp7-composer';
-export const VERSION = '0.36.0';
+export const VERSION = '0.37.0';
 export const SCREEN_URI = 'ui://exp7-composer/composer.html';
 
 export const INSTRUCTIONS = [
@@ -269,6 +269,14 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
   }, T.read_data);
+
+  registerAppTool(server, 'read_screens', {
+    title: 'Read the person\'s own toolbar',
+    description: 'Screen only. The composer\'s toolbar as this person made it and pushed it (the app composer), or none.',
+    inputSchema: z.object({}),
+    annotations: { readOnlyHint: true },
+    _meta: { ui: { visibility: ['app'] } }
+  }, T.read_screens);
 
   /* only with --apps */
   if (real) {
