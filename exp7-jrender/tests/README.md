@@ -212,6 +212,8 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   (`JRender/scheduler_v19/provenance/JFactor_exp6.original.js`); every `FindSchedule` schedule for scheduler_v20's twelve
   datasets passes v20's own checker, gives up no more rank than v20's 2 second answers and is the same for the same seed;
   a press that changes many values takes time in line with how many.
+- `lib/bar.mjs`: the composer's toolbar is built boxes (0.37.0), so the layers and the browser tests that press Send, Undo or a tab run
+  those boxes and press what is in them.
 - `layer-composer-mcp.mjs` (exp7-composer-mcp step 1, 2026-12-28; not in the default run): the composer as an MCP app, in
   `exp7-composer-mcp/` at the repository's root. Needs `npm install` and `npm run build` there first and fails, saying so,
   without them. The composer's box and artboard functions (`screen/geometry.js`) agree with the ones

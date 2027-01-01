@@ -30,8 +30,8 @@ export type RealHere = (app: string, of: { layout: string; uses: string[]; kinds
 export interface Given {
   repo: string; call: Call; key(): Key | null; seal(app: string, data: unknown): Promise<string>; open(app: string, text: string, key: Key): Promise<unknown>;
   ask(what: string, value: unknown, circuit?: string): Promise<Record<string, unknown>>; log?(s: string): void; pace?: ConstructorParameters<typeof Sealed>[3]; real?: RealHere;
-  /* screens(): the platform's own screens as it comes with them, a finished app */
-  screens?: () => string;
+  /* screens(id): the platform's own screens (platform) or the composer's (composer) as it comes with them, a finished app */
+  screens?: (id: string) => string;
 }
 /* My real data in the app (1.8.244): at most this many bytes of it, as JSON, are handed to what runs in the boxes; as much as the boxes may share (screen/link.js) */
 export const REAL_MAX = 1048576;

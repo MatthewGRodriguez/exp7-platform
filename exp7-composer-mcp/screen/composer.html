@@ -28,25 +28,9 @@
   label, .label { font-size: 12px; line-height: 16px; color: var(--quiet); }
   .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   #app { display: flex; flex-direction: column; overflow: hidden; }
-  /* the toolbar: Matthew's reference image on box toolbar of layout composer (2026-12-28), in our own shapes; one look in light and
-     dark. A tab a layout, the open one lit with a gold mark hanging from the gold line */
-  #bar { flex: none; height: 52px; padding: 0 12px 0 0; display: flex; align-items: center; gap: 6px; background: linear-gradient(#0b111c, #0e1624); border-top: 3px solid #86703f; color-scheme: dark; --blue: #e3c77f; }
-  #tabsWrap { flex: 1; min-width: 0; align-self: stretch; position: relative; display: flex; }
-  #tabs { flex: 1; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-left: 8px; }
-  #tabs::-webkit-scrollbar { display: none; }
-  /* more layouts than the bar is wide: the row fades out at that end, with an arrow that moves it on (as do a finger, a wheel and a trackpad) */
-  #tabs.on { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 12px)); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 12px)); }
-  #tabs.back { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 64px), transparent calc(100% - 12px)); mask-image: linear-gradient(to left, #000 calc(100% - 64px), transparent calc(100% - 12px)); }
-  #tabs.on.back { -webkit-mask-image: linear-gradient(to right, transparent 12px, #000 64px, #000 calc(100% - 64px), transparent calc(100% - 12px)); mask-image: linear-gradient(to right, transparent 12px, #000 64px, #000 calc(100% - 64px), transparent calc(100% - 12px)); }
-  #bar button.more { position: absolute; top: 0; bottom: 0; z-index: 1; width: 36px; height: auto; color: #e3c77f; }
-  #tabsBack { left: 0; } #tabsOn { right: 0; } .touch #bar button.more { width: 40px; }
-  #tabs button { position: relative; flex: none; height: 100%; padding: 6px 16px 0; border: 0; border-radius: 0; background: transparent; color: #c3b48c; font: 700 14px/18px Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif; letter-spacing: .09em; text-transform: uppercase; }
-  #tabs button:hover { color: #efe6cf; }
-  #tabs button[aria-current=true] { color: #f6f1e4; background: linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / .13)); }
-  #tabs button[aria-current=true]::before { content: ""; position: absolute; top: 0; left: 50%; width: 18px; height: 9px; margin-left: -9px; background: #d0ae62; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-  #tabs button:focus-visible { outline-offset: -3px; }
-  #bar button.icon { color: #c3b48c; } #bar button.icon:hover, #bar button.icon[aria-pressed=true] { color: #f6f1e4; } #bar button.icon[aria-pressed=true] { background: rgb(255 255 255 / .13); }
-  #bar button.main { border: 1px solid #e3c77f; background: #cda95a; color: #14110a; margin-left: 4px; }
+  /* the toolbar: boxes of the layout composer, run as built boxes are (bar.js). Nothing of it is drawn here */
+  #bar { flex: none; height: 52px; position: relative; overflow: hidden; background: #0e1624; }
+  #bar > iframe { position: absolute; display: block; border: 0; color-scheme: light; }
   #make { flex: 1; padding: 16px 12px; }
   #main { flex: 1; min-height: 0; display: flex; }
   #main.stacked { flex-direction: column; overflow-y: auto; }
@@ -122,7 +106,6 @@
   .picking .box.full { cursor: pointer; } .picking .box.full::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 3px dashed var(--blue); box-shadow: inset 0 0 0 1px var(--ground), 0 0 0 1px var(--ground); } .picking .box > .result { pointer-events: none; }
   #changeField { gap: 10px; } #change { height: 112px; } #changes { display: flex; flex-direction: column; } #changes:empty { display: none; }
   #changes div { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule); } #changes span { flex: 1; min-width: 0; overflow-wrap: anywhere; } #changes small { font-size: inherit; color: var(--quiet); } #changes button { flex: none; padding: 0 4px; }
-  .phone #bar { gap: 0; padding-right: 8px; } .touch.touch .phone #bar .icon { width: 38px; padding: 0; }
   .side #pushField .two, .side #fileField .two, .side #dropField .two { display: flex; flex-direction: column-reverse; }
   .changing #allField, .changing #stateField, .changing #nameField, .changing #briefField, .changing #imageField, .changing #changeIt, .changing #none, .changing #byField, .changing #fixField { display: none; }
   #newField, #dropField { gap: 10px; } #appsField, #binField { gap: 6px; margin-top: 12px; } #appsNote, #binNote { color: var(--quiet); overflow-wrap: anywhere; } #appsNote:empty, #binNote:empty { display: none; } #appsList, #binList { display: flex; flex-direction: column; gap: 6px; }
@@ -133,7 +116,6 @@
   /* touch: a finger's sizes. 16px text, so iOS does not zoom into a field */
   .touch { font-size: 16px; line-height: 22px; }
   .touch button { height: 44px; } .touch input:not([type=checkbox]), .touch select { height: 44px; } .touch button.icon { width: 44px; }
-  .touch #bar { gap: 0; padding-right: 8px; } .touch #bar button.main { height: 38px; } .touch #tabs button { padding: 6px 12px 0; }
   .touch #main #head { height: 48px; } .touch .item > button.pick, .touch .item > button.fold { height: 44px; } .touch .item > button.fold { width: 44px; } .touch .item.in > button.pick { padding-left: 52px; }
   .touch #pageRow { height: 52px; } .touch #pageRow button { width: 44px; height: 44px; } .touch #stateRow { height: 48px; } .touch #stateRow button { width: 44px; height: 44px; } .touch #foot button { height: 44px; }
   .touch label, .touch .label { font-size: 13px; } .touch .row label { font-size: 16px; min-height: 44px; } .touch .row input { width: 22px; height: 22px; } .touch .shot button { width: 32px; height: 32px; line-height: 32px; }
@@ -168,17 +150,7 @@
 </head>
 <body>
 <div id="app">
-  <div id="bar">
-    <div id="tabsWrap"><div id="tabs" role="group" aria-label="Layouts"></div>
-      <button id="tabsBack" class="icon more" aria-label="Earlier layouts" title="Earlier layouts" tabindex="-1" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 6 9l5 5"/></svg></button>
-      <button id="tabsOn" class="icon more" aria-label="More layouts" title="More layouts" tabindex="-1" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l5 5-5 5"/></svg></button></div>
-    <button id="dropIt" class="icon" aria-label="Delete this layout" title="Delete this layout" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 9h12"/></svg></button>
-    <button id="newIt" class="icon" aria-label="New layout, or open an app" title="New layout, or open an app" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 3v12M3 9h12"/></svg></button>
-    <button id="undo" class="icon" aria-label="Undo" title="Undo" hidden disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4 3 7.5 6.5 11"/><path d="M3.5 7.5H11a3.5 3.5 0 0 1 0 7H8"/></svg></button>
-    <button id="preview" class="icon" aria-label="Preview" title="Preview" aria-pressed="false" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 9S4.2 4 9 4s7.500 5 7.500 5-2.700 5-7.500 5S1.500 9 1.500 9z"/><circle cx="9" cy="9" r="2.200"/></svg></button>
-    <button id="mode" class="icon" aria-label="Fullscreen" title="Fullscreen" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path id="modeIcon" d="M11 3h4v4M7 15H3v-4M15 3l-5 5M3 15l5-5"/></svg></button>
-    <button id="send" class="main" hidden>Send</button>
-  </div>
+  <div id="bar" role="toolbar" aria-label="Toolbar"></div>
   <div id="make" hidden>
     <div id="makeWhy"></div>
     <p><button id="makeIt">Make this layout</button></p>
@@ -265,7 +237,7 @@
       </div>
     </div>
   </div>
-  <div id="foot"><div id="status" role="status">Connecting to the host…</div><button id="changeThis" aria-pressed="false" hidden>Change this</button><button id="realThis" aria-pressed="false" hidden>My real data</button><button id="fileThis" hidden>Finished file</button><button id="pushThis" hidden>Push app</button><button id="refresh" hidden>Refresh</button><button id="again" hidden>Try again</button></div>
+  <div id="foot"><div id="status" role="status">Connecting to the host…</div><button id="barThis" hidden></button><button id="changeThis" aria-pressed="false" hidden>Change this</button><button id="realThis" aria-pressed="false" hidden>My real data</button><button id="fileThis" hidden>Finished file</button><button id="pushThis" hidden>Push app</button><button id="refresh" hidden>Refresh</button><button id="again" hidden>Try again</button></div>
 </div>
 <script>/*@GEOMETRY@*/</script>
 <script>/*@APPS@*/</script>
@@ -273,6 +245,7 @@
 <script>/*@LINK@*/
 /*@APPS2@*/</script>
 <script>/*@PIECES@*/</script>
+<script>/*@BAR@*/</script>
 <script>/*@SCREEN@*/</script>
 </body>
 </html>

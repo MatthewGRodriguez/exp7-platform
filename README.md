@@ -46,7 +46,7 @@ Name any layers to run only those. `tests/composer-app/browser.mjs` and `tests/c
    - circuit language: `rust/tools/build_lang.sh`, then `python3 tools/embed_lang.py LEAN`
    - the code that runs an app, in the launcher and the viewer: `python3 tools/pack_launcher.py`
    - the platform's own screens, when `exp7-platform/screens/platform.exp7-app.json` changed: `python3 tools/pack_screens.py`, then the composer as below
-   - the composer, when its screen or `src/` changed: `npm run build` in `exp7-composer-mcp`, then `python3 tools/pack_composer.py`
+   - the composer, when its screen (`screen/composer.exp7-app.json` is its toolbar) or `src/` changed: `npm run build` in `exp7-composer-mcp`, then `python3 tools/pack_composer.py`
 2. Raise `SHELL_VERSION` in the platform and `version` in `release.json`, put the file's new SHA-256 there, and say what changed under `contains`.
 3. Build both servers, run the tests, and open a pull request. Once it is merged to `main`, it is live.
 
@@ -69,6 +69,18 @@ The top bar, the Apps list and the Account page are an app too, made in the comp
 To share yours, people paste `exp7-app:YOUR_LOGIN/exp7-app-data/platform` on their Account page, under **People**. Exp7 asks them first, and again each time yours changes and they take it. Screens run sealed, as any app, and can't read the GitHub key. But they can ask Exp7 to add a person to an app, delete an app or sign out, so use only those of someone you trust.
 
 With screens of your own, the rest of the platform still comes from this repo and is still updated. Changes to the original screens don't reach yours. Changing the rest of the platform takes a copy of this repo, and a launcher that names it.
+
+## Your own toolbar
+
+The composer is made in the composer too, one part at a time. So far that is its toolbar: the tabs, the buttons and the bar behind them. They are boxes of a layout named `composer`, and the composer runs them as it runs any built box.
+
+1. In the composer, press **+** and open **Composer**. With a layout `composer` there already, that one opens.
+2. Change any box on the bar, or add one: brief it and press **Send**, or ask your agent. In Preview the toolbar works on made-up layouts.
+3. In Preview, press **Push app**. It is written to `layouts/composer.json` in your data repo, and the composer uses it from the next time it opens: in the chat, and in Exp7.
+
+**Original toolbar**, at the bottom, brings back the one that comes with the composer till you open it again. That button is the composer's own, so a toolbar that fails can always be put away.
+
+The rest of that layout (the box list, the panel, the artboard) is a picture for now: changing it does not change the composer yet. What a box is told and may ask is in [Your own toolbar](exp7-composer-mcp/README.md#your-own-toolbar).
 
 ## Connect the two servers to an agent
 

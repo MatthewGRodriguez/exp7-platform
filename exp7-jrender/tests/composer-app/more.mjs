@@ -20,6 +20,7 @@ import { createRequire } from 'node:module';
 import { Checks, print } from '../lib/check.mjs';
 import { leanPath } from '../lib/lean.mjs';
 import { github } from '../lib/github.mjs';
+import { inBrowser } from '../lib/bar.mjs';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url), { chromium, webkit } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core'), WK = process.env.BROWSER === 'webkit', C = Checks('composer app, real data, file and tabs, ' + (WK ? 'WebKit' : 'Chrome')), HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] ? path.resolve(process.argv[2]) : null; if (OUT) fs.mkdirSync(OUT, { recursive: true });
@@ -42,14 +43,14 @@ async function device(name, opt = {}) {
   await p.evaluate(k => window.postMessage({ type: 'exp7-launcher-handoff', key: k, release: 'made-up' }, '*'), hub.key); await p.waitForFunction(() => S.cfg && LA.list !== null);
   if (!await p.evaluate(k => ubParseCode(k).then(c => UB.keyId === c.id), code)) throw new Error('the device has another key than the made-up one');
   const me = { p, c, name, errs, shot: async n => { if (OUT) await p.screenshot({ path: path.join(OUT, n + '.png') }); }, f: null,
-    async open() { const list = p.frameLocator('#platformBoard iframe[title="Your apps"]').locator('button[aria-label^="Composer."]'); await list.waitFor(); await list.click(); me.f = await (await p.waitForSelector('.composerFrame')).contentFrame(); await me.f.waitForFunction(() => !document.getElementById('main').hidden || !document.getElementById('make').hidden); },
+    async open() { const list = p.frameLocator('#platformBoard iframe[title="Your apps"]').locator('button[aria-label^="Composer."]'); await list.waitFor(); await list.click(); me.f = await (await p.waitForSelector('.composerFrame')).contentFrame(); await me.f.waitForFunction(() => !document.getElementById('main').hidden || !document.getElementById('make').hidden); me.f = await inBrowser(me.f); },
     /* the composer opened again, as when it is left and opened from Apps: it reads the layouts afresh */
-    async again() { await p.evaluate(async () => { await composerLeave(5000); await composerMount(); }); me.f = await (await p.waitForSelector('.composerFrame')).contentFrame(); await me.f.waitForFunction(() => !document.getElementById('main').hidden); },
+    async again() { await p.evaluate(async () => { await composerLeave(5000); await composerMount(); }); me.f = await (await p.waitForSelector('.composerFrame')).contentFrame(); await me.f.waitForFunction(() => !document.getElementById('main').hidden); me.f = await inBrowser(me.f); },
     tool: (n, x) => p.evaluate(([n, x]) => CA.kept.at.tool(n, x), [n, x]), says: () => me.f.textContent('#status'),
     async said(re, ms = 15000) { try { await me.f.waitForFunction(s => new RegExp(s).test(document.getElementById('status').textContent), re.source, { timeout: ms }); return true; } catch { return false; } },
-    async press(sel) { const l = me.f.locator(sel).first(); await l.waitFor({ state: 'visible' }); if (opt.hasTouch) await l.tap(); else await l.click(); },
+    async press(sel) { const l = me.f.locator(sel).first(); await l.waitFor({ state: 'visible' }); if (opt.hasTouch) await l.tap(); else await l.click(); await wait(80); /* a box of the toolbar asks the composer, in a message */ },
     /* where the tab is, and whether all of it is in sight in the row */
-    tabIn: id => me.f.evaluate(id => { const t = document.getElementById('tabs'), x = t.querySelector('[data-id="' + id + '"]'), a = t.getBoundingClientRect(), r = x.getBoundingClientRect(); return r.left >= a.left - 1 && r.right <= a.right + 1; }, id) };
+    tabIn: id => me.f.evaluate(id => { const t = document.getElementById('tabs').parentNode, x = t.querySelector('[data-id="' + id + '"]'), a = t.getBoundingClientRect(), r = x.getBoundingClientRect(); return r.left >= a.left - 1 && r.right <= a.right + 1; }, id) };
   all.push(me); return me;
 }
 /* the agent: the composer's MCP server on the same repo, with the same key */
@@ -121,20 +122,20 @@ try {
   for (const [label, opt] of [['narrow window', { viewport: { width: 620, height: 800 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: !WK ? true : undefined }]]) {
     const N = await device(label, opt); await N.open(); await N.f.waitForFunction(n => document.querySelectorAll('#tabs button').length === n, NAMES.length + 1, { timeout: 15000 });
     const last = await N.f.evaluate(() => { const l = document.querySelectorAll('#tabs button'); return l[l.length - 1].dataset.id; }), first = await N.f.evaluate(() => document.querySelector('#tabs button').dataset.id);
-    C.ok(label + ': the open tab is in sight and clear of the arrows', await N.f.evaluate(() => { const t = document.getElementById('tabs'), a = t.getBoundingClientRect(), r = t.querySelector('[aria-current]').getBoundingClientRect(), on = document.getElementById('tabsOn'), back = document.getElementById('tabsBack'); return (on.hidden || r.right <= on.getBoundingClientRect().left + 1) && (back.hidden || r.left >= back.getBoundingClientRect().right - 1) && r.left >= a.left - 1; }) || label === 'phone');
-    await N.f.evaluate(() => { document.getElementById('tabs').scrollLeft = 0; }); await wait(100);
+    C.ok(label + ': the open tab is in sight and clear of the arrows', await N.f.evaluate(() => { const t = document.getElementById('tabs').parentNode, a = t.getBoundingClientRect(), r = t.querySelector('[aria-current]').getBoundingClientRect(), on = document.getElementById('tabsOn'), back = document.getElementById('tabsBack'); return (on.hidden || r.right <= on.getBoundingClientRect().left + 1) && (back.hidden || r.left >= back.getBoundingClientRect().right - 1) && r.left >= a.left - 1; }) || label === 'phone');
+    await N.f.evaluate(() => { document.getElementById('tabs').parentNode.scrollLeft = 0; }); await wait(100);
     C.ok(label + ': there are more tabs than fit, the last is out of sight, and an arrow says so', !await N.tabIn(last) && await N.f.isVisible('#tabsOn') && await N.f.isHidden('#tabsBack'), last); await N.shot('tabs-1-' + label.replace(/ /g, '-'));
     let n = 0; while (!await N.tabIn(last) && n < 12) { await N.press('#tabsOn'); await wait(120); n++; }
     C.ok(label + ': the arrow reaches the last tab, and then goes away; an arrow back is there', await N.tabIn(last) && await N.f.isHidden('#tabsOn') && await N.f.isVisible('#tabsBack'), n + ' presses'); await N.shot('tabs-2-' + label.replace(/ /g, '-') + '-end');
     await N.press('#tabs [data-id="' + last + '"]'); C.ok(label + ': the last tab opens', !!await N.f.waitForFunction(id => document.querySelector('#tabs [aria-current]')?.dataset.id === id, last, { timeout: 10000 }).catch(() => null));
     while (!await N.tabIn(first) && n-- > -12) await N.press('#tabsBack'); C.ok(label + ': the arrow back reaches the first', await N.tabIn(first));
     if (!opt.hasTouch) {
-      await N.f.evaluate(() => { document.getElementById('tabs').scrollLeft = 0; }); const r = await N.f.locator('#tabs').boundingBox(); await N.p.mouse.move(r.x + r.width / 3, r.y + r.height / 2);
+      await N.f.evaluate(() => { document.getElementById('tabs').parentNode.scrollLeft = 0; }); const r = await N.f.locator('#bar').boundingBox().then(async b => ({ ...b, width: await N.f.evaluate(() => document.getElementById('tabs').parentNode.clientWidth) })); await N.p.mouse.move(r.x + r.width / 3, r.y + r.height / 2);
       for (let i = 0; i < 20 && !await N.tabIn(last); i++) { await N.p.mouse.wheel(0, 120); await wait(60); } C.ok(label + ': a wheel turned up and down moves the row, to the last tab', await N.tabIn(last));
-      await N.f.evaluate(() => { document.getElementById('tabs').scrollLeft = 0; }); for (let i = 0; i < 20 && !await N.tabIn(last); i++) { await N.p.mouse.wheel(60, 0); await wait(60); } C.ok(label + ': ...and a trackpad moved sideways', await N.tabIn(last));
+      await N.f.evaluate(() => { document.getElementById('tabs').parentNode.scrollLeft = 0; }); for (let i = 0; i < 20 && !await N.tabIn(last); i++) { await N.p.mouse.wheel(60, 0); await wait(60); } C.ok(label + ': ...and a trackpad moved sideways', await N.tabIn(last));
     } else {
-      await N.f.evaluate(() => { document.getElementById('tabs').scrollLeft = 0; }); await wait(100); const r = await N.f.locator('#tabs').boundingBox(), cdp = WK ? null : await N.c.newCDPSession(N.p);
-      if (cdp) { await cdp.send('Input.synthesizeScrollGesture', { x: Math.round(r.x + r.width * .3), y: Math.round(r.y + r.height / 2), xDistance: -Math.round(r.width * .5), yDistance: 0, speed: 800, gestureSourceType: 'touch' }); await wait(600); const x = await N.f.evaluate(() => document.getElementById('tabs').scrollLeft); C.ok(label + ': a finger moves the row sideways', x > 20, 'moved ' + x); }
+      await N.f.evaluate(() => { document.getElementById('tabs').parentNode.scrollLeft = 0; }); await wait(100); const r = await N.f.locator('#bar').boundingBox().then(async b => ({ ...b, width: await N.f.evaluate(() => document.getElementById('tabs').parentNode.clientWidth) })), cdp = WK ? null : await N.c.newCDPSession(N.p);
+      if (cdp) { const y = r.y + r.height / 2, T = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await T('touchStart', r.x + r.width * .6); for (let k = 1; k <= 8; k++) { await T('touchMove', r.x + r.width * .6 - 7 * k); await wait(20); } await T('touchEnd'); await wait(600); const x = await N.f.evaluate(() => document.getElementById('tabs').parentNode.scrollLeft); C.ok(label + ': a finger moves the row sideways', x > 20, 'moved ' + x); }
     }
     C.ok(label + ': nothing failed on the page', !N.errs.length, N.errs.join(' | ')); await N.c.close();
   }
