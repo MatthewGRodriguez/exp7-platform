@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { atomicWrite } from './store.js';
+import { atomicWrite } from './local.js';
 
 export const BACK = ['https://claude.ai/api/mcp/auth_callback', 'https://claude.com/api/mcp/auth_callback'];
 export const PASS_MIN = 12, PASS_MAX = 200, WRONG_ONE = 5, WRONG_ALL = 50, SHUT_MS = 15 * 60000, CODE_MS = 120000, ACCESS_S = 3600, IDLE_MS = 60 * 86400000, SESSIONS = 5, AGAIN_MS = 60000;

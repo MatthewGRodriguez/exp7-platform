@@ -1,26 +1,27 @@
 /* The composer's MCP server: its tools and its screen (one ui:// resource).
- * For the agent: open_composer (shows the screen), read_layout, read_image, write_result, write_circuit, read_circuit, split_box, read_result, finish_layout, push_app, list_apps, open_app, send_change, read_shape.
+ * For the agent: open_composer (shows the screen), read_layout, list_sent, read_image, write_result, write_circuit, read_circuit, split_box, read_result, finish_layout, push_app, list_apps, open_app, send_change, read_shape.
  * Only for the screen (visibility ["app"]): list_layouts, create_layout, delete_layout, save_layout, add_image,
  * answer_change, save_errors, read_data, save_data, read_real, ask_exp7, read_app, apps_of_kind. What the built boxes share and ask is never given to the agent: it can hold someone's real data.
  */
 import { McpServer } from '@modelcontextprotocol/server';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import * as z from 'zod/v4';
-import type { Geometry } from './geometry.js';
-import { Layouts, type Read } from './layouts.js';
-import type { Result } from './store.js';
+import type { Geometry } from './parts.js';
+import { failed, readResult, screenTools, text } from './handlers.js';
+import type { Layouts } from './layouts.js';
 import { MAX_NOTE, type Platform } from './platform.js';
 import { shape, type RealApps } from './real.js';
 import { ask, readCircuit } from './planner.js';
 
 export const NAME = 'exp7-composer';
-export const VERSION = '0.31.0';
+export const VERSION = '0.32.0';
 export const SCREEN_URI = 'ui://exp7-composer/composer.html';
 
 export const INSTRUCTIONS = [
   'The Exp7 composer: Matthew draws named boxes on an artboard, writes a short brief on each, and presses Send; you build what goes in them.',
   'Call open_composer with a layout id to show the composer in the chat. Each change he makes is saved to a file as he makes it.',
   'When a message says the composer sent a layout, call read_layout with that id: it gives every box (id, name, place on the artboard, depth, brief, group and reference images when it has them) and names any box that failed to read and why. Look at a box\'s reference images with read_image. A layout with pages lists them, and each box names its page: a page shows only its own boxes, so boxes on two pages never meet. A group (in groups) and a page (in briefs, by page id) can have a brief too: it is for all their boxes together, on top of each box\'s own. A group can have reference images for all its boxes too (images, in its entry): look at them with read_image, giving the group\'s id as box. A group can have states (states, in its entry, each with an id, a name and a brief of its own): one is shown at a time, the first to begin with, while the rest of the page goes on; a box of the group names the state it is in, and one that names none is in every state. A built box switches them with exp7.show(groupId, stateId).',
+  'He can also work in the composer app of Exp7 itself, on his phone or computer, where no agent is listening: what he sends there waits in the layout. When he asks you to build what he sent, and names no layout, call list_sent: it gives each layout with something waiting, and what: build (or change, when changes has some), split, or fix a box. sent in read_layout says the same of one layout. Do each as you would when a message asks for it, those boxes and no others; it is off the list once it is done.',
   'When a message asks to split a box, look at what is in it (read_result, its reference images, its brief), decide what each thing in it is, and make all of it with one split_box: boxes, pieces, states and pages, whichever it has. A part a person would point at and name (a title, a picture, a list, a row of buttons, a score) is a box, placed where it is. What works only as one thing (the playing field of a game, a chart, a map) stays one box: when that is the box itself, it stays (stays), and the parts that lie on it are taken off it. The things in it that a person would name (what flies, falls or fights, the markers on a map) are its pieces: parts with by, the name of the box that draws them, each placed where one is seen and as large as it is. What lies behind the others is a box of its own at the back, and the boxes over it have no background, so it shows. A state of one part, while the rest of the page goes on (a level, a tab, a pause, signed in or not), is a state of the group: give it in states with of set to group, with the boxes and pieces that are only there then (a boss in level 2 is a piece in that state); those that are there in all of them have every set, the box that draws the pieces too. A state that takes over most of what is seen, and comes with an event or a press (a game that is over, a result, a settings or sign-in screen, an empty list), is a page of its own: give it in states, with a brief that says what brings it and what leaves it, and the boxes it needs, the background again too. A line of text that only comes and goes is no state. Look for all four each time, and give only those that are there; 2 to 16 boxes in all. A box that draws pieces already can be split again, for what has come into it since; it stays. If it is really one thing in one state with nothing in it to name, split nothing and say so.',
   'After a split, when something was built in the box, build every new box at once with write_result, from what was there: together they look and work as it did, with the same words, the same shared data and exp7 for what goes between them, and exp7.page or exp7.show for going from state to state (a page out of sight keeps running, so it can be told what to show before it is shown; a box in front takes the presses, so one that must let a drag through sends it on with exp7.send). A box that stays is written again too, last, without what was taken off it, and drawing its pieces from exp7.pieces(). A built box elsewhere that sent to a box that went is written again to send to the new ones. Do not wait to be asked. When nothing was built, he sends the new boxes himself. Then say in a line or two what the boxes, pieces, states and pages are.',
   'A box can be a piece of another one: it has by, the id of the box that draws it inside its own page, so that many things that move and touch each other run as one (the firefly, the pollen and the rain in the playing field of a game). Its brief says what it is and does, its size on the artboard is how large it is there, and its state when it is there. Build it with write_result as one script, as write_result says, and see that the box that draws it does what the brief says: read that one, and write it again when it does not take its pieces from exp7.pieces() yet, or needs something new for this one.',
@@ -35,15 +36,8 @@ export const INSTRUCTIONS = [
   'Build each box with write_result, one call a box, in one pass, without asking for approval box by box; he sees each one in its box as it is written. Then say in the chat, in a line or two, what you built and what you left out. The boxes are parts of one design: give them one look, and keep to what each brief and its reference images say.'
 ].join(' ');
 
-const text = (t: string) => ({ type: 'text' as const, text: t });
-const failed = (why: string, changed?: true) => ({ isError: true, content: [text(why)], ...(changed ? { structuredContent: { changed } } : {}) });
-/* readResult(r) -> a tool result for a read: the layout as structured content, and the same as JSON text for the model */
-function readResult(r: Read, lead: string) {
-  return { content: [text(lead + '\n' + JSON.stringify(r))], structuredContent: r as unknown as Record<string, unknown> };
-}
-
 export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, platform: Platform | null = null, real: RealApps | null = null, online = false): McpServer {
-  const server = new McpServer({ name: NAME, version: VERSION }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: NAME, version: VERSION }, { instructions: INSTRUCTIONS }), T = screenTools({ G, layouts, platform, real, online, ask });
   const layoutId = z.string().describe('The layout\'s id: a letter, then letters, digits or _, 40 characters at most (for example proof).');
 
   registerAppResource(server, 'Exp7 composer', SCREEN_URI, { description: 'The composer\'s artboard.', mimeType: RESOURCE_MIME_TYPE }, async () => ({
@@ -65,25 +59,26 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
 
   registerAppTool(server, 'read_layout', {
     title: 'Read a composer layout',
-    description: 'Reads one layout: its artboard ({ w, h }, the ratio; 1200 units across, rows square), and each box with its id, name, box { x, y, w, h, turn } in artboard units, depth (higher is in front) and brief, and its group, images (names for read_image) and changes (what he asked to have different, in order) when it has them; groups lists the groups. pages, when there, lists the pages in order, and each box names the page it is on; without it all are on one page. A box with all: true is one box on every page but those in its but (page is the one it was made on): build it once, for all of them; one that must look another way on some hears the page shown with exp7.on(\'page\', f(pageId)). A box with like is its page\'s own version of that shared box, built and changed for that page alone. A group\'s brief is in it, and so are its images, for all its boxes, its states when it has them (a box names the one it is in, or none when it is in every one), and from when it was made by splitting a box (from.box, whose result and images still read); briefs has the pages\' briefs by page id. asks names what each box asks for now (give it to write_result); results names what is built, and a result whose ask is another one than the box\'s was built from an older brief. A box with by is a piece that box by draws. changes, beside them, gives for a built box the changes asked for since: those alone are to be made to what is built. errors, when a box is in it, is what failed in what is built for it when the composer ran it. circuit is true when the layout has a circuit of its own (read_circuit). taken lists ids of boxes that are gone. A box that fails to read is left out and named in failed with why; the rest still read. rev names the file it was read from.',
+    description: 'Reads one layout: its artboard ({ w, h }, the ratio; 1200 units across, rows square), and each box with its id, name, box { x, y, w, h, turn } in artboard units, depth (higher is in front) and brief, and its group, images (names for read_image) and changes (what he asked to have different, in order) when it has them; groups lists the groups. pages, when there, lists the pages in order, and each box names the page it is on; without it all are on one page. A box with all: true is one box on every page but those in its but (page is the one it was made on): build it once, for all of them; one that must look another way on some hears the page shown with exp7.on(\'page\', f(pageId)). A box with like is its page\'s own version of that shared box, built and changed for that page alone. A group\'s brief is in it, and so are its images, for all its boxes, its states when it has them (a box names the one it is in, or none when it is in every one), and from when it was made by splitting a box (from.box, whose result and images still read); briefs has the pages\' briefs by page id. asks names what each box asks for now (give it to write_result); results names what is built, and a result whose ask is another one than the box\'s was built from an older brief. A box with by is a piece that box by draws. changes, beside them, gives for a built box the changes asked for since: those alone are to be made to what is built. errors, when a box is in it, is what failed in what is built for it when the composer ran it. circuit is true when the layout has a circuit of its own (read_circuit). sent, when there, is what he sent from the Exp7 app that is not done yet: box, and do: build, split or fix. taken lists ids of boxes that are gone. A box that fails to read is left out and named in failed with why; the rest still read. rev names the file it was read from.',
     inputSchema: z.object({ layout: layoutId }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } }
-  }, async ({ layout }) => {
-    const r = await layouts.read(layout);
-    return r.ok ? readResult(r.value, 'Layout ' + layout + ':') : failed(r.why);
-  });
+  }, T.read_layout);
+
+  registerAppTool(server, 'list_sent', {
+    title: 'What waits to be built',
+    description: 'What he sent from the composer app of Exp7, where no agent was listening, and is not done yet: each layout by id and name, with sent: the boxes, and what to do with each (build, split or fix). Read each layout with read_layout before you do it.',
+    inputSchema: z.object({}),
+    annotations: { readOnlyHint: true },
+    _meta: { ui: { visibility: ['model'] } }
+  }, async () => { const r = await layouts.sent(); if (!r.ok) return failed(r.why); return { content: [text(r.value.length ? JSON.stringify({ layouts: r.value }) : 'Nothing waits to be built.')], structuredContent: { layouts: r.value } as unknown as Record<string, unknown> }; });
 
   registerAppTool(server, 'create_layout', {
     title: 'Make a layout',
     description: 'Screen only. Makes a new layout folder with a phone portrait artboard and one box.',
     inputSchema: z.object({ layout: layoutId, name: z.string() }),
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, name }) => {
-    const a = G.boardRect(G.BOARD.first), w = (a[2] - a[0]) / 2;
-    const r: Result<Read> = await layouts.create(layout, name, { id: 'box1', name: 'Box 1', box: { x: a[0] + w / 2, y: a[1] + w / 2, w, h: w, turn: 0 }, depth: 1, brief: '' });
-    return r.ok ? readResult(r.value, 'Made layout ' + layout + '.') : failed(r.why);
-  });
+  }, T.create_layout);
 
   registerAppTool(server, 'delete_layout', {
     title: 'Delete a layout',
@@ -91,17 +86,14 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId, rev: z.string() }),
     annotations: { destructiveHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, rev }) => { const r = await layouts.remove(layout, rev); return r.ok ? readResult(r.value, 'Layout ' + layout + ' is in the Trash. Beside it: ' + r.value.layout.id + '.') : failed(r.why, r.changed); });
+  }, T.delete_layout);
 
   registerAppTool(server, 'save_layout', {
     title: 'Save a layout',
     description: 'Screen only. Saves a whole layout (exp7-composer-layout/1) after the composer\'s checks, over the file rev names (from the last read or save); one that fails, or a file changed since, is not written and says why.',
     inputSchema: z.object({ layout: z.record(z.string(), z.unknown()), rev: z.string() }),
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, rev }) => {
-    const r = await layouts.write(layout, rev);
-    return r.ok ? readResult(r.value, 'Saved layout ' + r.value.layout.id + '.') : failed(r.why, r.changed);
-  });
+  }, T.save_layout);
 
   const boxId = z.string().describe('The box\'s id.');
   registerAppTool(server, 'read_image', {
@@ -110,10 +102,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId, box: boxId, image: z.string() }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } }
-  }, async ({ layout, box, image }) => {
-    const r = await layouts.readImage(layout, box, image);
-    return r.ok ? { content: [{ type: 'image' as const, data: r.value.data, mimeType: r.value.mimeType }, text(r.value.file)] } : failed(r.why);
-  });
+  }, T.read_image);
 
   registerAppTool(server, 'write_result', {
     title: 'Put what you built in its box',
@@ -187,11 +176,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId }),
     annotations: { destructiveHint: false, idempotentHint: true, openWorldHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } }
-  }, async ({ layout }) => {
-    const r = await platform.push(layouts, layout); if (!r.ok) return failed(r.why);
-    const v = r.value, list = (a: string[]) => a.join(', ') + '.';
-    return { content: [text((v.was === 'same' ? v.name + ' is on the platform already, as it is now.' : v.name + (v.was === 'new' ? ' is on the platform: it shows in Apps at the next sync.' : ' is updated on the platform, at its next sync.')) + (v.uses.length ? ' It works with these apps, which must be on the platform too: ' + list(v.uses) : '') + (v.kinds.length ? ' It works with any app that gives ' + v.kinds.join(', ') + '.' : '') + (v.left.length ? ' Left out, with nothing built: ' + list(v.left) : '') + (v.older.length ? ' Built from an older brief: ' + list(v.older) : ''))], structuredContent: v as unknown as Record<string, unknown> };
-  });
+  }, T.push_app);
 
   if (platform) {
     registerAppTool(server, 'list_apps', {
@@ -200,7 +185,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, openWorldHint: true },
       _meta: { ui: { visibility: ['model', 'app'] } }
-    }, async () => { const r = await platform.apps(); if (!r.ok) return failed(r.why); const all: object[] = []; for (const a of r.value.apps) { const h = await platform.here(layouts, a); if (!h.ok) return failed(h.why); all.push(h.value === null ? a : { ...a, here: h.value }); } const v = { left: r.value.left, apps: all }; return { content: [text(JSON.stringify(v))], structuredContent: v }; });
+    }, T.list_apps);
 
     registerAppTool(server, 'open_app', {
       title: 'Open an app of the platform as a layout',
@@ -208,10 +193,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
       inputSchema: z.object({ app: z.string().max(60), by: z.string().max(39).optional() }),
       annotations: { destructiveHint: false, idempotentHint: true, openWorldHint: true },
       _meta: { ui: { visibility: ['model', 'app'] } }
-    }, async ({ app, by }) => {
-      const r = await platform.open(layouts, app, by); if (!r.ok) return failed(r.why); const v = r.value, said = v.left.map(f => f.box + ' (' + f.why + ')').join(', ');
-      return { content: [text((v.was === 'here' ? 'It is in the composer already' : 'Opened') + ', as layout ' + v.read.layout.id + '.' + (said ? ' Not opened: ' + said + '.' : '') + '\n' + JSON.stringify(v.read))], structuredContent: { read: v.read, left: v.left, was: v.was } as unknown as Record<string, unknown> };
-    });
+    }, T.open_app);
 
     registerAppTool(server, 'send_change', {
       title: 'Send a change to an app\'s owner',
@@ -219,7 +201,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
       inputSchema: z.object({ layout: layoutId, note: z.string().max(MAX_NOTE) }),
       annotations: { destructiveHint: false, idempotentHint: true, openWorldHint: true },
       _meta: { ui: { visibility: ['model', 'app'] } }
-    }, async ({ layout, note }) => { const r = await platform.send(layouts, layout, note); if (!r.ok) return failed(r.why); const v = r.value; return { content: [text(v.was === 'same' ? v.to + ' has this change already, and has not answered yet.' : 'Sent to ' + v.to + ', who sees it in their composer under New layout.')], structuredContent: v }; });
+    }, T.send_change);
 
     registerAppTool(server, 'answer_change', {
       title: 'Accept or decline a change',
@@ -227,7 +209,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
       inputSchema: z.object({ layout: layoutId, accept: z.boolean(), over: z.boolean().optional() }),
       annotations: { destructiveHint: true, openWorldHint: true },
       _meta: { ui: { visibility: ['app'] } }
-    }, async ({ layout, accept, over }) => { const r = await platform.answer(layouts, layout, accept, over); if (!r.ok) return failed(r.why, r.changed); const v = r.value; return { content: [text((v.take ? v.name + ' has the change by ' + v.by + ' now, on the platform at its next sync.' : 'Declined: ' + v.name + ' stays as it is, and ' + v.by + ' can see that.') + (v.said ? ' ' + v.said : ''))], structuredContent: { read: v.read } as unknown as Record<string, unknown> }; });
+    }, T.answer_change);
   }
 
   registerAppTool(server, 'read_result', {
@@ -236,11 +218,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId, box: boxId }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } }
-  }, async ({ layout, box }) => {
-    const r = await layouts.readResult(layout, box); if (!r.ok) return failed(r.why);
-    const pic = r.value.kind !== 'html' && r.value.kind !== 'svg';
-    return { content: [pic ? { type: 'image' as const, data: r.value.content, mimeType: r.value.kind === 'jpg' ? 'image/jpeg' : 'image/' + r.value.kind } : text(r.value.content)], structuredContent: r.value as unknown as Record<string, unknown> };
-  });
+  }, T.read_result);
 
   registerAppTool(server, 'list_layouts', {
     title: 'List the layouts',
@@ -248,14 +226,14 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({}),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async () => { const r = await layouts.list(); if (!r.ok) return failed(r.why); const l = r.value; return { content: [text(l.length + ' layouts.')], structuredContent: { layouts: l, platform: platform ? platform.repo : null, real: real ? online ? 'online' : 'here' : null } }; });
+  }, T.list_layouts);
 
   registerAppTool(server, 'save_errors', {
     title: 'Say what failed in a built box',
     description: 'Screen only. What failed when the composer ran the file built for a box, for the agent to read in read_layout.',
     inputSchema: z.object({ layout: layoutId, box: boxId, file: z.string(), errors: z.array(z.string()).max(5) }),
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, box, file, errors }) => { const r = await layouts.writeErrors(layout, box, file, errors); return r.ok ? { content: [text('Noted.')], structuredContent: {} } : failed(r.why); });
+  }, T.save_errors);
 
   registerAppTool(server, 'read_data', {
     title: 'Read what the boxes share',
@@ -263,7 +241,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout }) => { const r = await layouts.readData(layout); return r.ok ? { content: [text('The shared data.')], structuredContent: { data: r.value } } : failed(r.why); });
+  }, T.read_data);
 
   /* only with --apps */
   if (real) {
@@ -273,7 +251,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
       inputSchema: z.object({ app: layoutId }),
       annotations: { readOnlyHint: true },
       _meta: { ui: { visibility: ['app'] } }
-    }, async ({ app }) => { const r = await real.data(app); return r.ok ? { content: [text('The real data.')], structuredContent: { data: r.data, saved: r.saved } } : r.no ? { content: [text(r.why)], structuredContent: { no: r.no, why: r.why } } : failed(r.why); });
+    }, T.read_real);
 
     registerAppTool(server, 'read_shape', {
       title: 'How much real data an app has',
@@ -292,7 +270,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     description: 'Screen only. Sets some keys of a layout\'s shared data and takes some away; the others stay as they are.',
     inputSchema: z.object({ layout: layoutId, set: z.record(z.string(), z.unknown()), gone: z.array(z.string()) }),
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, set, gone }) => { const r = await layouts.writeData(layout, set, gone); return r.ok ? { content: [text('Saved.')], structuredContent: {} } : failed(r.why); });
+  }, T.save_data);
 
   registerAppTool(server, 'read_app', {
     title: 'Read a layout as an app',
@@ -300,7 +278,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout }) => { const r = await layouts.app(layout); return r.ok ? { content: [text('The app.')], structuredContent: { app: JSON.parse(r.value.text) } } : failed(r.why); });
+  }, T.read_app);
 
   registerAppTool(server, 'apps_of_kind', {
     title: 'The layouts that give a kind',
@@ -308,7 +286,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId, kind: z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/) }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, kind }) => { const r = await layouts.ofKind(kind, layout); if (!r.ok) return failed(r.why); const l = r.value; return { content: [text(l.length + ' of them.')], structuredContent: { apps: l } }; });
+  }, T.apps_of_kind);
 
   registerAppTool(server, 'ask_exp7', {
     title: 'Ask Exp7 for a built box',
@@ -316,20 +294,14 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId.optional(), what: z.string().max(40), value: z.unknown().optional() }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, what, value }) => {
-    const own = what === 'circuit' && layout !== undefined ? await layouts.circuit(layout) : null;
-    return { content: [text('Answered.')], structuredContent: { answer: own && !own.ok ? { why: own.why } : await ask(what, value, own ? own.value : undefined) } };
-  });
+  }, T.ask_exp7);
 
   registerAppTool(server, 'add_image', {
     title: 'Add a reference image',
     description: 'Screen only. Keeps one PNG, JPEG or WebP of at most 1 MiB in the folder of a box, or of a group (its id as box), and gives its name; the box or group lists it once the layout is saved.',
     inputSchema: z.object({ layout: layoutId, box: boxId, data: z.string().describe('The file, base64.') }),
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, box, data }) => {
-    const r = await layouts.addImage(layout, box, Buffer.from(data, 'base64'));
-    return r.ok ? { content: [text('Added ' + r.value + '.')], structuredContent: { image: r.value } } : failed(r.why);
-  });
+  }, T.add_image);
 
   return server;
 }

@@ -1,13 +1,13 @@
 /* Pushing an app: a finished layout, put in the person's own app repo, where the platform reads it (layouts/<id>.json; its Exp7LayoutApps).
  * Matthew 2026-12-29: "it needs to be a composer feature to be able to actually push an app to the users app repo for the platform".
- * GitHub's own program, gh, does it with the sign-in this computer has already. The composer never sees, asks for or keeps a key. It reaches the
+ * GitHub's own program, gh, does it with the sign-in this computer has already, and in the platform's app the platform does, with the person's. The composer never sees, asks for or keeps a key. It reaches the
  * one repo it was started with (--platform owner/name), and in it writes one file a push, by the layout's id. What is written is what
  * finish_layout makes: no brief, reference image or shared data. Nothing is taken away or written anywhere else.
  * Opening one (Matthew 2026-12-31: "opening platform apps into your composer, that means apps shared to you too") is the other way: the apps in that repo, and those another person
  * shares with this one, which are read from that person's repo, and only read.
  * Sending a change back (Matthew 2026-12-31): only the owner can write an app, so who uses it with them puts what they would have different in their own app repo, CHANGES/SID.json, and the owner's
  * composer finds it there. The owner opens it as a layout, and takes it (it is pushed over their app) or not; what they said is in theirs, CHANGES/SID.answers.json. Both are as open as the apps. */
-import { Gh, REPO, shaOf } from './gh.js';
+import { type GitHub, REPO, shaOf } from './github.js';
 import { APP_FORMAT, MAX_APP, type Failed, type Layouts, type Opened, type Read } from './layouts.js';
 import type { Result } from './store.js';
 
@@ -31,7 +31,7 @@ const no = (why: string): { ok: false; why: string } => ({ ok: false, why });
 export class Platform {
   private busy: Promise<unknown> = Promise.resolve();
   readonly repo: string;
-  constructor(private gh: Gh) { this.repo = gh.repo; }
+  constructor(private gh: GitHub) { this.repo = gh.repo; }
 
   /* folder(path, repo) -> the plain files in a folder; one that is not there is empty */
   private async folder(path: string, repo = this.repo): Promise<Result<{ name: string; sha: string }[]>> {
@@ -151,7 +151,7 @@ export class Platform {
     const from = await layouts.read(id); if (from.ok && from.value.opened?.how === 'change') return no('this is a change ' + from.value.opened.by + ' sent to ' + from.value.opened.app + ': accept or decline it, in Preview');
     const f = await layouts.app(id); if (!f.ok) return f;
     const { text } = f.value, sha = shaOf(text), file = 'layouts/' + id + '.json', name = (JSON.parse(text) as { name: string }).name;
-    const repo = await this.gh.api('GET', '', { jq: '[.default_branch, .private] | @json' }); if (!repo.ok) return no(repo.status === 404 ? 'there is no repo ' + this.repo + ' that this computer\'s GitHub sign-in can see' : repo.why);
+    const repo = await this.gh.api('GET', '', { jq: '[.default_branch, .private] | @json' }); if (!repo.ok) return no(repo.status === 404 ? 'there is no repo ' + this.repo + ' that this GitHub sign-in can see' : repo.why);
     const [branch, hidden] = JSON.parse(repo.out) as [string, boolean];
     const there = await this.gh.api('GET', '/contents/' + file + '?ref=' + encodeURIComponent(branch), { jq: '.sha' }); if (!there.ok && there.status !== 404) return no(there.why);
     const done = (was: Pushed['was']): Result<Pushed> => ({ ok: true, value: { repo: this.repo, file, name, was, public: !hidden, boxes: f.value.boxes, left: f.value.left, older: f.value.older, uses: f.value.uses, kinds: f.value.kinds } });

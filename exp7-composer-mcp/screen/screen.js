@@ -3,16 +3,19 @@
  * Exp7ComposerModel; it shows at once and is saved with the ones made since the last save, one save at a time.
  * Nothing is kept in the browser. A save names the file it was made from (rev). When that file was changed elsewhere, it is read
  * again and the ops not saved yet are run on it: each works, or fails alone and is named. A chat opened again reads the file, not
- * the result the chat holds. Send waits for the save, then posts a message naming the boxes to build. */
+ * the result the chat holds. Send waits for the save, then posts a message naming the boxes to build.
+ * In the Exp7 app this same screen has no chat and no agent beside it (IN, screen/host.js). There what is sent waits in the layout for an agent to ask for; a save over a layout that changed
+ * elsewhere stops and offers Reload, which is when the changes are run on it; what is built runs apart, as an app does there; and the Trash is beside the layouts. */
 (function () {
   'use strict';
-  var G = globalThis.Exp7ComposerGeometry, Md = globalThis.Exp7ComposerModel, Lk = globalThis.Exp7ComposerLink, Pc = globalThis.Exp7ComposerPieces, Ap = globalThis.Exp7ComposerApps, M = globalThis.Exp7McpApps;
+  var G = globalThis.Exp7ComposerGeometry, Md = globalThis.Exp7ComposerModel, Lk = globalThis.Exp7ComposerLink, Pc = globalThis.Exp7ComposerPieces, Ap = globalThis.Exp7ComposerApps, M = globalThis.Exp7McpApps, IN = globalThis.Exp7ComposerHost || null;
   var $ = function (id) { return document.getElementById(id); };
   /* bound driven: inline the composer is this tall; fullscreen it is the window. PANEL: the panel's width beside the artboard */
-  var INLINE_H = 603, PANEL = 272, WIDE = 900, GRID = G.BOARD.across / G.BOARD.columns, TRIES = 5, IMAGE_MAX = 1048576, IMAGE_SIDE = 1600, ASK_MS = 3000, ASK_FOR = 30 * 60000, DATA_MS = 400, TAP = 'Tap the layout to edit it.', DRAG = 'Drag a box to move it. Changes save as you make them.';
+  var INLINE_H = 603, PANEL = 272, WIDE = 900, GRID = G.BOARD.across / G.BOARD.columns, TRIES = 5, IMAGE_MAX = 1048576, IMAGE_SIDE = 1600, ASK_MS = IN ? 10000 : 3000, ASK_FOR = 30 * 60000, DATA_MS = 400, TAP = 'Tap the layout to edit it.', DRAG = 'Drag a box to move it. Changes save as you make them.',
+    STALE = 'Not saved: this layout was changed somewhere else since it was opened here. Reload shows it as it is now, and puts your change on it where it still fits.';
   var st = { layout: null, failed: [], rev: null, open: null, page: '', gone: null, mode: 'inline', sel: null, folded: {}, grouping: false, drag: null, frame: null,
     wait: [], saving: false, tries: 0, undo: [], typing: null, sendNext: false, notes: [], shots: {}, asked: 0,
-    asks: {}, results: {}, changes: {}, built: {}, preview: false, picking: false, changing: null, words: {}, from: false, platform: null, canReal: null, real: null, pushing: false, pushNext: false, up: false, phone: false, modes: [], inset: { top: 0, right: 0, bottom: 0, left: 0 }, watch: null, layouts: [], data: {}, loading: {}, dirty: {}, shut: {}, at: {}, taken: [], fails: {} };
+    asks: {}, results: {}, changes: {}, built: {}, preview: false, picking: false, changing: null, words: {}, from: false, platform: null, canReal: null, real: null, pushing: false, pushNext: false, up: false, phone: false, modes: [], inset: { top: 0, right: 0, bottom: 0, left: 0 }, watch: null, layouts: [], data: {}, loading: {}, dirty: {}, shut: {}, at: {}, taken: [], fails: {}, sent: [], stale: false, whole: false, offer: null };
   var app = new M.App({ name: 'Exp7 composer', version: '0.23.0' }, {}, { autoResize: true });
 
   function say(t, bad) { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; }
@@ -53,18 +56,21 @@
     st.gone = op.do === 'removepage' ? { n: Md.pages(st.layout).indexOf(op.id) + 1 } : null; st.layout = r; turn(st.page); st.wait.push(op); draw(); flush(); return true;
   }
   function flush() {
-    if (st.saving || !st.wait.length) return;
+    if (st.saving || !st.wait.length) return; if (st.stale) { say(STALE, true); return; }
     var ops = st.wait; st.wait = []; st.saving = true; st.asked++; $('again').hidden = true; say('Saving…');
     tool('save_layout', { layout: st.layout, rev: st.rev }).then(function (r) {
-      if (r.isError && r.structuredContent && r.structuredContent.changed) { rebase(ops); return; }
+      if (r.isError && r.structuredContent && r.structuredContent.changed) { if (IN) stale(ops); else rebase(ops); return; }
       if (r.isError) { ops = []; st.wait = []; st.notes.push(text(r)); rebase(ops); return; }
       st.saving = false; st.tries = 0; take1(r.structuredContent);
       if (st.wait.length) flush(); else { draw(); saved(); }
     }, function (e) { unsent(ops, e); });
   }
-  function take1(read) { st.rev = read.rev; st.failed = read.failed; st.asks = read.asks; st.results = read.results; st.changes = read.changes; st.taken = read.taken; st.opened = read.opened || null; }
+  function take1(read) { st.rev = read.rev; st.failed = read.failed; st.asks = read.asks; st.results = read.results; st.changes = read.changes; st.taken = read.taken; st.opened = read.opened || null; st.sent = read.sent || []; }
+  /* stale(ops): the layout is another one by now. Nothing was written; the changes wait, and Reload runs them on it */
+  function stale(ops) { st.wait = ops.concat(st.wait); st.saving = false; st.stale = true; st.sendNext = st.pushNext = false; offerAgain('Reload'); say(STALE, true); }
+  function offerAgain(label) { $('again').textContent = label; $('again').hidden = false; $('refresh').hidden = true; }
   /* unsent: the host did not pass it on. The ops wait; Try again, or the next change, sends them all */
-  function unsent(ops, e) { st.wait = ops.concat(st.wait); st.saving = false; st.sendNext = st.pushNext = false; $('again').hidden = false; say('Not saved yet: the host did not pass it on (' + e.message + ').', true); }
+  function unsent(ops, e) { st.wait = ops.concat(st.wait); st.saving = false; st.sendNext = st.pushNext = false; offerAgain('Try again'); say('Not saved yet: the host did not pass it on (' + e.message + ').', true); }
   function saved() {
     var notes = st.notes; st.notes = [];
     if (notes.length) { st.sendNext = st.pushNext = false; say('Not saved: ' + notes.join('; ') + '. This is the layout as it is now.', true); return; }
@@ -108,10 +114,12 @@
   }
   /* show(read): a file read afresh, with nothing of ours waiting */
   function show(read) {
-    st.drag = null; st.wait = []; st.undo = []; st.gone = null; st.typing = null; take1(read); st.layout = read.layout; var other = st.open !== read.layout.id || !st.drawn; st.drawn = true; if (other) { test(); alone(); if (st.pushing) { st.pushing = false; st.up = false; } st.sel = null; st.watch = null; st.page = ''; } st.open = read.layout.id;
+    st.drag = null; st.wait = []; st.undo = []; st.gone = null; st.typing = null; take1(read); st.layout = read.layout; var other = st.open !== read.layout.id || !st.drawn; st.drawn = true; if (other) { if (IN) IN.last(read.layout.id); test(); alone(); if (st.pushing) { st.pushing = false; st.up = false; } st.sel = null; st.watch = null; st.page = ''; } st.open = read.layout.id;
     turn(st.page); if ((other || st.sel) && !selBoxes().length) st.sel = first1();
     $('make').hidden = true; $('main').hidden = false; ['newIt', 'undo', 'preview', 'mode', 'send'].forEach(function (i) { $(i).hidden = false; });
     draw(); layouts(); say(leftOut() || (glance() ? TAP : DRAG), st.failed.length > 0);
+    /* what was sent before, here or on another device, is waited for again */
+    if (other && st.sent.length) { var of = function (d) { return st.sent.filter(function (s) { return s.do === d; }); }, sp = of('split')[0], fx = of('fix')[0]; watch(st.sent.map(function (s) { return s.box; }), sp && sp.box, fx && { id: fx.box, file: fx.file }); }
   }
 
   /* ---- drawing ---- */
@@ -120,7 +128,8 @@
   function shape() {
     /* what is in the line at the bottom comes first: the artboard gets the height that is left */
     $('changeThis').hidden = !st.preview || !here().some(function (b) { return Lk.own(st.results, b.id); }); $('changeThis').textContent = st.picking ? 'Cancel' : 'Change this'; $('changeThis').setAttribute('aria-pressed', String(st.picking)); realButton(); $('pushThis').textContent = isChange() ? 'Accept or decline' : 'Push app'; $('pushThis').hidden = !st.preview || st.picking || !st.platform || !st.layout.boxes.some(function (b) { return Lk.own(st.results, b.id); });
-    var full = st.mode === 'fullscreen', C = document.documentElement.classList, look = glance(), n = full ? st.inset : { top: 0, right: 0, bottom: 0, left: 0 }, v = window.visualViewport;
+    $('refresh').hidden = !IN || st.preview || !$('again').hidden || !!st.pushing;
+    var full = st.mode === 'fullscreen', C = document.documentElement.classList, look = glance(), n = full ? st.inset : { top: 0, right: 0, bottom: 0, left: 0 }, v = IN ? IN.view() : window.visualViewport;
     /* the keyboard covers the page without making it smaller: what is left is the visual viewport's. While it is up, the field has the room */
     var keys = full && st.phone && !!v && window.innerHeight - v.height > 120, typing = keys && /^(INPUT|TEXTAREA)$/.test(document.activeElement ? document.activeElement.tagName : '');
     var W = document.documentElement.clientWidth - n.left - n.right, H = (full ? (keys ? v.height : window.innerHeight - n.bottom) - n.top : INLINE_H), a = G.boardRect(st.layout.board), ratio = a[2] / a[3], midH = H - 52 - 34;
@@ -159,7 +168,7 @@
       if (!e) { e = document.createElement('div'); e.dataset.id = b.id; e.appendChild(document.createElement('b')); stage.insertBefore(e, $('gizmo')); }
       e.className = 'box' + (seen(b) ? '' : ' away') + (picked.indexOf(b.id) >= 0 ? ' picked' : ''); e.style.zIndex = i + 1; e.firstChild.textContent = b.name; at(e, shown(b)); result(e, b);
     });
-    Object.keys(old).forEach(function (k) { old[k].remove(); });
+    Object.keys(old).forEach(function (k) { free(old[k]); old[k].remove(); });
     gizmo(); list(); pageRow(); numbers();
   }
   /* shown(b): where the box is, or where the drag has it */
@@ -182,28 +191,37 @@
   function drawing(h) { var c = Lk.own(st.results, h.id) && st.results[h.id].kind === 'html' && builtFor(h); return !!c && Pc.draws(c); }
   /* failsOf(b): what failed in the file that is built for it now */
   function failsOf(b) { var k = Lk.own(st.results, b.id) && st.layout.id + '/' + b.id + '/' + st.results[b.id].file; return k && Lk.own(st.fails, k) ? st.fails[k] : []; }
+  /* start(m, html, id, given, put): a built page begins in the frame m. In a chat it is sealed in it, and put in the page after. In the Exp7 app it is put in the page first and its code runs apart
+   * (Exp7Apart), since the Shortcuts app runs none in a sealed frame. winOf(m): what is told to it goes to that. free(el): what runs in el stops */
+  function start(m, html, id, given, put) {
+    if (!IN) { m.setAttribute('sandbox', 'allow-scripts'); m.srcdoc = Lk.wrap(html, id, given); put(); return; }
+    put(); var r = null; m.run = { postMessage: function (x) { if (r) r.post(x); }, free: function () { if (r) r.free(); } };
+    r = IN.run(m, html, id, given, { said: function (x) { hear(m.run, x); }, failed: function (why) { hear(m.run, { exp7: 'failed', why: why }); } });
+  }
+  function winOf(m) { return IN ? m.run : m.contentWindow; }
+  function free(el) { if (IN) Array.prototype.forEach.call(el.querySelectorAll('iframe'), function (m) { if (m.run) m.run.free(); }); }
   /* result(e, b): what is built for the box, in it: drawn at the box's own size in artboard units and shrunk with the artboard. A page
    * runs in a frame of its own, with no way to the composer, its pieces in it. It stays while it and its pieces are the same files; a piece that is moved is told to it */
   function result(e, b) {
     var r = Object.prototype.hasOwnProperty.call(st.results, b.id) ? st.results[b.id] : null, own = r && r.kind === 'html' ? Md.piecesOf(st.layout, b.id).filter(function (p) { return Lk.own(st.results, p.id); }) : [], key = r && [(st.real ? 'real ' + st.real.n + ' ' : '') + st.layout.id + '/' + b.id + '/' + r.file].concat(own.map(function (p) { return p.id + '/' + st.results[p.id].file; }).sort()).join(' '), d = e.querySelector('.result'), x = shown(b), edge = st.preview ? 0 : e.classList.contains('picked') ? 2 : 1;
-    if (d && d.dataset.key !== key) { d.remove(); d = null; }
+    if (d && d.dataset.key !== key) { free(d); d.remove(); d = null; }
     /* a page starts with the shared data, so that is read first */
     if (r && r.kind === 'html' && !st.data[st.layout.id]) { pull(st.layout.id); return; }
     /* what is built for it and for its pieces, all read first */
     var c = r && builtFor(b), its = own.map(function (p) { return { place: Pc.place(b, p), html: builtFor(p) }; }), wait = its.some(function (p) { return p.html === null; }), places; its = its.filter(function (p) { return p.html && Pc.source(p.html) !== null; }); places = JSON.stringify(its.map(function (p) { return p.place; }));
-    if (d && !wait && d.dataset.places !== places && r.kind === 'html') { d.dataset.places = places; d.firstChild.contentWindow.postMessage({ exp7: 'got', name: 'exp7.pieces', value: JSON.parse(places), from: b.id }, '*'); }
+    if (d && !wait && d.dataset.places !== places && r.kind === 'html') { d.dataset.places = places; winOf(d.firstChild).postMessage({ exp7: 'got', name: 'exp7.pieces', value: JSON.parse(places), from: b.id }, '*'); }
     if (r && !d && c && !wait) {
       d = document.createElement('div'); d.dataset.places = places; d.className = 'result'; d.dataset.key = key; var m;
-      if (r.kind === 'html') { m = document.createElement('iframe'); m.setAttribute('sandbox', 'allow-scripts'); m.srcdoc = Lk.wrap(Pc.page(c, b.id, its, true), b.id, data()); m.tabIndex = -1; }
+      if (r.kind === 'html') { m = document.createElement('iframe'); m.tabIndex = -1; }
       else { m = document.createElement('img'); m.src = (r.kind === 'svg' ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(c) : 'data:image/' + (r.kind === 'jpg' ? 'jpeg' : r.kind) + ';base64,' + c); m.alt = ''; }
       if (r.kind === 'html') m.title = b.name; else m.alt = b.name;
-      d.appendChild(m); e.appendChild(d);
+      var put = function () { d.appendChild(m); e.appendChild(d); }; if (r.kind === 'html') start(m, Pc.page(c, b.id, its, true), b.id, data(), put); else put();
     }
     e.classList.toggle('full', !!d); if (d) sight(b.id, d);
     if (d) Object.assign(d.style, { left: -edge + 'px', top: -edge + 'px', margin: edge + 'px', width: x.w + 'px', height: x.h + 'px', transform: 'scale(' + (x.w * st.frame.s - 2 * edge) / x.w + ',' + (x.h * st.frame.s - 2 * edge) / x.h + ')' });
   }
   /* sight(id, d): the page in d hears when it comes in sight or goes out of it (link.js: out of sight it does not paint), from when it said hello */
-  function sight(id, d) { var b = Md.boxOf(st.layout, id), is = b && seen(b) ? '1' : '0'; if (!d.dataset.seen || d.dataset.seen === is) return; d.dataset.seen = is; d.firstChild.contentWindow.postMessage({ exp7: 'seen', seen: is === '1' }, '*'); }
+  function sight(id, d) { var b = Md.boxOf(st.layout, id), is = b && seen(b) ? '1' : '0'; if (!d.dataset.seen || d.dataset.seen === is) return; d.dataset.seen = is; winOf(d.firstChild).postMessage({ exp7: 'seen', seen: is === '1' }, '*'); }
   /* failed(id, why): something failed in what is built for box id: said, marked in the list, and noted for the agent */
   function failed(id, why) {
     /* on real data what failed can hold some of it: he sees it, the agent is told only what kind of failure it was */
@@ -239,10 +257,11 @@
     return storing;
   }
   function changed(key, of) { if (st.real) return; var id = of || st.layout.id; if (st.shut[id]) return; (st.dirty[id] = st.dirty[id] || {})[key] = true; if (!storeAt) storeAt = setTimeout(store, DATA_MS); }
-  function frames() { return Array.prototype.map.call($('stage').querySelectorAll('.result > iframe'), function (f) { return { id: f.closest('.box').dataset.id, win: f.contentWindow }; }); }
-  window.addEventListener('message', function (ev) {
-    var m = ev.data; if (!st.layout || !m || typeof m !== 'object' || typeof m.exp7 !== 'string') return;
-    var all = frames(), from = all.filter(function (f) { return f.win === ev.source; })[0]; if (!from) return besideSaid(ev.source, m);
+  function frames() { return Array.prototype.map.call($('stage').querySelectorAll('.result > iframe'), function (f) { return { id: f.closest('.box').dataset.id, win: winOf(f) }; }); }
+  if (!IN) window.addEventListener('message', function (ev) { hear(ev.source, ev.data); });
+  function hear(src, m) {
+    if (!st.layout || !m || typeof m !== 'object' || typeof m.exp7 !== 'string') return;
+    var all = frames(), from = all.filter(function (f) { return f.win === src; })[0]; if (!from) return besideSaid(src, m);
     function no(why) { say(Md.boxOf(st.layout, from.id).name + ': ' + why + '.', true); }
     function post(f, x) { f.win.postMessage(x, '*'); }
     if (m.exp7 === 'failed') { var of = Md.boxOf(st.layout, m.of); failed(of && of.by === from.id ? of.id : from.id, String(m.why)); return; }
@@ -269,11 +288,11 @@
       if (Md.pages(st.layout).indexOf(m.page) < 0) no('there is no page ' + String(m.page) + ' in this layout');
       else if (st.preview && m.page !== st.page && Md.isOn(Md.boxOf(st.layout, from.id), st.page)) { take(true); st.gone = null; turn(m.page); draw(); }
     }
-  });
+  }
   function askExp7(id, m, reply) { tool('ask_exp7', { layout: id, what: String(m.what), value: m.value }).then(function (r) { return r.isError ? { why: text(r) } : r.structuredContent.answer; }, function () { return { why: 'the composer\'s server did not answer' }; }).then(function (a) { reply({ exp7: 'answer', n: m.n, answer: a }); }); }
   /* ---- another layout that this one works with (apps.js): it runs out of sight as the app it would be, with its own shared data, till another layout is opened ---- */
   var others = { all: {}, run: [] };
-  function alone() { others = { all: {}, run: [] }; $('beside').textContent = ''; }
+  function alone() { others = { all: {}, run: [] }; free($('beside')); $('beside').textContent = ''; }
   /* names(what, x): whether something built in this layout names x outright: what is 'uses', an app, or 'kinds', a kind of app */
   function names(what, x) { return st.layout.boxes.some(function (b) { var c = Lk.own(st.results, b.id) && st.results[b.id].kind === 'html' && builtFor(b); return !!c && Ap[what](c).indexOf(x) >= 0; }); }
   /* ofKind(kind): the other layouts that offer that kind, for one whose boxes name it */
@@ -292,15 +311,15 @@
     return now.all[id] || (now.all[id] = Promise.all([tool('read_app', { layout: id }), st.real ? realOf(id) : tool('read_data', { layout: id })]).then(function (r) {
       if (others !== now) return no('another layout was opened'); if (r[0].isError) return no(text(r[0])); if (r[1].isError) return no('the shared data of ' + id + ' did not read: ' + text(r[1]));
       if (st.real || !st.dirty[id]) st.data[id] = r[1].structuredContent.data; var app = r[0].structuredContent.app, g = { id: id, app: app, frames: [] };
-      g.desk = Ap.desk(function () { return st.data[id]; }, function (box, m) { g.frames.forEach(function (f) { if (f.b.id === box && f.el.contentWindow) f.el.contentWindow.postMessage(m, '*'); }); }); now.run.push(g);
-      app.boxes.forEach(function (b) { if (b.kind !== 'html') return; var m = document.createElement('iframe'); g.frames.push({ b: b, el: m }); m.setAttribute('sandbox', 'allow-scripts'); m.tabIndex = -1; m.title = app.name + ', ' + b.name; m.style.width = b.box.w + 'px'; m.style.height = b.box.h + 'px'; m.srcdoc = Lk.wrap(b.content, b.id, st.data[id]); $('beside').appendChild(m); });
+      g.desk = Ap.desk(function () { return st.data[id]; }, function (box, m) { g.frames.forEach(function (f) { if (f.b.id === box && winOf(f.el)) winOf(f.el).postMessage(m, '*'); }); }); now.run.push(g);
+      app.boxes.forEach(function (b) { if (b.kind !== 'html') return; var m = document.createElement('iframe'); g.frames.push({ b: b, el: m }); m.tabIndex = -1; m.title = app.name + ', ' + b.name; m.style.width = b.box.w + 'px'; m.style.height = b.box.h + 'px'; start(m, b.content, b.id, st.data[id], function () { $('beside').appendChild(m); }); });
       return { desk: g.desk };
     }).then(null, function (e) { return no(e.message); }));
   }
   function besideSaid(src, m) {
-    var g = others.run.filter(function (g) { return g.frames.some(function (f) { return f.el.contentWindow === src; }); })[0]; if (!g) return;
-    var from = g.frames.filter(function (f) { return f.el.contentWindow === src; })[0], d = st.data[g.id]; /* one that is gone by the time it is answered hears nothing */
-    function post(f, x) { if (f.el.contentWindow) f.el.contentWindow.postMessage(x, '*'); }
+    var g = others.run.filter(function (g) { return g.frames.some(function (f) { return winOf(f.el) === src; }); })[0]; if (!g) return;
+    var from = g.frames.filter(function (f) { return winOf(f.el) === src; })[0], d = st.data[g.id]; /* one that is gone by the time it is answered hears nothing */
+    function post(f, x) { if (winOf(f.el)) winOf(f.el).postMessage(x, '*'); }
     function no(why) { say(g.app.name + ', ' + from.b.name + ': ' + why + '.', true); }
     if (m.exp7 === 'hello') { post(from, { exp7: 'data', data: d }); post(from, { exp7: 'seen', seen: false }); (g.app.groups || []).forEach(function (x) { if (x.id === from.b.group) post(from, { exp7: 'got', name: 'state', value: x.states[0], from: from.b.id }); }); if (g.app.pages) post(from, { exp7: 'got', name: 'page', value: g.app.pages[0], from: from.b.id }); }
     else if (m.exp7 === 'failed') no('it fails: ' + String(m.why));
@@ -362,7 +381,7 @@
         var p = button('pick', b.name, function () { pick({ box: b.id }); }); p.dataset.key = 'box ' + b.id; p.setAttribute('aria-pressed', String(on)); row.appendChild(p);
         if (off) { var k = button('plain', 'Bring back', function () { change({ do: 'move', boxes: [{ id: b.id, was: b.box, to: Md.back(G, st.layout, b) }] }); }); k.dataset.key = 'back ' + b.id; row.appendChild(k); }
         else {
-          var is = Md.state(b, st.asks, st.results, st.changes), t = st.watch && st.watch.split === b.id ? 'Splitting…' : st.watch && st.watch.fix && st.watch.fix.id === b.id ? 'Fixing…' : failsOf(b).length ? 'Fails' : is === 'none' ? 'No brief' : st.watch && st.watch.ids.indexOf(b.id) >= 0 && is !== 'built' ? 'Building…' : is === 'change' ? 'Change waiting' : is === 'old' ? 'Brief changed' : b.by !== undefined ? (Lk.own(st.results, b.id) && builtFor(Md.boxOf(L, b.by)) && !drawing(Md.boxOf(L, b.by)) ? 'Not drawn yet' : 'Piece') : g ? '' : whereOf(b);
+          var is = Md.state(b, st.asks, st.results, st.changes), t = IN && st.sent.some(function (s) { return s.box === b.id; }) && is !== 'none' ? 'Sent' : st.watch && st.watch.split === b.id ? 'Splitting…' : st.watch && st.watch.fix && st.watch.fix.id === b.id ? 'Fixing…' : failsOf(b).length ? 'Fails' : is === 'none' ? 'No brief' : st.watch && st.watch.ids.indexOf(b.id) >= 0 && is !== 'built' ? 'Building…' : is === 'change' ? 'Change waiting' : is === 'old' ? 'Brief changed' : b.by !== undefined ? (Lk.own(st.results, b.id) && builtFor(Md.boxOf(L, b.by)) && !drawing(Md.boxOf(L, b.by)) ? 'Not drawn yet' : 'Piece') : g ? '' : whereOf(b);
           if (t) { var s = document.createElement('span'); s.textContent = t; row.appendChild(s); }
         }
         box.appendChild(row);
@@ -488,23 +507,27 @@
     take(true); var b = selBox(); if (!b) return; if (!b.brief.trim() && !Lk.own(st.results, b.id)) { say('There is nothing in ' + b.name + ' to split yet: give it a brief first.', true); return; }
     if (st.saving || st.wait.length) st.sendNext = { split: b.id }; else splitIt(b.id);
   });
+  /* tell(words, what) -> why it was not taken, or null. In a chat the words are a message to the agent. In the Exp7 app none is there: what is to be done is kept with the layout, for the one that asks */
+  var SENT = 'Sent. Now tell your agent: build what I sent in Exp7.';
+  function tell(words, what) {
+    if (IN) return tool('send_work', { layout: st.layout.id, what: what }).then(function (r) { if (r.isError) return 'Not sent: ' + text(r); var n = r.structuredContent; if (n.layout.id === st.open && n.rev === st.rev) { take1(n); draw(); } return null; });
+    return app.sendMessage({ role: 'user', content: [{ type: 'text', text: words }] }).then(function (r) { return r && r.isError ? 'The host did not take the message.' : null; }, function (e) { return 'The host did not take the message: ' + e.message; });
+  }
   function splitIt(id) {
     var b = Md.boxOf(st.layout, id); if (!b) return;
-    app.sendMessage({ role: 'user', content: [{ type: 'text', text: Md.splitText(st.layout, b, st.results) }] }).then(function (r) {
-      if (r && r.isError) { say('The host did not take the message.', true); return; } watch([id], id); say('Splitting ' + b.name + ' by what is in it. You can go on meanwhile.');
-    }, function (e) { say('The host did not take the message: ' + e.message, true); });
+    tell(Md.splitText(st.layout, b, st.results), [{ box: id, do: 'split' }]).then(function (w) { if (w) { say(w, true); return; } watch([id], id); say(IN ? SENT : 'Splitting ' + b.name + ' by what is in it. You can go on meanwhile.'); });
   }
   /* ---- Ask for a fix: what is built in the box fails, and the agent mends it ---- */
   $('fixIt').addEventListener('click', function () {
     var b = selBox(), bad = b ? failsOf(b) : []; if (!bad.length) return; var fix = { id: b.id, file: st.results[b.id].file };
-    app.sendMessage({ role: 'user', content: [{ type: 'text', text: Md.fixText(st.layout, b, bad) }] }).then(function (r) { if (r && r.isError) { say('The host did not take the message.', true); return; } watch([b.id], undefined, fix); say('Asked to fix ' + b.name + '.'); }, function (e) { say('The host did not take the message: ' + e.message, true); });
+    tell(Md.fixText(st.layout, b, bad), [{ box: b.id, do: 'fix' }]).then(function (w) { if (w) { say(w, true); return; } watch([b.id], undefined, fix); say(IN ? SENT : 'Asked to fix ' + b.name + '.'); });
   });
   /* ---- New layout: a tab more, with a name, asked in the panel ---- */
   function askIn(what) { take(true); test(); st.pushing = what; st.preview = false; st.picking = false; st.changing = null; st.up = true; st.grouping = false; if (glance()) mode('fullscreen'); draw(); $('panel').scrollTop = 0; }
   function askOut() { st.pushing = false; st.up = false; draw(); }
-  function busy() { if (!st.saving && !st.wait.length) return false; say('Wait for the save to finish, then do it again.', true); return true; }
+  function busy() { if (!st.saving && !st.wait.length) return false; if (st.stale) say(STALE, true); else say('Wait for the save to finish, then do it again.', true); return true; }
   $('newName').maxLength = G.NAME;
-  $('newIt').addEventListener('click', function () { $('newName').value = ''; askIn('new'); $('newName').focus(); say('A new layout: this one stays as it is.'); appsIn(); });
+  $('newIt').addEventListener('click', function () { $('newName').value = ''; askIn('new'); $('newName').focus(); say('A new layout: this one stays as it is.'); appsIn(); if (IN) binIn(); });
   $('newNo').addEventListener('click', function () { askOut(); say('Nothing was made.'); });
   $('newGo').addEventListener('click', function () {
     var name = $('newName').value.trim(); if (!name) { say('Give it a name first.', true); $('newName').focus(); return; } if (busy()) return;
@@ -532,10 +555,24 @@
       say(v.was === 'here' ? a.name + ' was in the composer already: this is it, as you left it here.' : 'Opened ' + a.name + '. ' + (v.left.length ? 'Not opened: ' + v.left.map(function (f) { return f.box + ' (' + f.why + ')'; }).join(', ') + '. ' : '') + 'It has no briefs, since an app does not hold them.' + (a.how === 'together' ? ' Pushed, it is an app of your own; ' + a.by + '\'s stays as it is, but you can send your change there.' : ''), v.left.length > 0);
     }, function (e) { all.forEach(function (b) { b.disabled = false; }); say('Not opened: ' + e.message, true); });
   }
+  /* ---- The Trash, in the Exp7 app: the deleted layouts, under New layout. A press puts one back; all of them go for good in two presses ---- */
+  function binIn() {
+    $('binField').hidden = true; $('binEmpty').textContent = 'Empty the Trash'; st.emptying = false;
+    tool('list_trash', {}).then(function (r) {
+      if (st.pushing !== 'new') return; var l = r.isError ? [] : r.structuredContent.layouts; $('binField').hidden = !r.isError && !l.length; $('binEmpty').hidden = !l.length; $('binNote').textContent = r.isError ? 'The Trash could not be read: ' + text(r) : ''; $('binList').replaceChildren();
+      l.forEach(function (x) { var b = button('', x.title, function () {
+        if (busy()) return; b.disabled = true; say('Putting back ' + x.title + '…'); tool('put_back', { name: x.name }).then(function (n) { b.disabled = false; if (n.isError) { say('Not put back: ' + text(n), true); return; } askOut(); st.typing = null; show(n.structuredContent); say(x.title + ' is back, as it was.'); });
+      }), s = document.createElement('small'); s.textContent = 'Press to put it back'; b.appendChild(s); b.dataset.bin = x.id; $('binList').appendChild(b); });
+    });
+  }
+  $('binEmpty').addEventListener('click', function () {
+    if (!st.emptying) { st.emptying = true; $('binEmpty').textContent = 'Empty it: they can\u2019t be put back'; return; } $('binEmpty').disabled = true;
+    tool('empty_trash', {}).then(function (r) { $('binEmpty').disabled = false; say(r.isError ? text(r) : 'The Trash is empty.', !!r.isError); if (st.pushing === 'new') binIn(); });
+  });
   /* ---- Delete layout: full screen only. It asks first, saying what goes; then the whole folder is in the Trash, and the layout beside it is open ---- */
   $('dropIt').addEventListener('click', function () {
     var L = st.layout, n = L.boxes.length, made = L.boxes.filter(function (b) { return Lk.own(st.results, b.id); }).length;
-    $('dropWhat').textContent = L.name + ' has ' + n + (n === 1 ? ' box' : ' boxes') + (made ? ', ' + made + ' built' : '') + '. All of it goes to the Trash on your Mac, with what its boxes saved. There is no other copy. If you pushed it as an app, the app stays.';
+    $('dropWhat').textContent = L.name + ' has ' + n + (n === 1 ? ' box' : ' boxes') + (made ? ', ' + made + ' built' : '') + (IN ? '. All of it goes to the Trash, with what its boxes saved. You can put it back: press +, and it is in the list. If you pushed it as an app, the app stays.' : '. All of it goes to the Trash on your Mac, with what its boxes saved. There is no other copy. If you pushed it as an app, the app stays.');
     askIn('drop'); $('dropNo').focus(); say('Delete ' + L.name + '?');
   });
   $('dropNo').addEventListener('click', function () { askOut(); say('Nothing was deleted.'); });
@@ -543,7 +580,7 @@
     if (busy()) return; var id = st.layout.id, name = st.layout.name, go = $('dropGo'); go.disabled = true; say('Moving it to the Trash…');
     tool('delete_layout', { layout: id, rev: st.rev }).then(function (r) {
       go.disabled = false; if (r.isError) { askOut(); say('Not deleted: ' + text(r), true); return; }
-      st.layouts = st.layouts.filter(function (l) { return l.id !== id; }); askOut(); st.typing = null; show(r.structuredContent); say(name + ' is in the Trash on your Mac. This is ' + st.layout.name + '.');
+      st.layouts = st.layouts.filter(function (l) { return l.id !== id; }); askOut(); st.typing = null; show(r.structuredContent); say(name + ' is in the Trash' + (IN ? '' : ' on your Mac') + '. This is ' + st.layout.name + '.');
     }, function (e) { go.disabled = false; say('It is not known if it was deleted: ' + e.message + '. Open the composer again to see.', true); });
   });
   /* ---- Push app: the layout as it is built, put in the person's app repo, from Preview. It asks once, with the name it will have there ---- */
@@ -560,7 +597,7 @@
   });
   function answer(yes) {
     if (busy()) return; [$('answerGo'), $('answerNo')].forEach(function (b) { b.disabled = true; }); say(yes ? 'Accepting…' : 'Declining…');
-    tool('answer_change', yes && st.over ? { layout: st.layout.id, accept: true, over: true } : { layout: st.layout.id, accept: yes }).then(function (r) { [$('answerGo'), $('answerNo')].forEach(function (b) { b.disabled = false; }); if (r.isError && r.structuredContent && r.structuredContent.changed) { st.over = true; $('answerGo').textContent = 'Accept anyway'; say('Not accepted yet: ' + text(r) + '. Press Accept anyway to do it all the same.', true); return; } if (r.isError) { say((yes ? 'Not accepted: ' : 'Not declined: ') + text(r), true); return; } askOut(); st.typing = null; show(r.structuredContent.read); layouts(); say(text(r)); },
+    tool('answer_change', yes && st.over ? { layout: st.layout.id, accept: true, over: true } : { layout: st.layout.id, accept: yes }).then(function (r) { [$('answerGo'), $('answerNo')].forEach(function (b) { b.disabled = false; }); if (r.isError && r.structuredContent && r.structuredContent.changed) { st.over = true; $('answerGo').textContent = 'Accept anyway'; say('Not accepted yet: ' + text(r) + '. Press Accept anyway to do it all the same.', true); return; } if (r.isError) { say((yes ? 'Not accepted: ' : 'Not declined: ') + text(r), true); return; } askOut(); st.typing = null; show(r.structuredContent.read); layouts(); say(text(r)); if (IN) IN.pushed(); },
       function (e) { [$('answerGo'), $('answerNo')].forEach(function (b) { b.disabled = false; }); say('It is not known if that went through (' + e.message + '). Press it again.', true); });
   }
   $('answerGo').addEventListener('click', function () { answer(true); }); $('answerNo').addEventListener('click', function () { answer(false); });
@@ -578,7 +615,7 @@
   });
   function push() {
     var name = st.layout.name; $('pushThis').disabled = true; say('Pushing ' + name + ' to the platform…');
-    tool('push_app', { layout: st.layout.id }).then(function (r) { $('pushThis').disabled = false; say(r.isError ? 'Not pushed: ' + text(r) : text(r), !!r.isError); layouts(); }, function (e) { $('pushThis').disabled = false; say('It is not known whether ' + name + ' was pushed (' + e.message + '). Push it again: the same app twice changes nothing.', true); });
+    tool('push_app', { layout: st.layout.id }).then(function (r) { $('pushThis').disabled = false; say(r.isError ? 'Not pushed: ' + text(r) : text(r), !!r.isError); if (IN && !r.isError) IN.pushed(); layouts(); }, function (e) { $('pushThis').disabled = false; say('It is not known whether ' + name + ' was pushed (' + e.message + '). Push it again: the same app twice changes nothing.', true); });
   }
   function numbers() {
     var b = selBox(), x = b && shown(b);
@@ -588,7 +625,8 @@
 
   /* ---- picking and grouping ---- */
   function pick(sel) {
-    take();
+    /* words held in the field (keepTyped) were for the box that was picked: with another one they go, or what is typed next would go to that box */
+    if (st.typing && st.typing.held) st.typing = null; take();
     if (st.grouping) {
       st.grouping = false; var from = selBoxes().map(function (b) { return b.id; }), b = sel.box !== undefined ? Md.boxOf(st.layout, sel.box) : null, gid = sel.group !== undefined ? sel.group : b.group;
       if (sel.box !== undefined && from.indexOf(sel.box) >= 0) { draw(); say('Grouping stopped.'); return; }
@@ -700,7 +738,13 @@
       if (v === '' || !isFinite(n)) { say('That is not a number.', true); numbers(); return; } to[k] = G.snap(n, 0.01); if (!change({ do: 'move', boxes: [{ id: b.id, was: b.box, to: to }] })) e.value = String(b.box[k]); }
     e.addEventListener('change', set); e.addEventListener('blur', function () { numbers(); });
   });
-  $('again').addEventListener('click', flush);
+  $('again').addEventListener('click', function () {
+    if (!st.stale) { flush(); return; } var ops = st.wait; st.wait = []; st.stale = false; st.saving = true; st.asked++; $('again').hidden = true; say('Reading it again…'); rebase(ops);
+  });
+  $('refresh').addEventListener('click', function () {
+    take(true); if (busy()) return; var was = JSON.stringify([st.rev, st.results, st.sent]); say('Looking for changes…'); layouts();
+    look(true).then(function () { if ($('status').textContent === 'Looking for changes…' || $('status').textContent === DRAG) say(JSON.stringify([st.rev, st.results, st.sent]) === was ? 'Nothing has changed since.' : 'Up to date with what was changed elsewhere.'); });
+  });
 
   /* ---- reference images: a file the server keeps in the box's folder, named by what is in it ---- */
   /* a box's, or a group's: those are for all its boxes together, first the ones of the box it was made of, which are in that box's folder still */
@@ -749,10 +793,10 @@
     var go = Md.toBuild(st.layout, st.asks, st.results, st.changes).map(function (b) { return b.id; }).filter(function (id) { return !only || id === only; });
     if (!go.length) { say(Md.noBrief(st.layout).length === st.layout.boxes.length ? 'Nothing to build: no box has a brief.' : 'Nothing to build: every box with a brief is built. Change a brief to have it built again.'); return; }
     var t = Md.sendText(st.layout, st.asks, st.results, st.changes, only);
-    app.sendMessage({ role: 'user', content: [{ type: 'text', text: t }] }).then(function (r) {
-      var none = only ? [] : Md.noBrief(st.layout); if (!(r && r.isError)) watch(go);
-      say(r && r.isError ? 'The host did not take the message.' : 'Sent.' + (none.length ? ' Skipped, with no brief: ' + none.map(called).join(', ') + '.' : ''), !!(r && r.isError));
-    }, function (e) { say('The host did not take the message: ' + e.message, true); });
+    tell(t, go.map(function (id) { return { box: id, do: 'build' }; })).then(function (w) {
+      var none = only ? [] : Md.noBrief(st.layout); if (w) { say(w, true); return; } watch(go);
+      say((IN ? SENT : 'Sent.') + (none.length ? ' Skipped, with no brief: ' + none.map(called).join(', ') + '.' : ''));
+    });
   }
   /* split: the box that is being split; when it is gone, the boxes made of it are the ones waited for, and Undo has it back */
   /* watch(ids): ask what is built until every box sent is (these, and the ones sent before that are not yet), for half an hour at most. look(): once. What changed elsewhere in the
@@ -762,9 +806,11 @@
     var before = st.watch ? st.watch.ids.filter(function (id) { return ids.indexOf(id) < 0 && Md.toBuild(st.layout, st.asks, st.results, st.changes).some(function (b) { return b.id === id; }); }) : [], w = st.watch = { ids: before.concat(ids), until: Date.now() + (split ? 600000 : ASK_FOR), split: split || (st.watch && st.watch.split), fix: fix || (st.watch && st.watch.fix) }; draw();
     (function again() { setTimeout(function () { if (st.watch !== w) return; if (Date.now() > w.until) { st.watch = null; draw(); return; } look().then(again); }, ASK_MS); })();
   }
-  function look() {
+  /* loud: he asked for it, so what goes wrong is said */
+  function look(loud) {
     var asked = st.asked, id = st.open;
-    return tool('read_layout', { layout: id }).then(function (r) {
+    return tool(loud ? 'look_again' : 'read_layout', { layout: id }).then(function (r) {
+      if (r.isError && loud && st.open === id) say('It could not be read: ' + text(r), true);
       if (r.isError || st.open !== id || st.asked !== asked || st.saving || st.wait.length || st.typing || st.drag) return;
       var n = r.structuredContent, w = st.watch;
       if (n.rev !== st.rev) {
@@ -776,7 +822,7 @@
           /* with nothing built in it, nothing is being built now: he sends the new boxes when he likes them */
           if (!Lk.own(st.results, id0)) { w.ids = w.ids.filter(function (i) { return !made.some(function (b) { return b.id === i; }); }); if (!w.ids.length) w = st.watch = null; } draw(); say(Md.splitSays(was, n.layout, id0));
         }
-      } else if (Md.same(n.results, st.results) && Md.same(n.asks, st.asks)) return; else { take1(n); draw(); }
+      } else if (Md.same(n.results, st.results) && Md.same(n.asks, st.asks) && Md.same(n.sent || [], st.sent)) return; else { take1(n); draw(); }
       if (w && w.fix && !(Lk.own(st.results, w.fix.id) && st.results[w.fix.id].file === w.fix.file)) w.fix = null;
       if (w && !w.split && !w.fix && !Md.toBuild(st.layout, st.asks, st.results, st.changes).some(function (b) { return w.ids.indexOf(b.id) >= 0; })) { st.watch = null; draw(); say('Built: ' + (w.ids.length === 1 ? 'the box' : 'all ' + w.ids.length + ' boxes') + ' you sent.'); }
     }, function () { /* the next look finds out */ });
@@ -784,7 +830,9 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) store(); else if (st.layout) { look(); if (st.data[st.layout.id]) pull(st.layout.id); } });
   window.addEventListener('pagehide', store);
   /* the host closes the composer: what is not saved yet goes first */
-  app.onteardown = function () { take(true); return store().then(function () { return {}; }); };
+  app.onteardown = function () { take(true); return settled().then(store).then(function () { return {}; }); };
+  /* settled(): what was changed is saved, or waits for him. In a chat the host does not wait for it */
+  function settled() { return new Promise(function (ok) { (function again() { if (!IN || !(st.saving || st.wait.length) || !$('again').hidden) ok(); else setTimeout(again, 50); })(); }); }
   $('preview').addEventListener('click', function () { take(true); test(); st.preview = !st.preview; st.picking = false; st.changing = null; st.pushing = false; st.from = false; st.grouping = false; draw(); say(st.preview ? 'Preview: what is built, live. Press the eye again to edit.' : 'Back to editing.'); });
 
   /* ---- layouts: a tab each ---- */
@@ -798,7 +846,7 @@
   }
   function open(id) {
     if (id === st.open || !take()) return;
-    if (st.saving || st.wait.length) { say('Wait for the save to finish, then open another layout.', true); return; }
+    if (st.stale) { say(STALE, true); return; } if (st.saving || st.wait.length) { say('Wait for the save to finish, then open another layout.', true); return; }
     tool('read_layout', { layout: id }).then(function (r) { if (r.isError) say('Not opened: ' + text(r), true); else { st.typing = null; show(r.structuredContent); } }, function (e) { say('Not opened: ' + e.message, true); });
   }
   $('send').addEventListener('click', function () { if (!take()) return; if (st.saving || st.wait.length) { st.sendNext = true; say('Saving, then sending…'); flush(); } else send(); });
@@ -807,7 +855,7 @@
   function first(r) {
     var sc = r && r.structuredContent;
     if (sc && sc.layout) { show(sc); return; }
-    if (sc && sc.open) { st.open = sc.open; $('main').hidden = true; $('make').hidden = false; $('makeWhy').textContent = 'Layout ' + sc.open + ' did not read: ' + sc.why; say(''); return; }
+    if (sc && sc.open) { st.open = sc.open; offer('Layout ' + sc.open + ' did not read: ' + sc.why, 'Make this layout', makeIt); return; }
     say('The composer opened without a layout: ' + text(r), true);
   }
   /* opened(r): the tool result the host gives. A chat opened again gives the result it had then, so the file is read too, and shown
@@ -818,13 +866,28 @@
     tool('read_layout', { layout: st.open }).then(function (n) { if (!n.isError && st.asked === asked && st.rev === rev && !st.wait.length && (n.structuredContent.rev !== rev || !Md.same(n.structuredContent.results, st.results))) show(n.structuredContent); },
       function (e) { say('Could not check that this is the latest layout: ' + e.message, true); });
   }
-  $('makeIt').addEventListener('click', function () {
+  /* offer(why, label, f): there is no layout to show, and one thing to press */
+  function offer(why, label, f) { $('main').hidden = true; $('make').hidden = false; $('makeWhy').textContent = why; $('makeIt').textContent = label; st.offer = f; say(''); }
+  $('makeIt').addEventListener('click', function () { st.offer(); });
+  function makeIt() {
     say('Making ' + st.open + '…');
     tool('create_layout', { layout: st.open, name: st.open }).then(function (r) { if (r.isError) say('Not made: ' + text(r), true); else show(r.structuredContent); }, function (e) { say('Not made: ' + e.message, true); });
-  });
-  function setMode(m) { st.mode = m; var full = m === 'fullscreen'; $('mode').title = full ? 'Back to the chat' : 'Fullscreen'; $('mode').setAttribute('aria-label', $('mode').title); $('modeIcon').setAttribute('d', full ? 'M14 8h-4V4M4 10h4v4M10 8l5-5M8 10l-5 5' : 'M11 3h4v4M7 15H3v-4M15 3l-5 5M3 15l5-5'); if (!full) { st.grouping = false; st.up = false; } if ($('status').textContent === TAP) say(DRAG); draw(); }
+  }
+  /* begin1(): the Exp7 app opens the composer: on the layout that was open last on this device, or the first one */
+  function begin1() {
+    $('make').hidden = true; say('Opening your layouts…');
+    tool('list_layouts', {}).then(function (r) {
+      if (r.isError) { offer('Your layouts could not be opened: ' + text(r) + '.', 'Try again', begin1); return; }
+      var l = st.layouts = r.structuredContent.layouts, last = IN.last(), one = l.filter(function (x) { return x.id === last; })[0] || l[0];
+      if (!one) { offer('You have no layouts yet. A layout is an app you draw: boxes, with a short brief on each. An agent builds what goes in them.', 'Make the first one', function () { say('Making it…'); tool('create_layout', { layout: 'layout1', name: 'Layout 1' }).then(function (n) { if (n.isError) say('Not made: ' + text(n), true); else show(n.structuredContent); }); }); return; }
+      tool('read_layout', { layout: one.id }).then(function (n) { if (n.isError) offer(one.name + ' could not be opened: ' + text(n) + '.', 'Try again', begin1); else show(n.structuredContent); });
+    });
+  }
+  function modeLook(big, back) { $('mode').title = big ? back : 'Fullscreen'; $('mode').setAttribute('aria-label', $('mode').title); $('modeIcon').setAttribute('d', big ? 'M14 8h-4V4M4 10h4v4M10 8l5-5M8 10l-5 5' : 'M11 3h4v4M7 15H3v-4M15 3l-5 5M3 15l5-5'); }
+  function setMode(m) { st.mode = m; var full = m === 'fullscreen'; modeLook(IN ? st.whole : full, IN ? 'Show the top bar' : 'Back to the chat'); if (!full) { st.grouping = false; st.up = false; } if ($('status').textContent === TAP) say(DRAG); draw(); }
   function mode(want) { app.requestDisplayMode({ mode: want }).then(function (r) { setMode(r.mode); if (r.mode !== want) say('The host kept the composer ' + r.mode + '.', true); }, function (e) { say('The host did not change the display mode: ' + e.message, true); }); }
-  $('mode').addEventListener('click', function () { mode(st.mode === 'fullscreen' ? 'inline' : 'fullscreen'); });
+  /* in the Exp7 app the composer fills its place already: fullscreen takes the platform's top bar too */
+  $('mode').addEventListener('click', function () { if (IN) { st.whole = !st.whole; IN.whole(st.whole); host(IN.context()); setMode(st.mode); return; } mode(st.mode === 'fullscreen' ? 'inline' : 'fullscreen'); });
   /* host(c): what the host says of itself: whether this is a phone, how it can show the composer, and what of the full screen it covers */
   function host(c) {
     if (!c) return; if (c.theme) M.applyDocumentTheme(c.theme); st.phone = c.platform === 'mobile'; st.modes = c.availableDisplayModes || [];
@@ -834,9 +897,9 @@
   app.ontoolresult = opened;
   app.onhostcontextchanged = function (c) { host(app.getHostContext()); if (c.displayMode) setMode(c.displayMode); else draw(); };
   window.addEventListener('resize', draw);
-  if (window.visualViewport) ['resize', 'scroll'].forEach(function (k) { window.visualViewport.addEventListener(k, function () { if (st.phone && st.mode === 'fullscreen') draw(); }); });
+  if (IN) IN.watch(function () { if (st.layout) { host(IN.context()); draw(); } }); else if (window.visualViewport) ['resize', 'scroll'].forEach(function (k) { window.visualViewport.addEventListener(k, function () { if (st.phone && st.mode === 'fullscreen') draw(); }); });
   app.connect().then(function () {
     var c = app.getHostContext(); host(c); if (c && c.displayMode) setMode(c.displayMode);
-    if (!st.layout && !st.open) say('Connected. Waiting for the layout…');
+    if (IN) { IN.again = begin1; begin1(); } else if (!st.layout && !st.open) say('Connected. Waiting for the layout…');
   }, function (e) { say('Could not connect to the host: ' + e.message, true); });
 })();

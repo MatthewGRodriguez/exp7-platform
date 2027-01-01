@@ -6,6 +6,7 @@
  *   circuit.txt     the layout's own circuit, when it has one
  *   data.json       what its built boxes share (exp7-composer-data/1), one value a key; only the screen reads it
  *   opened.json     the app it was opened from (exp7-composer-opened/1), when it was
+ *   sent.json       what was sent from the Exp7 app for an agent to do (exp7-composer-sent/1), when something was
  * The fields follow the composer's view drafts (exp7-view-draft/6): a box is { id, name, box, depth } as a layer is, plus its
  * brief, and, when it has them, its group and its images. A layout with groups lists them. A layout with pages lists their ids, in
  * order, and each of its boxes names the one it is on; a layout without is one page.
@@ -14,8 +15,8 @@
  * fails changes nothing. A write keeps each box the file holds that failed to read, as it is, and is refused when the
  * file is no longer the one its writer read (rev). */
 import { createHash } from 'node:crypto';
-import { fail, type Folder, type Result, type Store } from './store.js';
-import { model, pieces, type Geometry, type Box, type Board, type Part, type State, apps } from './geometry.js';
+import { fail, type Binned, type Folder, type Result, type Store } from './store.js';
+import { model, pieces, type Geometry, type Box, type Board, type Part, type State, apps } from './parts.js';
 
 export const FORMAT = 'exp7-composer-layout/1';
 /* bound driven: one layout file is at most 1 MiB, as the composer's bridge holds a draft (BRIDGE.MAX_FILE) */
@@ -54,7 +55,10 @@ export interface Finished { boxes: string[]; pieces: string[]; left: string[]; o
  * base: the owner's file it was opened from, for together. is: which change it is, name: the app's name in it, and part: not all of it could be opened, for change */
 export interface Opened { app: string; by?: string; how: 'own' | 'copy' | 'together' | 'change'; base?: string; is?: string; name?: string; part?: true }
 const OPENED = 'exp7-composer-opened/1';
-export interface Read { opened?: Opened; circuit?: true; layout: Layout; failed: Failed[]; rev: string; asks: Record<string, string>; results: Record<string, Built>; changes: Record<string, string[]>; errors: Record<string, string[]>; taken: string[] }
+/* sent: what was sent from the Exp7 app, where no agent is listening, and is not done yet: a box to build (or change), to split, or to fix what is built in it (file) */
+export interface Sent { box: string; do: 'build' | 'split' | 'fix'; at: string; file?: string }
+const SENT = 'exp7-composer-sent/1', DOES = ['build', 'split', 'fix'];
+export interface Read { sent?: Sent[]; opened?: Opened; circuit?: true; layout: Layout; failed: Failed[]; rev: string; asks: Record<string, string>; results: Record<string, Built>; changes: Record<string, string[]>; errors: Record<string, string[]>; taken: string[] }
 const ERRORS = 'exp7-composer-errors/1';
 /* as the platform reads an app: what is in one box is at most this long */
 const MAX_IN_APP = 1398104;
@@ -212,8 +216,8 @@ export class Layouts {
     const mine = new Set([...L.boxes.flatMap(b => [b.id, ...(b.from ? [b.from.box] : [])]), ...(L.groups || []).flatMap(g => g.from ? [g.from.box] : [])]), results = Object.fromEntries(Object.entries(all).filter(([k]) => mine.has(k)));
     L.boxes.forEach(b => { const e = Object.hasOwn(results, b.id) ? this.errors(d, b.id, results[b.id].file) : []; if (e.length) errors[b.id] = e; });
     L.boxes.forEach(b => { asks[b.id] = askOf(b, L); const w = Object.hasOwn(results, b.id) ? waiting(b, L, results[b.id].ask) : null; if (w) changes[b.id] = w; });
-    const own = this.circuitIn(d);
-    return { ok: true, value: { layout: L, failed: c.value.failed, rev: l.value.rev, asks, results, changes, errors, taken: Object.keys(all).filter(k => !mine.has(k)), ...(own.ok && own.value ? { circuit: true as const } : {}), ...this.opened(d) } };
+    const own = this.circuitIn(d), sent = this.sentIn(d).filter(s => L.boxes.some(b => b.id === s.box) && (s.do === 'split' || (s.do === 'fix' ? results[s.box]?.file === s.file : results[s.box]?.ask !== asks[s.box])));
+    return { ok: true, value: { layout: L, failed: c.value.failed, rev: l.value.rev, asks, results, changes, errors, taken: Object.keys(all).filter(k => !mine.has(k)), ...(own.ok && own.value ? { circuit: true as const } : {}), ...this.opened(d), ...(sent.length ? { sent } : {}) } };
   }
   /* circuit(id) -> the layout's own circuit, circuit.txt, or '' when it has none. writeCircuit: over it; an empty text takes it away */
   circuit(id: string): Promise<Result<string>> { return this.see(id, d => this.circuitIn(d)); }
@@ -255,7 +259,8 @@ export class Layouts {
       const l = this.readIn(d); if (!l.ok) return l; const L = l.value.layout, b = L.boxes.find(x => x.id === box); if (!b) return fail('layout ' + id + ' has no box ' + box);
       const M = model(), op = M.split(L, b, boxes, states, [...l.value.failed.map(x => x.box), ...Object.keys(l.value.results), ...l.value.taken], first, stays), next = M.run(this.G, L, op);
       if (typeof next === 'string') return fail('not split: ' + next);
-      const w = await this.writeIn(d, next, l.value.rev); return w.ok ? { ok: true, value: { read: w.value, ids: op.boxes.map(x => x.id), pages: op.states.map(s => ({ page: s.page, name: s.group.name, ids: s.boxes.map(x => x.id) })), own: op.own.map(s => ({ id: s.id, name: s.name, ids: s.boxes.map(x => x.id) })) } } : w;
+      const w = await this.writeIn(d, next, l.value.rev); if (w.ok && w.value.sent) { const left = w.value.sent.filter(s => s.box !== box || s.do !== 'split'), sw = this.setSent(d, left); if (sw) return fail(sw); delete w.value.sent; if (left.length) w.value.sent = left; }
+      return w.ok ? { ok: true, value: { read: w.value, ids: op.boxes.map(x => x.id), pages: op.states.map(s => ({ page: s.page, name: s.group.name, ids: s.boxes.map(x => x.id) })), own: op.own.map(s => ({ id: s.id, name: s.name, ids: s.boxes.map(x => x.id) })) } } : w;
     });
   }
 
@@ -270,6 +275,29 @@ export class Layouts {
       const aw = d.put('layout.json', JSON.stringify(layout, null, 2) + '\n'); return aw ? fail('not made: ' + aw) : this.readIn(d);
     });
   }
+
+  private sentIn(d: Folder): Sent[] {
+    const n = d.size('sent.json'); if (n === null) return []; let x: unknown; try { x = JSON.parse(d.text('sent.json')); } catch { return []; }
+    return exactKeys(x, ['format', 'sent']) && x.format === SENT && Array.isArray(x.sent) ? (x.sent as unknown[]).filter((s): s is Sent => exactKeys(s, ['box', 'do', 'at'], ['file']) && typeof s.box === 'string' && DOES.includes(s.do as string) && typeof s.at === 'string' && ['string', 'undefined'].includes(typeof s.file)) : [];
+  }
+  private setSent(d: Folder, sent: Sent[]): string | null { if (!sent.length) { if (d.size('sent.json') !== null) d.remove('sent.json'); return null; } return d.put('sent.json', JSON.stringify({ format: SENT, sent }) + '\n'); }
+  /* send(id, what) -> the layout, with these boxes sent for an agent to build, split or fix, on top of what was sent before and is not done yet. An agent sees it in the layout, and in sent() */
+  send(id: string, what: { box: string; do: Sent['do'] }[]): Promise<Result<Read>> {
+    return this.over(id, d => {
+      const l = this.readIn(d); if (!l.ok) return l; const { layout, results } = l.value, at = new Date().toISOString(), now: Sent[] = []; if (!what.length || what.length > this.G.MAX) return fail('what is sent is 1 to ' + this.G.MAX + ' boxes');
+      for (const w of what) { if (!layout.boxes.some(b => b.id === w.box)) return fail('layout ' + id + ' has no box ' + w.box); if (!DOES.includes(w.do)) return fail('a box is sent to build, split or fix'); const file = results[w.box]?.file; if (w.do === 'fix' && !file) return fail('nothing is built for box ' + w.box); now.push({ box: w.box, do: w.do, at, ...(w.do === 'fix' ? { file } : {}) }); }
+      const w = this.setSent(d, [...(l.value.sent ?? []).filter(s => !now.some(n => n.box === s.box && n.do === s.do)), ...now]); return w ? fail('not sent: ' + w) : this.readIn(d);
+    });
+  }
+  /* sent() -> the layouts with something sent that is not done yet */
+  async sent(): Promise<Result<{ id: string; name: string; sent: Sent[] }[]>> {
+    const ids = await this.store.ids(); if (!ids.ok) return ids; const all = await Promise.all(ids.value.filter(n => this.G.IDS.test(n)).sort().map(async id => { const r = await this.read(id); return r.ok && r.value.sent ? [{ id, name: r.value.layout.name, sent: r.value.sent }] : []; })); return { ok: true, value: all.flat() };
+  }
+
+  /* the deleted layouts, where they are kept beside the others (store.ts) */
+  binned(): Promise<Result<Binned[]>> { const b = this.store.bin; return b ? b.list() : Promise.resolve(fail('a deleted layout is in the Trash of this computer')); }
+  async putBack(name: string): Promise<Result<Read>> { const b = this.store.bin; if (!b) return fail('a deleted layout is in the Trash of this computer'); const r = await b.back(name); return r.ok ? this.read(r.value) : r; }
+  emptyBin(): Promise<Result<number>> { const b = this.store.bin; return b ? b.empty() : Promise.resolve(fail('a deleted layout is in the Trash of this computer')); }
 
   private opened(d: Folder): { opened?: Opened } {
     const n = d.size('opened.json'); if (n === null || n > 4096) return {};
