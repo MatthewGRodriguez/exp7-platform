@@ -539,6 +539,8 @@ Exp7AtlasApps.FOLDER            // 'apps'; MAX_FILE 2 MiB; MAX_APPS 64
 
 ### The composer (1.8.134, phase A3; removed in 1.8.223)
 
+> **Another composer since 1.8.242.** The platform has the composer of `exp7-composer-mcp` as an app, which works on layouts; its README says how. What follows is the one before it.
+>
 > **Removed in 1.8.223.** Matthew, 2026-12-29: "not yet, first let's remove the composer app from the platform, since the composer is now a mcp app." The composer is
 > `exp7-composer-mcp` now, and its layouts open on the platform as layout apps ("Layout apps" below). From here to "Only the composer
 > opens", this page is the record of the app the platform had. What is still true of the platform:

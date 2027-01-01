@@ -6,9 +6,9 @@ Small apps of your own, made with an AI agent. You draw an app as named boxes wi
 
 | Folder | What it is |
 |---|---|
-| `exp7-platform/` | The platform: one HTML file that runs the apps. `release.json` names its version and SHA-256. `exp7-paused-apps.json` holds two retired apps, read only if one is opened |
+| `exp7-platform/` | The platform: one HTML file that runs the apps, with the composer as one of them. `release.json` names its version and SHA-256. `exp7-paused-apps.json` holds two retired apps, read only if one is opened |
 | `launcher/` | `exp7-launcher.html` signs in, downloads the platform, checks it and opens it. `exp7-viewer.html` shows one shared view to anyone, with no account. `screens/` are their screens |
-| `exp7-composer-mcp/` | The composer, an MCP app: boxes and briefs in the agent's chat, and **Push app** |
+| `exp7-composer-mcp/` | The composer: boxes and briefs, and **Push app**. An MCP app in the agent's chat, and the same screen and code as the app **Composer** in the platform |
 | `exp7-apps-mcp/` | An MCP server through which an agent asks your apps things, and changes the ones you allow |
 | `exp7-jrender/` | `src/` and `rust/`: JRender, the WebGPU renderer, and the circuit language. `tools/` packs them into the platform. `tests/`: all tests |
 | `exp7-budget-studies/art/` | Source art of the platform's look and of its views |
@@ -16,12 +16,12 @@ Small apps of your own, made with an AI agent. You draw an app as named boxes wi
 
 How they fit:
 
-1. The composer keeps your layouts in your data repo (`exp7-app-data`), sealed with the key of your apps, in `exp7-app-v1/composer/`. **Push app** writes an app to `layouts/ID.json` there, for anyone to read if the repo is public. Both go through GitHub's own `gh`.
+1. The composer keeps your layouts in your data repo (`exp7-app-data`), sealed with the key of your apps, in `exp7-app-v1/composer/`. **Push app** writes an app to `layouts/ID.json` there, for anyone to read if the repo is public. On a computer both go through GitHub's own `gh`; in the platform's **Composer** app they go by your sign-in there. It is one set of layouts, whichever you use.
 2. The launcher reads `exp7-platform/release.json` from this repo, branch `main`, without a key. It refuses a platform whose SHA-256 differs, and keeps the last one for when you are offline.
 3. The platform lists your apps and runs each one sealed off from the page, your GitHub key and the network. It sends their data, encrypted, to `exp7-app-v1/apps/layout_ID/atlas.sealed.json`.
 4. The apps MCP opens that backup on your computer, runs the app there out of sight, and passes on what the app answers.
 
-Both servers take the code they share with the platform out of its HTML file when they are built, and the composer uses the apps MCP's code for the key and the sealing. So keep the folder names, build both, and build them again after the platform changes.
+Both servers take the code they share with the platform out of its HTML file when they are built, and the composer uses the apps MCP's code for the key and the sealing. The platform has the composer's screen and its code for layouts packed in it. So keep the folder names, build both, and build them again after the platform changes.
 
 ## Build and test
 
@@ -32,10 +32,10 @@ Node 22 or newer. The apps MCP runs apps on macOS, and on Linux where `unshare -
 (cd exp7-apps-mcp && npm ci && npm run build)
 cd exp7-jrender
 node tests/run.mjs                                                 # the platform, the launcher, the viewer, the renderer
-node tests/run.mjs appsmcp together composermcp composersealed composeronline     # the two servers
+node tests/run.mjs appsmcp together composermcp composersealed composeronline composerapp     # the two servers, and the composer app
 ```
 
-Name any layers to run only those.
+Name any layers to run only those. `tests/composer-app/browser.mjs` runs the composer app in Chrome or WebKit, with the whole platform; it needs `playwright-core`, so it is run by hand.
 
 ## Release
 
@@ -43,8 +43,15 @@ Name any layers to run only those.
    - renderer: `python3 tools/pack.py --html-in LEAN --src src --html-out LEAN` (`rust/tools/build_dl_index.sh` builds its wasm)
    - circuit language: `rust/tools/build_lang.sh`, then `python3 tools/embed_lang.py LEAN`
    - the code that runs an app, in the launcher and the viewer: `python3 tools/pack_launcher.py`
+   - the composer, when its screen or `src/` changed: `npm run build` in `exp7-composer-mcp`, then `python3 tools/pack_composer.py`
 2. Raise `SHELL_VERSION` in the platform and `version` in `release.json`, put the file's new SHA-256 there, and say what changed under `contains`.
 3. Build both servers, run the tests, and open a pull request. Once it is merged to `main`, it is live.
+
+## The Composer app
+
+In Exp7, sign in and open **Composer** in the Apps list, on any device. It has your layouts, the same ones your agent's composer has. Draw boxes, write their briefs, add pictures, and press **Send**. No agent listens there, so what you sent waits in the layout. Tell your agent "build what I sent in Exp7": it finds it with `list_sent` and builds it, and **Refresh** shows it. What it can and can't do: [In the Exp7 app](exp7-composer-mcp/README.md#in-the-exp7-app).
+
+Build the composer's server again when you get this version: an older one leaves out a layout that has something waiting.
 
 ## Connect the two servers to an agent
 
@@ -60,8 +67,8 @@ Both run on your computer over stdio, for any agent that can start a local MCP s
 
 - **Claude Desktop:** Settings, Developer, Edit Config. Merge this in, then quit and open Claude again.
 - **Cursor:** the same JSON in `~/.cursor/mcp.json`.
-- **Grok Bot:** Add a custom connector, choose **This computer**: `node`'s full path as the command, the rest as arguments. It runs on your own Mac, so it works only while the Mac is awake and Grok Bot is running. Grok Bot doesn't draw MCP Apps screens, so the composer's screen doesn't show there. Its tools work, including those marked "Screen only". Tested 2026-12-31 with both servers: `list_apps`, `list_layouts`, `read_layout`, `create_layout`, `write_result` and `finish_layout`.
-- **Anything else:** the same command and arguments. The composer's screen needs an agent that supports MCP Apps; the apps MCP has no screen.
+- **Grok Bot:** Add a custom connector, choose **This computer**: `node`'s full path as the command, the rest as arguments. It runs on your own Mac, so it works only while the Mac is awake and Grok Bot is running. Grok Bot doesn't draw MCP Apps screens, so the composer's screen doesn't show there; use the **Composer** app in Exp7 beside it. Its tools work, including those marked "Screen only". Tested 2026-12-31 with both servers: `list_apps`, `list_layouts`, `read_layout`, `create_layout`, `write_result` and `finish_layout`.
+- **Anything else:** the same command and arguments. The composer's screen needs an agent that supports MCP Apps, or use the **Composer** app in Exp7; the apps MCP has no screen.
 
 `--home` is one folder for both servers, made for you: your key is there. **No key goes in a config, a command or a chat.** An app is off until you switch it on, in a terminal:
 
