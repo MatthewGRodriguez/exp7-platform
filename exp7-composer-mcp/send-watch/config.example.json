@@ -1,0 +1,8 @@
+{
+  "url": "https://example.com/your-webhook",
+  "server": "/path/to/repo/exp7-composer-mcp/dist/server.js",
+  "home": "/path/to/apps-mcp",
+  "platform": "you/exp7-app-data",
+  "gh": "/path/to/gh",
+  "node": "/path/to/node"
+}

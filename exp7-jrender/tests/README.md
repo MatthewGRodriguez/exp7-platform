@@ -250,3 +250,5 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   page, the key or the internet; Back to test data; an app the layout does not name, none on this device, and over 1 MiB, each refused and said); the finished app file (the same bytes as `finish_layout`,
   downloaded; no download in a web view that is no browser, and Copy alone where there is no share sheet either); the tabs with 8 layouts in a narrow window and on a phone (an arrow, a wheel, a trackpad
   moved sideways and a finger reach the last tab, which opens). `node tests/composer-app/more.mjs FOLDER` leaves pictures in `FOLDER`. A finger is only in Chrome: Playwright's WebKit can't make a swipe.
+
+- `layer-send-watch.mjs` (`sendwatch`, run by name): the optional Send watcher, its settings, signed posts, baseline, retries, deduplication, log rotation and server restart, with made-up data.

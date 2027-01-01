@@ -17,6 +17,7 @@ An agent works with a pushed app through a server of its own beside this one, `e
 |---|---|
 | `src/server.ts` | Starts the server over stdio, with one place for the layouts: `--home` (your data repo, sealed) or `--dir` (a folder). |
 | `src/online.ts`, `src/door.ts` | The same server over HTTP for a tunnel, and the sign-in in front of it. |
+| `send-watch/` | Optional: wakes your agent through a webhook when you press Send and no agent is listening. |
 | `mac/composer-online.sh` | Keeps the online composer and its tunnel running on a Mac. |
 | `src/platform.ts` | Push app: a finished layout put in the person's app repo, through GitHub's own `gh`. |
 | `src/composer.ts` | The tools and the screen resource. |
@@ -179,6 +180,49 @@ How: both sides look at the data repo. Nothing new runs anywhere, and the phone 
 
 A mark is kept with what was sent, sealed (`sent.json`), and is one commit in your data repo, as each built box is. What the built boxes save by themselves (their shared data) is not live: another device has it when it opens the
 layout or comes back to it. In a chat the composer's screen looks after **Send**, as before, and when it comes in sight.
+
+### Optional: wake your agent when you press Send
+
+This add-on is only needed when no agent is already listening with `wait_for_change`. Claude, for example, listens itself, so you don't need it then. The watcher runs on your Mac, checks every 5 seconds, and wakes your agent through a webhook when you press **Send**. It starts its own copy of the composer server.
+
+It posts only the layout's id and name, and for each box its `box`, `do` and `at`. It never sends briefs, app data or keys. The first start records what is already waiting and does not post it. A new send is marked as reported only after the webhook answers with a 2xx status; otherwise the watcher tries again later.
+
+1. From the root of this repository, build the composer, then make the config outside the repository. Use full paths. Save this as `~/Exp7/send-watch/config.json`; [the sample](send-watch/config.example.json) is the same.
+
+```json
+{
+  "url": "https://example.com/your-webhook",
+  "server": "/path/to/repo/exp7-composer-mcp/dist/server.js",
+  "home": "/path/to/apps-mcp",
+  "platform": "you/exp7-app-data",
+  "gh": "/path/to/gh",
+  "node": "/path/to/node"
+}
+```
+
+2. Put the secret that your webhook and your agent share in `~/Exp7/send-watch/secret`, and make both files readable only by you:
+
+```bash
+chmod 600 ~/Exp7/send-watch/config.json ~/Exp7/send-watch/secret
+```
+
+Never put either the webhook address or the secret in git. The watcher refuses a secret file whose mode is not 600.
+
+3. To start it now and whenever you log in, fill in [the LaunchAgent template](send-watch/exp7.send-watch.plist.template) as [its install note](send-watch/README.md) describes, then:
+
+```bash
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/exp7.send-watch.plist
+```
+
+To stop it:
+
+```bash
+launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/exp7.send-watch.plist
+```
+
+Delete that installed plist as well if you don't want it to start again at the next login. The watcher works only while the Mac is awake and you are logged in. Sends made while it is asleep are picked up when it runs again.
+
+Each post is signed with `X-Exp7-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of t, a dot, and the raw request body>`. Your receiver should check this signature with the same secret. Logs, the record of what was reported, and the last check are kept beside the config file. `node exp7-composer-mcp/send-watch/watch.mjs --help` lists the command-line and environment overrides.
 
 ### Move your layouts into your data repo
 
@@ -607,3 +651,6 @@ stay in the data folder, and they run the built screen in jsdom against the real
 the screen's size is given and the pointer events are synthetic. `composeronline` runs the server over HTTP: the whole sign-in, what is
 refused, renewing and signing out, and composers saving at the same moment. `composersealed` runs it on a stand-in for GitHub: the same answers as with a folder, nothing readable without the
 key, two writers, the bounds, and `--import`. `composerlive` has two at once: changes put together or stopped, the marks, the waits, and what the looks take. `composerapp` runs the Exp7 app's screen on the platform's own functions, with this server as the agent. The real GitHub is not in the tests. A real host is checked on your Mac.
+
+
+`node exp7-jrender/tests/run.mjs sendwatch` tests the optional Send watcher with a made-up server and a webhook on this computer.

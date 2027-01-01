@@ -1,0 +1,10 @@
+# Keep private watcher settings and runtime files out of git.
+config.json
+secret
+state.json
+state.json.tmp
+last-poll
+watch.log
+watch.log.1
+launchd.log
+exp7.send-watch.plist
