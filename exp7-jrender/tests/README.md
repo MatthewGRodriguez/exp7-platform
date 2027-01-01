@@ -5,9 +5,9 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # every layer but the six of the MCP servers and the composer app
+node tests/run.mjs                    # every layer but the seven of the MCP servers and the composer app
 node tests/run.mjs screens rollback   # pick layers: run.mjs names them all
-node tests/run.mjs appsmcp together composermcp composersealed composeronline composerapp   # npm ci and npm run build in both servers first
+node tests/run.mjs appsmcp together composermcp composersealed composerlive composeronline composerapp   # npm ci and npm run build in both servers first
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
 
@@ -236,9 +236,13 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   (`lib/github.mjs`: git's blobs, trees, commits and one branch, in memory). The same calls answer as with a folder; nothing in the repo or its history can be read
   without the key, and the platform's own `ubOpen` opens it with it; no key, another key, no repo and no GitHub are each said and leave no file; a stale save is refused,
   also when the other writer comes in the middle; each bound; delete; and `--import`, read back, with the old folder as it was. Needs both servers built.
+- `layer-composer-live.mjs` (1.8.243; not in the default run): a layout changed by more than one at once, with no screen. What was done here put on what came meanwhile, with 600 random pairs of edits checked field by
+  field; the marks of two agents; `wait_for_change`, its bounds and what is no news; what a look takes off GitHub's limit, when it is slower and when it stops; a list GitHub still gives from before a write. The
+  stand-in gives ETags and 304, as GitHub does. Needs both servers built.
 - `layer-composer-app.mjs` (1.8.242; not in the default run): the composer as an app of the platform. The screen packed in the lean runs in jsdom on the shell's own functions, out of the lean as they are, and on
   a stand-in for GitHub; the agent is the real server over stdio. What is packed is what is built; what stands in for Node's hashing gives what Node gives; opening, with no key, another key and no GitHub; layouts
-  and boxes made, dragged, sized, turned, undone; images at 1 MiB; Send, found and built by the agent; a second device; a stale save and Reload; the Trash; push; an app's backup and a layout saved at the same
+  and boxes made, dragged, sized, turned, undone; images at 1 MiB; Send, found and built by the agent; a second device, live; the box the agent is on and what it builds; the same field changed twice, and Reload; looks that fail, rest or go on; the Trash; push; an app's backup and a layout saved at the same
   moment. Needs both servers built, and python3.
 - `composer-app/browser.mjs` (1.8.242, by hand): the same in headless Chrome, or with `BROWSER=webkit` in Playwright's WebKit, with the whole platform, real pointers, touch and two devices: `node tests/composer-app/browser.mjs FOLDER` leaves pictures and a video of each
-  device in `FOLDER`. `PLAYWRIGHT_CORE` and `CHROME` as for `gpu/run.mjs`. No address but the stand-in's is reached.
+  device in `FOLDER`. `PLAYWRIGHT_CORE` and `CHROME` as for `gpu/run.mjs`. No address but the stand-in's is reached. In WebKit the platform is served with GitHub's address as the test's own server, since
+  Playwright can't give WebKit a 304 otherwise.
