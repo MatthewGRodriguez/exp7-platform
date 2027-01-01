@@ -147,8 +147,8 @@ export async function layerComposerMcp() {
   C.ok('skills/list includes 3d-characters and no others yet', skillNames.join() === '3d-characters', JSON.stringify(skillList).slice(0, 500));
   const skillFile = fs.readFileSync(path.join(MCP_DIR, 'skills/3d-characters/SKILL.md'), 'utf8');
   const skillRes = (await old.req('resources/read', { uri: 'skill://3d-characters/SKILL.md' })).result.contents[0];
-  C.ok('3d-characters skill reads byte for byte, and says faces stayed weak', skillRes.text === skillFile && /Faces stayed weak/.test(skillRes.text) && /continuous body/.test(skillRes.text), String(skillRes?.text || skillRes).slice(0, 300));
-  C.ok('composer instructions point at optional skills without pasting them', /optional skills/.test(init.result.instructions) && !/Faces stayed weak/.test(init.result.instructions), String(init.result.instructions).slice(-200));
+  C.ok('3d-characters skill reads byte for byte, and still treats faces as hardest', skillRes.text === skillFile && /Faces are still the hardest part/.test(skillRes.text) && /continuous body/.test(skillRes.text), String(skillRes?.text || skillRes).slice(0, 300));
+  C.ok('composer instructions point at optional skills without pasting them', /optional skills/.test(init.result.instructions) && !/Faces are still the hardest part/.test(init.result.instructions), String(init.result.instructions).slice(-200));
   old.end();
   const META = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 'test', version: '1' }, 'io.modelcontextprotocol/clientCapabilities': {} };
   const neu = raw(), disc = await neu.req('server/discover', { _meta: META }), tl2 = await neu.req('tools/list', { _meta: META });
