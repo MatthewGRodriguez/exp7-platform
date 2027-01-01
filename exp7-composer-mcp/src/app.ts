@@ -24,10 +24,15 @@ class Signed extends GitHub {
   }
 }
 
+/* real(app, of): that app's own data as this device has it, for Preview on real data, or why not (none: it has none here). of: the open layout, and the other apps its built file names; the platform
+ * gives the data of no other app */
+export type RealHere = (app: string, of: { layout: string; uses: string[]; kinds: string[] }) => Promise<{ ok: true; data: Record<string, unknown>; saved: string } | { ok: false; why: string; no?: 'none' }>;
 export interface Given {
   repo: string; call: Call; key(): Key | null; seal(app: string, data: unknown): Promise<string>; open(app: string, text: string, key: Key): Promise<unknown>;
-  ask(what: string, value: unknown, circuit?: string): Promise<Record<string, unknown>>; log?(s: string): void; pace?: ConstructorParameters<typeof Sealed>[3];
+  ask(what: string, value: unknown, circuit?: string): Promise<Record<string, unknown>>; log?(s: string): void; pace?: ConstructorParameters<typeof Sealed>[3]; real?: RealHere;
 }
+/* My real data in the app (1.8.244): at most this many bytes of it, as JSON, are handed to what runs in the boxes; as much as the boxes may share (screen/link.js) */
+export const REAL_MAX = 1048576;
 /* open(given) -> { tool(name, what) }: the answer to what the screen asks, as a tool's. It never fails: what does is said in the answer */
 export function open(given: Given): { tool(name: string, what: unknown): Promise<Said> } {
   const G = (globalThis as unknown as { Exp7ComposerGeometry: Geometry }).Exp7ComposerGeometry, gh = new Signed(given.repo, given.call);
@@ -45,7 +50,24 @@ export function open(given: Given): { tool(name: string, what: unknown): Promise
     send_work: async ({ layout, what }: { layout: string; what: Parameters<Layouts['send']>[1] }): Promise<Said> => { const r = await layouts.send(layout, what); return r.ok ? { content: [text('Sent.')], structuredContent: r.value as unknown as Record<string, unknown> } : failed(r.why); },
     list_trash: async (): Promise<Said> => { const r = await layouts.binned(); return r.ok ? { content: [text(r.value.length + ' in the Trash.')], structuredContent: { layouts: r.value } } : failed(r.why); },
     put_back: async ({ name }: { name: string }): Promise<Said> => { const r = await layouts.putBack(name); return r.ok ? { content: [text('Put back.')], structuredContent: r.value as unknown as Record<string, unknown> } : failed(r.why); },
-    empty_trash: async (): Promise<Said> => { const r = await layouts.emptyBin(); return r.ok ? { content: [text('The Trash is empty.')], structuredContent: { gone: r.value } } : failed(r.why); }
+    empty_trash: async (): Promise<Said> => { const r = await layouts.emptyBin(); return r.ok ? { content: [text('The Trash is empty.')], structuredContent: { gone: r.value } } : failed(r.why); },
+    /* My real data: there is a button for it when the platform gives it (real: 'app') */
+    list_layouts: async (): Promise<Said> => { const r = await own.list_layouts(); return r.isError || !given.real ? r : { ...r, structuredContent: { ...r.structuredContent, real: 'app' } }; },
+    /* read_real: only what the open layout's built file asks for: its own app, and the apps it names (uses), or of a kind it names. Nothing is written; the screen keeps what the boxes change in
+     * memory till real data ends. Bound driven: REAL_MAX */
+    read_real: async ({ app, layout }: { app: string; layout?: string }): Promise<Said> => {
+      if (!given.real) return failed('this platform gives no real data'); if (typeof layout !== 'string') return failed('which layout it is for is not said');
+      const a = await layouts.app(layout); if (!a.ok) return failed('it can\'t run on your data: ' + a.why); const { uses, kinds } = a.value;
+      if (app !== layout && !uses.includes(app) && !kinds.length) return failed(layout + ' does not name ' + app + ' among the apps it uses');
+      const r = await given.real(app, { layout, uses, kinds }); if (!r.ok) return r.no ? { content: [text(r.why)], structuredContent: { no: r.no, why: r.why } } : failed(r.why);
+      let n: number; try { n = new TextEncoder().encode(JSON.stringify(r.data)).length; } catch { return failed('its data does not read as JSON'); }
+      return n > REAL_MAX ? failed('its data is ' + n + ' bytes, and Preview takes ' + REAL_MAX + ' (1 MiB) at most') : { content: [text('The real data.')], structuredContent: { data: r.data, saved: r.saved } };
+    },
+    /* the finished app file (finish_layout's) for the person to take away: its text, and nothing is written. Bound driven: the app's own bound, 8 MiB */
+    finished_file: async ({ layout }: { layout: string }): Promise<Said> => {
+      const r = await layouts.app(layout); if (!r.ok) return failed(r.why); const { text: file, ...more } = r.value;
+      return { content: [text('The finished app file of ' + layout + '.')], structuredContent: { name: layout + '.exp7-app.json', text: file, ...more } };
+    }
   };
   return { async tool(name, what) { const f = Object.hasOwn(T, name) ? T[name as keyof typeof T] as (x: unknown) => Promise<Said> : null; if (!f) return failed('there is no ' + name + ' here'); try { return await f(what); } catch (e) { return failed(String(e && (e as Error).message || e)); } } };
 }

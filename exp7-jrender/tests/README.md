@@ -242,7 +242,11 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
 - `layer-composer-app.mjs` (1.8.242; not in the default run): the composer as an app of the platform. The screen packed in the lean runs in jsdom on the shell's own functions, out of the lean as they are, and on
   a stand-in for GitHub; the agent is the real server over stdio. What is packed is what is built; what stands in for Node's hashing gives what Node gives; opening, with no key, another key and no GitHub; layouts
   and boxes made, dragged, sized, turned, undone; images at 1 MiB; Send, found and built by the agent; a second device, live; the box the agent is on and what it builds; the same field changed twice, and Reload; looks that fail, rest or go on; the Trash; push; an app's backup and a layout saved at the same
-  moment. Needs both servers built, and python3.
+  moment; My real data as the platform hands it over (only what the layout names, at most 1 MiB, nothing written or recorded) and the finished file (1.8.244). Needs both servers built, and python3.
 - `composer-app/browser.mjs` (1.8.242, by hand): the same in headless Chrome, or with `BROWSER=webkit` in Playwright's WebKit, with the whole platform, real pointers, touch and two devices: `node tests/composer-app/browser.mjs FOLDER` leaves pictures and a video of each
   device in `FOLDER`. `PLAYWRIGHT_CORE` and `CHROME` as for `gpu/run.mjs`. No address but the stand-in's is reached. In WebKit the platform is served with GitHub's address as the test's own server, since
   Playwright can't give WebKit a 304 otherwise.
+- `composer-app/more.mjs` (1.8.244, by hand, as `browser.mjs`): My real data in the app (on it, framed and said; what a box changes stays in memory and nothing is written; a box still reaches nothing of the
+  page, the key or the internet; Back to test data; an app the layout does not name, none on this device, and over 1 MiB, each refused and said); the finished app file (the same bytes as `finish_layout`,
+  downloaded; no download in a web view that is no browser, and Copy alone where there is no share sheet either); the tabs with 8 layouts in a narrow window and on a phone (an arrow, a wheel, a trackpad
+  moved sideways and a finger reach the last tab, which opens). `node tests/composer-app/more.mjs FOLDER` leaves pictures in `FOLDER`. A finger is only in Chrome: Playwright's WebKit can't make a swipe.

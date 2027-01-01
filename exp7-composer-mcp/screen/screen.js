@@ -125,7 +125,7 @@
   }
   /* show(read): a file read afresh, with nothing of ours waiting */
   function show(read) {
-    st.drag = null; st.wait = []; st.undo = []; st.gone = null; st.typing = null; take1(read); st.layout = read.layout; var other = st.open !== read.layout.id || !st.drawn; st.drawn = true; if (other) { if (IN) IN.last(read.layout.id); test(); alone(); if (st.pushing) { st.pushing = false; st.up = false; } st.sel = null; st.watch = null; st.page = ''; } st.open = read.layout.id;
+    st.drag = null; st.wait = []; st.undo = []; st.gone = null; st.typing = null; take1(read); st.layout = read.layout; var other = st.open !== read.layout.id || !st.drawn; st.drawn = true; if (other) { if (IN) IN.last(read.layout.id); test(); alone(); if (st.pushing) { st.pushing = false; st.up = false; } st.file = null; st.sel = null; st.watch = null; st.page = ''; } st.open = read.layout.id;
     turn(st.page); if ((other || st.sel) && !selBoxes().length) st.sel = first1();
     $('make').hidden = true; $('main').hidden = false; ['newIt', 'undo', 'preview', 'mode', 'send'].forEach(function (i) { $(i).hidden = false; });
     draw(); layouts(); say(leftOut() || (glance() ? TAP : DRAG), st.failed.length > 0); if (other) { st.fresh = {}; off = ''; stir(); working([]); }
@@ -138,7 +138,7 @@
   function glance() { return st.phone && st.mode === 'inline' && st.modes.indexOf('fullscreen') >= 0; }
   function shape() {
     /* what is in the line at the bottom comes first: the artboard gets the height that is left */
-    $('changeThis').hidden = !st.preview || !here().some(function (b) { return Lk.own(st.results, b.id); }); $('changeThis').textContent = st.picking ? 'Cancel' : 'Change this'; $('changeThis').setAttribute('aria-pressed', String(st.picking)); realButton(); $('pushThis').textContent = isChange() ? 'Accept or decline' : 'Push app'; $('pushThis').hidden = !st.preview || st.picking || !st.platform || !st.layout.boxes.some(function (b) { return Lk.own(st.results, b.id); });
+    $('changeThis').hidden = !st.preview || !here().some(function (b) { return Lk.own(st.results, b.id); }); $('changeThis').textContent = st.picking ? 'Cancel' : 'Change this'; $('changeThis').setAttribute('aria-pressed', String(st.picking)); realButton(); $('fileThis').hidden = !IN || !IN.file || !st.preview || st.picking || isChange() || !st.layout.boxes.some(function (b) { return Lk.own(st.results, b.id); }); $('pushThis').textContent = isChange() ? 'Accept or decline' : 'Push app'; $('pushThis').hidden = !st.preview || st.picking || !st.platform || !st.layout.boxes.some(function (b) { return Lk.own(st.results, b.id); });
     $('refresh').hidden = !IN || st.preview || !$('again').hidden || !!st.pushing;
     var full = st.mode === 'fullscreen', C = document.documentElement.classList, look = glance(), n = full ? st.inset : { top: 0, right: 0, bottom: 0, left: 0 }, v = IN ? IN.view() : window.visualViewport;
     /* the keyboard covers the page without making it smaller: what is left is the visual viewport's. While it is up, the field has the room */
@@ -155,7 +155,7 @@
     /* a phone's artboard has the height to itself: the numbers and the order go under the brief, in the sheet or the panel */
     if (inPanel !== ($('place').parentNode === $('panel'))) { if (inPanel) $('panel').appendChild($('place')); else $('left').insertBefore($('place'), $('openIt')); }
     $('place').hidden = !full || (inPanel && !selBoxes().length); $('groups').hidden = !full; $('sheetTop').hidden = !sheet; $('openIt').hidden = !look; $('dropIt').hidden = !full; $('dropIt').disabled = st.layouts.length < 2;
-    if (sheet) { var b = selBox(), g = selGroup(); $('sheetAdd').hidden = st.pushing; $('sheetName').textContent = st.pushing ? { app: 'Push app', new: 'New layout', drop: 'Delete layout', answer: 'A change' }[st.pushing] : b ? b.name : g ? g.name + (selState() ? ': ' + selState().name : ' (group)') : 'Page ' + (Md.pages(st.layout).indexOf(st.page) + 1); $('sheetIt').setAttribute('aria-expanded', String(st.up)); $('sheetIt').setAttribute('aria-label', $('sheetName').textContent + (st.up ? ': close' : ': name, brief and more')); $('sheetIcon').setAttribute('d', st.up ? 'M4 7l5 5 5-5' : 'M4 11l5-5 5 5'); }
+    if (sheet) { var b = selBox(), g = selGroup(); $('sheetAdd').hidden = st.pushing; $('sheetName').textContent = st.pushing ? { app: 'Push app', file: 'Finished file', new: 'New layout', drop: 'Delete layout', answer: 'A change' }[st.pushing] : b ? b.name : g ? g.name + (selState() ? ': ' + selState().name : ' (group)') : 'Page ' + (Md.pages(st.layout).indexOf(st.page) + 1); $('sheetIt').setAttribute('aria-expanded', String(st.up)); $('sheetIt').setAttribute('aria-label', $('sheetName').textContent + (st.up ? ': close' : ': name, brief and more')); $('sheetIcon').setAttribute('d', st.up ? 'M4 7l5 5 5-5' : 'M4 11l5-5 5 5'); }
     $('panel').style.maxHeight = sheet && !typing ? Math.round(midH * 0.6) + 'px' : ''; $('panel').style.height = typing ? '100%' : '';
     var left = stacked || look || sheet ? W : full ? W - (st.phone ? Math.max(220, W - Math.round((midH - 32) * ratio) - 32) : W < WIDE ? PANEL : 320) : Math.min(W - PANEL, Math.max(180, Math.round((midH - 32) * ratio) + 32));
     $('left').style.width = left + 'px'; $('stage').style.flex = stacked || look ? 'none' : ''; $('stage').style.height = stacked || look ? Math.round(Math.min(look ? 420 : 480, (left - 32) / ratio + 32)) + 'px' : '';
@@ -355,13 +355,13 @@
   /* plain(why): a failure without its words: its kind, and where */
   function plain(why) { var k = /\b([A-Z][A-Za-z]*Error)\b/.exec(why), at = /\bline (\d+)/i.exec(why) || /:(\d+):\d+/.exec(why); return (k ? k[1] : 'it fails') + (at ? ' at line ' + at[1] : ''); }
   /* realOf(id): another app's real data, as run() takes it: one with none, or switched off, is not run on test data in its place */
-  function realOf(id) { return tool('read_real', { app: id }).then(function (r) { var x = r.structuredContent; return !r.isError && x && x.no ? { isError: true, content: [{ type: 'text', text: x.why }] } : r; }); }
+  function realOf(id) { return tool('read_real', { app: id, layout: st.layout.id }).then(function (r) { var x = r.structuredContent; return !r.isError && x && x.no ? { isError: true, content: [{ type: 'text', text: x.why }] } : r; }); }
   function real() {
     var id = st.layout.id; $('realThis').disabled = true; say('Opening your data…');
-    Promise.resolve(store()).then(function () { return tool('read_real', { app: id }); }).then(function (r) {
+    Promise.resolve(store()).then(function () { return tool('read_real', { app: id, layout: id }); }).then(function (r) {
       $('realThis').disabled = false; if (st.layout.id !== id || !st.preview || st.real) return; if (r.isError) { say('Your data did not open: ' + text(r) + '. This is still test data.', true); return; }
-      var x = r.structuredContent, end = ' Nothing you do here is kept.' + (st.canReal === 'online' ? ' It came to this screen over the internet.' : ''); st.real = { n: ++reals, had: st.data }; st.data = {}; st.data[id] = x.no ? {} : x.data; alone(); draw();
-      say(x.no === 'off' ? 'Your real data, but not of this app: ' + x.why + '.' + end : x.no ? 'Your real data. This app has none yet, so it starts empty.' + end : 'Your real data, as saved ' + when(x.saved) + '.' + end);
+      var x = r.structuredContent, end = ' Nothing you do here is kept.' + (st.canReal === 'online' ? ' It came to this screen over the internet.' : st.canReal === 'app' ? ' It is what this device has, and stays on it.' : ''); st.real = { n: ++reals, had: st.data }; st.data = {}; st.data[id] = x.no ? {} : x.data; alone(); draw();
+      say(x.no === 'off' ? 'Your real data, but not of this app: ' + x.why + '.' + end : x.no ? 'Your real data. This app has none yet' + (st.canReal === 'app' ? ' on this device' : '') + ', so it starts empty.' + end : 'Your real data, as saved ' + when(x.saved) + '.' + end);
     }, function (e) { $('realThis').disabled = false; say('Your data did not open: ' + e.message + '. This is still test data.', true); });
   }
   function when(t) { var d = new Date(t); return isNaN(d) ? 'last' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
@@ -479,7 +479,7 @@
     $('briefLabel').textContent = b ? 'Brief' : s ? 'Brief for ' + s.name + ': what it is, and when it shows' : g ? 'Brief for the whole group' : 'Brief for page ' + (Md.pages(st.layout).indexOf(st.page) + 1);
     if (b || g) fill($('boxName'), (b || s || g).name);
     fill($('brief'), b ? b.brief : s ? s.brief || '' : g ? g.brief || '' : Md.pageBrief(st.layout, st.page)); if (b || (g && !s)) images(b, g);
-    drawn(b); $('pushField').hidden = st.pushing !== 'app'; $('answerField').hidden = st.pushing !== 'answer'; $('newField').hidden = st.pushing !== 'new'; $('dropField').hidden = st.pushing !== 'drop'; var bad = b ? failsOf(b) : []; $('fixField').hidden = !bad.length; $('fixWhy').textContent = bad.length ? 'It fails: ' + bad[0] : ''; var c = changing(); $('changeIt').hidden = !b || !Lk.own(st.results, b.id); $('changeField').hidden = !c; if (c) asked(c);
+    drawn(b); $('pushField').hidden = st.pushing !== 'app'; $('fileField').hidden = st.pushing !== 'file'; $('answerField').hidden = st.pushing !== 'answer'; $('newField').hidden = st.pushing !== 'new'; $('dropField').hidden = st.pushing !== 'drop'; var bad = b ? failsOf(b) : []; $('fixField').hidden = !bad.length; $('fixWhy').textContent = bad.length ? 'It fails: ' + bad[0] : ''; var c = changing(); $('changeIt').hidden = !b || !Lk.own(st.results, b.id); $('changeField').hidden = !c; if (c) asked(c);
   }
   /* drawn(b): which box draws this one: itself, or one it is a piece of. Asked only where another could */
   function drawn(b) {
@@ -626,6 +626,28 @@
     tool('send_change', { layout: st.layout.id, note: $('sendNote').value.trim() }).then(function (r) { b.disabled = false; if (r.isError) { say('Not sent: ' + text(r), true); return; } $('sendNote').value = ''; shut(); say(text(r)); }, function (e) { b.disabled = false; say('It is not known if it was sent (' + e.message + '). Send it again: the same change twice is one.', true); });
   });
   $('pushNo').addEventListener('click', function () { shut(); say('Nothing was pushed.'); });
+  /* ---- Finished file: the app file finish_layout makes, for the person to take away (only in the Exp7 app, whose host saves it: IN.file). It is made first; then Save file or Copy is pressed,
+   * because a browser saves or shares only straight from a press. What is in it: what is built in each box, and no brief, reference image or saved data. st.file: it, while the panel shows it ---- */
+  function kb(n) { return n < 1024 ? n + ' bytes' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+  $('fileThis').addEventListener('click', function () {
+    var id = st.layout.id, b = $('fileThis'); if (busy()) return; b.disabled = true; say('Making the finished app file…');
+    Promise.resolve(store()).then(function () { return tool('finished_file', { layout: id }); }).then(function (r) {
+      b.disabled = false; if (st.layout.id !== id || !st.preview) return; if (r.isError) { say('No finished file: ' + text(r), true); return; }
+      var f = st.file = r.structuredContent, n = new TextEncoder().encode(f.text).length, ways = IN.file.ways(), names = function (l) { return l.map(function (x) { return (Md.boxOf(st.layout, x) || { name: x }).name; }).join(', '); };
+      $('fileWhat').textContent = f.name + ', ' + kb(n) + ', with ' + names(f.boxes) + '.' + (f.left.length ? ' Left out, with nothing built: ' + names(f.left) + '.' : '') + (f.older.length ? ' Built from an older brief: ' + names(f.older) + '.' : '') + ' It holds what is built in each box, and no brief, reference image or saved data.';
+      $('fileSave').hidden = !ways.length; $('fileNote').textContent = ways[0] === 'share' ? 'Save file opens the share sheet: pick Save to Files, or an app to send it to.' : ways[0] === 'download' ? 'Save file puts it where this browser keeps downloads.' : 'This window can\'t save a file. Copy puts all of it on the clipboard: paste it into a new file named ' + f.name + '.';
+      askIn('file'); st.preview = false; say('The finished app file of ' + st.layout.name + ' is ready.');
+    }, function (e) { b.disabled = false; say('No finished file: ' + e.message, true); });
+  });
+  function fileShut(t, bad) { st.file = null; shut(); if (t) say(t, bad); }
+  $('fileNo').addEventListener('click', function () { fileShut(''); say('Preview: what is built, live. Press the eye again to edit.'); });
+  /* both straight from the press: nothing is waited for before the host is asked */
+  $('fileSave').addEventListener('click', function () {
+    var f = st.file; if (!f) return; IN.file.save(f.name, f.text).then(function (r) { if (st.file !== f) return; say(r.said, !r.ok); }, function (e) { say('Not saved: ' + e.message, true); });
+  });
+  $('fileCopy').addEventListener('click', function () {
+    var f = st.file; if (!f) return; IN.file.copy(f.text).then(function (ok) { if (st.file !== f) return; say(ok ? 'Copied, all of ' + f.name + '. Paste it into a new file of that name.' : 'It could not be copied here.', !ok); }, function (e) { say('It could not be copied here: ' + e.message, true); });
+  });
   $('pushGo').addEventListener('click', function () {
     var to = $('appName').value.trim(); if (!to) { say('Give it a name first.', true); $('appName').focus(); return; }
     st.pushNext = true; if (!change({ do: 'layoutname', was: st.layout.name, to: to }) || !change({ do: 'shape', keep: $('appKeep').checked })) { st.pushNext = false; return; }
@@ -889,10 +911,34 @@
   function tabs() {
     var all = st.layouts.some(function (l) { return l.id === st.layout.id; }) ? st.layouts : [{ id: st.layout.id, name: st.layout.name }].concat(st.layouts), key = JSON.stringify([st.layout.id, all]), box = $('tabs');
     /* the open one stays in sight when the bar gets narrower too */
-    var w = String(box.clientWidth), on = box.querySelector('[aria-current]'); if (box.dataset.shows === key) { if (on && box.dataset.wide !== w) into(box, on); box.dataset.wide = w; return; }
+    var w = String(box.clientWidth), on = box.querySelector('[aria-current]'); if (box.dataset.shows === key) { if (on && box.dataset.wide !== w) inTabs(on); box.dataset.wide = w; ends(); return; }
     box.dataset.shows = key; box.dataset.wide = w; box.replaceChildren();
-    all.forEach(function (l) { var b = button('', l.name, function () { open(l.id); }); b.dataset.id = l.id; if (l.id === st.layout.id) b.setAttribute('aria-current', 'true'); box.appendChild(b); if (l.id === st.layout.id) into(box, b); });
+    all.forEach(function (l) { var b = button('', l.name, function () { open(l.id); }); b.dataset.id = l.id; if (l.id === st.layout.id) b.setAttribute('aria-current', 'true'); box.appendChild(b); });
+    if (box.querySelector('[aria-current]')) inTabs(box.querySelector('[aria-current]')); ends();
   }
+  /* ends(): an arrow, and a fade, at each end of the tabs that has more past it. Pressed, it brings in the next tab that is not all in sight, beside the arrow at the other end: on a phone there is
+   * room for about one. A wheel or a trackpad moves the row either way it is turned, and a finger as any row that scrolls */
+  function ends() {
+    var t = $('tabs'), more = t.scrollWidth - t.clientWidth, back = more > 1 && t.scrollLeft > 1, on = more > 1 && t.scrollLeft < more - 1;
+    if ($('tabsBack').hidden !== !back) $('tabsBack').hidden = !back; if ($('tabsOn').hidden !== !on) $('tabsOn').hidden = !on; t.classList.toggle('back', back); t.classList.toggle('on', on);
+  }
+  /* inTabs(b): the open tab in sight, and not under an arrow */
+  function inTabs(b) { var t = $('tabs'), r = t.getBoundingClientRect(), c = b.getBoundingClientRect(), pad = t.scrollWidth - t.clientWidth > 1 ? $('tabsOn').offsetWidth || 40 : 0; if (c.left < r.left + pad) along(c.left - r.left - pad); else if (c.right > r.right - pad) along(c.right - r.right + pad); }
+  function along(by) { var t = $('tabs'); t.scrollLeft = Math.max(0, Math.min(t.scrollWidth - t.clientWidth, t.scrollLeft + by)); ends(); }
+  function step(on) {
+    var t = $('tabs'), a = t.getBoundingClientRect(), pad = $((on ? 'tabsOn' : 'tabsBack')).offsetWidth, l = Array.prototype.slice.call(t.children), by = on ? t.scrollWidth : -t.scrollWidth;
+    /* none such: all the way to that end */
+    if (on) l.some(function (b) { var r = b.getBoundingClientRect(), d = r.left - a.left - pad; if (r.right > a.right - pad + 1 && d > 1) { by = d; return true; } return false; });
+    else l.slice().reverse().some(function (b) { var r = b.getBoundingClientRect(), d = r.right - a.right + pad; if (r.left < a.left + pad - 1 && d < -1) { by = d; return true; } return false; });
+    along(by);
+  }
+  $('tabs').addEventListener('scroll', ends, { passive: true });
+  $('tabsOn').addEventListener('click', function () { step(true); });
+  $('tabsBack').addEventListener('click', function () { step(false); });
+  $('tabs').addEventListener('wheel', function (e) {
+    var t = $('tabs'), d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, was = t.scrollLeft; if (!d || t.scrollWidth - t.clientWidth <= 1 || e.ctrlKey) return;
+    along(e.deltaMode === 1 ? d * 16 : e.deltaMode === 2 ? d * t.clientWidth : d); if (t.scrollLeft !== was) e.preventDefault();
+  }, { passive: false });
   function open(id) {
     if (id === st.open || !take()) return;
     if (st.stale) { say(st.stale, true); return; } if (st.saving || st.wait.length) { say('Wait for the save to finish, then open another layout.', true); return; }
