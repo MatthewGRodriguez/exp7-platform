@@ -68,26 +68,13 @@
   .row input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
   #panel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--rule); }
   .stacked #panel { flex: none; border-left: 0; border-top: 1px solid var(--rule); }
-  #head { flex: none; height: 42px; padding: 0 4px 0 14px; } #head span { font-weight: 600; }
-  #list { flex: 0 1 auto; min-height: 66px; max-height: 45%; overflow-y: auto; padding-bottom: 8px; }
-  .stacked #list { max-height: none; }
-  .item { display: flex; align-items: center; } .item.picked { background: var(--pick); }
-  .item > button.pick { flex: 1; min-width: 0; height: 33px; padding: 0 14px; border: 0; border-radius: 0; background: transparent; font-weight: 400; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item.in > button.pick { padding-left: 34px; } .item.picked > button.pick { color: var(--pickink); font-weight: 600; } .item.off > button.pick { color: var(--quiet); }
-  .item > button.fold { flex: none; width: 26px; height: 33px; padding: 0; border: 0; background: transparent; margin-left: 4px; } .item.group > button.pick { padding-left: 4px; font-weight: 500; }
-  .item > span { flex: none; padding-right: 14px; font-size: 12px; color: var(--warn); } .item > span.at { color: var(--quiet); max-width: 45%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .item.note > .gone { flex: 1; min-width: 0; color: var(--quiet); font-size: inherit; padding-right: 8px; } #allNote { color: var(--quiet); } #allField { gap: 2px; } #allField .row { flex-wrap: wrap; } #allField .row > button.plain { padding: 0; }
-  .item.note { min-height: 33px; padding-left: 14px; color: var(--quiet); }
-  /* the pages, as Matthew's box Box list of layout composer has them (2026-12-28): numbers, minus at the far left, plus at the far right */
-  #pageRow { flex: none; height: 42px; padding: 0 8px; display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--rule); }
-  #pageRow button { flex: none; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; } #pageRow > button { font-size: 19px; }
-  #pages { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; } #pages button:first-child { margin-left: auto; } #pages button:last-child { margin-right: auto; }
-  #pages button[aria-current] { background: var(--pick); color: var(--pickink); font-weight: 700; } #pageRow :focus-visible { outline-offset: -2px; }
+  /* the box list with the pages under it: boxes of the layout composer (bar.js). It says how high it would be; beside the brief it gets no more than its part of the panel, and scrolls */
+  #lists { flex: 0 1 auto; position: relative; max-height: 62%; overflow: hidden; } #lists > iframe { position: absolute; display: block; border: 0; } #lists.tall { flex: none; max-height: none; }
+  #allNote { color: var(--quiet); } #allField { gap: 2px; } #allField .row { flex-wrap: wrap; } #allField .row > button.plain { padding: 0; }
   /* a group's states, as the pages are: numbers, minus at the far left, plus at the far right */
   #stateRow { height: 36px; display: flex; align-items: center; gap: 4px; border: 1px solid var(--rule); border-radius: 6px; } #stateRow button { flex: none; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; } #stateRow > button { font-size: 19px; }
   #states { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; } #states button:first-child { margin-left: auto; } #states button:last-child { margin-right: auto; }
   #states button[aria-current] { background: var(--pick); color: var(--pickink); font-weight: 700; } #stateRow :focus-visible { outline-offset: -2px; }
-  #groups { flex: none; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 8px; } #groups button { width: 100%; }
   /* the fields keep the room they need; a long list scrolls */
   #edit { flex: 1 0 auto; min-height: 0; padding: 12px 14px 14px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
   #briefField { flex: 1; min-height: 90px; } #brief { flex: 1; min-height: 0; } .stacked #brief { flex: none; height: 120px; }
@@ -114,12 +101,11 @@
   #app :is(#appsList, #binList) button { height: auto; min-height: 44px; padding: 6px 12px; text-align: left; white-space: normal; overflow-wrap: anywhere; } #appsList small, #binList small { display: block; font-size: 12px; line-height: 16px; color: var(--quiet); } #dropWhat { overflow-wrap: anywhere; } #fixWhy { overflow-wrap: anywhere; }
   .side #changeField .two { grid-template-columns: 1fr; display: flex; flex-direction: column-reverse; }
   #pushField, #answerField, #fileField { gap: 10px; } #fileWhat { overflow-wrap: anywhere; } #fileNote { color: var(--quiet); overflow-wrap: anywhere; } #sendField { gap: 6px; margin-top: 12px; } #answerWhat { overflow-wrap: anywhere; } #pushNote { color: var(--quiet); overflow-wrap: anywhere; }
-  .phone.changing #place, .phone.changing #list, .phone.changing #groups, .phone.changing #pageRow, .phone.changing #head { display: none !important; }
+  .phone.changing #place, .phone.changing #lists { display: none !important; }
   /* touch: a finger's sizes. 16px text, so iOS does not zoom into a field */
   .touch { font-size: 16px; line-height: 22px; }
   .touch button { height: 44px; } .touch input:not([type=checkbox]), .touch select { height: 44px; } .touch button.icon { width: 44px; }
-  .touch #main #head { height: 48px; } .touch .item > button.pick, .touch .item > button.fold { height: 44px; } .touch .item > button.fold { width: 44px; } .touch .item.in > button.pick { padding-left: 52px; }
-  .touch #pageRow { height: 52px; } .touch #pageRow button { width: 44px; height: 44px; } .touch #stateRow { height: 48px; } .touch #stateRow button { width: 44px; height: 44px; } .touch #foot button { height: 44px; }
+  .touch #stateRow { height: 48px; } .touch #stateRow button { width: 44px; height: 44px; } .touch #foot button { height: 44px; }
   .touch label, .touch .label { font-size: 13px; } .touch .row label { font-size: 16px; min-height: 44px; } .touch .row input { width: 22px; height: 22px; } .touch .shot button { width: 32px; height: 32px; line-height: 32px; }
   /* the corners stand outside the box, so a small box keeps its middle to be dragged by. Each takes a press well around it, on its outer sides */
   .touch #gizmo i.corner { width: 16px; height: 16px; } .touch #gizmo i.turn { width: 22px; height: 22px; margin: -11px; }
@@ -134,20 +120,20 @@
   #openIt { flex: none; margin: 12px; } .touch #openIt { height: 48px; }
   /* full screen on a phone: the artboard, and under it a sheet with the rest */
   .sheet #panel { flex: none; min-height: 0; border-left: 0; border-top: 1px solid var(--rule); box-shadow: 0 -2px 10px rgb(0 0 0 / .14); overflow-y: auto; overscroll-behavior: contain; }
-  .sheet #list { flex: none; max-height: none; min-height: 0; } .sheet #edit { flex: none; } .sheet #brief { flex: none; height: 132px; }
+  .sheet #edit { flex: none; } .sheet #brief { flex: none; height: 132px; }
   .sheet #left { flex: 1; width: 100% !important; }
   #sheetTop { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 8px 4px 4px; background: var(--ground); position: sticky; top: 0; z-index: 2; }
   #sheetTop > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; background: transparent; font-weight: 600; text-align: left; }
   #sheetName { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .sheet:not(.up) #panel > :not(#sheetTop):not(#pageRow), .sheet:not(.up) #place { display: none !important; }
-  .sheet.up #edit { order: 1; } .sheet.up #place { order: 2; } .sheet.up #list { order: 3; border-top: 1px solid var(--rule); } .sheet.up #groups { order: 4; } .sheet.up #pageRow { order: 5; }
-  .sheet.up #sheetTop { border-bottom: 1px solid var(--rule); } .sheet #head { display: none; }
+  .sheet:not(.up) #panel > :not(#sheetTop):not(#lists), .sheet:not(.up) #place { display: none !important; }
+  .sheet.up #edit { order: 1; } .sheet.up #place { order: 2; } .sheet.up #lists { order: 3; border-top: 1px solid var(--rule); }
+  .sheet.up #sheetTop { border-bottom: 1px solid var(--rule); }
   .sheet #place { border-top: 0; padding: 4px 14px 16px; }
-  .side #panel { overflow-y: auto; overscroll-behavior: contain; } .side #list, .side #edit { flex: none; max-height: none; } .side #brief { flex: none; height: 132px; } .side #place { border-top: 0; padding: 4px 12px 16px; } .touch.touch .side #numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .side #panel { overflow-y: auto; overscroll-behavior: contain; } .side #edit { flex: none; max-height: none; } .side #brief { flex: none; height: 132px; } .side #place { border-top: 0; padding: 4px 12px 16px; } .touch.touch .side #numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* a long brief is seen more of: its field grows with it, and then scrolls */
   .side #brief { field-sizing: content; height: auto; min-height: 132px; max-height: 420px; }
   .typing #brief, .side.typing #brief { height: 104px; min-height: 0; field-sizing: fixed; }
-  .typing #left, .typing #bar, .typing #foot, .typing #list, .typing #pageRow, .typing #groups { display: none !important; }
+  .typing #left, .typing #bar, .typing #foot, .typing #lists { display: none !important; }
 </style>
 </head>
 <body>
@@ -176,10 +162,7 @@
     </div>
     <div id="panel">
       <div id="sheetTop" hidden><button id="sheetIt" aria-expanded="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="sheetIcon" d="M4 11l5-5 5 5"/></svg><span id="sheetName"></span></button><button id="sheetAdd" class="plain">Add box</button></div>
-      <div id="head" class="row"><span id="title">Boxes</span><button id="add" class="plain">Add box</button></div>
-      <div id="list"></div>
-      <div id="groups" hidden><button id="group">Group with…</button><button id="split" hidden>Split into boxes</button></div>
-      <div id="pageRow" role="group" aria-label="Pages"><button id="less" class="plain" aria-label="Remove this page" title="Remove this page">−</button><div id="pages"></div><button id="more" class="plain" aria-label="Add a page" title="Add a page">+</button></div>
+      <div id="lists"></div>
       <div id="edit">
         <div id="none" hidden>Nothing is picked, so this brief is for the whole page: what its boxes are together, and what they do to each other or to another page.</div>
         <div id="stateField" class="field" hidden><span class="label" id="stateLabel"></span>

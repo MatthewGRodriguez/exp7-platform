@@ -17,7 +17,7 @@
   var st = { said: { t: 'Connecting to the host…', bad: false }, again: '', off: {}, dark: false, base: null, working: [], fresh: {}, layout: null, failed: [], rev: null, open: null, page: '', gone: null, mode: 'inline', sel: null, folded: {}, grouping: false, drag: null, frame: null,
     wait: [], saving: false, tries: 0, undo: [], typing: null, sendNext: false, notes: [], shots: {}, asked: 0,
     asks: {}, results: {}, changes: {}, built: {}, preview: false, picking: false, changing: null, words: {}, from: false, platform: null, canReal: null, real: null, pushing: false, pushNext: false, up: false, phone: false, modes: [], inset: { top: 0, right: 0, bottom: 0, left: 0 }, watch: null, layouts: [], data: {}, loading: {}, dirty: {}, shut: {}, at: {}, taken: [], fails: {}, sent: [], stale: '', whole: false, offer: null };
-  var app = new M.App({ name: 'Exp7 composer', version: '0.38.0' }, {}, { autoResize: true });
+  var app = new M.App({ name: 'Exp7 composer', version: '0.39.0' }, {}, { autoResize: true });
 
   /* hint(t): said by itself, so not in the place of something that went wrong */
   function hint(t) { if (t && !st.said.bad) say(t); }
@@ -134,24 +134,25 @@
     if (other && st.sent.length) { var of = function (d) { return st.sent.filter(function (s) { return s.do === d; }); }, sp = of('split')[0], fx = of('fix')[0]; watch(st.sent.map(function (s) { return s.box; }), sp && sp.box, fx && { id: fx.box, file: fx.file }); }
   }
 
-  /* ---- what of this screen is boxes of the layout composer (bar.js): the toolbar and the line at the bottom. They are told how things are, and what they ask is done here: DO, a function for each thing
+  /* ---- what of this screen is boxes of the layout composer (bar.js): the toolbar, the line at the bottom and the box list. A part that the person's own has no boxes for is the one that comes with the composer. They are told how things are, and what they ask is done here: DO, a function for each thing
    * they may ask ---- own: the person's own, as they pushed it, when they have one; given: the one that comes with the composer. mine: which of the two is there. data: what its boxes share, never saved */
   var DO = {}, bar = { own: null, given: globalThis.Exp7ComposerToolbar, mine: false, asked: false, p: null, data: {}, run: [] };
   function barPut(app) {
-    var p = Br.parts(app); if (typeof p === 'string') return p; bar.p = p; bar.run = []; bar.data = { 'composer.line': lineNow() }; if (st.layout) bar.data['composer.now'] = barNow(); mend('');
-    [['bar', 'bar'], ['foot', 'line']].forEach(function (k) {
+    var given = Br.parts(bar.given), p = Object.assign({}, given, Br.parts(app)); bar.p = p; bar.run = []; bar.data = { 'composer.line': lineNow() }; if (st.layout) { bar.data['composer.now'] = barNow(); bar.data['composer.list'] = listNow(); } mend('');
+    [['bar', 'bar'], ['foot', 'line'], ['list', 'lists']].forEach(function (k) {
       var to = $(k[1]); free(to); to.textContent = '';
       p[k[0]].boxes.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (b) { var m = document.createElement('iframe'); m.title = b.name; m.dataset.id = b.id; m.style.colorScheme = 'light'; bar.run.push({ b: b, el: m, row: k[0] }); start(m, b.content, b.id, bar.data, function () { to.appendChild(m); }); });
     });
-    barPlace(); return '';
+    barPlace();
   }
   /* barPlace(): where each box of them is. Before there is a layout nothing of the toolbar shows but the bar itself; the line says what goes on */
   function barPlace() {
-    if (!bar.p) return; var away = {}, tall = Br.LINE.least, own = !!bar.own && (!st.preview || !$('mend').hidden);
-    bar.run.forEach(function (f) { if (bar.data['composer.away.' + f.b.id] === true) away[f.b.id] = true; var t = bar.data['composer.tall.' + f.b.id]; if (f.row === 'foot' && Number.isFinite(t)) tall = Math.max(tall, Math.min(Br.LINE.most, Math.ceil(t))); });
+    if (!bar.p) return; var away = {}, tall = Br.LINE.least, high = 0, least = 0, num = function (k) { var v = bar.data[k]; return Number.isFinite(v) ? Math.max(0, Math.min(Br.MOST, Math.ceil(v))) : 0; }, own = !!bar.own && (!st.preview || !$('mend').hidden);
+    bar.run.forEach(function (f) { if (bar.data['composer.away.' + f.b.id] === true) away[f.b.id] = true; var t = bar.data['composer.tall.' + f.b.id]; if (f.row === 'foot' && Number.isFinite(t)) tall = Math.max(tall, Math.min(Br.LINE.most, Math.ceil(t))); if (f.row === 'list') { high = Math.max(high, num('composer.tall.' + f.b.id)); least = Math.max(least, num('composer.least.' + f.b.id)); } });
+    Object.assign($('lists').style, { height: (high || 216) + 'px', minHeight: st.form && st.form.form === 'panel' ? Math.min(least, 400) + 'px' : '' });
     $('barThis').hidden = !own; $('barThis').textContent = bar.mine ? 'Use the original' : 'Use my own'; $('line').style.height = tall + 'px';
-    var at = { bar: Br.bar(bar.p.bar, $('bar').clientWidth, 52, away, st.phone), foot: Br.foot(bar.p.foot, $('line').clientWidth, tall) };
-    bar.run.forEach(function (f) { var x = at[f.row][f.b.id]; f.el.style.visibility = x && (st.layout || f.row === 'foot' || f.b === bar.p.bar.base) ? '' : 'hidden'; if (x) Object.assign(f.el.style, { left: x.x + 'px', top: x.y + 'px', width: x.w + 'px', height: x.h + 'px', transform: f.b.box.turn ? 'rotate(' + f.b.box.turn + 'deg)' : '' }); });
+    var at = { bar: Br.bar(bar.p.bar, $('bar').clientWidth, 52, away, st.phone), foot: Br.foot(bar.p.foot, $('line').clientWidth, tall), list: Br.list(bar.p.list, $('lists').clientWidth) };
+    bar.run.forEach(function (f) { if (f.b === bar.p.list.base) { Object.assign(f.el.style, { left: 0, top: 0, width: '100%', height: '100%', visibility: st.layout ? '' : 'hidden' }); return; } var x = at[f.row][f.b.id]; f.el.style.visibility = x && (st.layout || f.row === 'foot' || f.b === bar.p.bar.base) ? '' : 'hidden'; if (x) Object.assign(f.el.style, { left: x.x + 'px', top: x.y + 'px', width: x.w + 'px', height: x.h + 'px', transform: f.b.box.turn ? 'rotate(' + f.b.box.turn + 'deg)' : '' }); });
   }
   function barNow() {
     var L = st.layout, full = st.mode === 'fullscreen', big = IN ? st.whole : full, all = st.layouts.some(function (l) { return l.id === L.id; }) ? st.layouts : [{ id: L.id, name: L.name }].concat(st.layouts);
@@ -172,7 +173,7 @@
   }
   function barSet(key, there, value, from) { bar.run.forEach(function (f) { var w = winOf(f.el); if (w) w.postMessage({ exp7: 'set', key: key, there: there, value: value, yours: f === from }, '*'); }); }
   function told(key, n) { if (Md.same(n, bar.data[key])) return; var x = {}; x[key] = n; bar.data = Object.assign({}, bar.data, x); barSet(key, true, n); }
-  function barTell() { told('composer.now', barNow()); barPlace(); }
+  function barTell() { told('composer.now', barNow()); told('composer.list', listNow()); barPlace(); }
   function lineTell() { if (bar.p) told('composer.line', lineNow()); }
   /* mend(t): what a box of this screen failed at, on a line that is the composer's own, since the one at the bottom may be what failed */
   function mend(t) { $('mend').textContent = t; $('mend').hidden = !t; barPlace(); }
@@ -183,9 +184,9 @@
     if (m.exp7 === 'hello') { post({ exp7: 'data', data: bar.data }); post({ exp7: 'seen', seen: true }); }
     else if (m.exp7 === 'failed') no('it fails: ' + String(m.why));
     else if (m.exp7 === 'set') {
-      var next = m.key === 'composer.now' || m.key === 'composer.line' ? 'what the composer says of itself is not set by a box' : Lk.set(bar.data, m), bad = typeof next === 'string', there; if (bad) no(next); else bar.data = next;
+      var next = /^composer\.(now|line|list)$/.test(m.key) ? 'what the composer says of itself is not set by a box' : Lk.set(bar.data, m), bad = typeof next === 'string', there; if (bad) no(next); else bar.data = next;
       there = typeof m.key === 'string' && Lk.own(bar.data, m.key); barSet(m.key, there, there ? bar.data[m.key] : undefined, from); if (bad) return true;
-      if (m.key === 'composer.ask') { stir(); var a = m.value; if (a && Br.ASKS.indexOf(a.do) >= 0 && may(a.do)) DO[a.do](a.id); } else if (/^composer\.(away|tall)\./.test(m.key)) barPlace();
+      if (m.key === 'composer.ask') { stir(); var a = m.value; if (a && Br.ASKS.indexOf(a.do) >= 0 && may(a.do)) DO[a.do](a.id); } else if (/^composer\.(away|tall|least)\./.test(m.key)) { barPlace(); if (st.layout && !/^composer\.away/.test(m.key) && !st.drag) draw(); }
     } else if (m.exp7 === 'send') bar.run.forEach(function (f) { if (f.b.id === m.to || (typeof m.to === 'string' && f.b.group === m.to)) winOf(f.el).postMessage({ exp7: 'got', name: m.name, value: m.value, from: from.b.id }, '*'); });
     else if (m.n !== undefined) post({ exp7: m.exp7 === 'look' ? 'lent' : 'answer', n: m.n, answer: { why: 'this box has only what the composer tells it' }, why: 'this box has only what the composer tells it' });
     return true;
@@ -195,11 +196,10 @@
   /* barMine(): the person's own, when they pushed one (the app composer). One that can't be used is said, and the one that comes with the composer stays */
   function barMine() {
     tool('read_screens', {}).then(function (r) {
-      var x = r.isError ? null : r.structuredContent.own; if (r.isError) { mend('Your own composer did not read, so this is the original: ' + text(r)); return; } if (!x) return;
-      var why = barPut(x); if (why) { mend('Your own composer can\'t be used, so this is the original: ' + why + '.'); return; } bar.own = x; bar.mine = true; barPlace();
+      var x = r.isError ? null : r.structuredContent.own; if (r.isError) { mend('Your own composer did not read, so this is the original: ' + text(r)); return; } if (!x) return; bar.own = x; bar.mine = true; barPut(x);
     }, function (e) { mend('Your own composer did not read, so this is the original: ' + e.message); });
   }
-  $('barThis').addEventListener('click', function () { bar.mine = !bar.mine; barPut(bar.mine ? bar.own : bar.given); say(bar.mine ? 'Your own toolbar and bottom line.' : 'The ones that come with the composer, till you open it again. To change yours, open the layout Composer.'); });
+  $('barThis').addEventListener('click', function () { bar.mine = !bar.mine; barPut(bar.mine ? bar.own : bar.given); say(bar.mine ? 'Your own screen.' : 'The screen that comes with the composer, till you open it again. To change yours, open the layout Composer.'); });
 
   /* ---- drawing ---- */
   /* glance(): in the chat of a phone that can show it full screen, the layout is shown and a tap opens it. Editing happens there */
@@ -221,7 +221,8 @@
     $('main').className = stacked ? 'stacked' : ''; $('main').style.flexDirection = sheet ? 'column' : '';
     /* a phone's artboard has the height to itself: the numbers and the order go under the brief, in the sheet or the panel */
     if (inPanel !== ($('place').parentNode === $('panel'))) { if (inPanel) $('panel').appendChild($('place')); else $('left').insertBefore($('place'), $('openIt')); }
-    $('place').hidden = !full || (inPanel && !selBoxes().length); $('groups').hidden = !full; $('sheetTop').hidden = !sheet; $('openIt').hidden = !look; 
+    $('place').hidden = !full || (inPanel && !selBoxes().length); $('sheetTop').hidden = !sheet; $('openIt').hidden = !look; 
+    st.form = { form: sheet && !st.up && !typing ? 'pages' : sheet || stacked || inPanel ? 'tall' : 'panel', head: !sheet, full: full }; $('lists').classList.toggle('tall', st.form.form !== 'panel');
     if (sheet) { var b = selBox(), g = selGroup(); $('sheetAdd').hidden = st.pushing; $('sheetName').textContent = st.pushing ? { app: 'Push app', file: 'Finished file', new: 'New layout', drop: 'Delete layout', answer: 'A change' }[st.pushing] : b ? b.name : g ? g.name + (selState() ? ': ' + selState().name : ' (group)') : 'Page ' + (Md.pages(st.layout).indexOf(st.page) + 1); $('sheetIt').setAttribute('aria-expanded', String(st.up)); $('sheetIt').setAttribute('aria-label', $('sheetName').textContent + (st.up ? ': close' : ': name, brief and more')); $('sheetIcon').setAttribute('d', st.up ? 'M4 7l5 5 5-5' : 'M4 11l5-5 5 5'); }
     $('panel').style.maxHeight = sheet && !typing ? Math.round(midH * 0.6) + 'px' : ''; $('panel').style.height = typing ? '100%' : '';
     var left = stacked || look || sheet ? W : full ? W - (st.phone ? Math.max(220, W - Math.round((midH - 32) * ratio) - 32) : W < WIDE ? PANEL : 320) : Math.min(W - PANEL, Math.max(180, Math.round((midH - 32) * ratio) + 32));
@@ -247,7 +248,7 @@
       e.className = 'box' + (seen(b) ? '' : ' away') + (picked.indexOf(b.id) >= 0 ? ' picked' : ''); e.style.zIndex = i + 1; e.firstChild.textContent = b.name; at(e, shown(b)); result(e, b); tag(e, b);
     });
     Object.keys(old).forEach(function (k) { free(old[k]); old[k].remove(); });
-    gizmo(); list(); pageRow(); numbers();
+    gizmo(); numbers();
   }
   /* isOnIt(id): an agent says it is working on the box. isNew(id): it was built a moment ago, in the Exp7 app; in a chat Building… goes. tag(e, b): that word on the box, when there is room for it */
   function isOnIt(id) { return st.working.some(function (w) { return w.box === id; }); }
@@ -445,57 +446,39 @@
     Object.assign(g.children[4].style, { left: '50%', top: h + Math.min(0, up) + 'px', height: '26px' }); Object.assign(g.children[5].style, { left: '50%', top: h + up + 'px' });
   }
   function button(cls, label, on) { var b = document.createElement('button'); b.className = cls; b.textContent = label; b.addEventListener('click', on); return b; }
-  function list() {
-    var L = st.layout, box = $('list'), had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.key : null, top = box.scrollTop;
-    box.replaceChildren(); $('title').textContent = L.pages ? 'Boxes on page ' + (L.pages.indexOf(st.page) + 1) : 'Boxes';
-    if (st.gone) { var note = document.createElement('div'), un = button('plain', 'Undo', undo); note.className = 'item note'; note.textContent = 'Page ' + st.gone.n + ' removed.'; un.dataset.key = 'undo'; note.appendChild(un); box.appendChild(note); }
-    if (!Md.on(L, st.page).length) { var empty = document.createElement('div'); empty.className = 'item note'; empty.textContent = 'No boxes on this page yet.'; box.appendChild(empty); }
+  /* listNow(): the boxes of the page shown, and what can be done with the one picked, as the box list is told it (bar.js) */
+  function listNow() {
+    var L = st.layout, rows = [], all = Md.pages(L), sb = selBox();
+    if (!Md.on(L, st.page).length) rows.push({ note: 'No boxes on this page yet.' });
     Md.units(Md.on(L, st.page)).forEach(function (u) {
       var g = u.group !== undefined ? Md.groupOf(L, u.group) : undefined;
       if (g) {
-        var on = !!selGroup() && st.sel.group === g.id, row = document.createElement('div'); row.className = 'item group' + (on ? ' picked' : '');
-        var fold = button('fold', st.folded[g.id] ? '▸' : '▾', function () { st.folded[g.id] = !st.folded[g.id]; draw(); });
-        fold.setAttribute('aria-label', (st.folded[g.id] ? 'Show' : 'Hide') + ' the boxes in ' + g.name); fold.dataset.key = 'fold ' + g.id;
-        var p = button('pick', g.name + ' (group)', function () { pick({ group: g.id }); }); p.dataset.key = 'group ' + g.id; p.setAttribute('aria-pressed', String(on));
-        row.append(fold, p); var now = Md.stateOf(g, at0(g)), in1 = u.boxes.filter(seen); var w0 = whereOf(u.boxes[0]); if (now || w0) { var w = document.createElement('span'); w.className = 'at'; w.textContent = [now && now.name, w0].filter(Boolean).join(', '); row.appendChild(w); } box.appendChild(row); if (st.folded[g.id]) return;
-        if (!in1.length) { var nil = document.createElement('div'); nil.className = 'item note in'; nil.textContent = 'No boxes in ' + now.name + ' yet.'; box.appendChild(nil); }
+        var now = Md.stateOf(g, at0(g)), fold = !!st.folded[g.id]; rows.push({ key: 'group ' + g.id, name: g.name, on: !!selGroup() && st.sel.group === g.id, folded: fold, at: [now && now.name, whereOf(u.boxes[0])].filter(Boolean).join(', ') }); if (fold) return;
+        if (!u.boxes.filter(seen).length) rows.push({ note: 'No boxes in ' + now.name + ' yet.', in: true });
       }
       u.boxes.filter(seen).forEach(function (b) {
-        var on = !!selBox() && st.sel.box === b.id, off = Md.parked(G, L, b), row = document.createElement('div'); row.className = 'item' + (g ? ' in' : '') + (on ? ' picked' : '') + (off ? ' off' : '');
-        var p = button('pick', b.name, function () { pick({ box: b.id }); }); p.dataset.key = 'box ' + b.id; p.setAttribute('aria-pressed', String(on)); row.appendChild(p);
-        if (off) { var k = button('plain', 'Bring back', function () { change({ do: 'move', boxes: [{ id: b.id, was: b.box, to: Md.back(G, st.layout, b) }] }); }); k.dataset.key = 'back ' + b.id; row.appendChild(k); }
-        else {
-          var is = Md.state(b, st.asks, st.results, st.changes), t = isOnIt(b.id) ? 'Working…' : IN && st.sent.some(function (s) { return s.box === b.id; }) && is !== 'none' ? 'Sent' : st.watch && st.watch.split === b.id ? 'Splitting…' : st.watch && st.watch.fix && st.watch.fix.id === b.id ? 'Fixing…' : failsOf(b).length ? 'Fails' : isNew(b.id) ? 'Built' : is === 'none' ? 'No brief' : st.watch && st.watch.ids.indexOf(b.id) >= 0 && is !== 'built' ? 'Building…' : is === 'change' ? 'Change waiting' : is === 'old' ? 'Brief changed' : b.by !== undefined ? (Lk.own(st.results, b.id) && builtFor(Md.boxOf(L, b.by)) && !drawing(Md.boxOf(L, b.by)) ? 'Not drawn yet' : 'Piece') : g ? '' : whereOf(b);
-          if (t) { var s = document.createElement('span'); s.textContent = t; row.appendChild(s); }
-        }
-        box.appendChild(row);
+        var off = Md.parked(G, L, b), is = Md.state(b, st.asks, st.results, st.changes);
+        var t = off ? '' : isOnIt(b.id) ? 'Working…' : IN && st.sent.some(function (s) { return s.box === b.id; }) && is !== 'none' ? 'Sent' : st.watch && st.watch.split === b.id ? 'Splitting…' : st.watch && st.watch.fix && st.watch.fix.id === b.id ? 'Fixing…' : failsOf(b).length ? 'Fails' : isNew(b.id) ? 'Built' : is === 'none' ? 'No brief' : st.watch && st.watch.ids.indexOf(b.id) >= 0 && is !== 'built' ? 'Building…' : is === 'change' ? 'Change waiting' : is === 'old' ? 'Brief changed' : b.by !== undefined ? (Lk.own(st.results, b.id) && builtFor(Md.boxOf(L, b.by)) && !drawing(Md.boxOf(L, b.by)) ? 'Not drawn yet' : 'Piece') : g ? '' : whereOf(b);
+        rows.push({ key: 'box ' + b.id, name: b.name, on: !!sb && sb.id === b.id, in: !!g, off: !!off, mark: t });
       });
     });
-    Md.away(L, st.page).forEach(function (k) {
-      var row = document.createElement('div'), name = document.createElement('span'), back = button('plain', 'Bring back', function () { take(true); change({ do: 'onpage', ids: [k[0].id], page: st.page, on: true }); }); row.className = 'item note'; name.className = 'gone'; name.textContent = nameOf(k) + ' is not on this page'; back.dataset.key = 'here ' + k[0].id; back.setAttribute('aria-label', 'Bring ' + nameOf(k) + ' back on this page'); row.append(name, back); box.appendChild(row);
-    });
-    box.scrollTop = top;
-    /* what was just picked is in sight in the list */
-    var pickedRow = box.querySelector('.item.picked'), which = JSON.stringify(st.sel); if (box.dataset.sel !== which) { box.dataset.sel = which; if (pickedRow) { var r0 = box.getBoundingClientRect(), r1 = pickedRow.getBoundingClientRect(); box.scrollTop += r1.top < r0.top ? r1.top - r0.top : Math.max(0, r1.bottom - r0.bottom); } }
-    if (had) Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { if (b.dataset.key === had) b.focus({ preventScroll: true }); });
-    var sb = selBox(), gr = $('group');
-    gr.textContent = st.grouping ? 'Cancel grouping' : selGroup() ? 'Ungroup' : sb && sb.group !== undefined ? 'Take out of group' : 'Group with…';
-    gr.disabled = !st.grouping && !selBoxes().length; $('split').hidden = !sb || st.grouping || sb.by !== undefined;
+    Md.away(L, st.page).forEach(function (k) { rows.push({ away: k[0].id, name: nameOf(k) }); });
+    return Object.assign({ live: true, title: L.pages ? 'Boxes on page ' + (all.indexOf(st.page) + 1) : 'Boxes', gone: st.gone ? st.gone.n : 0, rows: rows, pages: { ids: all, at: st.page, least: all.length < 2, most: all.length >= G.MAX },
+      group: { label: st.grouping ? 'Cancel grouping' : selGroup() ? 'Ungroup' : sb && sb.group !== undefined ? 'Take out of group' : 'Group with…', off: !st.grouping && !selBoxes().length }, split: !!sb && !st.grouping && sb.by === undefined, dark: st.dark, finger: st.phone }, st.form);
   }
-  /* the pages: a number each, the one shown marked (pressed again it picks the page itself, for its brief); minus takes the one shown away, plus makes one more after the last */
-  function pageRow() {
-    var all = Md.pages(st.layout), box = $('pages'), key = JSON.stringify([st.layout.id, all, st.page]); $('less').disabled = all.length < 2; $('more').disabled = all.length >= G.MAX;
-    if (box.dataset.shows === key) return; box.dataset.shows = key; var had = box.contains(document.activeElement); box.replaceChildren();
-    all.forEach(function (p, i) {
-      var b = button('', String(i + 1), function () { take(true); st.gone = null; if (p === st.page) { st.grouping = false; st.sel = null; } else turn(p); draw(); }); b.setAttribute('aria-label', 'Page ' + (i + 1)); box.appendChild(b);
-      if (p === st.page) { b.setAttribute('aria-current', 'page'); into(box, b); if (had) b.focus({ preventScroll: true }); }
-    });
-  }
-  $('more').addEventListener('click', function () { take(true); st.grouping = false; var id = Md.newPage(st.layout); if (change({ do: 'addpage', id: id })) { turn(id); draw(); } });
-  $('less').addEventListener('click', function () {
-    take(true); st.grouping = false; st.typing = null; var all = Md.pages(st.layout), i = all.indexOf(st.page), next = all[i > 0 ? i - 1 : 1];
+  /* rowOf(key): the box or the group that row is, when it is there */
+  function rowOf(key) { var m = typeof key === 'string' ? /^(box|group) (.+)$/.exec(key) : null, b = m && m[1] === 'box' ? Md.boxOf(st.layout, m[2]) : null; return b && seen(b) ? { box: b.id } : m && m[1] === 'group' && Md.groupOf(st.layout, m[2]) ? { group: m[2] } : null; }
+  DO.pick = function (key) { var k = rowOf(key); if (k) pick(k); };
+  DO.fold = function (key) { var k = rowOf(key); if (k && k.group !== undefined) { st.folded[k.group] = !st.folded[k.group]; draw(); } };
+  DO.back = function (key) { var k = rowOf(key), b = k && k.box !== undefined && Md.boxOf(st.layout, k.box); if (b) change({ do: 'move', boxes: [{ id: b.id, was: b.box, to: Md.back(G, st.layout, b) }] }); };
+  DO.here = function (id) { if (!Md.away(st.layout, st.page).some(function (k) { return k[0].id === id; })) return; take(true); change({ do: 'onpage', ids: [id], page: st.page, on: true }); };
+  /* the page shown, pressed again, picks the page itself, for its brief */
+  DO.page = function (p) { if (Md.pages(st.layout).indexOf(p) < 0) return; take(true); st.gone = null; if (p === st.page) { st.grouping = false; st.sel = null; } else turn(p); draw(); };
+  DO.addpage = function () { if (Md.pages(st.layout).length >= G.MAX) return; take(true); st.grouping = false; var id = Md.newPage(st.layout); if (change({ do: 'addpage', id: id })) { turn(id); draw(); } };
+  DO.droppage = function () {
+    if (Md.pages(st.layout).length < 2) return; take(true); st.grouping = false; st.typing = null; var all = Md.pages(st.layout), i = all.indexOf(st.page), next = all[i > 0 ? i - 1 : 1];
     if (change({ do: 'removepage', id: st.page, ids: Md.on(st.layout, st.page).map(function (b) { return b.id; }) })) { turn(next); draw(); }
-  });
+  };
   /* ---- On every page: what is picked, with its group and what it draws, is one box on all the pages; a page can have its own version of it, or do without ---- */
   function nameOf(k) { var g = k[0].group !== undefined ? Md.groupOf(st.layout, k[0].group) : undefined; return g ? g.name : (k.filter(function (b) { return b.by === undefined; })[0] || k[0]).name; }
   function whereOf(b) { return b.all ? 'Every page' : b.like !== undefined ? 'This page only' : ''; }
@@ -587,10 +570,10 @@
     ev.stopImmediatePropagation(); if (Lk.own(st.results, b.id)) begin(b, true); else say('Nothing is built in ' + b.name + ' yet.', true);
   });
   /* ---- Split into boxes: the agent makes boxes, pieces, states and pages of what is in the picked one. Nothing is asked here: one press, and the message goes ---- */
-  $('split').addEventListener('click', function () {
+  DO.split = function () {
     take(true); var b = selBox(); if (!b) return; if (!b.brief.trim() && !Lk.own(st.results, b.id)) { say('There is nothing in ' + b.name + ' to split yet: give it a brief first.', true); return; }
     if (st.saving || st.wait.length) st.sendNext = { split: b.id }; else splitIt(b.id);
-  });
+  };
   /* tell(words, what) -> why it was not taken, or null. In a chat the words are a message to the agent. In the Exp7 app none is there: what is to be done is kept with the layout, for the one that asks */
   var SENT = 'Sent. Now tell your agent: build what I sent in Exp7.';
   function tell(words, what) {
@@ -742,13 +725,13 @@
     }
     st.sel = sel; st.pushing = false; draw();
   }
-  $('group').addEventListener('click', function () {
+  DO.group = function () {
     take(); var b = selBox();
     if (st.grouping) { st.grouping = false; draw(); say('Grouping stopped.'); }
     else if (selGroup()) { var g = st.sel.group, first = Md.members(st.layout, g)[0].id; st.sel = { box: first }; change({ do: 'ungroup', group: g }); }
     else if (b && b.group !== undefined) change({ do: 'leave', id: b.id });
     else if (b) { st.grouping = true; draw(); say('Pick the box or group to put ' + b.name + ' with.'); }
-  });
+  };
 
   /* ---- words: taken when typing stops, and before anything else happens ---- */
   var timer = null;
@@ -815,7 +798,7 @@
   $('stage').addEventListener('click', function () { if (glance() && !st.preview) mode('fullscreen'); });
   $('openIt').addEventListener('click', function () { mode('fullscreen'); });
   $('sheetIt').addEventListener('click', function () { take(true); st.up = !st.up; if (st.up) $('panel').scrollTop = 0; draw(); });
-  $('sheetAdd').addEventListener('click', function () { st.up = true; $('add').click(); });
+  $('sheetAdd').addEventListener('click', function () { st.up = true; DO.add(); });
   $('stage').addEventListener('pointerup', function (ev) { if (st.drag && ev.pointerId === st.drag.id) drop(); });
   $('stage').addEventListener('pointercancel', function (ev) { if (st.drag && ev.pointerId === st.drag.id) { letGo(); draw(); } });
   function nudge(x, y) { var bs = selBoxes(); if (bs.length) change({ do: 'move', boxes: bs.map(function (b) { return { id: b.id, was: b.box, to: Object.assign({}, b.box, { x: G.snap(b.box.x + x, 0.01), y: G.snap(b.box.y + y, 0.01) }) }; }) }); }
@@ -837,7 +820,7 @@
   DO.undo = undo;
   document.addEventListener('keydown', function (ev) { if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && st.layout && !/^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) { ev.preventDefault(); undo(); } });
   /* a box added while a piece is picked, or the box that draws it, is one more piece of it */
-  $('add').addEventListener('click', function () { take(true); st.grouping = false; var sb = selBox(), by = sb ? (sb.by !== undefined ? sb.by : Md.piecesOf(st.layout, sb.id).length ? sb.id : undefined) : undefined, op = Md.added(G, st.layout, st.failed.map(function (f) { return f.box; }).concat(Object.keys(st.results), st.taken), st.page, Md.statesOf(whole()).length || (by && whole()) ? whole().id : undefined, at0(whole()), by); if (change(op)) { st.sel = { box: op.box.id }; draw(); if (!st.phone) { $('boxName').focus(); $('boxName').select(); } } });
+  DO.add = function () { take(true); st.grouping = false; var sb = selBox(), by = sb ? (sb.by !== undefined ? sb.by : Md.piecesOf(st.layout, sb.id).length ? sb.id : undefined) : undefined, op = Md.added(G, st.layout, st.failed.map(function (f) { return f.box; }).concat(Object.keys(st.results), st.taken), st.page, Md.statesOf(whole()).length || (by && whole()) ? whole().id : undefined, at0(whole()), by); if (change(op)) { st.sel = { box: op.box.id }; draw(); if (!st.phone) { $('boxName').focus(); $('boxName').select(); } } };
   ['x', 'y', 'w', 'h', 'turn'].forEach(function (k) {
     var e = $('n' + k);
     function set() { var b = selBox(); if (!b) return; var v = e.value.trim(), n = Number(v), to = Object.assign({}, b.box); if (v === String(b.box[k])) return;
