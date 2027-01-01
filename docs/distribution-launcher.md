@@ -64,17 +64,15 @@ Matthew, 2026-12-20, "Point at ue6-main". `MatthewGRodriguez/exp7-platform` now 
 | File | Opens | Other apps reachable |
 |---|---|---|
 | `launcher/exp7-launcher.html` | Last app, with the app picker and Back to it | Yes. Its screens are from the composer (2026-12-29). |
-| `launcher/budget-launcher.html` | Budget (paused from 1.8.187: it closes the platform) | No |
-| `launcher/demo-launcher.html` | Demo (paused from 1.8.187: it closes the platform) | No |
 
 **Public Viewer (1.8.173):** [`launcher/exp7-viewer.html`](../launcher/exp7-viewer.html) — no GitHub key; content identifier only; live fetch from a public atlas repo. See [distribution-viewer.md](./distribution-viewer.md).
 
-- The dedicated launchers were generated from the universal launcher as it was before 2026-12-29 and differ from that only in the title, an About line, and the launch step.
+- The dedicated launchers (Budget and Demo, no longer in this repo) were generated from the universal launcher as it was before 2026-12-29 and differ from that only in the title, an About line, and the launch step.
 - A dedicated launcher sets `window.__exp7Launch = {app, only: true}` before it writes the platform. It refuses a platform older than 1.8.60, which could not honour the limit, and closes the page if the platform does not acknowledge it (`window.__exp7LaunchAck`).
 - The platform applies the limit where apps mount, so it holds for navigation routes and not only for visible buttons: the picker, the saved last app, app routes and direct mounts are refused and recorded as `app_boundary`.
 - Back still works inside the app (Budget: day, month, Home) and stops there.
 - Checked with the real launcher files and platform in a cloud browser; the release read from GitHub was a test double **[MOCK]**. Fetching the real release, and Safari, are **[OPEN]**.
-- These are two new files outside the two-file release rule. See [budget-direction.md](./budget-direction.md).
+- They were two new files outside the two-file release rule. See [budget-direction.md](./budget-direction.md).
 
 ## Register flow (historical fix on Grok Bot box) [MOCK / OPEN]
 
