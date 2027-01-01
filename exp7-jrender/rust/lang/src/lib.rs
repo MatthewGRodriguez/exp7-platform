@@ -49,6 +49,7 @@ use eval::{Fail, OutOp, RuleOut};
 use json::Val;
 use parse::{Decl, Invalid};
 use types::Ty;
+use std::rc::Rc;
 
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
@@ -103,7 +104,7 @@ fn grant_list(v: Option<&Val>, what: &str, ok: fn(&str) -> bool) -> Result<Vec<S
     let l = match v { Some(Val::List(l)) => l, _ => return Err(format!("the request has no {}", what)) };
     if l.len() > MAX_GRANTS { return Err(format!("{} holds more than {}", what, MAX_GRANTS)); }
     let mut out: Vec<String> = Vec::new();
-    for x in l {
+    for x in l.iter() {
         match x {
             Val::Str(s) if ok(s) && !out.contains(s) => out.push(s.clone()),
             Val::Str(s) if ok(s) => return Err(format!("{} names {} twice", what, s)),
@@ -230,7 +231,7 @@ pub fn handle(req: &str) -> String {
     let needs = task::host_end();
     if needs.is_empty() || !ans.ends_with('}') { return ans; }
     let mut out = ans; out.pop(); out.push_str(",\"needs\":");
-    json::write(&Val::List(needs.into_iter().map(Val::Str).collect()), &mut out); out.push('}');
+    json::write(&json::list(needs.into_iter().map(Val::Str).collect()), &mut out); out.push('}');
     out
 }
 fn handle_op(op: String, r: &mut Val) -> String {
@@ -263,7 +264,7 @@ fn handle_op(op: String, r: &mut Val) -> String {
             out.push_str("{\"result\":\"done\",\"decls\":[");
             for (i, d) in c.decls.iter().enumerate() {
                 if i > 0 { out.push(','); }
-                let names = |l: &[String]| Val::List(l.iter().map(|p| Val::Str(p.clone())).collect());
+                let names = |l: &[String]| json::list(l.iter().map(|p| Val::Str(p.clone())).collect());
                 out.push('{');
                 kv(&mut out, "kind"); json::string(d.kind(), &mut out); out.push(',');
                 kv(&mut out, "name"); json::string(d.name(), &mut out); out.push(',');
@@ -517,7 +518,7 @@ pub fn patch_one(atlas: &mut Val, op: &str, path: &str, value: Option<&Val>) -> 
     for (i, k) in head.iter().enumerate() {
         let next = match at {
             Val::Rec(r) => r.get_mut(k),
-            Val::List(l) => match json::index_of(k) { Some(j) if j < l.len() => Some(&mut l[j]), _ => None },
+            Val::List(l) => match json::index_of(k) { Some(j) if j < l.len() => Some(&mut Rc::make_mut(l)[j]), _ => None },
             _ => None,
         };
         at = match next { Some(v @ (Val::Rec(_) | Val::List(_))) => v, _ => return Err(format!("{} left out: {} is no longer there", op, keys[..=i].join("/"))) };
@@ -528,23 +529,23 @@ pub fn patch_one(atlas: &mut Val, op: &str, path: &str, value: Option<&Val>) -> 
             let v = match value { Some(v) => v.clone(), None => return Err("set left out: it has no value".into()) };
             match at {
                 Val::Rec(r) => { r.insert(last.to_string(), v); Ok(()) }
-                Val::List(l) => match json::index_of(last) { Some(j) if j < l.len() => { l[j] = v; Ok(()) } _ => Err(format!("set left out: {} is past the end of its list", path)) },
+                Val::List(l) => match json::index_of(last) { Some(j) if j < l.len() => { Rc::make_mut(l)[j] = v; Ok(()) } _ => Err(format!("set left out: {} is past the end of its list", path)) },
                 _ => unreachable!(),
             }
         }
         "drop" => match at { Val::Rec(r) => { r.remove(last); Ok(()) } _ => Err(format!("drop left out: {} is in a list", path)) },
         "delta" => {
             let by = match value.and_then(num_of) { Some(n) => n, None => return Err("delta left out: it has no number".into()) };
-            let cur = match at { Val::Rec(r) => r.get_mut(last), Val::List(l) => match json::index_of(last) { Some(j) if j < l.len() => Some(&mut l[j]), _ => None }, _ => None };
+            let cur = match at { Val::Rec(r) => r.get_mut(last), Val::List(l) => match json::index_of(last) { Some(j) if j < l.len() => Some(&mut Rc::make_mut(l)[j]), _ => None }, _ => None };
             match cur { Some(c) => match num_of(c) { Some(n) => { *c = Val::Float(n + by); Ok(()) } None => Err("delta left out: the value is no longer a number".into()) }, None => Err("delta left out: the value is no longer a number".into()) }
         }
         "add" | "remove" => {
             let v = match value { Some(v) => v, None => return Err(format!("{} left out: it has no value", op)) };
-            let cur = match at { Val::Rec(r) => r.get_mut(last), Val::List(l) => match json::index_of(last) { Some(j) if j < l.len() => Some(&mut l[j]), _ => None }, _ => None };
+            let cur = match at { Val::Rec(r) => r.get_mut(last), Val::List(l) => match json::index_of(last) { Some(j) if j < l.len() => Some(&mut Rc::make_mut(l)[j]), _ => None }, _ => None };
             let l = match cur { Some(Val::List(l)) => l, _ => return Err(format!("{} left out: the value is no longer a list", op)) };
             let j = l.iter().position(|x| same_val(x, v));
-            if op == "add" && j.is_none() { l.push(v.clone()); }
-            if op == "remove" { if let Some(j) = j { l.remove(j); } }
+            if op == "add" && j.is_none() { Rc::make_mut(l).push(v.clone()); }
+            if op == "remove" { if let Some(j) = j { Rc::make_mut(l).remove(j); } }
             Ok(())
         }
         o => Err(format!("{} is not an op (set, delta, add, remove, drop or put)", o)),

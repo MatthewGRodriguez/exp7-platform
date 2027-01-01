@@ -14,11 +14,15 @@ reads one JSON answer (`handle` in `src/lib.rs`).
   default, and no call to a larger effect), a failable step only inside a failure context (a `<decides>` body), named
   arguments all given once, a subscription's handler a `<transacts>` function, and `set` only on a `var` or the Atlas.
 - `src/eval.rs`: the evaluator, with a write journal and an undo log for vars, for rollback, and the bounds (steps, call
-  depth).
-- `src/json.rs`: values and a bounded JSON reader and writer.
+  depth). A list or a text is added to where it lies, and the undo log keeps only the part a change replaced (1.8.244).
+- `src/json.rs`: values and a bounded JSON reader and writer. Lists and maps share their items between copies (`Rc`) and a
+  change copies one first (`Rc::make_mut`), so a copy costs nothing and each still behaves as its own value.
 - `tests/lang.rs`: `cargo test`. Exp7's own tests; none are copied from Verse's.
+- `tests/scaling.rs`: that building a list, a text or a map in a loop takes time in a line, not the square, with generous
+  bounds, and that values stay values. `cargo test --release --test scaling -- --ignored --nocapture` prints timings.
 
 Build: `rust/tools/build_lang.sh` (runs the tests, builds `wasm32-unknown-unknown` at opt-level z, then `wasm-opt -Oz`;
-`WASM_OPT` overrides the wasm-opt path) writes `rust/web/circuit.wasm`. The committed module was built with rustc 1.97.0 and
-wasm-opt 123 and rebuilds byte for byte. `tools/embed_lang.py LEAN` puts it into a lean HTML; `--check` compares.
+`WASM_OPT` overrides the wasm-opt path) writes `rust/web/circuit.wasm`. The committed module was built with rustc 1.99.1 and
+wasm-opt 133 (1.8.244; before, rustc 1.97.0 and wasm-opt 123); other versions build a module that works the same and may
+differ in its bytes. `tools/embed_lang.py LEAN` puts it into a lean HTML; `--check` compares.
 `tests/layer-lang.mjs` checks the module the lean carries and the host.

@@ -3,36 +3,48 @@
 //! written out. No dependencies: a small JSON reader and writer, bounded in depth.
 
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
 /// A record keeps its keys in the order they came, with an index so a key is found in log time however large it is.
+/// Its keys and values are shared (`Rc`) between the copies of it, so a copy costs nothing; a change to one copy first
+/// makes it its own (`Rc::make_mut`), so each copy still behaves as a value of its own (Exp7 1.8.244).
 #[derive(Clone, Debug, Default)]
-pub struct Rec { kv: Vec<(String, Val)>, idx: BTreeMap<String, usize> }
+pub struct Rec(Rc<RecIn>);
+
+#[derive(Clone, Debug, Default)]
+struct RecIn { kv: Vec<(String, Val)>, idx: BTreeMap<String, usize> }
 
 impl Rec {
     pub fn new() -> Self { Rec::default() }
-    pub fn get(&self, k: &str) -> Option<&Val> { self.idx.get(k).map(|i| &self.kv[*i].1) }
-    pub fn get_mut(&mut self, k: &str) -> Option<&mut Val> { match self.idx.get(k) { Some(i) => Some(&mut self.kv[*i].1), None => None } }
+    pub fn get(&self, k: &str) -> Option<&Val> { self.0.idx.get(k).map(|i| &self.0.kv[*i].1) }
+    pub fn get_mut(&mut self, k: &str) -> Option<&mut Val> {
+        let i = *self.0.idx.get(k)?;
+        Some(&mut Rc::make_mut(&mut self.0).kv[i].1)
+    }
     /// sets k, keeping its place when it is there already
     pub fn insert(&mut self, k: String, v: Val) {
-        match self.idx.get(&k) { Some(i) => self.kv[*i].1 = v, None => { self.idx.insert(k.clone(), self.kv.len()); self.kv.push((k, v)); } }
+        let r = Rc::make_mut(&mut self.0);
+        match r.idx.get(&k) { Some(i) => r.kv[*i].1 = v, None => { r.idx.insert(k.clone(), r.kv.len()); r.kv.push((k, v)); } }
     }
     /// takes k out (an empty option field, phase O1); the others keep their order
     pub fn remove(&mut self, k: &str) -> Option<Val> {
-        let i = self.idx.remove(k)?;
-        let (_, v) = self.kv.remove(i);
-        for j in self.idx.values_mut() { if *j > i { *j -= 1; } }
+        if !self.0.idx.contains_key(k) { return None; }
+        let r = Rc::make_mut(&mut self.0);
+        let i = r.idx.remove(k)?;
+        let (_, v) = r.kv.remove(i);
+        for j in r.idx.values_mut() { if *j > i { *j -= 1; } }
         Some(v)
     }
     /// takes k's value, leaving null in its place (a resident atlas moved out of its request, exp7 1.8.185)
     pub fn take(&mut self, k: &str) -> Option<Val> { self.get_mut(k).map(|v| std::mem::replace(v, Val::Null)) }
-    pub fn len(&self) -> usize { self.kv.len() }
-    pub fn is_empty(&self) -> bool { self.kv.is_empty() }
-    pub fn iter(&self) -> impl Iterator<Item = &(String, Val)> { self.kv.iter() }
+    pub fn len(&self) -> usize { self.0.kv.len() }
+    pub fn is_empty(&self) -> bool { self.0.kv.is_empty() }
+    pub fn iter(&self) -> impl Iterator<Item = &(String, Val)> { self.0.kv.iter() }
 }
 
 /// Two records are equal when they hold the same keys with equal values, in any order.
 impl PartialEq for Rec {
-    fn eq(&self, o: &Rec) -> bool { self.len() == o.len() && self.kv.iter().all(|(k, v)| o.get(k) == Some(v)) }
+    fn eq(&self, o: &Rec) -> bool { self.len() == o.len() && self.iter().all(|(k, v)| o.get(k) == Some(v)) }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -47,7 +59,9 @@ pub enum Val {
     /// a rational (numerator, denominator > 0, lowest terms): what dividing two ints gives. Never written out.
     Rat(i64, i64),
     Str(String),
-    List(Vec<Val>),
+    /// a list; its items are shared (`Rc`) between the copies of it as a record's are, and a change to one copy first
+    /// makes it its own (Exp7 1.8.244)
+    List(Rc<Vec<Val>>),
     Rec(Rec),
     /// an option holding a value (`option{5}`); the empty option is `false`. Only the language makes one; the atlas
     /// can't hold it.
@@ -85,11 +99,14 @@ impl Val {
     pub fn get_mut(&mut self, key: &str) -> Option<&mut Val> {
         match self {
             Val::Rec(r) => r.get_mut(key),
-            Val::List(l) => match index_of(key) { Some(i) => l.get_mut(i), None => None },
+            Val::List(l) => match index_of(key) { Some(i) if i < l.len() => Rc::make_mut(l).get_mut(i), _ => None },
             _ => None,
         }
     }
 }
+
+/// A list value made from its items.
+pub fn list(v: Vec<Val>) -> Val { Val::List(Rc::new(v)) }
 
 /// A list index written as a path segment: digits only, no sign, no leading zero.
 pub fn index_of(s: &str) -> Option<usize> {
@@ -132,10 +149,10 @@ impl<'a> Reader<'a> {
             }
             b'[' => {
                 self.i += 1; let mut l = Vec::new(); self.ws();
-                if self.peek()? == b']' { self.i += 1; return Some(Val::List(l)); }
+                if self.peek()? == b']' { self.i += 1; return Some(Val::List(Rc::new(l))); }
                 loop {
                     l.push(self.value(depth + 1)?); self.ws();
-                    match self.peek()? { b',' => self.i += 1, b']' => { self.i += 1; return Some(Val::List(l)); } _ => return None }
+                    match self.peek()? { b',' => self.i += 1, b']' => { self.i += 1; return Some(Val::List(Rc::new(l))); } _ => return None }
                 }
             }
             b'"' => self.string().map(Val::Str),

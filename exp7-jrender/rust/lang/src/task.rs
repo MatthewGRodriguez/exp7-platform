@@ -275,7 +275,7 @@ fn a_expr<'b, 'a: 'b>(cx: &'b Cx<'a>, e: &'a Expr) -> F<'b> {
                         Err(f) => { cx.ev.borrow_mut().locals.truncate(n); if f.hard { return Err(f); } }
                     }
                 }
-                Ok(Val::List(out))
+                Ok(crate::json::list(out))
             }
             Expr::Loop(body, pos) => loop {
                 cx.ev.borrow_mut().tick(*pos)?;
@@ -409,7 +409,7 @@ async fn host<'b, 'a: 'b>(cx: &'b Cx<'a>, name: &str, args: &[Val], pos: Pos) ->
             _ => return hard("HOST", pos, format!("host job {} answered {} at {}, not {}", job, x.kind(), i, if name == "HostInts" { "an int" } else { "a float" })),
         }
     }
-    Ok(Val::List(out))
+    Ok(crate::json::list(out))
 }
 
 async fn await_task<'b, 'a: 'b>(cx: &'b Cx<'a>, id: u32, pos: Pos) -> R<Val> {

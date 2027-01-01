@@ -197,7 +197,7 @@ Never()<reads><decides>:void = not Atlas.clock.on?
     let a = atlas(); let e = j("{}");
     assert_eq!(score(&c, "Names", &e, &a), Ok(j(r#"["Rent"]"#)));
     assert_eq!(score(&c, "PickOr", &e, &a), Ok(Val::Str("Gym".into())));
-    assert_eq!(score(&c, "Amounts", &e, &a), Ok(Val::List(vec![Val::Int(12)])));
+    assert_eq!(score(&c, "Amounts", &e, &a), Ok(json::list(vec![Val::Int(12)])));
     assert_eq!(score(&c, "Never", &e, &a).map_err(|f| f.code), Err("NOT"));
 }
 
@@ -306,7 +306,7 @@ fn arithmetic_and_comparison() {
     assert_eq!(score(&c, "F", &e, &a), Ok(Val::Str("0.30000000000000004".into())));
     assert_eq!(score(&c, "G", &e, &a), Ok(Val::Int(2)));
     assert_eq!(score(&c, "H", &e, &a).unwrap_err().code, "FALSE");
-    assert_eq!(score(&c, "L", &e, &a), Ok(Val::List(vec![Val::Int(1), Val::Int(2), Val::Int(3)])));
+    assert_eq!(score(&c, "L", &e, &a), Ok(json::list(vec![Val::Int(1), Val::Int(2), Val::Int(3)])));
     assert_eq!(score(&c, "M", &e, &a), Ok(Val::Float(4.5)));
     assert_eq!(score(&c, "N", &e, &a), Ok(Val::Int(5)));
 }
@@ -418,7 +418,7 @@ Last()<reads><decides>:int = { L := Atlas.list; L[L.Length - 1] }
     let c = ld(src);
     assert!(c.invalid.is_empty(), "{:?}", c.invalid);
     let (a, e) = (atlas(), j("{}"));
-    assert_eq!(score(&c, "L", &e, &a), Ok(Val::List(vec![Val::Int(1), Val::Int(2), Val::Int(3)])));
+    assert_eq!(score(&c, "L", &e, &a), Ok(json::list(vec![Val::Int(1), Val::Int(2), Val::Int(3)])));
     assert_eq!(score(&c, "Empty", &e, &a), Ok(j("[]")));
     assert_eq!(score(&c, "N", &e, &a), Ok(Val::Int(3)));
     assert_eq!(score(&c, "Text", &e, &a), Ok(Val::Int(5)));
@@ -2269,9 +2269,9 @@ fn a_kept_atlas_patched_with_a_fires_ops_answers_as_the_full_request_on_the_chan
     assert_eq!(kept(h), a0);
     let ops = match j(&first).get("rules") { Some(Val::List(r)) => r[0].get("ops").cloned().expect("ops"), _ => panic!() };
     let p = req("atlas_patch", &format!(",\"handle\":{},\"ops\":{}", h, json::to_string(&ops)));
-    assert_eq!(p.get("left"), Some(&Val::List(vec![])));
+    assert_eq!(p.get("left"), Some(&json::list(vec![])));
     let mut a1 = a0.clone();
-    if let Val::List(l) = &ops { for o in l { exp7_circuit::patch_one(&mut a1, "delta", match o.get("path") { Some(Val::Str(s)) => s, _ => panic!() }, o.get("value")).unwrap(); } }
+    if let Val::List(l) = &ops { for o in l.iter() { exp7_circuit::patch_one(&mut a1, "delta", match o.get("path") { Some(Val::Str(s)) => s, _ => panic!() }, o.get("value")).unwrap(); } }
     assert_eq!(kept(h), a1);
     let at1 = json::to_string(&a1);
     let res = handle(&format!("{{\"op\":\"fire_open\",\"handle\":{},\"event\":\"E\",\"args\":{{\"K\":\"fun\",\"N\":1}}}}", h));
