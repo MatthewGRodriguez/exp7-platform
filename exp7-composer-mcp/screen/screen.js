@@ -13,14 +13,15 @@
   /* bound driven: inline the composer is this tall; fullscreen it is the window. PANEL: the panel's width beside the artboard */
   var INLINE_H = 603, PANEL = 272, WIDE = 900, GRID = G.BOARD.across / G.BOARD.columns, TRIES = 5, IMAGE_MAX = 1048576, IMAGE_SIDE = 1600, ASK_MS = 3000, ASK_FOR = 30 * 60000, NEW_MS = 4000, DATA_MS = 400, TAP = 'Tap the layout to edit it.', DRAG = 'Drag a box to move it. Changes save as you make them.';
   /* base: the layout as it was last read or saved, which what is not saved yet was made from. working: the boxes an agent is on. fresh: when a built box came, by id */
-  var st = { base: null, working: [], fresh: {}, layout: null, failed: [], rev: null, open: null, page: '', gone: null, mode: 'inline', sel: null, folded: {}, grouping: false, drag: null, frame: null,
+  /* said: what the line at the bottom says. again: what its button says when a save waits for a press, or nothing. off: what is being done, so its button waits */
+  var st = { said: { t: 'Connecting to the host…', bad: false }, again: '', off: {}, dark: false, base: null, working: [], fresh: {}, layout: null, failed: [], rev: null, open: null, page: '', gone: null, mode: 'inline', sel: null, folded: {}, grouping: false, drag: null, frame: null,
     wait: [], saving: false, tries: 0, undo: [], typing: null, sendNext: false, notes: [], shots: {}, asked: 0,
     asks: {}, results: {}, changes: {}, built: {}, preview: false, picking: false, changing: null, words: {}, from: false, platform: null, canReal: null, real: null, pushing: false, pushNext: false, up: false, phone: false, modes: [], inset: { top: 0, right: 0, bottom: 0, left: 0 }, watch: null, layouts: [], data: {}, loading: {}, dirty: {}, shut: {}, at: {}, taken: [], fails: {}, sent: [], stale: '', whole: false, offer: null };
-  var app = new M.App({ name: 'Exp7 composer', version: '0.37.0' }, {}, { autoResize: true });
+  var app = new M.App({ name: 'Exp7 composer', version: '0.38.0' }, {}, { autoResize: true });
 
   /* hint(t): said by itself, so not in the place of something that went wrong */
-  function hint(t) { if (t && $('status').className !== 'bad') say(t); }
-  function say(t, bad) { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; }
+  function hint(t) { if (t && !st.said.bad) say(t); }
+  function say(t, bad) { st.said = { t: String(t), bad: !!bad }; lineTell(); }
   function text(r) { return (r.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join(' '); }
   function tool(name, args) { return app.callServerTool({ name: name, arguments: args }); }
   function leftOut() { return st.failed.length ? 'Left out: ' + st.failed.map(function (b) { return 'box ' + b.box + ', ' + b.why; }).join('; ') + ' (kept in the file as it is).' : ''; }
@@ -59,7 +60,7 @@
   }
   function flush() {
     if (st.saving || !st.wait.length) return; if (st.stale) { say(st.stale, true); return; }
-    var ops = st.wait; st.wait = []; st.saving = true; st.asked++; $('again').hidden = true; say('Saving…');
+    var ops = st.wait; st.wait = []; st.saving = true; st.asked++; st.again = ''; say('Saving…');
     tool('save_layout', { layout: st.layout, rev: st.rev }).then(function (r) {
       if (r.isError && r.structuredContent && r.structuredContent.changed) { rebase(ops); return; }
       if (r.isError) { rebase(ops, text(r)); return; }
@@ -70,7 +71,7 @@
   function take1(read) { st.rev = read.rev; st.base = read.layout; st.working = read.working || []; st.failed = read.failed; st.asks = read.asks; st.results = read.results; st.changes = read.changes; st.taken = read.taken; st.opened = read.opened || null; st.sent = read.sent || []; }
   /* stale(ops, why): the same thing was changed here and somewhere else. Nothing was written; the changes wait, and Reload puts on it the ones that fit */
   function stale(ops, why) { st.wait = ops; st.saving = false; st.stale = 'Not saved: ' + why + '. Reload shows the layout as it is now, and puts your other changes on it.'; st.sendNext = st.pushNext = false; offerAgain('Reload'); say(st.stale, true); }
-  function offerAgain(label) { $('again').textContent = label; $('again').hidden = false; $('refresh').hidden = true; }
+  function offerAgain(label) { st.again = label; lineTell(); }
   /* unsent: the host did not pass it on. The ops wait; Try again, or the next change, sends them all */
   function unsent(ops, e) { ops.forEach(function (op) { op.maybe = true; }); st.wait = ops.concat(st.wait); st.saving = false; st.sendNext = st.pushNext = false; offerAgain('Try again'); say('Not saved yet: the host did not pass it on (' + e.message + ').', true); }
   function saved() {
@@ -133,56 +134,79 @@
     if (other && st.sent.length) { var of = function (d) { return st.sent.filter(function (s) { return s.do === d; }); }, sp = of('split')[0], fx = of('fix')[0]; watch(st.sent.map(function (s) { return s.box; }), sp && sp.box, fx && { id: fx.box, file: fx.file }); }
   }
 
-  /* ---- the toolbar (bar.js): boxes of the layout composer. They are told how things are, and what they ask is done here: DO, a function for each thing they may ask ----
-   * own: the person's own, as they pushed it, when they have one; given: the one that comes with the composer. mine: which of the two is there. data: what its boxes share, which is never saved */
+  /* ---- what of this screen is boxes of the layout composer (bar.js): the toolbar and the line at the bottom. They are told how things are, and what they ask is done here: DO, a function for each thing
+   * they may ask ---- own: the person's own, as they pushed it, when they have one; given: the one that comes with the composer. mine: which of the two is there. data: what its boxes share, never saved */
   var DO = {}, bar = { own: null, given: globalThis.Exp7ComposerToolbar, mine: false, asked: false, p: null, data: {}, run: [] };
   function barPut(app) {
-    var p = Br.parts(app); if (typeof p === 'string') return p; free($('bar')); $('bar').textContent = ''; bar.p = p; bar.run = []; bar.data = {}; if (st.layout) bar.data['composer.now'] = barNow();
-    p.boxes.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (b) { var m = document.createElement('iframe'); m.title = b.name; m.dataset.id = b.id; bar.run.push({ b: b, el: m }); start(m, b.content, b.id, bar.data, function () { $('bar').appendChild(m); }); });
+    var p = Br.parts(app); if (typeof p === 'string') return p; bar.p = p; bar.run = []; bar.data = { 'composer.line': lineNow() }; if (st.layout) bar.data['composer.now'] = barNow(); mend('');
+    [['bar', 'bar'], ['foot', 'line']].forEach(function (k) {
+      var to = $(k[1]); free(to); to.textContent = '';
+      p[k[0]].boxes.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (b) { var m = document.createElement('iframe'); m.title = b.name; m.dataset.id = b.id; m.style.colorScheme = 'light'; bar.run.push({ b: b, el: m, row: k[0] }); start(m, b.content, b.id, bar.data, function () { to.appendChild(m); }); });
+    });
     barPlace(); return '';
   }
-  /* barPlace(): where each box of it is. Before there is a layout nothing of it shows but the bar itself */
+  /* barPlace(): where each box of them is. Before there is a layout nothing of the toolbar shows but the bar itself; the line says what goes on */
   function barPlace() {
-    var away = {}; if (!bar.p) return; bar.p.boxes.forEach(function (b) { if (bar.data['composer.away.' + b.id] === true) away[b.id] = true; }); var at = Br.place(bar.p, $('bar').clientWidth, 52, away, st.phone);
-    bar.run.forEach(function (f) { var x = at[f.b.id]; f.el.style.visibility = x && (st.layout || f.b === bar.p.bar) ? '' : 'hidden'; if (x) Object.assign(f.el.style, { left: x.x + 'px', top: x.y + 'px', width: x.w + 'px', height: x.h + 'px', transform: f.b.box.turn ? 'rotate(' + f.b.box.turn + 'deg)' : '' }); });
-    $('barThis').hidden = !bar.own || st.preview; $('barThis').textContent = bar.mine ? 'Original toolbar' : 'My toolbar';
+    if (!bar.p) return; var away = {}, tall = Br.LINE.least, own = !!bar.own && (!st.preview || !$('mend').hidden);
+    bar.run.forEach(function (f) { if (bar.data['composer.away.' + f.b.id] === true) away[f.b.id] = true; var t = bar.data['composer.tall.' + f.b.id]; if (f.row === 'foot' && Number.isFinite(t)) tall = Math.max(tall, Math.min(Br.LINE.most, Math.ceil(t))); });
+    $('barThis').hidden = !own; $('barThis').textContent = bar.mine ? 'Use the original' : 'Use my own'; $('line').style.height = tall + 'px';
+    var at = { bar: Br.bar(bar.p.bar, $('bar').clientWidth, 52, away, st.phone), foot: Br.foot(bar.p.foot, $('line').clientWidth, tall) };
+    bar.run.forEach(function (f) { var x = at[f.row][f.b.id]; f.el.style.visibility = x && (st.layout || f.row === 'foot' || f.b === bar.p.bar.base) ? '' : 'hidden'; if (x) Object.assign(f.el.style, { left: x.x + 'px', top: x.y + 'px', width: x.w + 'px', height: x.h + 'px', transform: f.b.box.turn ? 'rotate(' + f.b.box.turn + 'deg)' : '' }); });
   }
   function barNow() {
     var L = st.layout, full = st.mode === 'fullscreen', big = IN ? st.whole : full, all = st.layouts.some(function (l) { return l.id === L.id; }) ? st.layouts : [{ id: L.id, name: L.name }].concat(st.layouts);
     var n = { layouts: all.map(function (l) { return { id: l.id, name: l.name }; }), open: L.id, undo: st.undo.length > 0, preview: st.preview, whole: big, way: !big ? 'Fullscreen' : IN ? 'Show the top bar' : 'Back to the chat' }; if (full) n.drop = st.layouts.length > 1; return n;
   }
+  /* lineNow(): what the line at the bottom says, and its buttons: each only where it can be pressed */
+  function lineNow() {
+    var l = [], any = function (bs, f) { return bs.some(function (b) { return Lk.own(st.results, b.id) && (!f || f(st.results[b.id])); }); }, look = !!st.layout && st.preview;
+    function add(what, label, when, on) { if (!when) return; var b = { do: what, label: label, off: !!st.off[what] }; if (on !== undefined) b.on = on; l.push(b); }
+    if (look) {
+      add('change', st.picking ? 'Cancel' : 'Change this', any(here()), st.picking);
+      add('real', st.real ? 'Back to test data' : 'My real data', st.canReal && !st.picking && any(st.layout.boxes, function (r) { return r.kind === 'html'; }), !!st.real);
+      add('file', 'Finished file', IN && IN.file && !st.picking && !isChange() && any(st.layout.boxes));
+      add('push', isChange() ? 'Accept or decline' : 'Push app', !st.picking && st.platform && any(st.layout.boxes));
+    }
+    add('refresh', 'Refresh', IN && st.layout && !st.preview && !st.again && !st.pushing); add('again', st.again, !!st.again);
+    return { live: true, say: st.said.t, bad: st.said.bad, buttons: l, dark: st.dark, finger: st.phone };
+  }
   function barSet(key, there, value, from) { bar.run.forEach(function (f) { var w = winOf(f.el); if (w) w.postMessage({ exp7: 'set', key: key, there: there, value: value, yours: f === from }, '*'); }); }
-  function barTell() { var n = barNow(); if (!Md.same(n, bar.data['composer.now'])) { bar.data = Object.assign({}, bar.data, { 'composer.now': n }); barSet('composer.now', true, n); } barPlace(); }
-  /* barSaid(src, m): what a box of the toolbar says, done; false when it is not one of them */
+  function told(key, n) { if (Md.same(n, bar.data[key])) return; var x = {}; x[key] = n; bar.data = Object.assign({}, bar.data, x); barSet(key, true, n); }
+  function barTell() { told('composer.now', barNow()); barPlace(); }
+  function lineTell() { if (bar.p) told('composer.line', lineNow()); }
+  /* mend(t): what a box of this screen failed at, on a line that is the composer's own, since the one at the bottom may be what failed */
+  function mend(t) { $('mend').textContent = t; $('mend').hidden = !t; barPlace(); }
+  /* barSaid(src, m): what one of these boxes says, done; false when it is not one of them */
   function barSaid(src, m) {
     var from = bar.run.filter(function (f) { return winOf(f.el) === src; })[0]; if (!from) return false; if (!m || typeof m !== 'object' || typeof m.exp7 !== 'string') return true;
-    function post(x) { src.postMessage(x, '*'); } function no(why) { say('The toolbar, ' + from.b.name + ': ' + why + '.' + (bar.own && bar.mine ? ' Original toolbar, here, brings back the one that comes with the composer.' : ''), true); }
+    function post(x) { src.postMessage(x, '*'); } function no(why) { mend('The composer\'s own screen, ' + from.b.name + ': ' + why + '.' + (bar.own && bar.mine ? ' Use the original brings back the one that comes with the composer.' : '')); }
     if (m.exp7 === 'hello') { post({ exp7: 'data', data: bar.data }); post({ exp7: 'seen', seen: true }); }
     else if (m.exp7 === 'failed') no('it fails: ' + String(m.why));
     else if (m.exp7 === 'set') {
-      var next = m.key === 'composer.now' ? 'what the composer says of itself is not set by a box' : Lk.set(bar.data, m), bad = typeof next === 'string', there; if (bad) no(next); else bar.data = next;
+      var next = m.key === 'composer.now' || m.key === 'composer.line' ? 'what the composer says of itself is not set by a box' : Lk.set(bar.data, m), bad = typeof next === 'string', there; if (bad) no(next); else bar.data = next;
       there = typeof m.key === 'string' && Lk.own(bar.data, m.key); barSet(m.key, there, there ? bar.data[m.key] : undefined, from); if (bad) return true;
-      if (m.key === 'composer.ask') { stir(); var a = m.value; if (!st.layout || !a || Br.ASKS.indexOf(a.do) < 0) return true; DO[a.do](a.id); } else if (/^composer\.away\./.test(m.key)) barPlace();
+      if (m.key === 'composer.ask') { stir(); var a = m.value; if (a && Br.ASKS.indexOf(a.do) >= 0 && may(a.do)) DO[a.do](a.id); } else if (/^composer\.(away|tall)\./.test(m.key)) barPlace();
     } else if (m.exp7 === 'send') bar.run.forEach(function (f) { if (f.b.id === m.to || (typeof m.to === 'string' && f.b.group === m.to)) winOf(f.el).postMessage({ exp7: 'got', name: m.name, value: m.value, from: from.b.id }, '*'); });
-    else if (m.n !== undefined) post({ exp7: m.exp7 === 'look' ? 'lent' : 'answer', n: m.n, answer: { why: 'the toolbar has only what the composer tells it' }, why: 'the toolbar has only what the composer tells it' });
+    else if (m.n !== undefined) post({ exp7: m.exp7 === 'look' ? 'lent' : 'answer', n: m.n, answer: { why: 'this box has only what the composer tells it' }, why: 'this box has only what the composer tells it' });
     return true;
   }
-  /* barMine(): the person's own toolbar, when they pushed one (the app composer). One that can't be used is said, and the one that comes with the composer stays */
+  /* may(what): it can be done now: there is a layout, and what the line at the bottom does has its button there */
+  function may(what) { if (!st.layout) return false; return ['change', 'real', 'file', 'push', 'refresh', 'again'].indexOf(what) < 0 || lineNow().buttons.some(function (b) { return b.do === what && !b.off; }); }
+  /* barMine(): the person's own, when they pushed one (the app composer). One that can't be used is said, and the one that comes with the composer stays */
   function barMine() {
     tool('read_screens', {}).then(function (r) {
-      var x = r.isError ? null : r.structuredContent.own; if (r.isError) { say('Your own toolbar did not read, so this is the original: ' + text(r), true); return; } if (!x) return;
-      var why = barPut(x); if (why) { say('Your own toolbar can\'t be used, so this is the original: ' + why + '.', true); return; } bar.own = x; bar.mine = true; barPlace();
-    }, function (e) { say('Your own toolbar did not read, so this is the original: ' + e.message, true); });
+      var x = r.isError ? null : r.structuredContent.own; if (r.isError) { mend('Your own composer did not read, so this is the original: ' + text(r)); return; } if (!x) return;
+      var why = barPut(x); if (why) { mend('Your own composer can\'t be used, so this is the original: ' + why + '.'); return; } bar.own = x; bar.mine = true; barPlace();
+    }, function (e) { mend('Your own composer did not read, so this is the original: ' + e.message); });
   }
-  $('barThis').addEventListener('click', function () { bar.mine = !bar.mine; barPut(bar.mine ? bar.own : bar.given); say(bar.mine ? 'Your own toolbar.' : 'The toolbar that comes with the composer, till you open it again. To keep it, or to change yours, open the layout Composer.'); });
+  $('barThis').addEventListener('click', function () { bar.mine = !bar.mine; barPut(bar.mine ? bar.own : bar.given); say(bar.mine ? 'Your own toolbar and bottom line.' : 'The ones that come with the composer, till you open it again. To change yours, open the layout Composer.'); });
 
   /* ---- drawing ---- */
   /* glance(): in the chat of a phone that can show it full screen, the layout is shown and a tap opens it. Editing happens there */
   function glance() { return st.phone && st.mode === 'inline' && st.modes.indexOf('fullscreen') >= 0; }
   function shape() {
     /* what is in the line at the bottom comes first: the artboard gets the height that is left */
-    $('changeThis').hidden = !st.preview || !here().some(function (b) { return Lk.own(st.results, b.id); }); $('changeThis').textContent = st.picking ? 'Cancel' : 'Change this'; $('changeThis').setAttribute('aria-pressed', String(st.picking)); realButton(); $('fileThis').hidden = !IN || !IN.file || !st.preview || st.picking || isChange() || !st.layout.boxes.some(function (b) { return Lk.own(st.results, b.id); }); $('pushThis').textContent = isChange() ? 'Accept or decline' : 'Push app'; $('pushThis').hidden = !st.preview || st.picking || !st.platform || !st.layout.boxes.some(function (b) { return Lk.own(st.results, b.id); });
-    $('refresh').hidden = !IN || st.preview || !$('again').hidden || !!st.pushing;
+    lineTell();
     var full = st.mode === 'fullscreen', C = document.documentElement.classList, look = glance(), n = full ? st.inset : { top: 0, right: 0, bottom: 0, left: 0 }, v = IN ? IN.view() : window.visualViewport;
     /* the keyboard covers the page without making it smaller: what is left is the visual viewport's. While it is up, the field has the room */
     var keys = full && st.phone && !!v && window.innerHeight - v.height > 120, typing = keys && /^(INPUT|TEXTAREA)$/.test(document.activeElement ? document.activeElement.tagName : '');
@@ -394,23 +418,22 @@
   /* ---- My real data (src/real.ts): Preview on the person's own data, as last backed up. Every page starts over on it; what they change is kept in st.real's copy till it is off again, and is never saved.
    * st.real: null, on test data; or { n, had }: had is the test data of each layout, put back when it ends. It begins off each time, and ends with Preview or another layout ---- */
   var reals = 0;
-  function realButton() { var b = $('realThis'); b.hidden = !st.canReal || !st.preview || st.picking || !st.layout.boxes.some(function (x) { return Lk.own(st.results, x.id) && st.results[x.id].kind === 'html'; }); b.setAttribute('aria-pressed', String(!!st.real)); b.textContent = st.real ? 'Back to test data' : 'My real data'; }
   /* plain(why): a failure without its words: its kind, and where */
   function plain(why) { var k = /\b([A-Z][A-Za-z]*Error)\b/.exec(why), at = /\bline (\d+)/i.exec(why) || /:(\d+):\d+/.exec(why); return (k ? k[1] : 'it fails') + (at ? ' at line ' + at[1] : ''); }
   /* realOf(id): another app's real data, as run() takes it: one with none, or switched off, is not run on test data in its place */
   function realOf(id) { return tool('read_real', { app: id, layout: st.layout.id }).then(function (r) { var x = r.structuredContent; return !r.isError && x && x.no ? { isError: true, content: [{ type: 'text', text: x.why }] } : r; }); }
   function real() {
-    var id = st.layout.id; $('realThis').disabled = true; say('Opening your data…');
+    var id = st.layout.id; st.off.real = true; say('Opening your data…');
     Promise.resolve(store()).then(function () { return tool('read_real', { app: id, layout: id }); }).then(function (r) {
-      $('realThis').disabled = false; if (st.layout.id !== id || !st.preview || st.real) return; if (r.isError) { say('Your data did not open: ' + text(r) + '. This is still test data.', true); return; }
+      st.off.real = false; if (st.layout.id !== id || !st.preview || st.real) return; if (r.isError) { say('Your data did not open: ' + text(r) + '. This is still test data.', true); return; }
       var x = r.structuredContent, end = ' Nothing you do here is kept.' + (st.canReal === 'online' ? ' It came to this screen over the internet.' : st.canReal === 'app' ? ' It is what this device has, and stays on it.' : ''); st.real = { n: ++reals, had: st.data }; st.data = {}; st.data[id] = x.no ? {} : x.data; alone(); draw();
       say(x.no === 'off' ? 'Your real data, but not of this app: ' + x.why + '.' + end : x.no ? 'Your real data. This app has none yet' + (st.canReal === 'app' ? ' on this device' : '') + ', so it starts empty.' + end : 'Your real data, as saved ' + when(x.saved) + '.' + end);
-    }, function (e) { $('realThis').disabled = false; say('Your data did not open: ' + e.message + '. This is still test data.', true); });
+    }, function (e) { st.off.real = false; say('Your data did not open: ' + e.message + '. This is still test data.', true); });
   }
   function when(t) { var d = new Date(t); return isNaN(d) ? 'last' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
   /* test(): back on test data, as it was */
   function test() { if (!st.real) return false; st.data = st.real.had; st.real = null; alone(); if (Object.keys(st.dirty).length && !storeAt) storeAt = setTimeout(store, DATA_MS); return true; }
-  $('realThis').addEventListener('click', function () { if (!st.real) return real(); test(); draw(); say('Test data again.'); });
+  DO.real = function () { if (!st.real) return real(); test(); draw(); say('Test data again.'); };
   /* the picked box's handles: 4 corners, and a round one to turn it, inside its bottom edge (under it when the box is short) */
   function gizmo() {
     var b = st.preview || st.pushing || glance() ? undefined : selBox(), g = $('gizmo'); g.hidden = !b; if (!b) return;
@@ -557,7 +580,7 @@
     st.sendNext = b.id; if (!change({ do: 'ask', id: b.id, at: (b.changes || []).length, text: words })) { st.sendNext = false; return; }
     delete st.words[wordsOf(b)]; end();
   });
-  $('changeThis').addEventListener('click', function () { st.picking = !st.picking; draw(); say(st.picking ? 'Tap what you want changed.' : 'Preview: what is built, live. Press the eye again to edit.'); });
+  DO.change = function () { st.picking = !st.picking; draw(); say(st.picking ? 'Tap what you want changed.' : 'Preview: what is built, live. Press the eye again to edit.'); };
   /* in Preview, a tap while picking is on a box, not in what is built there */
   $('stage').addEventListener('click', function (ev) {
     if (!st.picking) return; var e = ev.target.closest('.box'), b = e && Md.boxOf(st.layout, e.dataset.id); if (!b) return;
@@ -648,14 +671,14 @@
   $('appName').maxLength = G.NAME;
   function shut() { st.pushing = false; st.up = false; st.preview = true; if (document.activeElement === $('appName')) $('appName').blur(); draw(); }
   function isChange() { return !!st.opened && st.opened.how === 'change'; }
-  $('pushThis').addEventListener('click', function () {
+  DO.push = function () {
     if (isChange()) { var o = st.opened; $('answerLabel').textContent = 'A change by ' + o.by; $('answerWhat').textContent = 'Accept: this becomes your app ' + o.name + ' on the platform and in your composer, for everyone who uses it with you. Your briefs stay.' + ' Decline: your app stays as it is. Either way ' + o.by + ' can see your answer, and this layout goes to the Trash.'; st.over = false; $('answerGo').textContent = 'Accept'; askIn('answer'); say('Accept the change by ' + o.by + '?'); return; }
     take(true); test(); st.pushing = 'app'; st.preview = false; st.picking = false; st.changing = null; st.up = true; st.grouping = false; if (glance()) mode('fullscreen');
     $('appName').value = st.layout.name; $('appKeep').checked = st.layout.shape === 'keep'; var none = st.layout.boxes.filter(function (b) { return !Lk.own(st.results, b.id); }).length;
     $('pushNote').textContent = 'It goes to your repo ' + st.platform.split('/')[1] + '. If that is public, anyone can see the app; your briefs and saved data stay here.' + (none ? ' ' + none + (none === 1 ? ' box has' : ' boxes have') + ' nothing built, and will be left out.' : '') + (!st.opened || !st.opened.by ? '' : st.opened.how === 'copy' ? ' This is your copy of an app by ' + st.opened.by + ': once you push a change, it no longer takes their updates.' : ' It began as an app by ' + st.opened.by + ': this is one of your own, with its own data, and theirs stays as it is.');
     var to = st.opened && st.opened.how === 'together' ? st.opened.by : ''; $('sendField').hidden = !to; $('sendLabel').textContent = 'Or send it to ' + to + ', to accept or decline'; $('sendIt').textContent = 'Send to ' + to;
     draw(); $('panel').scrollTop = 0; say('Push ' + st.layout.name + ' to the platform?');
-  });
+  };
   function answer(yes) {
     if (busy()) return; [$('answerGo'), $('answerNo')].forEach(function (b) { b.disabled = true; }); say(yes ? 'Accepting…' : 'Declining…');
     tool('answer_change', yes && st.over ? { layout: st.layout.id, accept: true, over: true } : { layout: st.layout.id, accept: yes }).then(function (r) { [$('answerGo'), $('answerNo')].forEach(function (b) { b.disabled = false; }); if (r.isError && r.structuredContent && r.structuredContent.changed) { st.over = true; $('answerGo').textContent = 'Accept anyway'; say('Not accepted yet: ' + text(r) + '. Press Accept anyway to do it all the same.', true); return; } if (r.isError) { say((yes ? 'Not accepted: ' : 'Not declined: ') + text(r), true); return; } askOut(); st.typing = null; show(r.structuredContent.read); layouts(); say(text(r)); if (IN) IN.pushed(); },
@@ -672,16 +695,16 @@
   /* ---- Finished file: the app file finish_layout makes, for the person to take away (only in the Exp7 app, whose host saves it: IN.file). It is made first; then Save file or Copy is pressed,
    * because a browser saves or shares only straight from a press. What is in it: what is built in each box, and no brief, reference image or saved data. st.file: it, while the panel shows it ---- */
   function kb(n) { return n < 1024 ? n + ' bytes' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
-  $('fileThis').addEventListener('click', function () {
-    var id = st.layout.id, b = $('fileThis'); if (busy()) return; b.disabled = true; say('Making the finished app file…');
+  DO.file = function () {
+    var id = st.layout.id; if (busy()) return; st.off.file = true; say('Making the finished app file…');
     Promise.resolve(store()).then(function () { return tool('finished_file', { layout: id }); }).then(function (r) {
-      b.disabled = false; if (st.layout.id !== id || !st.preview) return; if (r.isError) { say('No finished file: ' + text(r), true); return; }
+      st.off.file = false; lineTell(); if (st.layout.id !== id || !st.preview) return; if (r.isError) { say('No finished file: ' + text(r), true); return; }
       var f = st.file = r.structuredContent, n = new TextEncoder().encode(f.text).length, ways = IN.file.ways(), names = function (l) { return l.map(function (x) { return (Md.boxOf(st.layout, x) || { name: x }).name; }).join(', '); };
       $('fileWhat').textContent = f.name + ', ' + kb(n) + ', with ' + names(f.boxes) + '.' + (f.left.length ? ' Left out, with nothing built: ' + names(f.left) + '.' : '') + (f.older.length ? ' Built from an older brief: ' + names(f.older) + '.' : '') + ' It holds what is built in each box, and no brief, reference image or saved data.';
       $('fileSave').hidden = !ways.length; $('fileNote').textContent = ways[0] === 'share' ? 'Save file opens the share sheet: pick Save to Files, or an app to send it to.' : ways[0] === 'download' ? 'Save file puts it where this browser keeps downloads.' : 'This window can\'t save a file. Copy puts all of it on the clipboard: paste it into a new file named ' + f.name + '.';
       askIn('file'); st.preview = false; say('The finished app file of ' + st.layout.name + ' is ready.');
-    }, function (e) { b.disabled = false; say('No finished file: ' + e.message, true); });
-  });
+    }, function (e) { st.off.file = false; say('No finished file: ' + e.message, true); });
+  };
   function fileShut(t, bad) { st.file = null; shut(); if (t) say(t, bad); }
   $('fileNo').addEventListener('click', function () { fileShut(''); say('Preview: what is built, live. Press the eye again to edit.'); });
   /* both straight from the press: nothing is waited for before the host is asked */
@@ -697,8 +720,8 @@
     shut(); if (!st.saving && !st.wait.length) { st.pushNext = false; push(); }
   });
   function push() {
-    var name = st.layout.name; $('pushThis').disabled = true; say('Pushing ' + name + ' to the platform…');
-    tool('push_app', { layout: st.layout.id }).then(function (r) { $('pushThis').disabled = false; say(r.isError ? 'Not pushed: ' + text(r) : text(r), !!r.isError); if (IN && !r.isError) IN.pushed(); layouts(); }, function (e) { $('pushThis').disabled = false; say('It is not known whether ' + name + ' was pushed (' + e.message + '). Push it again: the same app twice changes nothing.', true); });
+    var name = st.layout.name; st.off.push = true; say('Pushing ' + name + ' to the platform…');
+    tool('push_app', { layout: st.layout.id }).then(function (r) { st.off.push = false; say(r.isError ? 'Not pushed: ' + text(r) : text(r), !!r.isError); if (IN && !r.isError) IN.pushed(); layouts(); }, function (e) { st.off.push = false; say('It is not known whether ' + name + ' was pushed (' + e.message + '). Push it again: the same app twice changes nothing.', true); });
   }
   function numbers() {
     var b = selBox(), x = b && shown(b);
@@ -821,13 +844,13 @@
       if (v === '' || !isFinite(n)) { say('That is not a number.', true); numbers(); return; } to[k] = G.snap(n, 0.01); if (!change({ do: 'move', boxes: [{ id: b.id, was: b.box, to: to }] })) e.value = String(b.box[k]); }
     e.addEventListener('change', set); e.addEventListener('blur', function () { numbers(); });
   });
-  $('again').addEventListener('click', function () {
-    if (!st.stale) { flush(); return; } var ops = st.wait; st.wait = []; st.stale = ''; st.saving = true; st.asked++; $('again').hidden = true; say('Reading it again…'); rebase(ops, '', true);
-  });
-  $('refresh').addEventListener('click', function () {
+  DO.again = function () {
+    if (!st.stale) { flush(); return; } var ops = st.wait; st.wait = []; st.stale = ''; st.saving = true; st.asked++; st.again = ''; say('Reading it again…'); rebase(ops, '', true);
+  };
+  DO.refresh = function () {
     take(true); if (busy()) return; var was = JSON.stringify([st.rev, st.results, st.sent]); say('Looking for changes…'); layouts();
-    look('loud').then(function () { if ($('status').textContent === 'Looking for changes…' || $('status').textContent === DRAG) say(JSON.stringify([st.rev, st.results, st.sent]) === was ? 'Nothing has changed since.' : 'Up to date with what was changed elsewhere.'); });
-  });
+    look('loud').then(function () { if (st.said.t === 'Looking for changes…' || st.said.t === DRAG) say(JSON.stringify([st.rev, st.results, st.sent]) === was ? 'Nothing has changed since.' : 'Up to date with what was changed elsewhere.'); });
+  };
 
   /* ---- reference images: a file the server keeps in the box's folder, named by what is in it ---- */
   /* a box's, or a group's: those are for all its boxes together, first the ones of the box it was made of, which are in that box's folder still */
@@ -904,7 +927,7 @@
       came.forEach(function (i) { st.fresh[i] = Date.now(); }); if (came.length) setTimeout(function () { if (st.layout) draw(); }, NEW_MS + 50);
       if (n.rev !== st.rev) {
         var was = st.layout, undo = st.undo, page = st.page, sel0 = st.sel, id0 = w && w.split, there = id0 && Md.boxOf(n.layout, id0), made = id0 && Md.boxOf(was, id0) ? n.layout.boxes.filter(function (b) { return !Md.boxOf(was, b.id); }) : [];
-        var bad = how === 'live' && $('status').className === 'bad' ? $('status').textContent : ''; show(n); if (bad) say(bad, true); if (held && JSON.stringify(st.sel) === held.sel) { st.typing = held.typing; st.typing.el.value = held.text; }
+        var bad = how === 'live' && st.said.bad ? st.said.t : ''; show(n); if (bad) say(bad, true); if (held && JSON.stringify(st.sel) === held.sel) { st.typing = held.typing; st.typing.el.value = held.text; }
         if (made.length) {
           st.undo = undo.concat([{ was: was, to: n.layout, page: page }]); w.split = null; w.ids = w.ids.filter(function (i) { return i !== id0; }).concat(made.map(function (b) { return b.id; }));
           if (!there && sel0 && sel0.box === id0) st.sel = made[0].group === undefined ? { box: made[0].id } : { group: made[0].group };
@@ -927,7 +950,7 @@
   var alive = 0, liveAt = null, looking = false, resting = false, off = '';
   function soon(ms) { clearTimeout(liveAt); liveAt = setTimeout(live, ms); }
   /* stir(): something happens here. When it rested it goes on at once */
-  function stir() { if (!IN) return; alive = Date.now(); if (resting) { resting = false; if (st.layout) { say('Looking for changes…'); off = $('status').textContent; } soon(0); } else if (liveAt === null && !looking) soon(ASK_MS); }
+  function stir() { if (!IN) return; alive = Date.now(); if (resting) { resting = false; if (st.layout) { say('Looking for changes…'); off = st.said.t; } soon(0); } else if (liveAt === null && !looking) soon(ASK_MS); }
   function live() {
     liveAt = null; if (looking || document.hidden || !st.layout) return; if (st.watch && Date.now() > st.watch.until) { st.watch = null; draw(); }
     if (Date.now() - alive > ASK_FOR) { resting = true; hint('Nothing happened here for half an hour, so it stopped looking for changes. Touch the layout to go on.'); return; }
@@ -936,9 +959,9 @@
   }
   /* lost(r, next): that it can't look is said, with why and when it does again, and so is that it can again. Gone: there is nothing to look at any more */
   function lost(r, next) {
-    if (!r.isError) { if (off && $('status').textContent === off) { say(off === 'Looking for changes…' ? 'Up to date.' : 'Up to date again.'); } off = ''; return next; }
+    if (!r.isError) { if (off && st.said.t === off) { say(off === 'Looking for changes…' ? 'Up to date.' : 'Up to date again.'); } off = ''; return next; }
     var gone = r.structuredContent && r.structuredContent.gone, s = Math.round(next / 1000), t = gone ? st.layout.name + ' was deleted somewhere else. Open another one above, or make one with +.' : 'Not up to date with what others change: ' + text(r) + '. It looks again in ' + (s < 100 ? s + ' seconds' : Math.round(s / 60) + ' minutes') + '.';
-    if ($('status').className !== 'bad' || $('status').textContent === off) { say(t, true); off = t; } if (gone) { layouts(); return null; } return next;
+    if (!st.said.bad || st.said.t === off) { say(t, true); off = t; } if (gone) { layouts(); return null; } return next;
   }
   ['pointerdown', 'keydown'].forEach(function (k) { window.addEventListener(k, stir, true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) store(); else if (st.layout) { if (IN) { stir(); soon(0); } else look(); if (st.data[st.layout.id]) pull(st.layout.id); } });
@@ -946,7 +969,7 @@
   /* the host closes the composer: what is not saved yet goes first */
   app.onteardown = function () { take(true); return settled().then(store).then(function () { return {}; }); };
   /* settled(): what was changed is saved, or waits for him. In a chat the host does not wait for it */
-  function settled() { return new Promise(function (ok) { (function again() { if (!IN || !(st.saving || st.wait.length) || !$('again').hidden) ok(); else setTimeout(again, 50); })(); }); }
+  function settled() { return new Promise(function (ok) { (function again() { if (!IN || !(st.saving || st.wait.length) || st.again) ok(); else setTimeout(again, 50); })(); }); }
   DO.preview = function () { take(true); test(); st.preview = !st.preview; st.picking = false; st.changing = null; st.pushing = false; st.from = false; st.grouping = false; draw(); say(st.preview ? 'Preview: what is built, live. Press the eye again to edit.' : 'Back to editing.'); };
 
   /* ---- layouts ---- */
@@ -991,13 +1014,17 @@
       tool('read_layout', { layout: one.id }).then(function (n) { if (n.isError) offer(one.name + ' could not be opened: ' + text(n) + '.', 'Try again', begin1); else show(n.structuredContent); });
     });
   }
-  function setMode(m) { st.mode = m; var full = m === 'fullscreen'; if (!full) { st.grouping = false; st.up = false; } if ($('status').textContent === TAP) say(DRAG); draw(); }
+  function setMode(m) { st.mode = m; var full = m === 'fullscreen'; if (!full) { st.grouping = false; st.up = false; } if (st.said.t === TAP) say(DRAG); draw(); }
   function mode(want) { app.requestDisplayMode({ mode: want }).then(function (r) { setMode(r.mode); if (r.mode !== want) say('The host kept the composer ' + r.mode + '.', true); }, function (e) { say('The host did not change the display mode: ' + e.message, true); }); }
   /* in the Exp7 app the composer fills its place already: fullscreen takes the platform's top bar too */
   DO.mode = function () { if (IN) { st.whole = !st.whole; IN.whole(st.whole); host(IN.context()); setMode(st.mode); return; } mode(st.mode === 'fullscreen' ? 'inline' : 'fullscreen'); };
+  /* darkly(theme): the host's look, or the device's; a box of this screen can't ask */
+  var night = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function darkly(theme) { st.theme = theme || st.theme; st.dark = st.theme ? st.theme === 'dark' : !!night && night.matches; lineTell(); }
+  if (night && night.addEventListener) night.addEventListener('change', function () { darkly(); });
   /* host(c): what the host says of itself: whether this is a phone, how it can show the composer, and what of the full screen it covers */
   function host(c) {
-    if (!c) return; if (c.theme) M.applyDocumentTheme(c.theme); st.phone = c.platform === 'mobile'; st.modes = c.availableDisplayModes || [];
+    if (!c) return; if (c.theme) M.applyDocumentTheme(c.theme); darkly(c.theme); st.phone = c.platform === 'mobile'; st.modes = c.availableDisplayModes || [];
     var i = c.safeAreaInsets || {}; ['top', 'right', 'bottom', 'left'].forEach(function (k) { st.inset[k] = Number.isFinite(i[k]) && i[k] > 0 ? i[k] : 0; });
   }
   app.ontoolinput = function (p) { if (p && p.arguments && typeof p.arguments.layout === 'string' && !st.layout) say('Opening ' + p.arguments.layout + '…'); };
@@ -1005,7 +1032,7 @@
   app.onhostcontextchanged = function (c) { host(app.getHostContext()); if (c.displayMode) setMode(c.displayMode); else draw(); };
   window.addEventListener('resize', draw);
   if (IN) IN.watch(function () { if (st.layout) { host(IN.context()); draw(); } }); else if (window.visualViewport) ['resize', 'scroll'].forEach(function (k) { window.visualViewport.addEventListener(k, function () { if (st.phone && st.mode === 'fullscreen') draw(); }); });
-  barPut(bar.given);
+  darkly(); barPut(bar.given);
   app.connect().then(function () {
     var c = app.getHostContext(); host(c); if (c && c.displayMode) setMode(c.displayMode);
     if (IN) { IN.again = begin1; begin1(); } else if (!st.layout && !st.open) say('Connected. Waiting for the layout…');

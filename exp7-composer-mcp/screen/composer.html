@@ -98,10 +98,12 @@
   .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .shot button { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .65); color: #fff; line-height: 22px; }
   #addImage { width: 100%; }
-  #foot { flex: none; min-height: 34px; padding: 4px 12px; border-top: 1px solid var(--rule); display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--quiet); }
+  /* the line at the bottom: boxes of the layout composer too. What is beside it is the composer's own: the way back from a screen of one's own, and, in #mend, what a box of it failed at */
+  #foot { flex: none; display: flex; align-items: stretch; background: var(--ground); } #line { flex: 1; min-width: 0; height: 34px; position: relative; overflow: hidden; } #foot button { align-self: center; height: 26px; margin: 0 12px 0 0; font-size: 12px; line-height: 16px; }
+  #line > iframe { position: absolute; display: block; border: 0; }
+  #mend { flex: none; padding: 6px 12px; border-top: 1px solid var(--rule); font-size: 12px; line-height: 16px; color: var(--bad); overflow-wrap: anywhere; }
   /* on real data the artboard has a frame of its own, so a glance or a picture tells */
   #stage.real::after { content: "Real data"; position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 3px solid var(--bad); padding: 3px 8px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--bad); }
-  #status { flex: 1; min-width: 0; } #status.bad { color: var(--bad); } #foot button { height: 26px; }
   /* Change this: in Preview a tap picks what to change; then the panel is about that alone */
   .picking .box.full { cursor: pointer; } .picking .box.full::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 3px dashed var(--blue); box-shadow: inset 0 0 0 1px var(--ground), 0 0 0 1px var(--ground); } .picking .box > .result { pointer-events: none; }
   #changeField { gap: 10px; } #change { height: 112px; } #changes { display: flex; flex-direction: column; } #changes:empty { display: none; }
@@ -237,7 +239,8 @@
       </div>
     </div>
   </div>
-  <div id="foot"><div id="status" role="status">Connecting to the host…</div><button id="barThis" hidden></button><button id="changeThis" aria-pressed="false" hidden>Change this</button><button id="realThis" aria-pressed="false" hidden>My real data</button><button id="fileThis" hidden>Finished file</button><button id="pushThis" hidden>Push app</button><button id="refresh" hidden>Refresh</button><button id="again" hidden>Try again</button></div>
+  <div id="foot"><div id="line"></div><button id="barThis" hidden></button></div>
+  <div id="mend" role="alert" hidden></div>
 </div>
 <script>/*@GEOMETRY@*/</script>
 <script>/*@APPS@*/</script>
