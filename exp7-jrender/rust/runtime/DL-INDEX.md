@@ -77,7 +77,7 @@ The recorded Exp7 Board trace uploads 72 MB instead of 294 MB. Its CPU time chan
 
 ## Build
 
-`sh tools/build_dl_index.sh` builds `web/jrender.wasm` the way `tools/build_runtime.sh` does: opt-level s, then
+`sh tools/build_dl_index.sh` builds `exp7-jrender/src/jrender.wasm` the way `tools/build_runtime.sh` does: opt-level s, then
 `wasm-opt -Oz` if it is installed, otherwise the cargo output is copied. The script prints the size and SHA-256.
 
 `web/jrender.classic.js` was the host that Exp7 1.8.36 embeds, with the host changes above edited in by hand. Since
