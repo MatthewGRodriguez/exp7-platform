@@ -17,7 +17,7 @@ Small apps of your own, made with an AI agent. You draw an app as named boxes wi
 How they fit:
 
 1. The composer writes an app to `layouts/ID.json` in your data repo (`exp7-app-data`), with GitHub's own `gh`.
-2. The launcher reads `exp7-platform/release.json` from this repo, branch `ue6-main`, without a key. It refuses a platform whose SHA-256 differs, and keeps the last one for when you are offline.
+2. The launcher reads `exp7-platform/release.json` from this repo, branch `main`, without a key. It refuses a platform whose SHA-256 differs, and keeps the last one for when you are offline.
 3. The platform lists your apps and runs each one sealed off from the page, your GitHub key and the network. It sends their data, encrypted, to `exp7-app-v1/apps/layout_ID/atlas.sealed.json`.
 4. The apps MCP opens that backup on your computer, runs the app there out of sight, and passes on what the app answers.
 
@@ -44,7 +44,7 @@ Name any layers to run only those.
    - circuit language: `rust/tools/build_lang.sh`, then `python3 tools/embed_lang.py LEAN`
    - the code that runs an app, in the launcher and the viewer: `python3 tools/pack_launcher.py`
 2. Raise `SHELL_VERSION` in the platform and `version` in `release.json`, put the file's new SHA-256 there, and say what changed under `contains`.
-3. Build both servers, run the tests, and open a pull request. Once it is merged to `ue6-main`, it is live.
+3. Build both servers, run the tests, and open a pull request. Once it is merged to `main`, it is live.
 
 ## Connect the two servers to an agent
 

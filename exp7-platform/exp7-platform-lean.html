@@ -13631,16 +13631,16 @@ function wireChrome(){
 function layoutReservedChrome(){if(VIEWER){document.documentElement.style.setProperty("--bar-h","0px");$("appShell").style.top="0px";return}platFit()}
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.240",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.241",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which
    this release names by its SHA-256 (and each package by its own). It is read only when a paused app opens, or a Budget copy or
-   instance: from this computer if it was kept here, else from GitHub at ue6-main, and kept only if its SHA-256 is
+   instance: from this computer if it was kept here, else from GitHub at main (ue6-main until 1.8.241), and kept only if its SHA-256 is
    this one; its scripts then run once, in their order. No launcher changes. Strict fail and carry on: a file that cannot be read
    or is not this one, or a script of it that does not run, fails what asked for it alone, saying why; nothing else waits on it,
    and nothing is hashed or read at start. */
-const PAUSED_FILE=Object.freeze({owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"ue6-main",path:"exp7-platform/exp7-paused-apps.json",sha256:"108a0e444ff63bec3dba8ab4d6a0f459684fa02697c310616a1fa209dc21c0dd",apppkg:"0f202459c64f748a0d9861c0afef4af02fdbd7054be2c5325cd430ae1592e263",budgetpkg:"bfb12354cfa20b4f64380420e3de4a672d0f1c4bfa086653ac5e857a29c880ff"});
+const PAUSED_FILE=Object.freeze({owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"main",path:"exp7-platform/exp7-paused-apps.json",sha256:"108a0e444ff63bec3dba8ab4d6a0f459684fa02697c310616a1fa209dc21c0dd",apppkg:"0f202459c64f748a0d9861c0afef4af02fdbd7054be2c5325cd430ae1592e263",budgetpkg:"bfb12354cfa20b4f64380420e3de4a672d0f1c4bfa086653ac5e857a29c880ff"});
 const BUILTIN_SHA=PAUSED_FILE.apppkg;let BUILTIN_TEXT=null,PAUSED_GOT=null,PAUSED_RAN=null;
 function b64text(b64){const b=atob(b64.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}
 function pausedRead(){if(!PAUSED_GOT)PAUSED_GOT=pausedFetch().then(g=>{if(g.why)PAUSED_GOT=null;return g});return PAUSED_GOT}

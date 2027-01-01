@@ -14,7 +14,7 @@ Release format: `exp7-platform-release/1` with `version`, `file`, `sha256`, `min
 ## Launcher requirements [REQ]
 
 - One small HTML file; **embeds no platform**.  
-- Fixed source: owner / repo / `ue6-main` / `release.json` — no visible source config, file pickers, or manual manifest install in the happy path. (Branch `main` until 1.8.198; see below.)  
+- Fixed source: owner / repo / `main` / `release.json` — no visible source config, file pickers, or manual manifest install in the happy path. (Branch `ue6-main` from 1.8.198 to 1.8.240; see below.)  
 - **Gate:** masked key box + Register only. Paste / Enter / typing pause triggers check.  
 - Fetch release **read-only without the key**, commit-pin, SHA-256 verify.  
 - Cache in IndexedDB: current + previous; offline last-working fallback.  
@@ -46,7 +46,14 @@ platform. How the screens look is that layout's alone, not a theme: the launcher
   download, GitHub's hourly limit, no connection, opened from a file, a short window **[MOCK]**. Real GitHub, Safari and iPhone **[OPEN]**.
 - A saved launcher stays as it is until it is replaced by the new file. An old one keeps working.
 
-## Releases from `ue6-main` (1.8.198)
+## Releases from `main` (1.8.241)
+
+Matthew, 2026-12-31, "rename the branch from ue6-main to main". `MatthewGRodriguez/exp7-platform` is a new repo of its own and no longer a fork of Unreal Engine; its default branch is `main`. From 1.8.241 the launcher reads `exp7-platform/release.json` on `main`, commit-pinned and checked against its SHA-256 as before, and the platform reads the paused apps' file there. Nothing else in the launcher changed.
+
+- **A launcher already installed** keeps reading `ue6-main` until it is replaced by the new file, and never reads another branch. No release goes to `ue6-main` after 1.8.240: where that branch is kept, at commit `29d4e49`, such a launcher goes on opening 1.8.240. Where it is gone, it says `release repo unavailable (422)` and offers the version it kept, if any.
+- **Delete `ue6-main`** only when no launcher, viewer file or kept 1.8.240 that reads it is still in use.
+
+## Releases from `ue6-main` (1.8.198 to 1.8.240; until 2026-12-31)
 
 Matthew, 2026-12-20, "Point at ue6-main". `MatthewGRodriguez/exp7-platform` is now a fork of Unreal Engine whose default branch is `ue6-main`, with the Exp7 files at its root; it has no `main` branch. Until 1.8.198 every launcher (`exp7-launcher.html`, `budget-launcher.html`, `demo-launcher.html`) read the release from `main`, so after the move it could not get one: it says `Platform unavailable: release repo unavailable (404)`, and offers "Open last working platform" when it has one cached. From 1.8.198 each one reads `exp7-platform/release.json` on `ue6-main`, commit-pinned and checked against its SHA-256 as before. Nothing else in the launchers changed.
 
