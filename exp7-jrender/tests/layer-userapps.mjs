@@ -1,7 +1,7 @@
 /* Layer userapps: a person's own apps, and the views of the atlas repo they show (Exp7Composer, the shell's userApp functions). Until
  * 1.8.222 these checks were part of layer composer, whose editor went with the platform's composer app (Matthew 2026-12-29: "let's
  * remove the composer app from the platform, since the composer is now a mcp app"); what draws and runs stays, and so do its checks.
- * - the composer is gone: no bridge, no built-in app, no slot, no editor in the block; with nothing to open the Apps list shows;
+ * - the composer this platform had till 1.8.222 is gone: no bridge, no built-in app, no editor in the block; with nothing to open the Apps list shows. The one it has since 1.8.242 is in layer composerapp;
  * - a view file (exp7-view/6), a group file (exp7-group/1) and an art pack each read whole or fail alone, saying why;
  * - an app shows its views, a copy's group, a tab for each of several views, and says why one shows nothing;
  * - an app with a circuit runs: its parts, Fields, Buttons, Lines, dates and money, its data stored and backed up sealed.
@@ -28,11 +28,11 @@ export async function layerUserApps(load) {
   C.ok('composer: no literal colours', !/#[0-9a-fA-F]{3,8}\b/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')));
   C.ok('loading the platform recorded no failure', F.records().length === 0, JSON.stringify(F.records()));
 
-  /* 1.8.223: the composer app is gone */
+  /* 1.8.223: the composer app of then is gone. 1.8.242: the one that is here is the MCP server's own (block composer-kept), and has none of it */
   const text = readFileSync(leanPath(), 'utf8'), shell = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
-  C.ok('there is no composer app: no bridge block, no built-in app composer, no slot for it', !W.__blocks.some(b => b.key === 'composer-bridge') && !JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps.some(a => a.id === 'composer') && !/appSlot-composer/.test(text));
+  C.ok('nothing of the composer of before is left: no bridge block, no built-in app composer', !W.__blocks.some(b => b.key === 'composer-bridge') && !JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps.some(a => a.id === 'composer'));
   C.ok('...and no editor in its block: nothing there starts, acts, links to a bridge or writes a view', ['start', 'act', 'link', 'take', 'toPush', 'steps', 'script', 'BRIDGE', 'grab'].every(k => !Object.prototype.hasOwnProperty.call(CO, k)) && !/47807/.test(text));
-  C.ok('the shell has none of its functions left', !/\b(composer(Mount|Draw|Act|Push|Pull|Link|Repo|Groups|Levels|AppTry)|bridgeAsk|tryDb)\b/.test(shell));
+  C.ok('the shell has none of its functions left', !/\b(composer(Draw|Act|Push|Pull|Link|Repo|Groups|Levels|AppTry)|bridgeAsk|tryDb)\b/.test(shell));
   C.ok('with no app opened before, or the last one gone, the Apps list shows', /const DEFAULT_APP_ID=null;/.test(shell) && /why:"no app to open: the Apps list"\}\);return showAppsOverlay\(\)/.test(shell));
   C.ok('views are still drawn as an Exp7 app of their own: the platform\'s view tokens, the exp7-views pack, no screens', AP.opened().includes('composer') && (a => a.pack.name === 'exp7-views' && a.screens.routes.length === 0)(attempt(W, 'get', () => AP.get('composer')).value));
 
@@ -186,19 +186,20 @@ export async function layerUserApps(load) {
       const src = [cst('PAUSED_APPS'), cst('DEFAULT_APP_ID'), cst('LAUNCH')].join('\n') + '\n' + names.map(fn).join('\n');
       const apps = { mine: { id: 'mine', name: 'Mine', builtIn: false, views: ['home'], base: null }, cp: { id: 'cp', name: 'Test copy', builtIn: false, views: [], base: { app: 'budget', as: 'copy' } },
         inst: { id: 'inst', name: 'Test instance', builtIn: false, views: [], base: { app: 'budget', as: 'instance' } } };
-      const mk = new Function('window', 'UI', 'S', 'AA', 'rec', 'userApps', 'baseApps', 'kvGet', 'lc', 'userAppMount', 'budgetRunFor', 'pkgState', 'hideAppsOverlay', 'showAppsOverlay',
+      const mk = o0 => new Function('window', 'UI', 'S', 'AA', 'rec', 'userApps', 'baseApps', 'kvGet', 'lc', 'userAppMount', 'budgetRunFor', 'pkgState', 'hideAppsOverlay', 'showAppsOverlay',
         '$', 'showOnlySlot', 'rememberAppForUser', 'layoutReservedChrome', 'revealAppViews', 'dbgPush', 'persistLiveApp', 'requestAnimationFrame',
         /* 1.8.219: no layout apps here (layer-layouts.mjs has them) */
-        'const layoutApps=()=>[],layoutAppMount=async()=>{};\n' + src + '\nreturn {LAUNCH,' + names.join(',') + '};');
+        'const layoutApps=()=>[],layoutAppMount=async()=>{},LA={list:LIST},CA={run:null},composerLeave=()=>{},composerMount=async()=>{rec("composer","mount",{})};\n'.replace('LIST', o0.known ? '[]' : 'null') + src + '\nreturn {LAUNCH,' + names.join(',') + '};');
       const env = o => { o = o || {}; const log = [], recs = [], UI = { appsOpen: false, mountedAppId: null, budgetRun: null, mounting: false, slots: {} }, AA = { result: { apps: Object.assign({}, apps) } };
         const win = { __exp7Launch: o.launch };
-        const f = mk(win, UI, { login: null }, AA, (k, s, d) => recs.push([k, s, d]),
+        const f = mk(o)(win, UI, { login: null, token: o.token }, AA, (k, s, d) => recs.push([k, s, d]),
           () => [apps.mine], () => [apps.cp, apps.inst], async () => o.saved || null, x => x,
           async id => { log.push('mount:user:' + id); },
           async id => { log.push('run:' + id); return { why: 'stand-in' }; }, async () => { log.push('pkg'); return { active: { label: 'x' } }; }, () => {}, () => { log.push('picker'); },
           () => null, () => {}, async () => {}, () => {}, () => {}, () => {}, async () => {}, r => r());
         return { f, log, recs, win, UI }; };
       const r = {};
+      { const on = env({ token: 'made-up', known: true }), early = env({ token: 'made-up' }); r.composer = [on.f.availableApps().map(a => a.id).join(), early.f.availableApps().map(a => a.id).join()]; await on.f.openApp('composer'); r.composerOpen = on.recs.map(x => x[0] + ':' + x[1]).join(); }
       { const e = env(); r.list = e.f.availableApps().map(a => a.id); r.def = e.f.defaultAppId(); r.launch = e.f.LAUNCH;
         r.paused = ['budget', 'exp7', 'user:cp', 'user:inst', 'composer', 'user:mine'].map(id => e.f.pausedApp(id)); }
       for (const app of ['budget', 'exp7']) { const e = env({ launch: { app, only: true } }); r['launch_' + app] = { launch: e.f.LAUNCH, ack: e.win.__exp7LaunchAck === undefined ? null : e.win.__exp7LaunchAck, list: e.f.availableApps().map(a => a.id) }; }
@@ -209,7 +210,8 @@ export async function layerUserApps(load) {
       { const e = env({ saved: 'user:mine' }); r.mine = await e.f.resolveLastAppId(); await e.f.openApp(r.mine); r.mineLog = e.log; }
       return { ok: true, value: r }; } catch (e) { return { ok: false, error: String(e && e.stack || e) }; } })();
     const v = out.value || {};
-    C.ok('the platform lists the apps made from views, and nothing else: not a composer, Budget, the demo, or a copy or an instance of Budget',
+    C.ok('1.8.242: the composer is listed once someone is signed in and their apps are known, and opens by itself', out.ok && v.composer.join('|') === 'composer,user:mine|user:mine' && v.composerOpen === 'composer:mount', out.error || JSON.stringify([v.composer, v.composerOpen]));
+    C.ok('with nobody signed in the platform lists the apps made from views, and nothing else: not the composer, Budget, the demo, or a copy or an instance of Budget',
       out.ok && JSON.stringify(v.list) === JSON.stringify(['user:mine']) && v.def === null && v.launch === null, out.error || JSON.stringify(v.list));
     C.ok('...Budget, the demo, a copy and an instance are paused; an app made from views is not', out.ok && JSON.stringify(v.paused) === JSON.stringify([true, true, true, true, false, false]), JSON.stringify(v.paused));
     C.ok('a Budget or demo launcher gets no launch and no acknowledgement, so it closes the platform as it does any it was not confirmed by',
@@ -698,7 +700,7 @@ Break.Subscribe(Broken)
       /const sty=n\.tfArt\?Object\.assign\(\{\},window\.Exp7VM\.fieldStyle\(V\.L\.tokens\),\{size:n\.tfSize,pad:n\.tfPad,bg:0,border:0\}\):window\.Exp7VM\.fieldStyle\(V\.L\.tokens\);/.test(fn1('userAppFields')));
     /* the sealed backup, on the shell's own text */
     const files = new Map(); let shaN = 0; const ghLog = [];
-    const gh = async (p, o) => { o = o || {}; const m = o.method || 'GET', path = decodeURIComponent(p.split('?')[0].replace(/^\/repos\/tester\/atlas\/contents\//, '')); ghLog.push(m + ' ' + path + (o.body && o.body.sha ? ' sha=' + o.body.sha : ''));
+    const gh = async (p, o) => { o = o || {}; const m = o.method || 'GET', path = decodeURIComponent(p.split('?')[0].replace(/^\/repos\/tester\/atlas\/contents\//, '')); ghLog.push(m + ' ' + path + (o.body && o.body.sha ? ' sha=' + o.body.sha : '')); if (gh.race) { const st = gh.race(m, path); if (st) return { ok: false, status: st, data: null }; }
       const f = files.get(path);
       if (m === 'GET' && !f && !o.raw && !/\.json$/.test(path)) { const l = [...files].filter(([k]) => k.startsWith(path + '/')); const tag = 't' + l.map(([, v]) => v.sha).join(); if (gh.hang) return new Promise((ok, no) => { o.signal.addEventListener('abort', () => ok({ ok: false, status: 0, aborted: true })); }); if (l.length && o.tag === tag) { ghLog.push('304'); return { ok: false, status: 304, data: null }; } return l.length ? { ok: true, status: 200, tag, data: l.map(([k, v]) => ({ path: k, sha: v.sha })) } : { ok: false, status: 404, data: null }; }
       if (m === 'GET') { if (!f) return { ok: false, status: 404, data: null, sha: null }; return o.raw ? { ok: true, status: 200, data: f.text } : { ok: true, status: 200, data: { sha: f.sha }, sha: f.sha }; }
@@ -713,7 +715,7 @@ Break.Subscribe(Broken)
       unb64url = s0 => b64u8(String(s0).replace(/-/g, '+').replace(/_/g, '/'));
     const bn = ['ubPath', 'ubRepo', 'ubDb', 'ubKv', 'ubLoadKey', 'ubStoreKey', 'ubCode', 'ubParseCode', 'ubDevice', 'ubAad', 'ubSeal', 'ubOpen', 'ubState', 'ubSay', 'ubView', 'ubIs', 'ubTip', 'ubTake', 'ubLook', 'ubPut', 'ubMeta', 'ubPush', 'ubQueue', 'ubCheck', 'ubRestore', 'ubReplace', 'ubUseCode', 'ubAct',
       'bsKeyId', 'bsGzip', 'bsGunzip', 'bsTime', 'b64', 'hex', 'userAppBig'];
-    const bsrc = 'const UB_DB="exp7-apps-sync-v1",UB_FMT="exp7-app-backup/1",UB_PREFIX="exp7-apps-key-1",SEAL2="exp7-sealed/2",SHELL_VERSION="test";\nconst UB={key:null,keyId:null,note:{},typed:"",q:Promise.resolve()},UBT={};\n' + bn.map(fn1).join('\n');
+    const bsrc = 'const UB_DB="exp7-apps-sync-v1",UB_FMT="exp7-app-backup/1",UB_PREFIX="exp7-apps-key-1",SEAL2="exp7-sealed/2",SHELL_VERSION="test";\nconst UB={key:null,keyId:null,note:{},typed:"",q:Promise.resolve()},UBT={},UB_TRIES=4;\n' + bn.map(fn1).join('\n');
     const mkB = () => { const env = { draws: 0, kept: [], aside: [], mounts: 0, recs: [] }, UA = { id: 'app1', trial: null, none: false }, S = { cfg: { owner: 'tester', repo: 'atlas', branch: 'main', tok: 'made-up-token' } };
       const local = { atlas: { name: 'Ann' } }, LA = { run: null }, doc = { hidden: false };
       const f = new Function('window', 'Exp7Codec', 'Exp7Fail', 'indexedDB', 'gh', 'S', 'UA', 'rec', 'userAppDraw', 'userAppAtlas', 'userAppKeep', 'userAppKeepAs', 'userAppMount', 'u8b64', 'b64u8', 'b64url', 'unb64url', 'navigator', 'LA', 'document',
@@ -742,6 +744,12 @@ Break.Subscribe(Broken)
     ghLog.length = 0; await A1.f.ubPush('app1', { name: 'Di' });
     C.ok('...when the backup changed elsewhere, nothing is replaced: it says so, offers Restore and Replace, and later changes are not pushed until one is chosen',
       n1.kind === 'conflict' && n1.bad && /changed elsewhere, so it was not replaced/.test(n1.line) && v1.acts.join() === 'restore,replace,copy' && files.get(path1).sha === 'elsewhere' && ghLog.length === 0, JSON.stringify([n1, v1, ghLog]));
+    /* 1.8.242: GitHub says 409 too when only another file of the repo changed at that moment, as when the composer saves a layout. That is no conflict */
+    { const Q = mkB(); const p2 = 'exp7-app-v1/apps/app9/atlas.sealed.json', put = async (times, status) => { let left = times; gh.race = (m, p) => m === 'PUT' && p === p2 && left-- > 0 ? status : 0; ghLog.length = 0; await Q.f.ubPush('app9', { n: times }); gh.race = null; return ghLog.filter(x => x === 'PUT ' + p2 || x.startsWith('PUT ' + p2 + ' ')); };
+      const first = await put(2, 409), note1 = Q.f.UB.note.app9, sha1 = files.get(p2)?.sha, again = await put(1, 422), note2 = Q.f.UB.note.app9;
+      C.ok('1.8.242: a backup refused only because another file changed (a layout the composer saved) is sent again over the same one, new or not, and the person is asked nothing', first.length === 3 && note1.kind === null && !note1.bad && /backed up to/.test(note1.line) && again.length === 2 && again.every(x => x.endsWith('sha=' + sha1)) && note2.kind === null && !note2.bad, JSON.stringify([first, again, note1, note2]));
+      const never = await put(99, 409), note3 = Q.f.UB.note.app9; C.ok('...4 times at the most; then it says so, is still no conflict, and the next change goes on', never.length === 4 && note3.kind === null && /keeps changing/.test(note3.line) && (await put(0, 0)).length === 1 && Q.f.UB.note.app9.kind === null, JSON.stringify([never.length, note3]));
+      files.set(p2, { text: files.get(p2).text, sha: 'theirs' }); const real = await put(1, 409), note4 = Q.f.UB.note.app9; C.ok('...while one that is another by now is a conflict, as before', real.length === 1 && note4.kind === 'conflict' && files.get(p2).sha === 'theirs', JSON.stringify([real, note4])); }
     /* Restore: the backup (Bo) becomes this computer's data, what was here is put aside first */
     await A1.f.ubRestore('app1');
     C.ok('...Restore keeps this computer\'s data aside (atlas.beforeRestore), keeps the backup\'s data as the app\'s, opens the app again and pushes again from then on',
