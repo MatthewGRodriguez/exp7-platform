@@ -76,15 +76,15 @@
   function newDepths(boxes) { return boxes.map(function (b, i) { return Object.assign({}, b, { depth: boxes.length - i }); }); }
 
   var OPS = {
-    /* move { boxes: [{ id, was, to }] }: where boxes are, their size and turn */
+    /* move { boxes: [{ id, was, to }] }: where boxes are, their size and turn. Left, top, width, height and turn are a field each: the ones not changed here stay as they are there by now */
     move: function (G, L, op) {
       var why = null, out = L.boxes.slice();
       op.boxes.forEach(function (m) {
         var i = out.findIndex(function (b) { return b.id === m.id; }); if (why) return;
         if (i < 0) { why = 'that box is gone'; return; }
-        if (same(out[i].box, m.to)) return;
-        if (!same(out[i].box, m.was)) { why = out[i].name + ' was moved elsewhere'; return; }
-        why = G.boxWhy(m.to); if (!why) out[i] = Object.assign({}, out[i], { box: m.to });
+        var is = out[i].box, to = Object.assign({}, m.to), two = false; if (same(is, m.to)) return;
+        Object.keys(to).forEach(function (k) { if (is[k] === m.was[k] || is[k] === to[k]) return; if (to[k] === m.was[k]) to[k] = is[k]; else two = true; }); if (two) { why = out[i].name + ' was moved elsewhere'; return; }
+        why = G.boxWhy(to); if (!why) out[i] = Object.assign({}, out[i], { box: to });
       });
       return why || (same(out, L.boxes) ? L : built(G, L, out, L.groups));
     },
@@ -348,6 +348,56 @@
   var IMAGES = 6, CHANGES = 12;
   function run(G, L, op) { return OPS[op.do](G, L, op); }
 
+  /* ---- two at once ----
+   * rebase(G, base, L, ops, taken) -> { layout, kept, clash: [{ op, why }], ids: [{ kind, from, to, group }] }: what was done here (ops, in order, on base) done on L, which somebody else changed since base. Each op names what it was made
+   * from, so one on another box, or on another field, goes on top; one on a field that was changed there too does not, and is in clash with why. A box that is deleted here and was changed there is a clash
+   * too: what was written in it would be gone. What was made new on both sides under one id (box2, group1, page2) is two things, so the one made here gets a free id (ids: which); but for an op that may
+   * be there already, since it was sent and no answer came (maybe). kept: the ops that did something,
+   * as they are then. taken: ids no new box may have (as added's) */
+  function rebase(G, base, L, ops, taken) {
+    var theirs = L, own = {}, kept = [], clash = [], ids = [], made = {}; ops = ops.slice(); taken = taken || []; ops.forEach(function (o) { makes(base, o).forEach(function (m) { made[m.kind + ' ' + (m.group || '') + ' ' + m.id] = true; }); });
+    function is(M, kind, id, g) { return kind === 'box' ? !!boxOf(M, id) : kind === 'group' ? !!groupOf(M, id) : kind === 'page' ? (M.pages || ['page1']).indexOf(id) >= 0 : !!stateOf(groupOf(M, g), id); }
+    function fresh(kind, g) { var n = 1, u = kind === 'box' ? taken : []; while (u.indexOf(kind + n) >= 0 || is(L, kind, kind + n, g) || is(base, kind, kind + n, g) || own[kind + ' ' + (g || '') + ' ' + kind + n] || made[kind + ' ' + (g || '') + ' ' + kind + n]) n++; return kind + n; }
+    for (var i = 0; i < ops.length; i++) {
+      if (!base.pages && L.pages) ops[i] = onPage1(ops[i]);
+      makes(base, ops[i]).forEach(function (m) {
+        var k = m.kind + ' ' + (m.group || '') + ' ' + m.id; if (own[k] || is(base, m.kind, m.id, m.group)) return; var to = m.id;
+        if (is(L, m.kind, m.id, m.group) && !ops[i].maybe) { to = fresh(m.kind, m.group); ids.push({ kind: m.kind, from: m.id, to: to, group: m.group }); for (var j = i; j < ops.length; j++) ops[j] = renamed(ops[j], m.kind, m.id, to, m.group, L); }
+        own[m.kind + ' ' + (m.group || '') + ' ' + to] = true;
+      });
+      var op = ops[i], lost = op.do === 'remove' || op.do === 'removepage' || op.do === 'removestate' ? op.ids.map(function (id) { return [boxOf(base, id), boxOf(theirs, id)]; }).filter(function (p) { return p[0] && p[1] && !same(without(p[0], 'depth'), without(p[1], 'depth')); })[0] : null;
+      var n = lost ? lost[1].name + ' was changed elsewhere, so it was not deleted' : run(G, L, op);
+      /* one that wanted to the front and is there is done */
+      if (typeof n === 'string') { if (op.do !== 'order' || !/ already at the /.test(n)) clash.push({ op: op, why: n }); } else if (n !== L) { L = n; kept.push(op); }
+    }
+    return { layout: L, kept: kept, clash: clash, ids: ids };
+  }
+  /* makes(base, op): the ids an op gives to something that may be new */
+  function makes(base, op) {
+    function v(o, kind) { return Object.keys(o).map(function (k) { return { kind: kind, id: o[k] }; }); }
+    return op.do === 'add' ? [{ kind: 'box', id: op.box.id }] : op.do === 'group' ? [{ kind: 'group', id: op.group.id }] : op.do === 'addpage' ? [{ kind: 'page', id: op.id }] : op.do === 'ownpage' ? v(op.boxes, 'box').concat(v(op.groups, 'group')) :
+      op.do === 'addstate' ? [{ kind: 'group', id: op.group.id }].concat(groupOf(base, op.group.id) ? [{ kind: 'state', id: op.state.id, group: op.group.id }] : []) : [];
+  }
+  /* renamed(op, kind, from, to, g, L): the op with that id another one, wherever it names it */
+  function renamed(op, kind, from, to, g, L) {
+    var o = JSON.parse(JSON.stringify(op)), d = o.do; function one(x, k) { if (x && x[k] === from) x[k] = to; } function list(x, k) { if (x && x[k]) x[k] = x[k].map(function (i) { return i === from ? to : i; }); } function keys(x, k) { if (x[k]) Object.keys(x[k]).forEach(function (a) { var b = x[k][a] === from ? to : x[k][a]; delete x[k][a]; x[k][a === from ? to : a] = b; }); }
+    if (kind === 'box') { if ('text order image ask unask drawnby leave instate'.split(' ').indexOf(d) >= 0) one(o, 'id'); list(o, 'ids'); list(o, 'own'); one(o, 'by'); if (d === 'move') o.boxes.forEach(function (b) { one(b, 'id'); }); if (d === 'add') { one(o.box, 'id'); one(o.box, 'by'); one(o.box, 'like'); } if (d === 'addstate') one(o, 'box'); if (d === 'ownpage') keys(o, 'boxes'); }
+    if (kind === 'group') { if (d === 'groupname' || d === 'groupbrief') one(o, 'id'); if (typeof o.group === 'string') one(o, 'group'); else one(o.group, 'id'); if (d === 'add') one(o.box, 'group'); if (d === 'ownpage') keys(o, 'groups'); }
+    if (kind === 'page') { if (d === 'pagebrief' || d === 'addpage' || d === 'removepage') one(o, 'id'); one(o, 'page'); if (d === 'add') one(o.box, 'page'); }
+    if (kind === 'state') { if ((d === 'statetext' || d === 'removestate') && o.group === g) one(o, 'id'); if (d === 'addstate' && o.group.id === g) one(o.state, 'id'); if (d === 'group' && o.group.id === g) one(o, 'state'); if (d === 'add' && o.box.group === g) one(o.box, 'state'); if (d === 'instate' && (boxOf(L, o.id) || {}).group === g) one(o, 'state'); }
+    return o;
+  }
+  /* onPage1(op): an op on a layout that was one page then and has pages now: what there was is on page1 */
+  function onPage1(op) { var o = Object.assign({}, op); if (o.do === 'pagebrief' && o.id === '') o.id = 'page1'; if (o.page === '') o.page = 'page1'; if (o.do === 'add' && o.box.page === undefined) o.box = Object.assign({}, o.box, { page: 'page1' }); return o; }
+  /* differs(a, b) -> what somebody did between layout a and b, as [{ id, name, what: [words] }]: a box each, with its id; then a group, and the layout itself */
+  function differs(a, b) {
+    var out = [], by = function (x, y, all) { return all.filter(function (k) { return !same(x[k[0]] === undefined ? null : x[k[0]], y[k[0]] === undefined ? null : y[k[0]]); }).map(function (k) { return k[1]; }).filter(function (w, i, l) { return l.indexOf(w) === i; }); };
+    b.boxes.forEach(function (y) { var x = boxOf(a, y.id), w = x ? by(x, y, [['name', 'name'], ['brief', 'brief'], ['changes', 'changes asked for'], ['images', 'reference images'], ['box', 'place or size'], ['group', 'group'], ['state', 'state'], ['page', 'page'], ['all', 'page'], ['but', 'page'], ['by', 'drawn by'], ['like', 'page']]) : ['new']; if (w.length) out.push({ id: y.id, name: y.name, what: w }); });
+    a.boxes.forEach(function (x) { if (!boxOf(b, x.id)) out.push({ id: x.id, name: x.name, what: ['deleted'] }); });
+    (b.groups || []).forEach(function (y) { var x = groupOf(a, y.id), w = x ? by(x, y, [['name', 'name'], ['brief', 'brief'], ['images', 'reference images'], ['states', 'states']]) : []; if (w.length) out.push({ name: 'the group ' + y.name, what: w }); });
+    var w = by(a, b, [['name', 'name'], ['pages', 'pages'], ['briefs', 'page briefs'], ['shape', 'shape']]), ids = function (x, y) { return x.boxes.map(function (q) { return q.id; }).filter(function (i) { return boxOf(y, i); }); }; if (!same(ids(a, b), ids(b, a))) w.push('which box is in front'); if (!same(a.board, b.board)) w.push('artboard'); if (w.length) out.push({ name: 'the layout', what: w }); return out;
+  }
+
   /* placed(G, x, p): p, in the pixels of box x from its top left corner, as a box on the artboard, turned as x is */
   function placed(G, x, p) {
     var t = x.turn * Math.PI / 180, dx = p.x + p.w / 2 - x.w / 2, dy = p.y + p.h / 2 - x.h / 2, cx = x.x + x.w / 2 + dx * Math.cos(t) - dy * Math.sin(t), cy = x.y + x.h / 2 + dx * Math.sin(t) + dy * Math.cos(t);
@@ -422,5 +472,5 @@
   }
   /* boardFrame(G, L, w, h): the artboard, and only it, fitted in a stage w by h: a box dragged off it shrinks nothing */
   function boardFrame(G, L, w, h) { return G.frameOf({ name: L.name, layers: [], board: L.board }, [0, 0, w, h], null, 16); }
-  root.Exp7ComposerModel = Object.freeze({ IMAGES: IMAGES, CHANGES: CHANGES, same: same, run: run, pages: pages, pageOf: pageOf, isOn: isOn, pageFor: pageFor, kin: kin, away: away, owned: owned, where: where, pageBrief: pageBrief, on: on, newPage: newPage, statesOf: statesOf, stateOf: stateOf, shows: shows, newState: newState, units: units, boxOf: boxOf, groupOf: groupOf, members: members, added: added, split: split, piecesOf: piecesOf, drawers: drawers, newGroup: newGroup, parked: parked, back: back, noBrief: noBrief, state: state, toBuild: toBuild, sendText: sendText, splitText: splitText, splitSays: splitSays, fixText: fixText, newId: newId, boardFrame: boardFrame });
+  root.Exp7ComposerModel = Object.freeze({ IMAGES: IMAGES, CHANGES: CHANGES, same: same, run: run, rebase: rebase, renamed: renamed, differs: differs, pages: pages, pageOf: pageOf, isOn: isOn, pageFor: pageFor, kin: kin, away: away, owned: owned, where: where, pageBrief: pageBrief, on: on, newPage: newPage, statesOf: statesOf, stateOf: stateOf, shows: shows, newState: newState, units: units, boxOf: boxOf, groupOf: groupOf, members: members, added: added, split: split, piecesOf: piecesOf, drawers: drawers, newGroup: newGroup, parked: parked, back: back, noBrief: noBrief, state: state, toBuild: toBuild, sendText: sendText, splitText: splitText, splitSays: splitSays, fixText: fixText, newId: newId, boardFrame: boardFrame });
 })(globalThis);

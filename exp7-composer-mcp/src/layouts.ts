@@ -6,7 +6,7 @@
  *   circuit.txt     the layout's own circuit, when it has one
  *   data.json       what its built boxes share (exp7-composer-data/1), one value a key; only the screen reads it
  *   opened.json     the app it was opened from (exp7-composer-opened/1), when it was
- *   sent.json       what was sent from the Exp7 app for an agent to do (exp7-composer-sent/1), when something was
+ *   sent.json       what was sent from the Exp7 app for an agent to do (exp7-composer-sent/1), when something was; and which boxes an agent is working on now
  * The fields follow the composer's view drafts (exp7-view-draft/6): a box is { id, name, box, depth } as a layer is, plus its
  * brief, and, when it has them, its group and its images. A layout with groups lists them. A layout with pages lists their ids, in
  * order, and each of its boxes names the one it is on; a layout without is one page.
@@ -58,7 +58,13 @@ const OPENED = 'exp7-composer-opened/1';
 /* sent: what was sent from the Exp7 app, where no agent is listening, and is not done yet: a box to build (or change), to split, or to fix what is built in it (file) */
 export interface Sent { box: string; do: 'build' | 'split' | 'fix'; at: string; file?: string }
 const SENT = 'exp7-composer-sent/1', DOES = ['build', 'split', 'fix'];
-export interface Read { sent?: Sent[]; opened?: Opened; circuit?: true; layout: Layout; failed: Failed[]; rev: string; asks: Record<string, string>; results: Record<string, Built>; changes: Record<string, string[]>; errors: Record<string, string[]>; taken: string[] }
+/* working: the boxes an agent says it is working on, since when, and mine when it is the one that asks. They are beside what was sent, as entries with do: working, which a composer older than 0.33.0
+ * passes over. bound driven: one that is not taken away (the agent stopped halfway) is over after 10 minutes */
+export interface Working { box: string; at: string; mine?: true }
+export const WORKING = 600000;
+interface Doing { box: string; do: 'working'; at: string; by: string }
+/* seen: what of the layout somebody who read it has seen: its file, what was sent and what failed (wait.ts) */
+export interface Read { working?: Working[]; seen: string; sent?: Sent[]; opened?: Opened; circuit?: true; layout: Layout; failed: Failed[]; rev: string; asks: Record<string, string>; results: Record<string, Built>; changes: Record<string, string[]>; errors: Record<string, string[]>; taken: string[] }
 const ERRORS = 'exp7-composer-errors/1';
 /* as the platform reads an app: what is in one box is at most this long */
 const MAX_IN_APP = 1398104;
@@ -100,6 +106,8 @@ function exactKeys(o: unknown, want: string[], may: string[] = []): o is Record<
 }
 
 export class Layouts {
+  /* me: what this composer signs its own working marks with. It says nothing but which ones are its own */
+  private me = Math.random().toString(36).slice(2, 10);
   constructor(readonly G: Geometry, readonly store: Store) {}
 
   /* idWhy(id) -> null for a layout or box id the composer takes (IDS: a letter, then letters, digits or _, 40 at most) */
@@ -217,7 +225,9 @@ export class Layouts {
     L.boxes.forEach(b => { const e = Object.hasOwn(results, b.id) ? this.errors(d, b.id, results[b.id].file) : []; if (e.length) errors[b.id] = e; });
     L.boxes.forEach(b => { asks[b.id] = askOf(b, L); const w = Object.hasOwn(results, b.id) ? waiting(b, L, results[b.id].ask) : null; if (w) changes[b.id] = w; });
     const own = this.circuitIn(d), sent = this.sentIn(d).filter(s => L.boxes.some(b => b.id === s.box) && (s.do === 'split' || (s.do === 'fix' ? results[s.box]?.file === s.file : results[s.box]?.ask !== asks[s.box])));
-    return { ok: true, value: { layout: L, failed: c.value.failed, rev: l.value.rev, asks, results, changes, errors, taken: Object.keys(all).filter(k => !mine.has(k)), ...(own.ok && own.value ? { circuit: true as const } : {}), ...this.opened(d), ...(sent.length ? { sent } : {}) } };
+    const working = this.doingIn(d).filter(w => L.boxes.some(b => b.id === w.box)).map(w => ({ box: w.box, at: w.at, ...(w.by === this.me ? { mine: true as const } : {}) }));
+    const seen = createHash('sha256').update(JSON.stringify([l.value.rev, sent, errors])).digest('hex').slice(0, 16);
+    return { ok: true, value: { seen, ...(working.length ? { working } : {}), layout: L, failed: c.value.failed, rev: l.value.rev, asks, results, changes, errors, taken: Object.keys(all).filter(k => !mine.has(k)), ...(own.ok && own.value ? { circuit: true as const } : {}), ...this.opened(d), ...(sent.length ? { sent } : {}) } };
   }
   /* circuit(id) -> the layout's own circuit, circuit.txt, or '' when it has none. writeCircuit: over it; an empty text takes it away */
   circuit(id: string): Promise<Result<string>> { return this.see(id, d => this.circuitIn(d)); }
@@ -259,7 +269,8 @@ export class Layouts {
       const l = this.readIn(d); if (!l.ok) return l; const L = l.value.layout, b = L.boxes.find(x => x.id === box); if (!b) return fail('layout ' + id + ' has no box ' + box);
       const M = model(), op = M.split(L, b, boxes, states, [...l.value.failed.map(x => x.box), ...Object.keys(l.value.results), ...l.value.taken], first, stays), next = M.run(this.G, L, op);
       if (typeof next === 'string') return fail('not split: ' + next);
-      const w = await this.writeIn(d, next, l.value.rev); if (w.ok && w.value.sent) { const left = w.value.sent.filter(s => s.box !== box || s.do !== 'split'), sw = this.setSent(d, left); if (sw) return fail(sw); delete w.value.sent; if (left.length) w.value.sent = left; }
+      const w = await this.writeIn(d, next, l.value.rev); if (w.ok && w.value.sent) { const left = w.value.sent.filter(s => s.box !== box || s.do !== 'split'), sw = this.setSent(d, left); if (sw) return fail(sw); }
+      if (w.ok) { const sw = this.done(d, box); if (sw) return fail(sw); const r = this.readIn(d); if (!r.ok) return r; w.value = r.value; }
       return w.ok ? { ok: true, value: { read: w.value, ids: op.boxes.map(x => x.id), pages: op.states.map(s => ({ page: s.page, name: s.group.name, ids: s.boxes.map(x => x.id) })), own: op.own.map(s => ({ id: s.id, name: s.name, ids: s.boxes.map(x => x.id) })) } } : w;
     });
   }
@@ -276,11 +287,30 @@ export class Layouts {
     });
   }
 
-  private sentIn(d: Folder): Sent[] {
+  private asked(d: Folder): unknown[] {
     const n = d.size('sent.json'); if (n === null) return []; let x: unknown; try { x = JSON.parse(d.text('sent.json')); } catch { return []; }
-    return exactKeys(x, ['format', 'sent']) && x.format === SENT && Array.isArray(x.sent) ? (x.sent as unknown[]).filter((s): s is Sent => exactKeys(s, ['box', 'do', 'at'], ['file']) && typeof s.box === 'string' && DOES.includes(s.do as string) && typeof s.at === 'string' && ['string', 'undefined'].includes(typeof s.file)) : [];
+    return exactKeys(x, ['format', 'sent']) && x.format === SENT && Array.isArray(x.sent) ? x.sent as unknown[] : [];
   }
-  private setSent(d: Folder, sent: Sent[]): string | null { if (!sent.length) { if (d.size('sent.json') !== null) d.remove('sent.json'); return null; } return d.put('sent.json', JSON.stringify({ format: SENT, sent }) + '\n'); }
+  /* doingIn(d): the marks that are not over yet */
+  private doingIn(d: Folder): Doing[] {
+    const now = Date.now(); return this.asked(d).filter((s): s is Doing => exactKeys(s, ['box', 'do', 'at', 'by']) && s.do === 'working' && typeof s.box === 'string' && typeof s.by === 'string' && typeof s.at === 'string' && Math.abs(now - Date.parse(s.at)) < WORKING).slice(0, this.G.MAX);
+  }
+  private sentIn(d: Folder): Sent[] {
+    return this.asked(d).filter((s): s is Sent => exactKeys(s, ['box', 'do', 'at'], ['file']) && typeof s.box === 'string' && DOES.includes(s.do as string) && typeof s.at === 'string' && ['string', 'undefined'].includes(typeof s.file));
+  }
+  private setSent(d: Folder, sent: Sent[], doing = this.doingIn(d)): string | null { const all = [...sent, ...doing]; if (!all.length) { if (d.size('sent.json') !== null) d.remove('sent.json'); return null; } return d.put('sent.json', JSON.stringify({ format: SENT, sent: all }) + '\n'); }
+  /* done(d, box): this composer's own mark on that box goes, and so does all that was sent and is done now, or a brief changed later would have it waiting again with nobody having sent it */
+  private done(d: Folder, box: string): string | null {
+    const l = this.readIn(d); if (!l.ok) return l.why; const all = this.doingIn(d), left = all.filter(w => w.box !== box || w.by !== this.me), sent = l.value.sent ?? []; return left.length === all.length && sent.length === this.sentIn(d).length ? null : this.setSent(d, sent, left);
+  }
+  /* work(id, boxes) -> the layout, with these boxes marked as the ones this composer's agent is working on, in place of the ones it marked before. None: it is working on nothing there. Another agent's marks stay */
+  work(id: string, boxes: string[]): Promise<Result<Read>> {
+    return this.over(id, d => {
+      const l = this.readIn(d); if (!l.ok) return l; const no = boxes.find(x => !l.value.layout.boxes.some(b => b.id === x)); if (no !== undefined) return fail('layout ' + id + ' has no box ' + no);
+      const at = new Date().toISOString(), all = this.doingIn(d), left = all.filter(w => w.by !== this.me), now = [...new Set(boxes)].map((box): Doing => ({ box, do: 'working', at, by: this.me })); if (left.length + now.length > this.G.MAX) return fail('at most ' + this.G.MAX + ' boxes are worked on at once');
+      if (!now.length && left.length === all.length) return l; const w = this.setSent(d, this.sentIn(d), [...left, ...now]); return w ? fail('not marked: ' + w) : this.readIn(d);
+    });
+  }
   /* send(id, what) -> the layout, with these boxes sent for an agent to build, split or fix, on top of what was sent before and is not done yet. An agent sees it in the layout, and in sent() */
   send(id: string, what: { box: string; do: Sent['do'] }[]): Promise<Result<Read>> {
     return this.over(id, d => {
@@ -406,7 +436,10 @@ export class Layouts {
   }
   /* writeResult(id, box, ask, kind, content) -> what is built for one box of the layout. It writes in that box's folder and nowhere
    * else: the file first, then result.json naming it, so a reader sees the result before or the new one */
-  writeResult(id: string, box: string, ask: string, kind: Kind, content: string): Promise<Result<Built>> { return this.over(id, d => this.setResult(d, box, ask, kind, content)); }
+  /* older: what the box asks for is another thing by now than what this was built from. The mark of who wrote it goes in the same change */
+  writeResult(id: string, box: string, ask: string, kind: Kind, content: string): Promise<Result<Built & { older?: true }>> {
+    return this.over(id, d => { const r = this.setResult(d, box, ask, kind, content); if (!r.ok) return r; const w = this.done(d, box); if (w) return fail('not written: ' + w); const l = this.readIn(d); return l.ok && l.value.asks[box] !== ask ? { ok: true, value: { ...r.value, older: true as const } } : r; });
+  }
   private setResult(d: Folder, box: string, ask: string, kind: Kind, content: string): Result<Built> {
     const id = d.id, l = this.readIn(d); if (!l.ok) return l;
     const b = l.value.layout.boxes.find(x => x.id === box); if (!b) return fail('layout ' + id + ' has no box ' + box);

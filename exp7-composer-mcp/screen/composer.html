@@ -56,6 +56,9 @@
   .result > iframe, .result > img { display: block; width: 100%; height: 100%; border: 0; } .result > img { object-fit: contain; }
   /* as small as it is: a drop of rain is a few pixels wide */
   .box.full, .preview .box.full { padding: 0; } .box.full { background: none; } .box.full > b { display: none; }
+  /* a word on a box: an agent is working on it, or has just built it. Words alone, under the box's name, or in the corner over what is built; not in Preview, nor on a box it does not fit in whole */
+  .box > .tag { display: table; position: relative; z-index: 2; margin-top: 4px; white-space: nowrap; padding: 1px 7px; border-radius: 6px; background: var(--pick); color: var(--pickink); box-shadow: 0 0 0 1px var(--boxedge); font-size: 12px; line-height: 16px; font-weight: 600; pointer-events: none; }
+  .box.full > .tag { position: absolute; right: 8px; top: 8px; margin: 0; }
   /* on another page: out of sight at its own size, still running */
   .box.away { visibility: hidden; }
   /* Preview: the results alone, live; the boxes with none keep a thin outline */
