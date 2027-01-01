@@ -67,7 +67,7 @@ The layout `viewer`, made in the composer: page 1 is Opening, with what went wro
 
 ## The platform's release: `main` (1.8.241)
 
-Matthew, 2026-12-31, "rename the branch from ue6-main to main"; the repo is no longer a fork of Unreal Engine. From 1.8.241
+Matthew, 2026-12-31, "rename the branch from ue6-main to main". From 1.8.241
 `PLATFORM.ref` is `main`. `CONTENT.ref` is unchanged, so what was shared before opens as it did. A viewer file saved before
 1.8.241 keeps reading `ue6-main` until it is replaced by the new one, with its own `CONTENT` copied over. That branch was deleted
 on 2027-01-01 (UTC), so such a file opens only the version it kept, where the browser keeps one (the Shortcuts app may not).
@@ -75,8 +75,8 @@ on 2027-01-01 (UTC), so such a file opens only the version it kept, where the br
 ## The platform's release: `ue6-main` (1.8.199 to 1.8.240; until 2026-12-31)
 
 The viewer reads the platform the way the launchers do: the tip of `PLATFORM.ref`, then `exp7-platform/release.json` and
-the lean at that commit, SHA-256 checked. exp7-platform is now a fork of Unreal Engine whose default branch is `ue6-main`
-and has no `main`, and 1.8.198 moved the three launchers but missed this file, so a viewer opened from it said the platform
+the lean at that commit, SHA-256 checked. exp7-platform's default branch is now `ue6-main`
+and it has no `main`, and 1.8.198 moved the three launchers but missed this file, so a viewer opened from it said the platform
 was unavailable. From 1.8.199 `PLATFORM.ref` is `ue6-main`. `CONTENT.ref` is unchanged: it is the atlas repo's own branch
 (`main` when none is given), since an atlas repo such as `exp7-app-data` still has `main`. A viewer file saved before 1.8.199
 keeps reading the platform's `main` until it is replaced by the new one.

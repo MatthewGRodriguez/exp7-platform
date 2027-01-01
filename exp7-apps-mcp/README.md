@@ -6,9 +6,6 @@ there is one key to type, one thing to connect, and no program comes with an app
 
 An app is off till you switch it on, and is then **only read** till you allow changes.
 
-This is Exp7's own code in Exp7's independently maintained fork of Unreal Engine. It contains no engine code; the fork's `LICENSE.md` and `LICENSE.txt` (the
-Unreal EULA) stay at the repository's root.
-
 ## What an agent gets
 
 | Tool | What it does |

@@ -28,7 +28,7 @@ blueprints onto this language are later steps, decided with Matthew.
 ## Matching real Verse, and stricter than it
 
 Exp7's language is being matched to real Verse in phases (the gap list and plan are in the project files,
-`exp7-verse/verse-gap-plan.md`, from Epic's Book of Verse, which is CC0; no Epic code or tests are copied into Exp7).
+`exp7-verse/verse-gap-plan.md`, from Epic's Book of Verse).
 Phase V1 gave it Verse's surface syntax; phase V2 gave it Verse's declarations (functions with effect specifiers, named
 parameters, and handlers subscribed to events in place of rules); phase V3 gave it Verse's state: the atlas is the named
 value `Atlas`, read like any record and changed with `set`, `var` names a value that `set` changes and a failed context
@@ -1908,7 +1908,6 @@ app". The seventh gap Streaks showed: the prompt's components list named every c
   and the composer's gizmo) are named as not parts. An app made from views is sent to step 8, whose five parts are all it has.
 - **Strict fail.** A screens file that names one of those components fails the composer's check (`Exp7Screens.propsWhy`) with
   why, so the composer does not offer it.
-- The UE editor skill (`SKILL.md`, the prompt word for word) and the captured composer setup view are made again from this lean.
 
 **Approvals reach the agent by itself (1.8.212).** Matthew, 2026-12-21, while the agent waited after his approval of a
 References stage: "I should not need to brief the agent that I approved".
@@ -1923,8 +1922,7 @@ References stage: "I should not need to brief the agent that I approved".
 - **Strict fail and carry on.** A draft that is not JSON or not a draft is left out alone; a `--wait` out of bounds stops
   with a line saying why.
 - The setup prompt tells the agent to run it after it sets a stage or an app result, and again after each return; a stage
-  waiting on the agent says the agent picks it up by itself. The UE skill says the editor's agent may save the script only
-  to run `--watch`.
+  waiting on the agent says the agent picks it up by itself.
 
 **SVG stage files drawn on Open (1.8.213).** Matthew, 2026-12-21: "the svg file attached needs to render when I press open".
 
