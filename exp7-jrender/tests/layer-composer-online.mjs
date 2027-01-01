@@ -26,7 +26,7 @@ export async function layerComposerOnline() {
   if (!fs.existsSync(dist('online.js'))) { C.ok('exp7-composer-mcp is built (npm install && npm run build)', false, dist('online.js') + ' is missing'); return C; }
   const req = createRequire(path.join(MCP_DIR, 'package.json')), { Client, StreamableHTTPClientTransport } = await import(pathToFileURL(req.resolve('@modelcontextprotocol/client')).href);
   const { Door, setPasscode, BACK } = await import(pathToFileURL(dist('door.js')).href), { fromClaude } = await import(pathToFileURL(dist('online.js')).href);
-  const { Layouts } = await import(pathToFileURL(dist('layouts.js')).href), { loadGeometry } = await import(pathToFileURL(dist('geometry.js')).href);
+  const { Layouts } = await import(pathToFileURL(dist('layouts.js')).href), { Local } = await import(pathToFileURL(dist('store.js')).href), { loadGeometry } = await import(pathToFileURL(dist('geometry.js')).href);
   const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'exp7-online-'))), dir = path.join(tmp, 'layouts'), doorDir = path.join(tmp, 'door'), PASS = 'made up for a test';
   fs.mkdirSync(dir);
   const HOST = 'composer.example.com', URL_ = 'https://' + HOST + '/mcp', port = 20000 + Math.floor(Math.random() * 20000);
@@ -134,11 +134,11 @@ export async function layerComposerOnline() {
       C.ok('and it is behind the sign-in like all else', (await hit('POST', '/mcp', { headers: { 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_real","arguments":{"app":"shop"}}}' })).status === 401); C.ok('nothing of it is in the log', !/shop|someone/.test(log), log.slice(-300)); }
 
     /* ---- two composers, one layout ---- */
-    { const code = `const [,, dist, dir, who] = process.argv; const { Layouts } = await import(dist + '/layouts.js'), { loadGeometry } = await import(dist + '/geometry.js'); const L = new Layouts(await loadGeometry(), dir); let bad = 0;
-        for (let i = 0; i < 40; i++) { const r = L.writeData('shop', { [who + i]: i }, []); if (!r.ok) bad++; } process.stdout.write(String(bad));`, f = path.join(tmp, 'two.mjs'); fs.writeFileSync(f, code);
+    { const code = `const [,, dist, dir, who] = process.argv; const { Layouts } = await import(dist + '/layouts.js'), { Local } = await import(dist + '/store.js'), { loadGeometry } = await import(dist + '/geometry.js'); const L = new Layouts(await loadGeometry(), new Local(dir)); let bad = 0;
+        for (let i = 0; i < 40; i++) { const r = await L.writeData('shop', { [who + i]: i }, []); if (!r.ok) bad++; } process.stdout.write(String(bad));`, f = path.join(tmp, 'two.mjs'); fs.writeFileSync(f, code);
       const two = await Promise.all(['a', 'b', 'c'].map(w => new Promise(r => { const p = spawn(process.execPath, [f, pathToFileURL(path.join(MCP_DIR, 'dist')).href, dir, w]); let s = ''; p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { s += d; }); p.on('exit', () => r(s)); })));
       const data = JSON.parse(fs.readFileSync(path.join(dir, 'shop', 'data.json'), 'utf8')).data; C.ok('three saving at the same moment lose nothing', two.join() === '0,0,0' && Object.keys(data).length === 120, two.join() + ' ' + Object.keys(data).length);
-      const L = new Layouts(await loadGeometry(), dir), lock = path.join(dir, 'shop', '.lock'); fs.writeFileSync(lock, ''); const held = L.writeData('shop', { z: 1 }, []); fs.utimesSync(lock, new Date(0), new Date(0)); const after = L.writeData('shop', { z: 1 }, []);
+      const L = new Layouts(await loadGeometry(), new Local(dir)), lock = path.join(dir, 'shop', '.lock'); fs.writeFileSync(lock, ''); const held = await L.writeData('shop', { z: 1 }, []); fs.utimesSync(lock, new Date(0), new Date(0)); const after = await L.writeData('shop', { z: 1 }, []);
       C.ok('a save waits for another, then says so; a lock left by one that stopped does not stay', !held.ok && /another composer/.test(held.why) && after.ok && !fs.existsSync(lock), JSON.stringify(held)); }
   } catch (e) { C.ok('the layer ran to its end', false, e.stack); }
   finally { if (child && child.exitCode === null) await stop(); fs.rmSync(tmp, { recursive: true, force: true }); }

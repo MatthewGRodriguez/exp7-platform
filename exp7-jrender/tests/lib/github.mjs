@@ -1,0 +1,61 @@
+/* A stand-in for GitHub and its program gh, for tests: repos kept in memory as git keeps them (blobs, trees, commits, one branch), answering the calls the composer makes as GitHub's documents
+ * say (contents, and git/blobs, trees, commits, refs). gh(dir) writes a program that takes gh's words and asks it. Nothing leaves this computer.
+ *   hub.asked     every call: { method, path, body }        hub.before = async (method, path, body) => undefined, or { status, done }   runs first: another writer, a refusal (status), or an
+ *   answer that is lost (done: it was done all the same) */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+
+const sha1 = (kind, b) => createHash('sha1').update(kind + ' ' + b.length + '\0').update(b).digest('hex');
+const blobSha = t => sha1('blob', Buffer.from(t));
+export async function github(name, { branch = 'main' } = {}) {
+  const blobs = new Map(), trees = new Map(), commits = new Map(), blob = b => { const s = blobSha(b); blobs.set(s, Buffer.from(b)); return s; };
+  /* a tree is every file under it by path; a folder in it has a sha of its own, made of what is in it */
+  const treeOf = files => { const s = sha1('tree', Buffer.from(JSON.stringify([...files].sort()))); trees.set(s, files); return s; }, under = (files, dir) => new Map([...files].filter(([p]) => p.startsWith(dir + '/')).map(([p, s]) => [p.slice(dir.length + 1), s]));
+  const commit = (files, message, parents) => { const tree = treeOf(files), s = sha1('commit', Buffer.from(JSON.stringify([tree, message, parents, commits.size]))); commits.set(s, { tree, message, parents }); return s; };
+  const hub = { asked: [], before: null, head: commit(new Map([['README.md', blob('made up')]]), 'first', []), there: true,
+    files: () => trees.get(commits.get(hub.head).tree), text: p => blobs.get(hub.files().get(p))?.toString(), paths: () => [...hub.files().keys()].sort(),
+    put(p, t) { const f = new Map(hub.files()); if (t === null) f.delete(p); else f.set(p, blob(t)); hub.head = commit(f, 'put ' + p, [hub.head]); },
+    /* all there ever was, as somebody without the key sees it: names, messages, and each file */
+    seen: () => [...commits.values()].map(c => c.message + '\n' + [...trees.get(c.tree).keys()].join('\n')).join('\n') + [...blobs.values()].map(b => b.toString('latin1')).join('\n'), commits: () => commits.size, close: () => new Promise(ok => { srv.close(ok); srv.closeAllConnections(); }) };
+  const no = (status, message) => ({ status, body: { message } }), ok = body => ({ status: 200, body });
+  function answer(method, at, body, raw) {
+    const [p, q] = at.split('?'), ref = new URLSearchParams(q || '').get('ref'), rest = p.replace('repos/' + name, ''); if (!hub.there || !p.startsWith('repos/' + name)) return no(404, 'Not Found'); if (rest === '') return ok({ default_branch: branch, private: false });
+    const from = ref === null || ref === branch ? hub.head : ref; let m;
+    if ((m = /^\/contents\/(.+)$/.exec(rest))) {
+      const f = decodeURIComponent(m[1]), c = commits.get(from); if (!c) return no(404, 'No commit found for the ref'); const files = trees.get(c.tree), had = files.get(f);
+      if (method === 'GET') {
+        if (had) return raw ? { status: 200, raw: blobs.get(had) } : ok({ name: path.posix.basename(f), path: f, type: 'file', sha: had, size: blobs.get(had).length }); const inside = under(files, f); if (!inside.size) return no(404, 'Not Found');
+        return ok([...new Set([...inside.keys()].map(x => x.split('/')[0]))].map(n => inside.has(n) ? { name: n, path: f + '/' + n, type: 'file', sha: inside.get(n), size: blobs.get(inside.get(n)).length } : { name: n, path: f + '/' + n, type: 'dir', sha: treeOf(under(inside, n)), size: 0 }));
+      }
+      if (had && body.sha === undefined) return no(422, 'Invalid request. "sha" wasn\'t supplied.'); if ((had || undefined) !== body.sha) return no(409, f + ' does not match ' + body.sha);
+      const s = blob(Buffer.from(body.content, 'base64')); hub.head = commit(new Map(files).set(f, s), body.message, [hub.head]); return ok({ content: { path: f, sha: s }, commit: { sha: hub.head } });
+    }
+    if (method === 'GET' && (m = /^\/git\/blobs\/(\w+)$/.exec(rest))) return blobs.has(m[1]) ? { status: 200, raw: blobs.get(m[1]) } : no(404, 'Not Found');
+    if (method === 'GET' && (m = /^\/git\/trees\/(\w+)$/.exec(rest))) return trees.has(m[1]) ? ok({ sha: m[1], truncated: false, tree: [...trees.get(m[1])].map(([f, s]) => ({ path: f, type: 'blob', mode: '100644', sha: s, size: blobs.get(s).length })) }) : no(404, 'Not Found');
+    if (method === 'GET' && rest === '/git/ref/heads/' + branch) return ok({ ref: 'refs/heads/' + branch, object: { type: 'commit', sha: hub.head } });
+    if (method === 'GET' && (m = /^\/git\/commits\/(\w+)$/.exec(rest))) return ok({ sha: m[1], tree: { sha: commits.get(m[1]).tree } });
+    if (method === 'POST' && rest === '/git/blobs') return ok({ sha: blob(Buffer.from(body.content, body.encoding === 'base64' ? 'base64' : 'utf8')) });
+    if (method === 'POST' && rest === '/git/trees') {
+      const f = new Map(trees.get(body.base_tree)); for (const e of body.tree) { if (e.sha === null) { if (!f.delete(e.path)) return no(422, 'GitRPC::BadObjectState'); } else if (e.content !== undefined) f.set(e.path, blob(e.content)); else if (blobs.has(e.sha)) f.set(e.path, e.sha); else return no(422, 'tree.sha ' + e.sha + ' is not a valid blob'); } return ok({ sha: treeOf(f) });
+    }
+    if (method === 'POST' && rest === '/git/commits') return ok({ sha: commit(trees.get(body.tree), body.message, body.parents) });
+    if (method === 'PATCH' && rest === '/git/refs/heads/' + branch) { if (body.force) return no(422, 'no forcing here'); if (commits.get(body.sha).parents[0] !== hub.head) return no(422, 'Update is not a fast forward'); hub.head = body.sha; return ok({ object: { sha: body.sha } }); }
+    return no(404, 'Not Found: ' + method + ' ' + at);
+  }
+  /* the few words of jq that are used */
+  const jq = (v, q) => { if (/^(\.\w+)+$/.test(q)) return q.slice(1).split('.').reduce((x, k) => x[k], v); if (q === '[.default_branch, .private] | @json') return JSON.stringify([v.default_branch, v.private]); if (q === '[.[] | select(.type == "file") | {name, sha}]') return JSON.stringify(v.filter(x => x.type === 'file').map(x => ({ name: x.name, sha: x.sha }))); throw new Error('jq: ' + q); };
+  const srv = http.createServer((q, r) => { const c = []; q.on('data', d => c.push(d)); q.on('end', async () => {
+    /* something else on this computer that looks at every open port */
+    if (q.method !== 'POST') { r.writeHead(404); return r.end(); }
+    const { args, input } = JSON.parse(Buffer.concat(c)), after = k => { const i = args.indexOf(k); return i < 0 ? undefined : args[i + 1]; }, method = after('--method') || 'GET', at = args[args.length - 1], body = input ? JSON.parse(input) : undefined, raw = args.includes('Accept: application/vnd.github.raw+json'), end = (code, out) => { r.writeHead(code); r.end(out); };
+    hub.asked.push({ method, path: at, body, args }); const way = hub.before ? await hub.before(method, at, body) : undefined; if (way && !way.done) return end(way.status || 0 ? 400 : 401, way.say || (way.status ? 'gh: refused (HTTP ' + way.status + ')' : 'error connecting to api.github.com'));
+    const a = answer(method, at, body, raw); if (way) return end(401, 'connection reset'); if (a.status !== 200) return end(400, 'gh: ' + a.body.message + ' (HTTP ' + a.status + ')'); end(200, a.raw || (after('--jq') ? String(jq(a.body, after('--jq'))) + '\n' : JSON.stringify(a.body)));
+  }); });
+  await new Promise(ok2 => srv.listen(0, '127.0.0.1', ok2));
+  hub.gh = dir => { const f = path.join(dir, 'gh'); fs.writeFileSync(f, `#!${process.execPath}
+const a = process.argv.slice(2), input = a.includes('--input') ? require('fs').readFileSync(0, 'utf8') : ''; const q = require('http').request({ host: '127.0.0.1', port: ${srv.address().port}, method: 'POST' }, r => { const c = []; r.on('data', d => c.push(d)); r.on('end', () => { const b = Buffer.concat(c); if (r.statusCode === 200) process.stdout.write(b); else { process.stderr.write(b); process.exitCode = 1; } }); });
+q.on('error', e => { process.stderr.write('error connecting: ' + e.message); process.exitCode = 1; }); q.end(JSON.stringify({ args: a, input }));`, { mode: 0o755 }); return f; };
+  return hub;
+}

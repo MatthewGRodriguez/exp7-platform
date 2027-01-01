@@ -1,10 +1,13 @@
 #!/bin/bash
 # composer-online.sh: the online composer on a Mac. It starts when you log in and comes back by itself; so does its tunnel.
 #   passcode                                 asks for the passcode, unseen, and ends every sign-in
+#   install-repo <https address> <tunnel> <key folder> <app repo> [apps folder]
+#                                            starts both now and at each login, with the layouts in your app repo (owner/name), sealed.
+#                                            <tunnel>: the id cloudflared gave it. <key folder>: the folder of exp7-apps-mcp with your
+#                                            key. Push app puts apps in that repo too, with this Mac's gh sign-in. [apps folder]: that
+#                                            folder again; Preview then has My real data here, which goes over the internet to your screen
 #   install <https address> <tunnel> <layouts folder> [app repo [apps folder]]
-#                                            starts both now and at each login. <tunnel>: the id cloudflared gave it. [app repo]:
-#                                            owner/name, where Push app puts apps, with this Mac's gh sign-in. [apps folder]: the folder of
-#                                            exp7-apps-mcp; Preview then has My real data here, which goes over the internet to your screen
+#                                            the same, with the layouts in a folder on this Mac and nowhere else
 #   status                                   what runs, and whether the address answers
 #   restart                                  after npm run build
 #   sign-out                                 ends every sign-in; the address stays up
@@ -33,8 +36,9 @@ up() { # launchd may still be ending the one before
 case "${1:-}" in
   passcode) NODE="$(need node)"; mkdir -p "$HOME_DIR"; exec "$NODE" "$HERE/dist/server.js" --door "$DOOR" --set-passcode ;;
   sign-out) NODE="$(need node)"; exec "$NODE" "$HERE/dist/server.js" --door "$DOOR" --sign-out ;;
-  install)
-    [ $# -ge 4 ] && [ $# -le 6 ] || die "install <https address> <tunnel> <layouts folder> [app repo [apps folder]]"
+  install|install-repo)
+    if [ "$1" = install ]; then [ $# -ge 4 ] && [ $# -le 6 ] || die "install <https address> <tunnel> <layouts folder> [app repo [apps folder]]"; PLACE=--dir
+    else [ $# -ge 5 ] && [ $# -le 6 ] || die "install-repo <https address> <tunnel> <key folder> <app repo> [apps folder]"; PLACE=--home; [ -f "$4/key.json" ] || die "there is no key in $4: node $HERE/dist/server.js --home $4 --set-key"; fi
     PUSH=(); if [ $# -ge 5 ]; then [[ "$5" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || die "the app repo is owner/name"; GH="$(need gh)"; "$GH" auth status >/dev/null 2>&1 || die "sign in to GitHub first: gh auth login"; PUSH=(--platform "$5" --gh "$GH"); fi
     if [ $# -eq 6 ]; then [ -d "$6" ] || die "$6 is not a folder"; PUSH+=(--apps "$(cd "$6" && pwd)" --online-real); fi
     ADDRESS="$2"; TUNNEL="$3"; LAYOUTS="$4"; NODE="$(need node)"; CF="$(need cloudflared)"
@@ -50,7 +54,7 @@ case "${1:-}" in
     printf '%s\n' "$ADDRESS" > "$HOME_DIR/address"
     down
     # caffeinate -s: while it is plugged in, the Mac does not sleep as long as the composer runs
-    plist "$SERVER_JOB" "$HOME_DIR/composer.log" /usr/bin/caffeinate -s "$NODE" "$HERE/dist/server.js" --dir "$LAYOUTS" --online "$ADDRESS" --port "$PORT" --door "$DOOR" ${PUSH[@]+"${PUSH[@]}"}
+    plist "$SERVER_JOB" "$HOME_DIR/composer.log" /usr/bin/caffeinate -s "$NODE" "$HERE/dist/server.js" "$PLACE" "$LAYOUTS" --online "$ADDRESS" --port "$PORT" --door "$DOOR" ${PUSH[@]+"${PUSH[@]}"}
     plist "$TUNNEL_JOB" "$HOME_DIR/tunnel.log" "$CF" tunnel --config "$HOME_DIR/tunnel.yml" run
     up "$SERVER_JOB"; up "$TUNNEL_JOB"; sleep 4; exec "$0" status ;;
   restart) launchctl kickstart -k "$ME/$SERVER_JOB"; sleep 2; exec "$0" status ;;
@@ -61,5 +65,5 @@ case "${1:-}" in
     A="$(cat "$HOME_DIR/address")"; CODE="$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$A" || true)"
     # this Mac is not one of Anthropic's addresses, so its own request is refused: that is the answer of a composer that is up
     case "$CODE" in 403|401) echo "$A: up, and shut to all but Claude";; *) echo "$A: NOT answering as it should (it said $CODE): see $HOME_DIR/composer.log and tunnel.log";; esac ;;
-  *) sed -n '2,12p' "$0"; exit 1 ;;
+  *) sed -n '2,15p' "$0"; exit 1 ;;
 esac

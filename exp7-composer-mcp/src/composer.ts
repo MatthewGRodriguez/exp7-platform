@@ -7,13 +7,14 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import * as z from 'zod/v4';
 import type { Geometry } from './geometry.js';
-import { Layouts, type Read, type Result } from './layouts.js';
+import { Layouts, type Read } from './layouts.js';
+import type { Result } from './store.js';
 import { MAX_NOTE, type Platform } from './platform.js';
 import { shape, type RealApps } from './real.js';
 import { ask, readCircuit } from './planner.js';
 
 export const NAME = 'exp7-composer';
-export const VERSION = '0.30.0';
+export const VERSION = '0.31.0';
 export const SCREEN_URI = 'ui://exp7-composer/composer.html';
 
 export const INSTRUCTIONS = [
@@ -56,7 +57,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId }),
     _meta: { ui: { resourceUri: SCREEN_URI } }
   }, async ({ layout }) => {
-    const r = layouts.read(layout);
+    const r = await layouts.read(layout);
     if (r.ok) return readResult(r.value, 'The composer is open on layout ' + layout + '.');
     /* a layout that is not there yet still opens the screen, which offers to make it */
     return { content: [text('The composer is open, but layout ' + layout + ' did not read: ' + r.why)], structuredContent: { open: layout, why: r.why } };
@@ -69,7 +70,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } }
   }, async ({ layout }) => {
-    const r = layouts.read(layout);
+    const r = await layouts.read(layout);
     return r.ok ? readResult(r.value, 'Layout ' + layout + ':') : failed(r.why);
   });
 
@@ -80,7 +81,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     _meta: { ui: { visibility: ['app'] } }
   }, async ({ layout, name }) => {
     const a = G.boardRect(G.BOARD.first), w = (a[2] - a[0]) / 2;
-    const r: Result<Read> = layouts.create(layout, name, { id: 'box1', name: 'Box 1', box: { x: a[0] + w / 2, y: a[1] + w / 2, w, h: w, turn: 0 }, depth: 1, brief: '' });
+    const r: Result<Read> = await layouts.create(layout, name, { id: 'box1', name: 'Box 1', box: { x: a[0] + w / 2, y: a[1] + w / 2, w, h: w, turn: 0 }, depth: 1, brief: '' });
     return r.ok ? readResult(r.value, 'Made layout ' + layout + '.') : failed(r.why);
   });
 
@@ -90,7 +91,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId, rev: z.string() }),
     annotations: { destructiveHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, rev }) => { const r = layouts.remove(layout, rev); return r.ok ? readResult(r.value, 'Layout ' + layout + ' is in the Trash. Beside it: ' + r.value.layout.id + '.') : failed(r.why, r.changed); });
+  }, async ({ layout, rev }) => { const r = await layouts.remove(layout, rev); return r.ok ? readResult(r.value, 'Layout ' + layout + ' is in the Trash. Beside it: ' + r.value.layout.id + '.') : failed(r.why, r.changed); });
 
   registerAppTool(server, 'save_layout', {
     title: 'Save a layout',
@@ -98,7 +99,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: z.record(z.string(), z.unknown()), rev: z.string() }),
     _meta: { ui: { visibility: ['app'] } }
   }, async ({ layout, rev }) => {
-    const r = layouts.write(layout, rev);
+    const r = await layouts.write(layout, rev);
     return r.ok ? readResult(r.value, 'Saved layout ' + r.value.layout.id + '.') : failed(r.why, r.changed);
   });
 
@@ -110,7 +111,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } }
   }, async ({ layout, box, image }) => {
-    const r = layouts.readImage(layout, box, image);
+    const r = await layouts.readImage(layout, box, image);
     return r.ok ? { content: [{ type: 'image' as const, data: r.value.data, mimeType: r.value.mimeType }, text(r.value.file)] } : failed(r.why);
   });
 
@@ -121,8 +122,8 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
       content: z.string().describe('The file: its text for html and svg, base64 for a picture. At most 1 MiB.') }),
     _meta: { ui: { visibility: ['model'] } }
   }, async ({ layout, box, ask, kind, content }) => {
-    const r = layouts.writeResult(layout, box, ask, kind, content);
-    const by = r.ok ? layouts.undrawn(layout, box) : null;
+    const r = await layouts.writeResult(layout, box, ask, kind, content);
+    const by = r.ok ? await layouts.undrawn(layout, box) : null;
     return r.ok ? { content: [text('Box ' + box + ' of layout ' + layout + ' shows it now (' + r.value.file + ').' + (by ? ' Box ' + by + ' does not draw its pieces yet: write it so it takes them from exp7.pieces().' : ''))], structuredContent: r.value as unknown as Record<string, unknown> } : failed(r.why);
   });
 
@@ -136,11 +137,11 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     annotations: { destructiveHint: false, idempotentHint: true },
     _meta: { ui: { visibility: ['model'] } }
   }, async ({ layout, content }) => {
-    if (!content.trim()) { const r = layouts.writeCircuit(layout, ''); return r.ok ? { content: [text('Layout ' + layout + ' has no circuit now.')], structuredContent: { calls: [] } } : failed(r.why); }
+    if (!content.trim()) { const r = await layouts.writeCircuit(layout, ''); return r.ok ? { content: [text('Layout ' + layout + ' has no circuit now.')], structuredContent: { calls: [] } } : failed(r.why); }
     const c = await readCircuit(content); if ('why' in c) return failed('Not written: ' + c.why);
     if (c.invalid.length) return failed('Not written: ' + c.invalid.length + ' wrong in it.\n' + c.invalid.slice(0, 40).join('\n'));
     if (!c.calls.length) return failed('Not written: it has no <computes> or <reads> function a box could call.');
-    const r = layouts.writeCircuit(layout, content); return r.ok ? { content: [text('Layout ' + layout + ' has this circuit now. Its boxes can call:\n' + signatures(c.calls))], structuredContent: { calls: c.calls } } : failed(r.why);
+    const r = await layouts.writeCircuit(layout, content); return r.ok ? { content: [text('Layout ' + layout + ' has this circuit now. Its boxes can call:\n' + signatures(c.calls))], structuredContent: { calls: c.calls } } : failed(r.why);
   });
   registerAppTool(server, 'read_circuit', {
     title: 'Read a layout\'s circuit',
@@ -149,7 +150,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['model'] } }
   }, async ({ layout }) => {
-    const r = layouts.circuit(layout); if (!r.ok) return failed(r.why); if (!r.value) return failed('layout ' + layout + ' has no circuit');
+    const r = await layouts.circuit(layout); if (!r.ok) return failed(r.why); if (!r.value) return failed('layout ' + layout + ' has no circuit');
     const c = await readCircuit(r.value), more = 'why' in c ? c.why : c.invalid.length ? 'Wrong in it:\n' + c.invalid.slice(0, 40).join('\n') : 'Its boxes can call:\n' + signatures(c.calls);
     return { content: [text(r.value), text(more)], structuredContent: { circuit: r.value, ...c } as Record<string, unknown> };
   });
@@ -164,7 +165,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     _meta: { ui: { visibility: ['model'] } }
   }, async ({ layout, box, boxes, stays, first, states }) => {
     const put = (all: z.infer<typeof part>[]) => all.map(({ name, brief, every, by, x, y, w, h }) => ({ name, brief, every, by, box: { x, y, w, h } }));
-    const r = layouts.split(layout, box, put(boxes), (states || []).map(s => ({ name: s.name, brief: s.brief, of: s.of, boxes: put(s.boxes) })), first, stays);
+    const r = await layouts.split(layout, box, put(boxes), (states || []).map(s => ({ name: s.name, brief: s.brief, of: s.of, boxes: put(s.boxes) })), first, stays);
     if (!r.ok) return failed(r.why); const by = r.value.read.layout.boxes, say = (ids: string[]) => ids.map(i => { const d = by.find(b => b.id === i)?.by; return i + (d ? ' (drawn by ' + d + ')' : ''); }).join(', ');
     return readResult(r.value.read, 'Box ' + box + (stays ? ' stays, and beside it are now ' : ' is split into ') + (say(r.value.ids) || 'none in every state') + r.value.own.map(s => '; in ' + s.id + ' (' + s.name + ') ' + say(s.ids)).join('') + r.value.pages.map(p => '; on ' + p.page + ' (' + p.name + ') ' + say(p.ids)).join('') + '. Layout ' + layout + ':');
   });
@@ -175,7 +176,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId }),
     _meta: { ui: { visibility: ['model'] } }
   }, async ({ layout }) => {
-    const r = layouts.finish(layout); if (!r.ok) return failed(r.why);
+    const r = await layouts.finish(layout); if (!r.ok) return failed(r.why);
     const v = r.value, list = (a: string[]) => a.join(', ') + '.';
     return { content: [text('Wrote ' + v.file + ' with ' + list(v.boxes) + (v.pieces.length ? ' In the page of the box that draws them: ' + list(v.pieces) : '') + (v.uses.length ? ' It works with these apps, which must be on the platform too: ' + list(v.uses) : '') + (v.kinds.length ? ' It works with any app that gives ' + v.kinds.join(', ') + '.' : '') + (v.left.length ? ' Left out, with nothing built: ' + list(v.left) : '') + (v.older.length ? ' Built from an older brief: ' + list(v.older) : ''))], structuredContent: v as unknown as Record<string, unknown> };
   });
@@ -199,7 +200,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, openWorldHint: true },
       _meta: { ui: { visibility: ['model', 'app'] } }
-    }, async () => { const r = await platform.apps(); if (!r.ok) return failed(r.why); const v = { left: r.value.left, apps: r.value.apps.map(a => { const here = platform.here(layouts, a); return here === null ? a : { ...a, here }; }) }; return { content: [text(JSON.stringify(v))], structuredContent: v }; });
+    }, async () => { const r = await platform.apps(); if (!r.ok) return failed(r.why); const all: object[] = []; for (const a of r.value.apps) { const h = await platform.here(layouts, a); if (!h.ok) return failed(h.why); all.push(h.value === null ? a : { ...a, here: h.value }); } const v = { left: r.value.left, apps: all }; return { content: [text(JSON.stringify(v))], structuredContent: v }; });
 
     registerAppTool(server, 'open_app', {
       title: 'Open an app of the platform as a layout',
@@ -236,7 +237,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } }
   }, async ({ layout, box }) => {
-    const r = layouts.readResult(layout, box); if (!r.ok) return failed(r.why);
+    const r = await layouts.readResult(layout, box); if (!r.ok) return failed(r.why);
     const pic = r.value.kind !== 'html' && r.value.kind !== 'svg';
     return { content: [pic ? { type: 'image' as const, data: r.value.content, mimeType: r.value.kind === 'jpg' ? 'image/jpeg' : 'image/' + r.value.kind } : text(r.value.content)], structuredContent: r.value as unknown as Record<string, unknown> };
   });
@@ -247,14 +248,14 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({}),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async () => { const l = layouts.list(); return { content: [text(l.length + ' layouts.')], structuredContent: { layouts: l, platform: platform ? platform.repo : null, real: real ? online ? 'online' : 'here' : null } }; });
+  }, async () => { const r = await layouts.list(); if (!r.ok) return failed(r.why); const l = r.value; return { content: [text(l.length + ' layouts.')], structuredContent: { layouts: l, platform: platform ? platform.repo : null, real: real ? online ? 'online' : 'here' : null } }; });
 
   registerAppTool(server, 'save_errors', {
     title: 'Say what failed in a built box',
     description: 'Screen only. What failed when the composer ran the file built for a box, for the agent to read in read_layout.',
     inputSchema: z.object({ layout: layoutId, box: boxId, file: z.string(), errors: z.array(z.string()).max(5) }),
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, box, file, errors }) => { const r = layouts.writeErrors(layout, box, file, errors); return r.ok ? { content: [text('Noted.')], structuredContent: {} } : failed(r.why); });
+  }, async ({ layout, box, file, errors }) => { const r = await layouts.writeErrors(layout, box, file, errors); return r.ok ? { content: [text('Noted.')], structuredContent: {} } : failed(r.why); });
 
   registerAppTool(server, 'read_data', {
     title: 'Read what the boxes share',
@@ -262,7 +263,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout }) => { const r = layouts.readData(layout); return r.ok ? { content: [text('The shared data.')], structuredContent: { data: r.value } } : failed(r.why); });
+  }, async ({ layout }) => { const r = await layouts.readData(layout); return r.ok ? { content: [text('The shared data.')], structuredContent: { data: r.value } } : failed(r.why); });
 
   /* only with --apps */
   if (real) {
@@ -281,7 +282,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
       annotations: { readOnlyHint: true },
       _meta: { ui: { visibility: ['model'] } }
     }, async ({ layout }) => {
-      const a = layouts.app(layout); if (!a.ok) return failed(a.why); const r = await real.data(layout); if (!r.ok) return failed(r.why);
+      const a = await layouts.app(layout); if (!a.ok) return failed(a.why); const r = await real.data(layout); if (!r.ok) return failed(r.why);
       const s = shape(r.data, (JSON.parse(a.value.text) as { boxes: { content: string }[] }).boxes.map(b => b.content).join('\n')); return { content: [text(JSON.stringify(s))], structuredContent: { shape: s } as Record<string, unknown> };
     });
   }
@@ -291,7 +292,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     description: 'Screen only. Sets some keys of a layout\'s shared data and takes some away; the others stay as they are.',
     inputSchema: z.object({ layout: layoutId, set: z.record(z.string(), z.unknown()), gone: z.array(z.string()) }),
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, set, gone }) => { const r = layouts.writeData(layout, set, gone); return r.ok ? { content: [text('Saved.')], structuredContent: {} } : failed(r.why); });
+  }, async ({ layout, set, gone }) => { const r = await layouts.writeData(layout, set, gone); return r.ok ? { content: [text('Saved.')], structuredContent: {} } : failed(r.why); });
 
   registerAppTool(server, 'read_app', {
     title: 'Read a layout as an app',
@@ -299,7 +300,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout }) => { const r = layouts.app(layout); return r.ok ? { content: [text('The app.')], structuredContent: { app: JSON.parse(r.value.text) } } : failed(r.why); });
+  }, async ({ layout }) => { const r = await layouts.app(layout); return r.ok ? { content: [text('The app.')], structuredContent: { app: JSON.parse(r.value.text) } } : failed(r.why); });
 
   registerAppTool(server, 'apps_of_kind', {
     title: 'The layouts that give a kind',
@@ -307,7 +308,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId, kind: z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/) }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
-  }, async ({ layout, kind }) => { const l = layouts.ofKind(kind, layout); return { content: [text(l.length + ' of them.')], structuredContent: { apps: l } }; });
+  }, async ({ layout, kind }) => { const r = await layouts.ofKind(kind, layout); if (!r.ok) return failed(r.why); const l = r.value; return { content: [text(l.length + ' of them.')], structuredContent: { apps: l } }; });
 
   registerAppTool(server, 'ask_exp7', {
     title: 'Ask Exp7 for a built box',
@@ -316,7 +317,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['app'] } }
   }, async ({ layout, what, value }) => {
-    const own = what === 'circuit' && layout !== undefined ? layouts.circuit(layout) : null;
+    const own = what === 'circuit' && layout !== undefined ? await layouts.circuit(layout) : null;
     return { content: [text('Answered.')], structuredContent: { answer: own && !own.ok ? { why: own.why } : await ask(what, value, own ? own.value : undefined) } };
   });
 
@@ -326,7 +327,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     inputSchema: z.object({ layout: layoutId, box: boxId, data: z.string().describe('The file, base64.') }),
     _meta: { ui: { visibility: ['app'] } }
   }, async ({ layout, box, data }) => {
-    const r = layouts.addImage(layout, box, Buffer.from(data, 'base64'));
+    const r = await layouts.addImage(layout, box, Buffer.from(data, 'base64'));
     return r.ok ? { content: [text('Added ' + r.value + '.')], structuredContent: { image: r.value } } : failed(r.why);
   });
 

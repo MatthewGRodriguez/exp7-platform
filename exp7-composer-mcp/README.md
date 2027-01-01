@@ -18,19 +18,23 @@ This is Exp7's own code in Exp7's independently maintained fork of Unreal Engine
 
 | Path | What it is |
 |---|---|
-| `src/server.ts` | Starts the server over stdio: `node dist/server.js --dir <folder>`. |
+| `src/server.ts` | Starts the server over stdio, with one place for the layouts: `--home` (your data repo, sealed) or `--dir` (a folder). |
 | `src/online.ts`, `src/door.ts` | The same server over HTTP for a tunnel, and the sign-in in front of it. |
 | `mac/composer-online.sh` | Keeps the online composer and its tunnel running on a Mac. |
 | `src/platform.ts` | Push app: a finished layout put in the person's app repo, through GitHub's own `gh`. |
 | `src/composer.ts` | The tools and the screen resource. |
-| `src/layouts.ts` | Layout files: one folder per layout, atomic writes, the composer's own checks. |
+| `src/layouts.ts` | What is in a layout and what can be done to one, with the composer's own checks. |
+| `src/store.ts` | Where layouts are kept: everything of a layout is read and written through it. What each file may be, and the folder on this computer. |
+| `src/sealed.ts`, `src/gh.ts` | Layouts in the data repo, sealed; and GitHub, through `gh`. |
+| `src/beside.ts` | The code of `exp7-apps-mcp` that both servers use: the key, and how data is sealed. |
+| `src/import.ts` | `--import`: a folder's layouts moved into the data repo, once. |
 | `screen/composer.html`, `screen/screen.js` | The screen: plain HTML, the artboard on the left and one panel on the right (the mockup Matthew approved, 2026-12-28). |
 | `screen/model.js` | What can be done to a layout, with no page: every change is an op that works or says why it can't. |
 | `screen/geometry.js` | The composer's box and artboard functions: what a box may be and how a drag moves, scales and turns it. |
 | `screen/link.js` | `exp7`, what a built page can do outside itself. |
 | `screen/planner.js`, `src/planner.ts` | What Exp7 itself answers a built box (`exp7.ask`): the platform's planner, run by the server with the language out of the platform's lean file. |
 | `screen/apps.js` | One app with another: what an app gives, and how another one takes it. |
-| `examples/todo`, `examples/day` | A to-do list, and a day's schedule made from it, with made-up tasks; each is a layout and what is built in its boxes. To open one, copy its `layout.json` to `<data folder>/day/` (or `todo`), then have the agent write the four files into their boxes. |
+| `examples/todo`, `examples/day` | A to-do list, and a day's schedule made from it, with made-up tasks; each is a layout and what is built in its boxes. To open one, start the server with `--dir`, copy its `layout.json` to `<data folder>/day/` (or `todo`), then have the agent write the four files into their boxes. |
 | `screen/pieces.js` | Pieces: boxes that another box draws, put in its page. |
 | `build/build-screen.mjs` | Puts the screen, those functions and the MCP Apps SDK into one file, `dist/composer.html`. |
 
@@ -63,18 +67,80 @@ Streamable HTTP ("On your phone"). It answers a host that opens the 2026-07-28 w
 | `ask_exp7` | the screen only | Answers `exp7.ask` of a built box. The agent sees neither what was asked nor the answer. |
 | `save_errors` | the screen only | What failed in a built box when the composer ran it; `read_layout` gives it to the agent. |
 | `create_layout` | the screen only (`visibility: ["app"]`) | Makes a new layout: phone portrait artboard, one box. |
-| `delete_layout` | the screen only | Puts a layout's folder in the Trash, and gives the layout beside it. |
+| `delete_layout` | the screen only | Puts all of a layout in the Trash, and gives the layout beside it. |
 | `save_layout` | the screen only (`visibility: ["app"]`) | Saves the whole layout, only if every check passes and the file is still the one the screen read (`rev`, the sha256 of its bytes, which every read gives). |
 | `add_image` | the screen only (`visibility: ["app"]`) | Keeps a PNG, JPEG or WebP in a box's folder and gives its name. |
 
+### Where layouts are kept
+
+In your own data repo on GitHub, sealed as your apps' data is (0.31.0; Matthew, 2026-12-31: layouts live in the person's data repo, so the platform and any agent on any computer read and write the
+same place). The server is started with `--home`, `--platform` and `--gh`.
+
+- **The key** is the one of your apps' backups, in `key.json` in the `--home` folder of `exp7-apps-mcp`. One `--set-key`, in a terminal, serves both servers. It is never in the repo, on a command line, in a chat,
+  an answer or a log.
+- **In the repo** a layout is one folder, `exp7-app-v1/composer/c…/`. `atlas.sealed.json` holds its small files (the layout with its briefs, circuit, shared data, what is built where, what failed). Each
+  reference image and each built file is one more sealed file beside it, so a moved box sends the small atlas again and no picture. The format is the apps' own: `exp7-sealed/2` (AES-GCM) over
+  `exp7-app-backup/1`, by the code of `exp7-apps-mcp`, and the platform's own code opens it.
+- **What can be seen without the key:** how many layouts and files there are, how large, and when they changed. Folder and file names are made from the key, and say neither a layout's id nor its name. An app
+  you push is not sealed, as before.
+- **Two at once.** Every write goes only over the very version it was made from, by GitHub's own check (the file's `sha`, or the branch's for a write of more than one file, which is then one commit: all
+  of it or nothing). When somebody else came first, the layout is read again. A save from an older layout (`rev`) is then refused and says so; what does not clash, such as a built result and a moved box, is
+  both kept.
+- **Strict fail.** With no key, another key, no repo, no sign-in or no internet, each call says which, and nothing is written. Nothing is kept in a folder in its place, and there is no offline copy.
+- **Slower than a folder.** A change is saved when GitHub has it, a second or so later, a few seconds with a picture or a built file. What another computer changed shows when the composer next looks, and is then at most 3 seconds old.
+  What a built box saves by itself goes at most every 5 seconds, as the platform sends an app's data; the screen sends the newest. Close it within those seconds and the last of it is not saved.
+
+**Bounds**
+
+| What | At most |
+|---|---|
+| A layout with all its briefs (`layout.json`) | 1 MiB |
+| One reference image; 6 a box or group | 1 MiB |
+| One built file | 1 MiB |
+| A circuit; what the boxes share | 262,144 characters; 1 MiB |
+| A layout's small files together, sealed | 8 MiB |
+| A layout's images and built files | 400, and 64 MiB |
+| All layouts in the repo | 200 layouts, 10,000 files, 512 MiB sealed |
+
+More than that is refused, and says which. A built file that another one replaced leaves the repo as it is now; an image taken off a box stays, so Undo can bring it back. Git keeps what was there
+before in the repo's history, sealed, and that is not in these numbers: it grows with each change.
+
+**Or in a folder on this computer**, with `--dir <folder>` in place of `--home`: plain files, nothing sealed, nothing on GitHub but the apps you push. It is a choice made when the server starts, for the examples,
+the tests, work without GitHub, and layouts not moved yet. The server never goes from one to the other, and does not start with both.
+
+### Move your layouts into your data repo
+
+Once, in a terminal, by you. It only reads the old folder. Use your own paths; the `--home` folder is the one `exp7-apps-mcp` has.
+
+```bash
+cd exp7-platform && git pull
+(cd exp7-apps-mcp && npm ci && npm run build) && (cd exp7-composer-mcp && npm ci && npm run build)
+cd exp7-composer-mcp
+node dist/server.js --home ~/Exp7/apps-mcp --set-key        # only when exp7-apps-mcp has no key yet: paste the key code, which is not shown
+node dist/server.js --home ~/Exp7/apps-mcp --platform you/exp7-app-data --gh "$(which gh)" --import ~/Exp7/composer-layouts
+```
+
+1. Close the composer first, so nothing changes in the folder meanwhile.
+2. It names each layout: **imported, and read back the same** (every file was read out of the repo again, opened and compared byte for byte), **in the repo already, and the same**, or **NOT imported**, with why.
+   A layout that is in the repo already is never written over. Run it again as often as you like: it goes on with what is missing. It ends with an error (exit code 1) when one was not imported.
+3. What it leaves: built files that newer ones replaced, finished app files (made again at any time), and files that are no part of a layout. It names those.
+4. In your agent's config, put `"--home", "/Users/you/Exp7/apps-mcp"` where `"--dir", "/Users/you/Exp7/composer-layouts"` is, and start the agent again. For the online composer, run
+   `mac/composer-online.sh install-repo …` (On your phone, below).
+5. **Keep the old folder until you are satisfied.** Nothing reads or changes it any more. To go back, put `--dir` and the folder in the config again: it is as it was on the day you moved, without what you
+   changed since. When you are satisfied, put it in the Trash yourself. It is not sealed, and can hold real data.
+
+Don't work in both at once: a layout changed in the folder after it was imported is another one than in the repo, and a second `--import` says so and leaves both.
+
 ### Files
+
+The same names in the repo (inside the sealed files) and in a folder:
 
 ```
 <data folder>/<layout id>/layout.json                      exp7-composer-layout/1
 <data folder>/<layout id>/<box id>/images/<name>           reference images
 <data folder>/<layout id>/data.json                       what the built boxes share: { format, data }
 <data folder>/<layout id>/<box id>/result.json             what is built: { format, file, ask }
-<data folder>/<layout id>/<box id>/result-<sha>.<kind>     the file itself; the ones before stay
+<data folder>/<layout id>/<box id>/result-<sha>.<kind>     the file itself; in a folder, the ones before stay
 <data folder>/<layout id>/<box id>/errors.json             what failed in that file: { format, file, errors }
 ```
 
@@ -133,10 +199,10 @@ change taken back after it was made, is a box to build again instead. A composer
 
 ### What fails, and what is lost
 
-- **A layout is one file, as it is now.** Undo takes changes back while the composer is open; nothing older is kept, and there is no copy elsewhere. What was built stays
+- **A layout is as it is now.** Undo takes changes back while the composer is open; the composer keeps nothing older (the repo's history has it, sealed). What was built stays
   in its box's folder, also when the box goes. A `.history` folder from 0.18.0 to 0.20.0 is not read any more, and can be deleted.
-- **Delete layout** (the minus in the bar, full screen only) asks first, then puts the layout's whole folder in the Trash of the Mac the composer runs on, and opens the
-  layout beside it. From the Trash it can be put back in the data folder. The last layout stays, one changed elsewhere since it was shown stays, and an app that was pushed
+- **Delete layout** (the minus in the bar, full screen only) asks first, then puts all of the layout in the Trash of the Mac the composer runs on, and opens the
+  layout beside it. With layouts in the repo that is a copy, opened, as a folder; then the layout leaves the repo in one commit. From the Trash it can be put back in the data folder, or in the repo with `--import` and the folder it is in. The last layout stays, one changed elsewhere since it was shown stays, and an app that was pushed
   stays on the platform. It needs `/usr/bin/trash` (macOS 15 or later).
 - **New layout** (the plus in the bar) makes one more, with a name, and leaves the open one alone. Its id is made of the name and is the app's on the platform, so two
   layouts never replace each other there.
@@ -155,7 +221,7 @@ On the platform an app fills the window, whatever its shape: a box that covers t
 the edges it is nearer to. Tick **Keep its shape** when pushing for an app that should stay the shape of its artboard; the layout remembers it
 (`shape: "keep"` in `layout.json`; platform 1.8.225).
 
-Start the server with `--platform owner/name --gh /path/to/gh`, or give `mac/composer-online.sh install` the repo as its last word. GitHub's
+With layouts in a folder, start the server with `--platform owner/name --gh /path/to/gh`, or give `mac/composer-online.sh install` the repo as its last word. GitHub's
 program `gh` does the work with the sign-in the computer already has, so the composer never sees or keeps a key. It writes one file,
 `layouts/<layout id>.json`, in that one repo, and takes nothing away. What is written is what `finish_layout` makes: no brief, reference
 image or shared data. A public repo can be read by anyone. Whoever can use the composer can push to it, so the passcode guards this too.
@@ -265,8 +331,8 @@ and the repo it goes to can be public. `exp7-jrender/tests/fixtures/app-circuit.
 Every built box runs from when the composer opens, and keeps running, out of sight, while another page or state is shown, but for painting:
 `requestAnimationFrame` waits till it is seen (platform 1.8.229). It starts
 afresh when it is built again or the composer opens again. The shared data is saved as it
-changes, in `data.json` in the layout's folder, and is there the next time. It can be someone's real data, so it stays on the
-computer: the agent has no tool that reads it, and it does not belong in this repository. Take the file away to start clean.
+changes, in the layout's `data.json`, and is there the next time. It can be someone's real data, so it is sealed in the data repo, or stays
+on the computer with `--dir`: the agent has no tool that reads it, and it does not belong in this repository.
 This is for a layout while it is being built. On the platform, the same `exp7.set` must save to the user's own public repo (Matthew,
 2026-12-28), encrypted first, as the platform saves its user apps' data now (`exp7-app-v1/apps/<ID>/atlas.sealed.json`). That is
 platform 1.8.219: `finish_layout` writes `<layout id>.exp7-app.json` beside the layout, and Push app
@@ -313,36 +379,38 @@ nothing new for it.
   read in the file, in its place and as it was.
 - **The newest layout wins.** A chat opened again shows the layout as it is now, not as it was then. A save made from an older
   file is run again on the file as it is now: each change works or is refused alone (the same box moved, or the same brief
-  written, on both sides), and words refused stay in their field. Two servers (the Mac's and the phone's) take turns at one
-  layout: each waits up to 2 s for the other, then says it did not save.
+  written, on both sides), and words refused stay in their field. Two servers on one folder take turns at one
+  layout: each waits up to 2 s for the other, then says it did not save. On the repo, GitHub's check does that (Where layouts are kept).
 - **The composer's own checks.** Boxes, artboards and depths are checked by `boxWhy`, `boardWhy` and `depthWhy` in
   `screen/geometry.js`, and moved by its `moveBox` and `frameOf`.
 - **Bound driven.** At most 64 boxes, names 1 to 60 characters, briefs as long as they need to be (0.27.2), a layout file up to 1 MiB, 6 reference
   images a box of up to 1 MiB each (the screen shrinks bigger ones to 1600 px), the composer 603 px tall inline.
-- **Files only.** The screen keeps nothing in the browser. Writes go to a file beside `layout.json` and are renamed over it, and
-  never leave the layout's folder. The server makes no data folder of its own: it starts only with `--dir` naming one that
-  exists.
+- **One place.** The screen keeps nothing in the browser. In the repo, writes go to `exp7-app-v1/composer/` and, for a push, `layouts/`. In a folder they go to a file beside `layout.json` and are
+  renamed over it, and never leave the layout's folder; the server makes no data folder of its own, and starts only with one that exists. A finished file (`finish_layout`) is put on this computer either
+  way: in the layout's folder, or in `finished/` in the `--home` folder.
 - **Made-up data only** in this repository.
 
 ## Try it in Claude Desktop on your Mac
 
-You need Node 22 or newer (`node --version`) and the fork on your Mac with `exp7-composer-mcp/` in it.
+You need Node 22 or newer (`node --version`), this repo on your Mac, GitHub's program `gh` signed in (`gh auth login`), and your data repo, which Exp7 makes when you sign in there.
 
-1. Install and build. `npm install` downloads the packages in `package.json` (the MCP SDK, zod, TypeScript and jsdom).
-
-   ```
-   cd <your exp7-platform folder>/exp7-composer-mcp
-   npm install
-   npm run build
-   ```
-
-2. Make a folder for layouts, for example:
+1. Install and build both servers. `npm ci` downloads the packages in `package-lock.json` (the MCP SDK, zod, TypeScript and jsdom).
 
    ```
-   mkdir -p ~/Exp7/composer-layouts
+   cd <your exp7-platform folder>
+   (cd exp7-apps-mcp && npm ci && npm run build)
+   (cd exp7-composer-mcp && npm ci && npm run build)
    ```
 
-3. Find node's full path with `which node`. Claude Desktop does not read your shell's PATH, so it needs the full path.
+2. Give it your key, unless `exp7-apps-mcp` has it in that folder already. The key code is in Exp7: open an app, then its account menu, **Copy key code**. Paste it in the terminal, never in a chat; it is not shown.
+
+   ```
+   node exp7-composer-mcp/dist/server.js --home ~/Exp7/apps-mcp --set-key
+   ```
+
+   To try it without GitHub, make a folder instead (`mkdir -p ~/Exp7/composer-layouts`), and in step 4 give only `"--dir"` and that folder.
+
+3. Find the full paths with `which node` and `which gh`. Claude Desktop does not read your shell's PATH, so it needs them.
 
 4. In Claude Desktop, open Settings, then Developer, then Edit Config. Add this under `mcpServers` in
    `claude_desktop_config.json` (keep any servers already there), with your own paths:
@@ -350,7 +418,7 @@ You need Node 22 or newer (`node --version`) and the fork on your Mac with `exp7
    ```json
    "exp7-composer": {
      "command": "/full/path/to/node",
-     "args": ["/full/path/to/exp7-platform/exp7-composer-mcp/dist/server.js", "--dir", "/Users/<you>/Exp7/composer-layouts"]
+     "args": ["/full/path/to/exp7-platform/exp7-composer-mcp/dist/server.js", "--home", "/Users/<you>/Exp7/apps-mcp", "--platform", "<you>/exp7-app-data", "--gh", "/full/path/to/gh"]
    }
    ```
 
@@ -399,24 +467,25 @@ it and not fit what is really there. In Preview, **My real data** runs what is b
   owner typed there, and only of the apps its owner switched on there (`--on budget`). Without `--apps` there is no button.
 - **Only read.** What the pages change is kept in memory till real data ends, and saved nowhere: not here, not in the repo, whether or not an agent may change the app.
 - **On this computer, unless you say otherwise.** The online composer does not start with `--apps` alone. With `--online-real` too it has the button, and then your data goes over the internet, through your
-  tunnel and Claude, to each screen where the composer is open. Everyone who has the passcode can open it. The last argument of `mac/composer-online.sh install`, the folder of `exp7-apps-mcp`, turns it on; install again without it to turn it off.
+  tunnel and Claude, to each screen where the composer is open. Everyone who has the passcode can open it. The last argument of `mac/composer-online.sh install` or `install-repo`, the folder of `exp7-apps-mcp`, turns it on; install again without it to turn it off.
 - It begins off each time, and ends with Preview, with another layout, and with Change this or Push app. While it is on, the artboard is framed and says Real data.
 - The code that runs is the composer's; the data is the real one. An app beside it (`exp7.app`) runs on its real data too; one that is switched off, or has no backup, is not run on test data in its place.
 - **The agent never gets the data.** `read_real` is for the screen alone. `read_shape` gives the agent how many there are of each thing and how long the texts are, and names a part only when that name is in
   the app's own code. What fails on real data is told to the agent as its kind and line, without its words.
 
 ```
-node dist/server.js --dir ~/Exp7/composer-layouts --platform you/exp7-app-data --gh /opt/homebrew/bin/gh --apps ~/Exp7/apps-mcp
+node dist/server.js --home ~/Exp7/apps-mcp --platform you/exp7-app-data --gh /opt/homebrew/bin/gh --apps ~/Exp7/apps-mcp
 ```
 
 ## On your phone
 
-The composer still runs on your Mac and the layouts stay there; nothing goes to GitHub. A Cloudflare tunnel brings one address of your
+The composer still runs on your Mac, with the layouts in your data repo or in a folder there. Start it on the same place as the composer in your agent. A Cloudflare tunnel brings one address of your
 own domain to it, and Claude signs in with a passcode only you know. The Mac must be on, awake and logged in.
 
 ```
 mac/composer-online.sh passcode        # type it yourself, 12 characters or more; it is not shown
-mac/composer-online.sh install https://composer.example.com/mcp <tunnel id> ~/Exp7/composer-layouts <owner>/<app repo>
+mac/composer-online.sh install-repo https://composer.example.com/mcp <tunnel id> ~/Exp7/apps-mcp <owner>/<app repo>      # layouts in your data repo
+mac/composer-online.sh install https://composer.example.com/mcp <tunnel id> ~/Exp7/composer-layouts <owner>/<app repo>      # or in a folder
 mac/composer-online.sh status
 ```
 
@@ -441,12 +510,13 @@ where that leaves the artboard bigger. On a computer nothing is different.
 The tests live in exp7-jrender, as all Exp7 tests do: from the repository's root,
 
 ```
-node exp7-jrender/tests/run.mjs composermcp composeronline
+node exp7-jrender/tests/run.mjs composermcp composersealed composeronline
 ```
 
-after `npm install` and `npm run build` here. They check that the box and artboard functions give what the platform's own copies
+after `npm ci` and `npm run build` here and in `exp7-apps-mcp`. They check that the box and artboard functions give what the platform's own copies
 give, that the server answers both ways of opening and lists its tools and screen, that saves are whole or not at all and
 stay in the data folder, and they run the built screen in jsdom against the real server through the SDK's own host side
 (`AppBridge`): make a layout, drag the box, save it, go fullscreen, and Send. jsdom has no layout engine and no real pointer, so
 the screen's size is given and the pointer events are synthetic. `composeronline` runs the server over HTTP: the whole sign-in, what is
-refused, renewing and signing out, and composers saving at the same moment. A real host is checked on your Mac.
+refused, renewing and signing out, and composers saving at the same moment. `composersealed` runs it on a stand-in for GitHub: the same answers as with a folder, nothing readable without the
+key, two writers, the bounds, and `--import`. The real GitHub is not in the tests. A real host is checked on your Mac.
