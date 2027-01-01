@@ -1,14 +1,15 @@
 {
   "format": "exp7-platform-release/1",
-  "version": "1.8.246",
+  "version": "1.8.247",
   "file": "exp7-platform/exp7-platform-lean.html",
-  "sha256": "ee4c3905056da8a25167d361a4e884d81b3bc980d6895eb807c174209c0734d3",
+  "sha256": "da4fae8e0d1285474d3658ef288654e6051d7e5f6b38f69df096bffd4f03fb02",
   "paused": {
     "file": "exp7-platform/exp7-paused-apps.json",
     "sha256": "108a0e444ff63bec3dba8ab4d6a0f459684fa02697c310616a1fa209dc21c0dd"
   },
   "minLauncherMajor": 1,
   "contains": {
+    "1.8.247": "The platform's screens as an app of one's own (2027-01-01), language 15, no Rust change. Matthew: \"we make the platform an app that doesn't show on the app list and still stored in the app-data\". The top bar, the Apps list and the Account page can be opened in the composer (exp7-composer-mcp 0.36.0, +, Platform), changed and pushed to layouts/platform.json in the person's data repo, or taken from another person in People, as any app. They then run in the place of the ones in this file, sealed as any app is, with no way to the GitHub key; the rest of the platform still comes from here and is updated. They are not in the Apps list. Exp7 asks whether to keep one's own, and asks before another person's run, each time they change; its own bar for that is over whatever they draw, so ones that fail or draw nothing can always be put away, and nothing goes back by itself. The Account page has Original screens and My screens when there are both. The boxes GitHub key and Needs you no longer use getComputedStyle, which a sealed app does not have. The launcher, the viewer and the paused file are unchanged.",
     "1.8.246": "Platform title no longer cut off: Name box widened to full width",
     "1.8.245": "The two 1.8.244 changes together (2027-01-01), language 15, no Rust change. #7 (adding to a list no longer copies it) and #8 (the composer app: My real data in Preview, the Finished file to take away, and tabs that reach every layout, composer 0.34.0) were both made as 1.8.244 and merged one after the other, so the platform on main no longer matched the SHA-256 here and the launcher refused it. This release raises SHELL_VERSION and puts the merged file's SHA-256 here. Nothing else changed. The launcher, the viewer and the paused file are unchanged.",
     "1.8.244": "Adding to a list no longer copies it (2027-01-01), language 15, Rust change (circuit.wasm rebuilt, 480,095 B). A circuit that built a list one item at a time (set L = L + array{X}, or set L += array{X}) copied the whole list for each item, so it took time in the square of its length, on the page's thread: made-up plans in the Budget app took 24 ms for one month, 1.2 s for 12 and 12.5 s for 36. Now a list or a text is added to where it lies; a list or a map given to another name or to a function shares its items until one of them changes, which copies it once, so each is still a value of its own; and a failure context notes only the part it changed, so if (set L[I] += 1) {} in a loop no longer copies L each time. The same results, steps, failures and bounds. Made-up plans in Node: 32,000 items added from 6,910 ms to 5 ms, 36 months of entries from 309 ms to 2.5 ms. Tests in exp7-jrender rust/lang/tests/scaling.rs. The launcher, the viewer and the paused file are unchanged.",

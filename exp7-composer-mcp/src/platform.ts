@@ -12,7 +12,16 @@ import { APP_FORMAT, MAX_APP, type Failed, type Layouts, type Opened, type Read 
 import type { Result } from './store.js';
 
 export interface Pushed { repo: string; file: string; name: string; was: 'new' | 'updated' | 'same'; public: boolean; boxes: string[]; left: string[]; older: string[]; uses: string[]; kinds: string[] }
-/* one app that can be opened. how: own; copy, their own copy of one by another person; together, one app with another person, whose file it is. people: who else has this own app together with them */
+/* The app platform is Exp7's own screens (Matthew 2027-01-01: "we make the platform an app that doesn't show on the app list and still stored in the app-data"): the top bar, the Apps list and the
+ * Account page. The platform lays its own things over some of its boxes, by their ids: where they have to be. Its platWhy asks the same. */
+export const SCREENS = 'platform';
+const NEEDS: [string, string][] = [['box1', 'page2'], ['box20', 'page2'], ['box18', 'page3'], ['box16', 'page3']];
+export function screensWhy(text: string): string | null {
+  const a = JSON.parse(text) as { pages?: string[]; boxes: { id: string; page?: string }[] };
+  for (const p of ['page1', 'page2', 'page3']) if (!a.pages?.includes(p)) return 'it has no page ' + p;
+  for (const [b, p] of NEEDS) if (!a.boxes.some(x => x.id === b && x.page === p)) return 'nothing is built in a box ' + b + ' on ' + p; return null;
+}
+/* one app that can be opened. original: the platform's screens as Exp7 comes with them. how: own; copy, their own copy of one by another person; together, one app with another person, whose file it is. people: who else has this own app together with them */
 export interface Theirs extends Opened { id: string; name: string; people?: string[];
   /* changes: what they would have different in this own app, not answered yet; older: made from another version than the app is now. sent: what became of the change this person sent the owner */
   changes?: { by: string; note: string; older: boolean }[]; sent?: 'waiting' | 'accepted' | 'declined' }
@@ -31,7 +40,8 @@ const no = (why: string): { ok: false; why: string } => ({ ok: false, why });
 export class Platform {
   private busy: Promise<unknown> = Promise.resolve();
   readonly repo: string;
-  constructor(private gh: GitHub) { this.repo = gh.repo; }
+  /* original: the platform's own screens as Exp7 comes with them, a finished app, which can be opened like any other as long as this person has none of their own */
+  constructor(private gh: GitHub, private original: (() => string) | null = null) { this.repo = gh.repo; }
 
   /* folder(path, repo) -> the plain files in a folder; one that is not there is empty */
   private async folder(path: string, repo = this.repo): Promise<Result<{ name: string; sha: string }[]>> {
@@ -78,7 +88,8 @@ export class Platform {
       if (mineOf) { const l = await this.folder(CHANGES, repo), t = l.ok ? l.value.find(x => x.name === sid + '.answers.json') : undefined, w = t ? ((await this.note(CHANGES + '/' + t.name, t.sha, repo))?.answers as Record<string, { is?: unknown; said?: unknown }> | undefined)?.[me] : undefined; sent = w && w.is === mineOf.sha ? w.said === 'accepted' ? 'accepted' : 'declined' : 'waiting'; }
       return name === null ? null : { sid, ...(sent ? { sent } : {}), id: v.id, app: v.app, name, how: 'together' as const, by: v.by, repo, sha: a.sha };
     }, ({ f, v }) => v && str(v.app) ? v.app + (str(v.by) ? ' (with ' + v.by + ')' : '') : f.name);
-    return { ok: true, value: { left, apps: [...own, ...joined].sort((a, b) => a.name.localeCompare(b.name)) } };
+    const first: Found[] = this.original && !mine.value.some(f => f.name === SCREENS + '.json') ? [{ id: SCREENS, app: SCREENS, name: 'Platform', how: 'original', repo: this.repo, sha: '' }] : [];
+    return { ok: true, value: { left, apps: [...first, ...own, ...joined].sort((a, b) => a.name.localeCompare(b.name)) } };
   }
   /* here(layouts, a) -> the layout that is this app already: the one its owner's push comes from, or the one opened from it before */
   async here(layouts: Layouts, a: Theirs): Promise<Result<string | null>> {
@@ -91,7 +102,7 @@ export class Platform {
   private async take(layouts: Layouts, id: string): Promise<Result<Open>> {
     const f = await this.find(); if (!f.ok) return f; const a = f.value.apps.find(x => x.id === id); if (!a) return no(f.value.left.includes(id) ? 'the app ' + id + ' did not read' : 'there is no app ' + id + ' on the platform');
     const h = await this.here(layouts, a); if (!h.ok) return h; if (h.value !== null) { const r = await layouts.read(h.value); return r.ok ? { ok: true, value: { read: r.value, left: [], was: 'here' } } : r; }
-    const t = await this.text('layouts/' + a.app + '.json', a.sha, a.repo); if (t === null) return no('the app ' + id + ' could not be read');
+    const t = a.how === 'original' ? this.original!() : await this.text('layouts/' + a.app + '.json', a.sha, a.repo); if (t === null) return no('the app ' + id + ' could not be read');
     /* theirs gets an id none of his own apps has, so a push never lands on one */
     const r = await layouts.open(t, { app: a.app, how: a.how, ...(a.by ? { by: a.by } : {}), ...(a.how === 'together' ? { base: a.sha } : {}) }, a.how === 'together' ? f.value.apps.filter(x => x.how !== 'together').map(x => x.app) : []); return r.ok ? { ok: true, value: { ...r.value, was: 'new' } } : r;
   }
@@ -149,7 +160,7 @@ export class Platform {
   push(layouts: Layouts, id: string): Promise<Result<Pushed>> { const r = this.busy.then(() => this.now(layouts, id)); this.busy = r.catch(() => null); return r; }
   private async now(layouts: Layouts, id: string): Promise<Result<Pushed>> {
     const from = await layouts.read(id); if (from.ok && from.value.opened?.how === 'change') return no('this is a change ' + from.value.opened.by + ' sent to ' + from.value.opened.app + ': accept or decline it, in Preview');
-    const f = await layouts.app(id); if (!f.ok) return f;
+    const f = await layouts.app(id); if (!f.ok) return f; const lacks = id === SCREENS ? screensWhy(f.value.text) : null; if (lacks) return no('the app ' + SCREENS + ' is Exp7\'s own screens, and ' + lacks + ', which it needs there');
     const { text } = f.value, sha = shaOf(text), file = 'layouts/' + id + '.json', name = (JSON.parse(text) as { name: string }).name;
     const repo = await this.gh.api('GET', '', { jq: '[.default_branch, .private] | @json' }); if (!repo.ok) return no(repo.status === 404 ? 'there is no repo ' + this.repo + ' that this GitHub sign-in can see' : repo.why);
     const [branch, hidden] = JSON.parse(repo.out) as [string, boolean];

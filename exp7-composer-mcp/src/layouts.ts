@@ -51,9 +51,9 @@ export interface Built { kind: Kind; file: string; ask: string }
 /* what is in a finished app: its boxes, the pieces inside them, what was left out or is older than its brief, and the other apps it works with */
 export interface Finished { boxes: string[]; pieces: string[]; left: string[]; older: string[]; uses: string[]; kinds: string[] }
 /* circuit: true when the layout has one of its own (circuit.txt) */
-/* opened: the app of the platform the layout was opened from: its id there, whose it is (by) when it is another person's, how they gave it: a copy, or together (one app with them); or change, what that person would have different in an app of one's own.
+/* opened: the app of the platform the layout was opened from: its id there, whose it is (by) when it is another person's, how they gave it: a copy, or together (one app with them); or change, what that person would have different in an app of one's own; or original, the platform's screens as Exp7 has them.
  * base: the owner's file it was opened from, for together. is: which change it is, name: the app's name in it, and part: not all of it could be opened, for change */
-export interface Opened { app: string; by?: string; how: 'own' | 'copy' | 'together' | 'change'; base?: string; is?: string; name?: string; part?: true }
+export interface Opened { app: string; by?: string; how: 'own' | 'copy' | 'together' | 'change' | 'original'; base?: string; is?: string; name?: string; part?: true }
 const OPENED = 'exp7-composer-opened/1';
 /* sent: what was sent from the Exp7 app, where no agent is listening, and is not done yet: a box to build (or change), to split, or to fix what is built in it (file) */
 export interface Sent { box: string; do: 'build' | 'split' | 'fix'; at: string; file?: string }

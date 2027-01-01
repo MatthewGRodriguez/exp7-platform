@@ -37,7 +37,7 @@ node tests/run.mjs                                                 # the platfor
 node tests/run.mjs appsmcp together composermcp composersealed composerlive composeronline composerapp     # the two servers, and the composer app
 ```
 
-Name any layers to run only those. `tests/composer-app/browser.mjs` and `tests/composer-app/more.mjs` run the composer app in Chrome or WebKit, with the whole platform; they need `playwright-core`, so they are run by hand.
+Name any layers to run only those. `tests/composer-app/browser.mjs` and `tests/composer-app/more.mjs` run the composer app, and `tests/composer-app/platform.mjs` a person's own platform screens, in Chrome or WebKit, with the whole platform; they need `playwright-core`, so they are run by hand.
 
 ## Release
 
@@ -45,6 +45,7 @@ Name any layers to run only those. `tests/composer-app/browser.mjs` and `tests/c
    - renderer: `python3 tools/pack.py --html-in LEAN --src src --html-out LEAN` (`rust/tools/build_dl_index.sh` builds its wasm)
    - circuit language: `rust/tools/build_lang.sh`, then `python3 tools/embed_lang.py LEAN`
    - the code that runs an app, in the launcher and the viewer: `python3 tools/pack_launcher.py`
+   - the platform's own screens, when `exp7-platform/screens/platform.exp7-app.json` changed: `python3 tools/pack_screens.py`, then the composer as below
    - the composer, when its screen or `src/` changed: `npm run build` in `exp7-composer-mcp`, then `python3 tools/pack_composer.py`
 2. Raise `SHELL_VERSION` in the platform and `version` in `release.json`, put the file's new SHA-256 there, and say what changed under `contains`.
 3. Build both servers, run the tests, and open a pull request. Once it is merged to `main`, it is live.
@@ -56,6 +57,18 @@ In Exp7, sign in and open **Composer** in the Apps list, on any device. It has y
 In Preview, **My real data** runs what is built on your own data, as this device has it, and **Finished file** gives you the app's file to keep (1.8.244): [In the Exp7 app](exp7-composer-mcp/README.md#in-the-exp7-app).
 
 Build the composer's server again when you get a new version: one from before 1.8.242 leaves out a layout that has something waiting, and one from before 1.8.243 can't show which box it is on.
+
+## Your own platform
+
+The top bar, the Apps list and the Account page are an app too, made in the composer. Change them without touching this repo:
+
+1. In the composer, press **+** and open **Platform**. With a layout `platform` there already, that one opens.
+2. Change it with your agent as any app, and press **Push app**. It goes to your data repo, as `layouts/platform.json`. Like any pushed app it can be read by anyone if that repo is public.
+3. At its next sync Exp7 uses it on each of your devices, and asks whether to keep it. It is not in the Apps list. On the Account page, **Original screens** and **My screens** go from one to the other.
+
+To share yours, people paste `exp7-app:YOUR_LOGIN/exp7-app-data/platform` on their Account page, under **People**. Exp7 asks them first, and again each time yours changes and they take it. Screens run sealed, as any app, and can't read the GitHub key. But they can ask Exp7 to add a person to an app, delete an app or sign out, so use only those of someone you trust.
+
+With screens of your own, the rest of the platform still comes from this repo and is still updated. Changes to the original screens don't reach yours. Changing the rest of the platform takes a copy of this repo, and a launcher that names it.
 
 ## Connect the two servers to an agent
 
