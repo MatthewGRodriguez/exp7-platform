@@ -60,7 +60,7 @@ Both run on your computer over stdio, for any agent that can start a local MCP s
 
 - **Claude Desktop:** Settings, Developer, Edit Config. Merge this in, then quit and open Claude again.
 - **Cursor:** the same JSON in `~/.cursor/mcp.json`.
-- **Grok Bot:** Connect apps, Add a custom connector, Type **Command**: `node`'s path as the command, the rest as arguments. By its documentation this runs on the Bot's own cloud computer, so the repo, `gh` and the key code would have to be there, and the composer shows no screen.
+- **Grok Bot:** Add a custom connector, choose **This computer**: `node`'s full path as the command, the rest as arguments. It runs on your own Mac, so it works only while the Mac is awake and Grok Bot is running. Grok Bot doesn't draw MCP Apps screens, so the composer's screen doesn't show there. Its tools work, including those marked "Screen only". Tested 2026-12-31 with both servers: `list_apps`, `list_layouts`, `read_layout`, `create_layout`, `write_result` and `finish_layout`.
 - **Anything else:** the same command and arguments. The composer's screen needs an agent that supports MCP Apps; the apps MCP has no screen.
 
 The layouts folder must exist. `--home` is made for you. **No key goes in a config, a command or a chat.** An app is off until you switch it on, in a terminal:
