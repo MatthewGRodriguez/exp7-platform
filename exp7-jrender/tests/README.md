@@ -7,7 +7,7 @@ data, never Matthew's.
 ```
 node tests/run.mjs                    # every layer but the four of the MCP servers
 node tests/run.mjs screens rollback   # pick layers: run.mjs names them all
-node tests/run.mjs appsmcp together composermcp composeronline   # npm ci and npm run build in both servers first
+node tests/run.mjs appsmcp together composermcp composersealed composeronline   # npm ci and npm run build in both servers first
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
 
@@ -232,6 +232,10 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   only its own boxes, and Undo brings a removed page back. From 0.3.0 (step 3): a result written for one box changes no other file,
   shows by itself in a sandboxed frame after Send, and is marked when its brief changes; seven bad ones are refused. jsdom has no layout engine: the stage's size is
   given and the pointer events are synthetic.
+- `layer-composer-sealed.mjs` (exp7-composer-mcp 0.31.0; not in the default run): layouts in the person's data repo, sealed. GitHub and `gh` are a stand-in
+  (`lib/github.mjs`: git's blobs, trees, commits and one branch, in memory). The same calls answer as with a folder; nothing in the repo or its history can be read
+  without the key, and the platform's own `ubOpen` opens it with it; no key, another key, no repo and no GitHub are each said and leave no file; a stale save is refused,
+  also when the other writer comes in the middle; each bound; delete; and `--import`, read back, with the old folder as it was. Needs both servers built.
 - `layer-ue-composer.mjs` (2026-12-20, no Exp7 release): the composer's agent bridge as an Unreal MCP toolset,
   `ue/Plugins/Exp7Composer`, for the UE6 fork. The plugin's composer version, draft formats, limits and names must be the
   bridge script's; exactly six tools, no delete, every tool but Bridge taking the composer version; no Epic code in the
