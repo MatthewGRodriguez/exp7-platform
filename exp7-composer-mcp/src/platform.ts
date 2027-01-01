@@ -17,11 +17,11 @@ export interface Pushed { repo: string; file: string; name: string; was: 'new' |
  * Account page. The platform lays its own things over some of its boxes, by their ids: where they have to be. Its platWhy asks the same. */
 /* The app composer is the composer's own screen (Matthew 2027-01-01), so far the parts in PARTS, each the box of that id on its first page and what is on it (screen/bar.js). A part whose boxes do not name what the composer tells it is a picture, and the composer uses its own. Neither is in the Apps list. */
 export const SCREENS = 'platform', COMPOSER = 'composer';
-const PARTS: [string, string, string][] = [['box8', 'toolbar', 'composer.now'], ['status', 'bottom line', 'composer.line'], ['boxes', 'box list', 'composer.list']];
+const PARTS: [string, string, string][] = [['box8', 'toolbar', 'composer.now'], ['status', 'bottom line', 'composer.line'], ['boxes', 'box list', 'composer.list'], ['brief', 'name and brief', 'composer.brief'], ['images', 'images', 'composer.images'], ['change', 'Change this', 'composer.change'], ['fresh', 'New layout', 'composer.fresh'], ['push', 'Push app', 'composer.push']];
 /* partsOf(text) -> the parts a finished composer has boxes for, in words */
 export function partsOf(text: string): string[] {
-  const a = JSON.parse(text) as { pages?: string[]; boxes: { id: string; page?: string; all?: boolean; kind: string; content: string; box: { x: number; y: number; w: number; h: number } }[] }, on = a.boxes.filter(b => b.kind === 'html' && (b.page === undefined || b.page === a.pages?.[0] || b.all));
-  return PARTS.filter(([id, , told]) => { const r = on.find(b => b.id === id)?.box; return !!r && on.some(({ box: b, content, id: i }) => content.includes(told) && (i === id || (b.x + b.w / 2 >= r.x && b.x + b.w / 2 <= r.x + r.w && b.y + b.h / 2 >= r.y && b.y + b.h / 2 <= r.y + r.h))); }).map(p => p[1]);
+  const a = JSON.parse(text) as { pages?: string[]; boxes: { id: string; page?: string; all?: boolean; state?: string; kind: string; content: string; box: { x: number; y: number; w: number; h: number } }[] }, on = a.boxes.filter(b => b.kind === 'html' && (b.page === undefined || b.page === a.pages?.[0] || b.all));
+  return PARTS.filter(([id, , told]) => { const base = on.find(b => b.id === id), r = base?.box; return !!r && on.some(({ box: b, content, id: i, state }) => content.includes(told) && (i === id || (!PARTS.some(p => p[0] === i) && (state === undefined || state === base!.state) && b.x + b.w / 2 >= r.x && b.x + b.w / 2 <= r.x + r.w && b.y + b.h / 2 >= r.y && b.y + b.h / 2 <= r.y + r.h))); }).map(p => p[1]);
 }
 export type Original = (id: string) => string;
 const NEEDS: [string, string][] = [['box1', 'page2'], ['box20', 'page2'], ['box18', 'page3'], ['box16', 'page3']];

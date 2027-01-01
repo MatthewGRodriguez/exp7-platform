@@ -24,7 +24,7 @@ export function appsScript(bundle) {
   if (/\bimport\s*\(|^\s*import\s/m.test(bundle.slice(0, m.index))) throw new Error('the ext-apps bundle still imports something');
   return '(function () {\n"use strict";\n' + bundle.slice(0, m.index) + '\nglobalThis.Exp7McpApps = Object.freeze({ ' + pairs.join(', ') + ' });\n})();\n';
 }
-/* toolbar() -> the boxes the composer's own screen is made of so far, its toolbar, the line at its bottom and the box list, out of its finished file, as a script that sets globalThis.Exp7ComposerToolbar */
+/* toolbar() -> the boxes the composer's own screen is made of so far, its toolbar, the line at its bottom, the box list and the panel, out of its finished file, as a script that sets globalThis.Exp7ComposerToolbar */
 export function toolbar() {
   const app = JSON.parse(fs.readFileSync(path.join(ROOT, 'screen/composer.exp7-app.json'), 'utf8')), root = {}; new Function('globalThis', fs.readFileSync(path.join(ROOT, 'screen/bar.js'), 'utf8'))(root);
   const p = root.Exp7ComposerBar.parts(app); for (const k of Object.keys(root.Exp7ComposerBar.TOLD)) if (!p[k]) throw new Error('screen/composer.exp7-app.json has no boxes for the part ' + k);
