@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* exp7-composer-mcp: the Exp7 composer as an MCP app. Where its layouts are is chosen here, and there is no default:
  *   node dist/server.js --home /path/to/apps-mcp --platform owner/name --gh /path/to/gh
- *       in the person's own data repo, sealed (sealed.ts). --home is the folder of exp7-apps-mcp with the key of the person's apps; apps can be pushed to that repo too (platform.ts)
+ *       in the person's own data repo, sealed (sealed.ts, computer.ts). --home is the folder of exp7-apps-mcp with the key of the person's apps; apps can be pushed to that repo too (platform.ts)
  *   node dist/server.js --dir /path/to/composer-layouts
  *       in a folder on this computer, and nowhere else. It must already exist. With --platform and --gh apps can be pushed
  * Either is over stdio, for an agent on this computer. With both it does not start: neither stands in for the other. And with either:
@@ -21,8 +21,10 @@ import { fileURLToPath } from 'node:url';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { loadGeometry } from './geometry.js';
 import { Layouts } from './layouts.js';
-import { Local, type Store } from './store.js';
+import type { Store } from './store.js';
+import { Local } from './local.js';
 import { Sealed } from './sealed.js';
+import { openSealed } from './computer.js';
 import { importAll } from './import.js';
 import { beside } from './beside.js';
 import { Gh } from './gh.js';
@@ -68,7 +70,7 @@ if (home && !has('--platform')) stop('--home needs --platform and --gh, the data
 /* with no --platform there is no push: no tool for it, and no button */
 const gh = has('--platform') ? attempt(() => new Gh(value('--platform') || '', value('--gh') || '')) : null, platform = gh && new Platform(gh);
 const G = await waits(loadGeometry()), trash = has('--trash') ? path.resolve(value('--trash') || stop('--trash names a program')) : undefined;
-const store: Store = home ? await waits(Sealed.open(home, gh!, { trash, log })) : attempt(() => new Local(value('--dir') || stop('--dir names the folder the layouts live in'), trash));
+const store: Store = home ? await waits(openSealed(home, gh!, { trash, log })) : attempt(() => new Local(value('--dir') || stop('--dir names the folder the layouts live in'), trash));
 
 if (has('--import')) {
   if (!home) stop('--import puts layouts in your data repo: it needs --home, --platform and --gh'); const from = attempt(() => new Local(value('--import') || stop('--import names the folder the layouts are in')));
@@ -77,7 +79,7 @@ if (has('--import')) {
   if (older) say(older + ' older built files, which nothing shows any more, were left in the folder.'); if (other.length) say('Left in the folder, since they are no part of a layout: ' + other.slice(0, 20).join(', ') + (other.length > 20 ? ' and ' + (other.length - 20) + ' more' : '') + '.');
   say(n('imported') + ' imported, ' + n('same') + ' there already, ' + n('not') + ' not imported. ' + from.root + ' was only read, and is as it was: keep it until you are satisfied.'); process.exit(n('not') ? 1 : 0);
 }
-if (home && !attempt(() => (store as Sealed).home.key())) log('there is no key in ' + home + ' yet: every layout says so till its owner types it, with --set-key');
+if (home && !attempt(() => (store as Sealed).ground.key())) log('there is no key in ' + home + ' yet: every layout says so till its owner types it, with --set-key');
 const layouts = new Layouts(G, store);
 const screenFile = fileURLToPath(new URL('./composer.html', import.meta.url));
 if (!fs.existsSync(screenFile)) stop(screenFile + ' is missing: run npm run build');

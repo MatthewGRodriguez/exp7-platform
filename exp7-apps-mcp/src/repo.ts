@@ -6,8 +6,8 @@ import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 
 export const REPO = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/;
-/* bound driven: one call has 30 seconds, and an answer at most 12 MiB (an app's file is at most 8) */
-const WAIT = 30000, MAX = 12582912;
+/* bound driven: one call has 30 seconds, and an answer at most 12 MiB (an app's file is at most 8); a write that another change to the repo came before is tried 4 times */
+const WAIT = 30000, MAX = 12582912, TRIES = 4;
 export type Got = { ok: true; text: string } | { ok: false; status: number; why: string };
 export interface Entry { name: string; path: string; sha: string; type: string }
 
@@ -33,15 +33,20 @@ export class Repo {
       });
     });
   }
-  /* put(path, text, sha) -> the file's sha now; changed: it is not the one with that sha any more, so nothing was written */
+  /* put(path, text, sha) -> the file's sha now; changed: it is not the one with that sha any more, so nothing was written. GitHub refuses with the same words when only another file of the repo
+   * changed at that moment, such as a layout the composer saved: then this one is as it was, and it is sent again */
   async put(path: string, text: string, sha: string): Promise<{ ok: true; sha: string } | { ok: false; changed: boolean; why: string }> {
     const which = /^exp7-app-v1\/(?:apps\/(layout_[A-Za-z][A-Za-z0-9_]{0,39})\/atlas|with\/(w[0-9a-f]{16})\/data)\.sealed\.json$/.exec(path); if (!which) throw new Error('only an app\'s backup is written');
     const bytes = Buffer.from(text), mine = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
-    const r = await this.api('PUT', path, ['--input', '-', '--jq', '.content.sha'], JSON.stringify({ message: 'exp7 app ' + (which[1] || which[2]) + ' data (sealed' + (which[2] ? ', shared)' : ')'), content: bytes.toString('base64'), sha }));
-    if (r.ok) return r.text.trim() === mine ? { ok: true, sha: mine } : { ok: false, changed: false, why: 'GitHub has another file than the one sent' };
-    if (r.status === 409 || r.status === 422) return { ok: false, changed: true, why: 'its backup changed meanwhile' };
-    /* no answer is not a no: it may be there all the same */
-    const l = await this.list(path.slice(0, path.lastIndexOf('/'))); if (l.ok && l.files.some(f => f.path === path && f.sha === mine)) return { ok: true, sha: mine }; return { ok: false, changed: false, why: r.why };
+    const now = async () => { const l = await this.list(path.slice(0, path.lastIndexOf('/'))); return l.ok ? { sha: l.files.find(f => f.path === path)?.sha } : { why: l.why }; };
+    for (let n = 1; ; n++) {
+      const r = await this.api('PUT', path, ['--input', '-', '--jq', '.content.sha'], JSON.stringify({ message: 'exp7 app ' + (which[1] || which[2]) + ' data (sealed' + (which[2] ? ', shared)' : ')'), content: bytes.toString('base64'), sha }));
+      if (r.ok) return r.text.trim() === mine ? { ok: true, sha: mine } : { ok: false, changed: false, why: 'GitHub has another file than the one sent' };
+      /* no answer is not a no: it may be there all the same */
+      const at = await now(); if (at.sha === mine) return { ok: true, sha: mine }; if (r.status !== 409 && r.status !== 422) return { ok: false, changed: false, why: r.why };
+      if (at.why !== undefined) return { ok: false, changed: false, why: at.why }; if (at.sha !== sha) return { ok: false, changed: true, why: 'its backup changed meanwhile' };
+      if (n === TRIES) return { ok: false, changed: false, why: 'the repo kept changing meanwhile' }; await new Promise(ok => setTimeout(ok, 150 * n + Math.random() * 150));
+    }
   }
   text(path: string): Promise<Got> { return this.get(path, ['-H', 'Accept: application/vnd.github.raw+json']); }
   /* list(path) -> what is in a folder, by name; a folder that is not there is empty */

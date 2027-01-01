@@ -1,14 +1,15 @@
 {
   "format": "exp7-platform-release/1",
-  "version": "1.8.241",
+  "version": "1.8.242",
   "file": "exp7-platform/exp7-platform-lean.html",
-  "sha256": "ea094805fe50de2a26dd8612f139d7a0ee622462977dba0477ad27d663d909b3",
+  "sha256": "8f67c38473cac42f9afcf1533231f62ec5dbdddf8571db75ac8dc8ff766b8701",
   "paused": {
     "file": "exp7-platform/exp7-paused-apps.json",
     "sha256": "108a0e444ff63bec3dba8ab4d6a0f459684fa02697c310616a1fa209dc21c0dd"
   },
   "minLauncherMajor": 1,
   "contains": {
+    "1.8.242": "The composer is an app of the platform (2027-01-01), language 15, no Rust change. Composer, in the Apps list once you are signed in, is the screen of exp7-composer-mcp 0.32.0 with the same code for layouts, their sealing and who wrote first (blocks composer-kept and composer-page, put in by tools/pack_composer.py), on the layouts in the person's own data repo: what is saved there an agent reads, and the other way round. It is the platform's own page and reaches GitHub only through the shell; what is built in a box runs apart in it as an app does, and a pushed app still can't reach a layout. What is sent waits in the layout for an agent to ask for; a save over a layout that changed elsewhere stops and offers Reload; a deleted layout is in a Trash beside the others. An app's backup that GitHub refused only because another file of the repo changed at that moment is sent again, 4 times at the most, and is no conflict any more. The key code field shows in a window wider than about 600 pixels too. exp7-apps-mcp 0.5.2 sends its backups again in the same way.",
     "1.8.241": "Read from main (2026-12-31), language 15, no Rust change. Matthew: \"rename the branch from ue6-main to main\". exp7-platform is a repo of its own now, and its branch is main. The launcher and the viewer read the release from main, and the platform reads the paused apps' file there; that file is unchanged. A launcher or a viewer file saved before keeps reading ue6-main until it is replaced by the new one. Nothing on screen changes but the version.",
     "1.8.240": "Add a person to your app (2026-12-31), language 15, no Rust change. Matthew: \"adding a person to your app means you both can edit the same data\", and \"each person with the app can use their own agent\". Each writes to their own data repo and reads the other's; the app has a key of its own, given to each person alone. Changes to different things are all kept; when both change the same thing at once the later is kept and the other can be put back. The owner can take someone off, which changes the key. exp7-apps-mcp 0.4.0 does the same for each person's agent. People, on the Account page, is for this now; the invites of before are gone.",
     "1.8.239": "Share an app (2026-12-31), language 15, no Rust change. Matthew: \"sharing an app means they get their own copy of the app (own data)\". Share this app, on the Account page, copies an invite with no key and none of the data in it. Whoever pastes it in People gets the app in their own data repo, empty; pasted again it is brought up to date and their data stays. An app of their own of that name is never written over. Two people on the same data is the next step.",

@@ -114,8 +114,8 @@
   .phone #bar { gap: 0; padding-right: 8px; } .touch.touch .phone #bar .icon { width: 38px; padding: 0; }
   .side #pushField .two, .side #dropField .two { display: flex; flex-direction: column-reverse; }
   .changing #allField, .changing #stateField, .changing #nameField, .changing #briefField, .changing #imageField, .changing #changeIt, .changing #none, .changing #byField, .changing #fixField { display: none; }
-  #newField, #dropField { gap: 10px; } #appsField { gap: 6px; margin-top: 12px; } #appsNote { color: var(--quiet); overflow-wrap: anywhere; } #appsNote:empty { display: none; } #appsList { display: flex; flex-direction: column; gap: 6px; }
-  #app #appsList button { height: auto; min-height: 44px; padding: 6px 12px; text-align: left; white-space: normal; overflow-wrap: anywhere; } #appsList small { display: block; font-size: 12px; line-height: 16px; color: var(--quiet); } #dropWhat { overflow-wrap: anywhere; } #fixWhy { overflow-wrap: anywhere; }
+  #newField, #dropField { gap: 10px; } #appsField, #binField { gap: 6px; margin-top: 12px; } #appsNote, #binNote { color: var(--quiet); overflow-wrap: anywhere; } #appsNote:empty, #binNote:empty { display: none; } #appsList, #binList { display: flex; flex-direction: column; gap: 6px; }
+  #app :is(#appsList, #binList) button { height: auto; min-height: 44px; padding: 6px 12px; text-align: left; white-space: normal; overflow-wrap: anywhere; } #appsList small, #binList small { display: block; font-size: 12px; line-height: 16px; color: var(--quiet); } #dropWhat { overflow-wrap: anywhere; } #fixWhy { overflow-wrap: anywhere; }
   .side #changeField .two { grid-template-columns: 1fr; display: flex; flex-direction: column-reverse; }
   #pushField, #answerField { gap: 10px; } #sendField { gap: 6px; margin-top: 12px; } #answerWhat { overflow-wrap: anywhere; } #pushNote { color: var(--quiet); overflow-wrap: anywhere; }
   .phone.changing #place, .phone.changing #list, .phone.changing #groups, .phone.changing #pageRow, .phone.changing #head { display: none !important; }
@@ -221,6 +221,7 @@
           <input id="newName">
           <div class="two"><button id="newNo">Cancel</button><button id="newGo" class="main">Make it</button></div>
           <div id="appsField" class="field" hidden><span class="label" id="appsLabel">Or open an app from the platform</span><div id="appsNote"></div><div id="appsList" role="group" aria-labelledby="appsLabel"></div></div>
+          <div id="binField" class="field" hidden><span class="label" id="binLabel">Or put one back from the Trash</span><div id="binNote"></div><div id="binList" role="group" aria-labelledby="binLabel"></div><button id="binEmpty" class="bad">Empty the Trash</button></div>
         </div>
         <div id="dropField" class="field" hidden>
           <span class="label">Delete this layout</span>
@@ -244,7 +245,7 @@
       </div>
     </div>
   </div>
-  <div id="foot"><div id="status" role="status">Connecting to the host…</div><button id="changeThis" aria-pressed="false" hidden>Change this</button><button id="realThis" aria-pressed="false" hidden>My real data</button><button id="pushThis" hidden>Push app</button><button id="again" hidden>Try again</button></div>
+  <div id="foot"><div id="status" role="status">Connecting to the host…</div><button id="changeThis" aria-pressed="false" hidden>Change this</button><button id="realThis" aria-pressed="false" hidden>My real data</button><button id="pushThis" hidden>Push app</button><button id="refresh" hidden>Refresh</button><button id="again" hidden>Try again</button></div>
 </div>
 <script>/*@GEOMETRY@*/</script>
 <script>/*@APPS@*/</script>

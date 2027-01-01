@@ -2,8 +2,9 @@
  * never written over: when it is the same that is said, and when it is not, so is that. Strict fail and carry on: one that can't be taken is named with why, and the rest go on. */
 import { createHash } from 'node:crypto';
 import { Layouts } from './layouts.js';
-import type { Geometry } from './geometry.js';
-import { ruleOf, type Folder, type Local, type Result, type Store } from './store.js';
+import type { Geometry } from './parts.js';
+import type { Local } from './local.js';
+import { ruleOf, type Folder, type Result, type Store } from './store.js';
 
 export interface Taken { id: string; was: 'imported' | 'same' | 'not'; files: number; why?: string; older: number; other: string[] }
 /* what of the folder goes: every file of a layout, but the built files no result.json names any more (older). other: what is no file of a layout */

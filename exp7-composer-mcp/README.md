@@ -6,8 +6,8 @@ job is to hold what he decided: boxes, order, briefs and change requests.
 
 Every box is edited in the composer, and what the agent builds shows in its box. A layout can have pages, groups with states, and boxes that another box draws
 (pieces); what is built can act on the others; one box can be changed (**Change this**) or split by what is in it; and a finished layout goes to the platform
-(**Push app**). The web composer in the platform was retired in 1.8.223 (Matthew, 2026-12-29: "let's
-remove the composer app from the platform, since the composer is now a mcp app"), so this is the composer.
+(**Push app**). The platform's first composer was retired in 1.8.223 (Matthew, 2026-12-29: "let's
+remove the composer app from the platform, since the composer is now a mcp app"). Since 1.8.242 the platform has this one as an app, on the same layouts: [In the Exp7 app](#in-the-exp7-app).
 
 An agent works with a pushed app through a server of its own beside this one, `exp7-apps-mcp`: this one makes apps, that one asks them.
 
@@ -20,9 +20,12 @@ An agent works with a pushed app through a server of its own beside this one, `e
 | `mac/composer-online.sh` | Keeps the online composer and its tunnel running on a Mac. |
 | `src/platform.ts` | Push app: a finished layout put in the person's app repo, through GitHub's own `gh`. |
 | `src/composer.ts` | The tools and the screen resource. |
+| `src/handlers.ts` | What the screen asks, and what it is answered: by a tool over MCP, or straight in the Exp7 app. |
 | `src/layouts.ts` | What is in a layout and what can be done to one, with the composer's own checks. |
-| `src/store.ts` | Where layouts are kept: everything of a layout is read and written through it. What each file may be, and the folder on this computer. |
-| `src/sealed.ts`, `src/gh.ts` | Layouts in the data repo, sealed; and GitHub, through `gh`. |
+| `src/store.ts`, `src/local.ts` | Where layouts are kept: everything of a layout is read and written through it. What each file may be; and the folder on this computer, and its Trash. |
+| `src/sealed.ts`, `src/github.ts` | Layouts in the data repo, sealed, and who wrote first; and GitHub. The server and the Exp7 app run these same files. |
+| `src/computer.ts`, `src/gh.ts` | What the server gives them of the computer it is on: the key, the Trash, and GitHub through `gh`. |
+| `src/app.ts`, `src/bytes.ts` | What the Exp7 app gives them instead; and the little of Node they use, for a browser. |
 | `src/beside.ts` | The code of `exp7-apps-mcp` that both servers use: the key, and how data is sealed. |
 | `src/import.ts` | `--import`: a folder's layouts moved into the data repo, once. |
 | `screen/composer.html`, `screen/screen.js` | The screen: plain HTML, the artboard on the left and one panel on the right (the mockup Matthew approved, 2026-12-28). |
@@ -33,6 +36,8 @@ An agent works with a pushed app through a server of its own beside this one, `e
 | `screen/apps.js` | One app with another: what an app gives, and how another one takes it. |
 | `examples/todo`, `examples/day` | A to-do list, and a day's schedule made from it, with made-up tasks; each is a layout and what is built in its boxes. To open one, start the server with `--dir`, copy its `layout.json` to `<data folder>/day/` (or `todo`), then have the agent write the four files into their boxes. |
 | `screen/pieces.js` | Pieces: boxes that another box draws, put in its page. |
+| `screen/host.js` | The screen's other side in the Exp7 app, where the MCP Apps SDK is in a chat. |
+| `build/build-app.mjs` | The composer for the Exp7 app: `dist/composer-kept.js` and `dist/composer-app.html`, which `exp7-jrender/tools/pack_composer.py` puts in the platform. |
 | `build/build-screen.mjs` | Puts the screen, those functions and the MCP Apps SDK into one file, `dist/composer.html`. |
 
 Built with `@modelcontextprotocol/server` 2.6.0 (the 2026-07-28 MCP spec) and `@modelcontextprotocol/ext-apps` 2.2.0. It uses
@@ -46,6 +51,7 @@ Streamable HTTP ("On your phone"). It answers a host that opens the 2026-07-28 w
 |---|---|---|
 | `open_composer` | the agent | Shows the screen in the chat (`_meta.ui.resourceUri` = `ui://exp7-composer/composer.html`), opened on one layout. |
 | `read_layout` | the agent and the screen | The layout's artboard and boxes, and each box that failed to read with why. |
+| `list_sent` | the agent | What was sent from the Exp7 app and is not done yet: the layouts, and in each the boxes to build, split or fix. |
 | `read_image` | the agent and the screen | One reference image of a box. |
 | `write_result` | the agent | Puts one self-contained file in one box: html, svg, png, jpg or webp, up to 1 MiB. |
 | `write_circuit`, `read_circuit` | the agent | The layout's own circuit (`circuit.txt` in its folder): the rules its boxes share. One with anything wrong in it is not written, and each fault is named by its line. |
@@ -78,7 +84,7 @@ same place). The server is started with `--home`, `--platform` and `--gh`.
 - **In the repo** a layout is one folder, `exp7-app-v1/composer/c…/`. `atlas.sealed.json` holds its small files (the layout with its briefs, circuit, shared data, what is built where, what failed). Each
   reference image and each built file is one more sealed file beside it, so a moved box sends the small atlas again and no picture. The format is the apps' own: `exp7-sealed/2` (AES-GCM) over
   `exp7-app-backup/1`, by the code of `exp7-apps-mcp`, and the platform's own code opens it.
-- **What can be seen without the key:** how many layouts and files there are, how large, and when they changed. Folder and file names are made from the key, and say neither a layout's id nor its name. An app
+- **What can be seen without the key:** how many layouts, deleted ones that are kept, and files there are, how large, and when they changed. Folder and file names are made from the key, and say neither a layout's id nor its name. An app
   you push is not sealed, as before.
 - **Two at once.** Every write goes only over the very version it was made from, by GitHub's own check (the file's `sha`, or the branch's for a write of more than one file, which is then one commit: all
   of it or nothing). When somebody else came first, the layout is read again. A save from an older layout (`rev`) is then refused and says so; what does not clash, such as a built result and a moved box, is
@@ -97,13 +103,36 @@ same place). The server is started with `--home`, `--platform` and `--gh`.
 | A circuit; what the boxes share | 262,144 characters; 1 MiB |
 | A layout's small files together, sealed | 8 MiB |
 | A layout's images and built files | 400, and 64 MiB |
-| All layouts in the repo | 200 layouts, 10,000 files, 512 MiB sealed |
+| All layouts in the repo | 200 layouts, 10,000 files, 512 MiB sealed, with the deleted ones that are kept there |
+| The Trash in the repo (the Exp7 app's) | 50 layouts |
 
 More than that is refused, and says which. A built file that another one replaced leaves the repo as it is now; an image taken off a box stays, so Undo can bring it back. Git keeps what was there
 before in the repo's history, sealed, and that is not in these numbers: it grows with each change.
 
 **Or in a folder on this computer**, with `--dir <folder>` in place of `--home`: plain files, nothing sealed, nothing on GitHub but the apps you push. It is a choice made when the server starts, for the examples,
 the tests, work without GitHub, and layouts not moved yet. The server never goes from one to the other, and does not start with both.
+
+### In the Exp7 app
+
+**Composer** in the platform's Apps list (1.8.242) is this screen, with this code behind it, in Exp7 itself: on a phone or a computer, in the Shortcuts app or a browser. Nothing has to be installed or awake.
+It reads and writes the layouts in your data repo by your sign-in there, with the key your apps' backups have on that device. A device without the key asks for your key code.
+
+- **It is part of the platform, and not an app that was pushed.** A pushed app runs sealed off from GitHub, your key and the internet, whoever made it, so no pushed app can read or change your layouts. That
+  is also why the app can't be built from a layout: boxes can draw a composer, and only the platform can let one work.
+- **What is built runs sealed there too,** as an app does on the platform (its code in a worker). So what does not work in a pushed app fails here already, and says so.
+- **Send, Change this, Split into boxes and Ask for a fix** have no agent to go to. What you send waits in the layout (`sent.json`) till an agent asks: "build what I sent in Exp7". It sees it with `list_sent` and
+  `read_layout`, and it waits no more once it is done. The list says **Sent** till then. While something waits the app looks every 10 seconds, for half an hour at most; **Refresh** looks at once.
+- **Changed somewhere else.** A save over a layout that is another one by now is not made. The line at the bottom says so and offers **Reload**, which shows the layout as it is and puts your changes on it where
+  they still fit. In a chat that goes by itself. Two people at once, live, is not there yet.
+- **Delete layout** puts it in a Trash in your data repo, sealed as it was, since a phone has no Trash of its own. **+** lists it, to put back or to empty. Emptied, it is still in the repo's history, sealed, as
+  with any file there. The server on a computer does not show this Trash, and what it deletes goes to that computer's.
+- **Push app** works as here: your sign-in writes the one file `layouts/<id>.json`, and what anyone could read in it is the same.
+- **Not there:** My real data, and a finished file for you to take (`finish_layout`).
+- **Fullscreen** takes the platform's top bar too.
+- What you typed is saved when you open another app or sign out. Close the window within a second of typing and the last of it is not.
+- **A server older than 0.32.0 leaves out a layout that has something waiting.** Build it again when the platform is 1.8.242.
+
+Its two parts are packed in the platform's file: change something here, build, pack, and make a release (the repo's README, Release).
 
 ### Move your layouts into your data repo
 
@@ -136,6 +165,7 @@ The same names in the repo (inside the sealed files) and in a folder:
 <data folder>/<layout id>/layout.json                      exp7-composer-layout/1
 <data folder>/<layout id>/<box id>/images/<name>           reference images
 <data folder>/<layout id>/data.json                       what the built boxes share: { format, data }
+<data folder>/<layout id>/sent.json                       what was sent from the Exp7 app and is not done yet: { format, sent: [{ box, do, at, file }] }
 <data folder>/<layout id>/<box id>/result.json             what is built: { format, file, ask }
 <data folder>/<layout id>/<box id>/result-<sha>.<kind>     the file itself; in a folder, the ones before stay
 <data folder>/<layout id>/<box id>/errors.json             what failed in that file: { format, file, errors }
@@ -507,7 +537,7 @@ where that leaves the artboard bigger. On a computer nothing is different.
 The tests live in exp7-jrender, as all Exp7 tests do: from the repository's root,
 
 ```
-node exp7-jrender/tests/run.mjs composermcp composersealed composeronline
+node exp7-jrender/tests/run.mjs composermcp composersealed composeronline composerapp
 ```
 
 after `npm ci` and `npm run build` here and in `exp7-apps-mcp`. They check that the box and artboard functions give what the platform's own copies
@@ -516,4 +546,4 @@ stay in the data folder, and they run the built screen in jsdom against the real
 (`AppBridge`): make a layout, drag the box, save it, go fullscreen, and Send. jsdom has no layout engine and no real pointer, so
 the screen's size is given and the pointer events are synthetic. `composeronline` runs the server over HTTP: the whole sign-in, what is
 refused, renewing and signing out, and composers saving at the same moment. `composersealed` runs it on a stand-in for GitHub: the same answers as with a folder, nothing readable without the
-key, two writers, the bounds, and `--import`. The real GitHub is not in the tests. A real host is checked on your Mac.
+key, two writers, the bounds, and `--import`. `composerapp` runs the Exp7 app's screen on the platform's own functions, with this server as the agent. The real GitHub is not in the tests. A real host is checked on your Mac.

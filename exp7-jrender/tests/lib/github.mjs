@@ -1,7 +1,8 @@
 /* A stand-in for GitHub and its program gh, for tests: repos kept in memory as git keeps them (blobs, trees, commits, one branch), answering the calls the composer makes as GitHub's documents
  * say (contents, and git/blobs, trees, commits, refs). gh(dir) writes a program that takes gh's words and asks it. Nothing leaves this computer.
  *   hub.asked     every call: { method, path, body }        hub.before = async (method, path, body) => undefined, or { status, done }   runs first: another writer, a refusal (status), or an
- *   answer that is lost (done: it was done all the same) */
+ *   answer that is lost (done: it was done all the same)
+ *   hub.web(method, url, { headers, body })   the same, asked as the platform asks api.github.com, with a made-up key: { status, text }, or null when GitHub is not reached */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,6 +55,13 @@ export async function github(name, { branch = 'main' } = {}) {
     const a = answer(method, at, body, raw); if (way) return end(401, 'connection reset'); if (a.status !== 200) return end(400, 'gh: ' + a.body.message + ' (HTTP ' + a.status + ')'); end(200, a.raw || (after('--jq') ? String(jq(a.body, after('--jq'))) + '\n' : JSON.stringify(a.body)));
   }); });
   await new Promise(ok2 => srv.listen(0, '127.0.0.1', ok2));
+  /* what the platform asks besides: who is signed in, and its key */
+  hub.key = 'made-up-key-for-tests-only'; hub.login = name.split('/')[0];
+  hub.web = async (method, url, { headers = {}, body } = {}) => {
+    const u = new URL(url), at = u.pathname.slice(1) + u.search, h = k => Object.entries(headers).find(([n]) => n.toLowerCase() === k)?.[1] || '', b = body ? JSON.parse(body) : undefined; if (h('authorization') !== 'Bearer ' + hub.key) return { status: 401, text: '{"message":"Bad credentials"}' };
+    hub.asked.push({ method, path: at, body: b }); if (at === 'user') return { status: 200, text: JSON.stringify({ login: hub.login }) }; const way = hub.before ? await hub.before(method, at, b) : undefined; if (way && !way.done) return way.status ? { status: way.status, text: JSON.stringify({ message: way.say || 'refused' }) } : null;
+    const a = answer(method, at, b, h('accept').includes('raw')); if (way) return null; return { status: a.status, text: a.raw ? a.raw.toString('utf8') : JSON.stringify(rest1(at) && a.status === 200 ? { ...a.body, name: name.split('/')[1], owner: { login: hub.login } } : a.body) };
+  }; const rest1 = at => at === 'repos/' + name;
   hub.gh = dir => { const f = path.join(dir, 'gh'); fs.writeFileSync(f, `#!${process.execPath}
 const a = process.argv.slice(2), input = a.includes('--input') ? require('fs').readFileSync(0, 'utf8') : ''; const q = require('http').request({ host: '127.0.0.1', port: ${srv.address().port}, method: 'POST' }, r => { const c = []; r.on('data', d => c.push(d)); r.on('end', () => { const b = Buffer.concat(c); if (r.statusCode === 200) process.stdout.write(b); else { process.stderr.write(b); process.exitCode = 1; } }); });
 q.on('error', e => { process.stderr.write('error connecting: ' + e.message); process.exitCode = 1; }); q.end(JSON.stringify({ args: a, input }));`, { mode: 0o755 }); return f; };

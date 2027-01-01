@@ -5,9 +5,9 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # every layer but the four of the MCP servers
+node tests/run.mjs                    # every layer but the six of the MCP servers and the composer app
 node tests/run.mjs screens rollback   # pick layers: run.mjs names them all
-node tests/run.mjs appsmcp together composermcp composersealed composeronline   # npm ci and npm run build in both servers first
+node tests/run.mjs appsmcp together composermcp composersealed composeronline composerapp   # npm ci and npm run build in both servers first
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
 
@@ -192,7 +192,7 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   replaced is left out alone; a call past the bound and an int past 64 bits are faults that fail their handler alone; a page with
   no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh instance serves
   the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
-- `layer-userapps.mjs` (1.8.223; these checks were in `layer-composer.mjs`, whose editor went with the platform's composer app): the composer is
+- `layer-userapps.mjs` (1.8.223; these checks were in `layer-composer.mjs`, whose editor went with the platform's first composer): that composer is
   gone (no bridge, built-in record, slot or editor) and with nothing to open the Apps list shows; view files (`exp7-view/6`), group files and
   art packs each read whole or fail alone; an app made from views at 390 and up: its views, copies of groups, hidden layers, pages, parts on
   layers, Fields, Buttons, dates, money, layers that grow, a press that says why it did nothing, its data as E7C2 and its sealed backup; the
@@ -236,3 +236,9 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   (`lib/github.mjs`: git's blobs, trees, commits and one branch, in memory). The same calls answer as with a folder; nothing in the repo or its history can be read
   without the key, and the platform's own `ubOpen` opens it with it; no key, another key, no repo and no GitHub are each said and leave no file; a stale save is refused,
   also when the other writer comes in the middle; each bound; delete; and `--import`, read back, with the old folder as it was. Needs both servers built.
+- `layer-composer-app.mjs` (1.8.242; not in the default run): the composer as an app of the platform. The screen packed in the lean runs in jsdom on the shell's own functions, out of the lean as they are, and on
+  a stand-in for GitHub; the agent is the real server over stdio. What is packed is what is built; what stands in for Node's hashing gives what Node gives; opening, with no key, another key and no GitHub; layouts
+  and boxes made, dragged, sized, turned, undone; images at 1 MiB; Send, found and built by the agent; a second device; a stale save and Reload; the Trash; push; an app's backup and a layout saved at the same
+  moment. Needs both servers built, and python3.
+- `composer-app/browser.mjs` (1.8.242, by hand): the same in headless Chrome, or with `BROWSER=webkit` in Playwright's WebKit, with the whole platform, real pointers, touch and two devices: `node tests/composer-app/browser.mjs FOLDER` leaves pictures and a video of each
+  device in `FOLDER`. `PLAYWRIGHT_CORE` and `CHROME` as for `gpu/run.mjs`. No address but the stand-in's is reached.
