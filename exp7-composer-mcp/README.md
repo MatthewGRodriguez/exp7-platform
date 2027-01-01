@@ -24,6 +24,7 @@ An agent works with a pushed app through a server of its own beside this one, `e
 | `src/layouts.ts` | What is in a layout and what can be done to one, with the composer's own checks. |
 | `src/store.ts`, `src/local.ts` | Where layouts are kept: everything of a layout is read and written through it. What each file may be; and the folder on this computer, and its Trash. |
 | `src/sealed.ts`, `src/github.ts` | Layouts in the data repo, sealed, and who wrote first; and GitHub. The server and the Exp7 app run these same files. |
+| `src/wait.ts` | An agent that waits for what the person changes, and what it is told then. |
 | `src/computer.ts`, `src/gh.ts` | What the server gives them of the computer it is on: the key, the Trash, and GitHub through `gh`. |
 | `src/app.ts`, `src/bytes.ts` | What the Exp7 app gives them instead; and the little of Node they use, for a browser. |
 | `src/beside.ts` | The code of `exp7-apps-mcp` that both servers use: the key, and how data is sealed. |
@@ -52,6 +53,8 @@ Streamable HTTP ("On your phone"). It answers a host that opens the 2026-07-28 w
 | `open_composer` | the agent | Shows the screen in the chat (`_meta.ui.resourceUri` = `ui://exp7-composer/composer.html`), opened on one layout. |
 | `read_layout` | the agent and the screen | The layout's artboard and boxes, and each box that failed to read with why. |
 | `list_sent` | the agent | What was sent from the Exp7 app and is not done yet: the layouts, and in each the boxes to build, split or fix. |
+| `work_on` | the agent | Marks the box it is on, so the person sees it in their composer. None: it is on nothing. |
+| `wait_for_change` | the agent | Waits, 50 seconds at most, till the person changed or sent something, or a built box fails, and says what. |
 | `read_image` | the agent and the screen | One reference image of a box. |
 | `write_result` | the agent | Puts one self-contained file in one box: html, svg, png, jpg or webp, up to 1 MiB. |
 | `write_circuit`, `read_circuit` | the agent | The layout's own circuit (`circuit.txt` in its folder): the rules its boxes share. One with anything wrong in it is not written, and each fault is named by its line. |
@@ -88,7 +91,7 @@ same place). The server is started with `--home`, `--platform` and `--gh`.
   you push is not sealed, as before.
 - **Two at once.** Every write goes only over the very version it was made from, by GitHub's own check (the file's `sha`, or the branch's for a write of more than one file, which is then one commit: all
   of it or nothing). When somebody else came first, the layout is read again. A save from an older layout (`rev`) is then refused and says so; what does not clash, such as a built result and a moved box, is
-  both kept.
+  both kept. The screen then puts its changes on the newer layout one by one (Live, with your agent, below).
 - **Strict fail.** With no key, another key, no repo, no sign-in or no internet, each call says which, and nothing is written. Nothing is kept in a folder in its place, and there is no offline copy.
 - **Slower than a folder.** A change is saved when GitHub has it, a second or so later, a few seconds with a picture or a built file. What another computer changed shows when the composer next looks, and is then at most 3 seconds old.
   What a built box saves by itself goes at most every 5 seconds, as the platform sends an app's data; the screen sends the newest. Close it within those seconds and the last of it is not saved.
@@ -121,18 +124,52 @@ It reads and writes the layouts in your data repo by your sign-in there, with th
   is also why the app can't be built from a layout: boxes can draw a composer, and only the platform can let one work.
 - **What is built runs sealed there too,** as an app does on the platform (its code in a worker). So what does not work in a pushed app fails here already, and says so.
 - **Send, Change this, Split into boxes and Ask for a fix** have no agent to go to. What you send waits in the layout (`sent.json`) till an agent asks: "build what I sent in Exp7". It sees it with `list_sent` and
-  `read_layout`, and it waits no more once it is done. The list says **Sent** till then. While something waits the app looks every 10 seconds, for half an hour at most; **Refresh** looks at once.
-- **Changed somewhere else.** A save over a layout that is another one by now is not made. The line at the bottom says so and offers **Reload**, which shows the layout as it is and puts your changes on it where
-  they still fit. In a chat that goes by itself. Two people at once, live, is not there yet.
+  `read_layout`, and it waits no more once it is done. The list says **Sent** till then.
+- **Changed somewhere else** shows by itself, within seconds, and your own changes are kept beside it: [Live, with your agent](#live-with-your-agent). **Refresh** looks at once.
 - **Delete layout** puts it in a Trash in your data repo, sealed as it was, since a phone has no Trash of its own. **+** lists it, to put back or to empty. Emptied, it is still in the repo's history, sealed, as
   with any file there. The server on a computer does not show this Trash, and what it deletes goes to that computer's.
 - **Push app** works as here: your sign-in writes the one file `layouts/<id>.json`, and what anyone could read in it is the same.
 - **Not there:** My real data, and a finished file for you to take (`finish_layout`).
 - **Fullscreen** takes the platform's top bar too.
 - What you typed is saved when you open another app or sign out. Close the window within a second of typing and the last of it is not.
-- **A server older than 0.32.0 leaves out a layout that has something waiting.** Build it again when the platform is 1.8.242.
+- **A server older than 0.32.0 leaves out a layout that has something waiting.** Build it again when the platform is 1.8.242. One older than 0.33.0 works beside 1.8.243, but its agent marks no box and can't wait
+  for what you change.
 
 Its two parts are packed in the platform's file: change something here, build, pack, and make a release (the repo's README, Release).
+
+### Live, with your agent
+
+Since 0.33.0 and platform 1.8.243. Open a layout in the Exp7 app, and let an agent work on the same one through this server, on a computer or online. Each sees what the other does, with nothing pressed.
+
+- **You see** which box the agent is on (**Working…**, on the box and in the list), what it built (**Built**, for 4 seconds), and what was changed on another device. The line at the bottom says it in words. A word
+  is not put on a box it does not fit in, nor in Preview; the list and the line still have it.
+- **The agent sees** what you change, when it waits for it (`wait_for_change`): which box, and what of it. Most hosts pass nothing on to an agent by itself, so it has to ask. Say "work with me on this layout" or "stay with
+  it". What you draw or write is not an order; it builds what you **Send**, or ask for in the chat.
+- **Two at once.** Changes to different boxes, or to different fields of one box, are put together by themselves. Name, brief, left, top, width, height and turn are a field each. A box, group, state or page that
+  both made new is two.
+- **The same field on both sides** stops your save. The line says which box and field, and offers **Reload**: then your other changes are put on the newer layout, and words that did not fit are still in
+  their field; type on to put them in place of the others. A box you delete while somebody changed it stops too. Nothing is written over unsaid.
+- **While you type or drag,** changes to boxes wait till you stop, so nothing moves under your hands. What is built and what is worked on shows all the same.
+- **Undo** takes back your own changes till a change to the layout comes from somewhere else. What an agent builds does not end it.
+
+How: both sides look at the data repo. Nothing new runs anywhere, and the phone needs no Mac that is awake. One look asks GitHub for a list and says which one it had last; while that is the same, GitHub answers
+"not changed" (304), which takes nothing off the limit of your sign-in. The online composer's tunnel is not used for it: it is there only while the Mac is awake, and its door lets in only Claude.
+
+| What | Bound |
+|---|---|
+| A look, in the app and while an agent waits | every 3 seconds, one at a time; with `--dir`, every second |
+| Till the other side sees a change | up to 3 seconds to the next look, and the time GitHub takes to answer. Longer while you type or drag, and as below |
+| What it takes of GitHub's 5,000 calls an hour | nothing while nothing changes; about 3 for each change that is seen, and 1 for each new built file or picture. If no look were free it would be 1,200 an hour for each app or agent |
+| With fewer than 1,000 of those left | every 30 seconds, so that saving goes on |
+| A look that fails | the next one after 6 seconds, then 12, 24, 48 and 60. The app says why, and when it looks again |
+| When GitHub takes no more | the next look when it says so: after a minute at least, an hour at most |
+| Out of sight | none. Back in sight, at once |
+| Nothing pressed, typed or changed for half an hour | it stops and says so. Touch the layout to go on |
+| One wait of an agent | 50 seconds, and 4 at once. It ends, and says why, when it can't look |
+| A mark of which box an agent is on | 10 minutes, when nobody takes it away; 64 boxes |
+
+A mark is kept with what was sent, sealed (`sent.json`), and is one commit in your data repo, as each built box is. What the built boxes save by themselves (their shared data) is not live: another device has it when it opens the
+layout or comes back to it. In a chat the composer's screen looks after **Send**, as before, and when it comes in sight.
 
 ### Move your layouts into your data repo
 
@@ -165,7 +202,7 @@ The same names in the repo (inside the sealed files) and in a folder:
 <data folder>/<layout id>/layout.json                      exp7-composer-layout/1
 <data folder>/<layout id>/<box id>/images/<name>           reference images
 <data folder>/<layout id>/data.json                       what the built boxes share: { format, data }
-<data folder>/<layout id>/sent.json                       what was sent from the Exp7 app and is not done yet: { format, sent: [{ box, do, at, file }] }
+<data folder>/<layout id>/sent.json                       what was sent from the Exp7 app and is not done yet, and which box an agent is on: { format, sent: [{ box, do, at, file }, { box, do: "working", at, by }] }
 <data folder>/<layout id>/<box id>/result.json             what is built: { format, file, ask }
 <data folder>/<layout id>/<box id>/result-<sha>.<kind>     the file itself; in a folder, the ones before stay
 <data folder>/<layout id>/<box id>/errors.json             what failed in that file: { format, file, errors }
@@ -406,7 +443,7 @@ nothing new for it.
   read in the file, in its place and as it was.
 - **The newest layout wins.** A chat opened again shows the layout as it is now, not as it was then. A save made from an older
   file is run again on the file as it is now: each change works or is refused alone (the same box moved, or the same brief
-  written, on both sides), and words refused stay in their field. Two servers on one folder take turns at one
+  written, on both sides), and words refused stay in their field. In the Exp7 app such a clash stops first, and offers Reload. Two servers on one folder take turns at one
   layout: each waits up to 2 s for the other, then says it did not save. On the repo, GitHub's check does that (Where layouts are kept).
 - **The composer's own checks.** Boxes, artboards and depths are checked by `boxWhy`, `boardWhy` and `depthWhy` in
   `screen/geometry.js`, and moved by its `moveBox` and `frameOf`.
@@ -537,7 +574,7 @@ where that leaves the artboard bigger. On a computer nothing is different.
 The tests live in exp7-jrender, as all Exp7 tests do: from the repository's root,
 
 ```
-node exp7-jrender/tests/run.mjs composermcp composersealed composeronline composerapp
+node exp7-jrender/tests/run.mjs composermcp composersealed composerlive composeronline composerapp
 ```
 
 after `npm ci` and `npm run build` here and in `exp7-apps-mcp`. They check that the box and artboard functions give what the platform's own copies
@@ -546,4 +583,4 @@ stay in the data folder, and they run the built screen in jsdom against the real
 (`AppBridge`): make a layout, drag the box, save it, go fullscreen, and Send. jsdom has no layout engine and no real pointer, so
 the screen's size is given and the pointer events are synthetic. `composeronline` runs the server over HTTP: the whole sign-in, what is
 refused, renewing and signing out, and composers saving at the same moment. `composersealed` runs it on a stand-in for GitHub: the same answers as with a folder, nothing readable without the
-key, two writers, the bounds, and `--import`. `composerapp` runs the Exp7 app's screen on the platform's own functions, with this server as the agent. The real GitHub is not in the tests. A real host is checked on your Mac.
+key, two writers, the bounds, and `--import`. `composerlive` has two at once: changes put together or stopped, the marks, the waits, and what the looks take. `composerapp` runs the Exp7 app's screen on the platform's own functions, with this server as the agent. The real GitHub is not in the tests. A real host is checked on your Mac.

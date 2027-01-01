@@ -7,8 +7,8 @@
  *   Sealed (sealed.ts)   the person's own data repo on GitHub, sealed as every app's data is: --home
  *   Local (local.ts)     plain files in one folder of this computer, for working without GitHub: --dir
  * A change is made on a Folder, which holds what was changed till all of it is written: whole, or not at all when it could not be. */
-/* changed: the write was refused because the layout is another one than its writer read */
-export type Result<T> = { ok: true; value: T } | { ok: false; why: string; changed?: true };
+/* changed: the write was refused because the layout is another one than its writer read. gone: there is no such layout */
+export type Result<T> = { ok: true; value: T } | { ok: false; why: string; changed?: true; gone?: true };
 export const fail = (why: string): { ok: false; why: string } => ({ ok: false, why });
 
 /* bound driven: what one file of a layout may be, in bytes. A name that is none of these is no file of a layout. big: kept in a file of its own where layouts are sealed */
@@ -64,6 +64,8 @@ export interface Store {
   drop(id: string, may: Work<null>): Promise<Result<null>>;
   /* the deleted layouts that are kept beside the others, when they are: each can be put back (its id comes), or all of them go for good (how many) */
   readonly bin?: { list(): Promise<Result<Binned[]>>; back(name: string): Promise<Result<string>>; empty(): Promise<Result<number>> } | undefined;
+  /* refresh(): the next look is at what is there then, however lately it was looked at. every(misses): in how many ms it may be looked at again, when somebody waits for a change and the last so many looks failed */
+  refresh(): void; every(misses?: number): number;
   /* out(id, name, text) -> where on this computer a file made of it is put, for the person to take */
   out(id: string, name: string, text: string): Promise<Result<string>>;
 }

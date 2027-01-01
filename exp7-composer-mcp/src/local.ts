@@ -51,6 +51,8 @@ class Plain extends Folder {
 }
 export class Local implements Store {
   readonly root: string;
+  refresh(): void { /* a folder is looked at each time */ }
+  every(): number { return 1000; }
   constructor(dir: string, readonly trash = TRASH) {
     /* the data folder must already be there: the server makes no folder of its own choosing */
     const st = fs.statSync(dir, { throwIfNoEntry: false });
@@ -61,7 +63,7 @@ export class Local implements Store {
   /* look(id) -> the layout's folder, checked to be a real folder directly inside the data folder (no link out) */
   async look(id: string): Promise<Result<Plain>> {
     const p = path.join(this.root, id), st = fs.lstatSync(p, { throwIfNoEntry: false });
-    if (!st) return fail('there is no layout ' + id);
+    if (!st) return { ...fail('there is no layout ' + id), gone: true };
     if (st.isSymbolicLink() || !st.isDirectory()) return fail('layout ' + id + ' is not a plain folder in the data folder');
     if (path.dirname(fs.realpathSync(p)) !== this.root) return fail('layout ' + id + ' is outside the data folder');
     return { ok: true, value: new Plain(id, p) };

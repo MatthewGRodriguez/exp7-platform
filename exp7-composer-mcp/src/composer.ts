@@ -1,5 +1,5 @@
 /* The composer's MCP server: its tools and its screen (one ui:// resource).
- * For the agent: open_composer (shows the screen), read_layout, list_sent, read_image, write_result, write_circuit, read_circuit, split_box, read_result, finish_layout, push_app, list_apps, open_app, send_change, read_shape.
+ * For the agent: open_composer (shows the screen), read_layout, list_sent, work_on, wait_for_change, read_image, write_result, write_circuit, read_circuit, split_box, read_result, finish_layout, push_app, list_apps, open_app, send_change, read_shape.
  * Only for the screen (visibility ["app"]): list_layouts, create_layout, delete_layout, save_layout, add_image,
  * answer_change, save_errors, read_data, save_data, read_real, ask_exp7, read_app, apps_of_kind. What the built boxes share and ask is never given to the agent: it can hold someone's real data.
  */
@@ -7,14 +7,15 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import * as z from 'zod/v4';
 import type { Geometry } from './parts.js';
-import { failed, readResult, screenTools, text } from './handlers.js';
-import type { Layouts } from './layouts.js';
+import { failed, readResult, screenTools, text, type Said } from './handlers.js';
+import { WORKING, type Layouts, type Read } from './layouts.js';
 import { MAX_NOTE, type Platform } from './platform.js';
 import { shape, type RealApps } from './real.js';
 import { ask, readCircuit } from './planner.js';
+import { LONGEST, waitsOf } from './wait.js';
 
 export const NAME = 'exp7-composer';
-export const VERSION = '0.32.0';
+export const VERSION = '0.33.0';
 export const SCREEN_URI = 'ui://exp7-composer/composer.html';
 
 export const INSTRUCTIONS = [
@@ -22,6 +23,8 @@ export const INSTRUCTIONS = [
   'Call open_composer with a layout id to show the composer in the chat. Each change he makes is saved to a file as he makes it.',
   'When a message says the composer sent a layout, call read_layout with that id: it gives every box (id, name, place on the artboard, depth, brief, group and reference images when it has them) and names any box that failed to read and why. Look at a box\'s reference images with read_image. A layout with pages lists them, and each box names its page: a page shows only its own boxes, so boxes on two pages never meet. A group (in groups) and a page (in briefs, by page id) can have a brief too: it is for all their boxes together, on top of each box\'s own. A group can have reference images for all its boxes too (images, in its entry): look at them with read_image, giving the group\'s id as box. A group can have states (states, in its entry, each with an id, a name and a brief of its own): one is shown at a time, the first to begin with, while the rest of the page goes on; a box of the group names the state it is in, and one that names none is in every state. A built box switches them with exp7.show(groupId, stateId).',
   'He can also work in the composer app of Exp7 itself, on his phone or computer, where no agent is listening: what he sends there waits in the layout. When he asks you to build what he sent, and names no layout, call list_sent: it gives each layout with something waiting, and what: build (or change, when changes has some), split, or fix a box. sent in read_layout says the same of one layout. Do each as you would when a message asks for it, those boxes and no others; it is off the list once it is done.',
+  'He can have the layout open while you work, and sees what you do within a few seconds, without pressing anything. Before you begin on a box, to build, change, split or fix it, call work_on with that box: his composer then shows which box you are on (name more than one only when you make them side by side). write_result and split_box take the mark away again; when you stop before that, call work_on with no boxes. One in working, in read_layout, without mine is another agent\'s: leave that box to it.',
+  'He can change the layout while you work too. Nothing tells you by itself: call wait_for_change with the seen of your last read_layout, when he asks you to work with him, to stay with it, or to see what he does next. It answers as soon as he changed or sent something, or a box you built fails, with what it was and the layout as it is then; when nothing was, call it again with the same seen. What he only draws or writes is for you to know and not an order: build what he sends, or asks for in the chat. End it when he says so, or after half an hour of nothing. When write_result says that the brief changed meanwhile, read the layout again and go by the new one.',
   'When a message asks to split a box, look at what is in it (read_result, its reference images, its brief), decide what each thing in it is, and make all of it with one split_box: boxes, pieces, states and pages, whichever it has. A part a person would point at and name (a title, a picture, a list, a row of buttons, a score) is a box, placed where it is. What works only as one thing (the playing field of a game, a chart, a map) stays one box: when that is the box itself, it stays (stays), and the parts that lie on it are taken off it. The things in it that a person would name (what flies, falls or fights, the markers on a map) are its pieces: parts with by, the name of the box that draws them, each placed where one is seen and as large as it is. What lies behind the others is a box of its own at the back, and the boxes over it have no background, so it shows. A state of one part, while the rest of the page goes on (a level, a tab, a pause, signed in or not), is a state of the group: give it in states with of set to group, with the boxes and pieces that are only there then (a boss in level 2 is a piece in that state); those that are there in all of them have every set, the box that draws the pieces too. A state that takes over most of what is seen, and comes with an event or a press (a game that is over, a result, a settings or sign-in screen, an empty list), is a page of its own: give it in states, with a brief that says what brings it and what leaves it, and the boxes it needs, the background again too. A line of text that only comes and goes is no state. Look for all four each time, and give only those that are there; 2 to 16 boxes in all. A box that draws pieces already can be split again, for what has come into it since; it stays. If it is really one thing in one state with nothing in it to name, split nothing and say so.',
   'After a split, when something was built in the box, build every new box at once with write_result, from what was there: together they look and work as it did, with the same words, the same shared data and exp7 for what goes between them, and exp7.page or exp7.show for going from state to state (a page out of sight keeps running, so it can be told what to show before it is shown; a box in front takes the presses, so one that must let a drag through sends it on with exp7.send). A box that stays is written again too, last, without what was taken off it, and drawing its pieces from exp7.pieces(). A built box elsewhere that sent to a box that went is written again to send to the new ones. Do not wait to be asked. When nothing was built, he sends the new boxes himself. Then say in a line or two what the boxes, pieces, states and pages are.',
   'A box can be a piece of another one: it has by, the id of the box that draws it inside its own page, so that many things that move and touch each other run as one (the firefly, the pollen and the rain in the playing field of a game). Its brief says what it is and does, its size on the artboard is how large it is there, and its state when it is there. Build it with write_result as one script, as write_result says, and see that the box that draws it does what the brief says: read that one, and write it again when it does not take its pieces from exp7.pieces() yet, or needs something new for this one.',
@@ -38,6 +41,7 @@ export const INSTRUCTIONS = [
 
 export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, platform: Platform | null = null, real: RealApps | null = null, online = false): McpServer {
   const server = new McpServer({ name: NAME, version: VERSION }, { instructions: INSTRUCTIONS }), T = screenTools({ G, layouts, platform, real, online, ask });
+  const waits = waitsOf(layouts), sawIt = (r: Said): Said => { const s = r.structuredContent as unknown as Read | undefined; if (!r.isError && s?.layout && s.seen) waits.saw(s); return r; };
   const layoutId = z.string().describe('The layout\'s id: a letter, then letters, digits or _, 40 characters at most (for example proof).');
 
   registerAppResource(server, 'Exp7 composer', SCREEN_URI, { description: 'The composer\'s artboard.', mimeType: RESOURCE_MIME_TYPE }, async () => ({
@@ -52,18 +56,18 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     _meta: { ui: { resourceUri: SCREEN_URI } }
   }, async ({ layout }) => {
     const r = await layouts.read(layout);
-    if (r.ok) return readResult(r.value, 'The composer is open on layout ' + layout + '.');
+    if (r.ok) return sawIt(readResult(r.value, 'The composer is open on layout ' + layout + '.'));
     /* a layout that is not there yet still opens the screen, which offers to make it */
     return { content: [text('The composer is open, but layout ' + layout + ' did not read: ' + r.why)], structuredContent: { open: layout, why: r.why } };
   });
 
   registerAppTool(server, 'read_layout', {
     title: 'Read a composer layout',
-    description: 'Reads one layout: its artboard ({ w, h }, the ratio; 1200 units across, rows square), and each box with its id, name, box { x, y, w, h, turn } in artboard units, depth (higher is in front) and brief, and its group, images (names for read_image) and changes (what he asked to have different, in order) when it has them; groups lists the groups. pages, when there, lists the pages in order, and each box names the page it is on; without it all are on one page. A box with all: true is one box on every page but those in its but (page is the one it was made on): build it once, for all of them; one that must look another way on some hears the page shown with exp7.on(\'page\', f(pageId)). A box with like is its page\'s own version of that shared box, built and changed for that page alone. A group\'s brief is in it, and so are its images, for all its boxes, its states when it has them (a box names the one it is in, or none when it is in every one), and from when it was made by splitting a box (from.box, whose result and images still read); briefs has the pages\' briefs by page id. asks names what each box asks for now (give it to write_result); results names what is built, and a result whose ask is another one than the box\'s was built from an older brief. A box with by is a piece that box by draws. changes, beside them, gives for a built box the changes asked for since: those alone are to be made to what is built. errors, when a box is in it, is what failed in what is built for it when the composer ran it. circuit is true when the layout has a circuit of its own (read_circuit). sent, when there, is what he sent from the Exp7 app that is not done yet: box, and do: build, split or fix. taken lists ids of boxes that are gone. A box that fails to read is left out and named in failed with why; the rest still read. rev names the file it was read from.',
+    description: 'Reads one layout: its artboard ({ w, h }, the ratio; 1200 units across, rows square), and each box with its id, name, box { x, y, w, h, turn } in artboard units, depth (higher is in front) and brief, and its group, images (names for read_image) and changes (what he asked to have different, in order) when it has them; groups lists the groups. pages, when there, lists the pages in order, and each box names the page it is on; without it all are on one page. A box with all: true is one box on every page but those in its but (page is the one it was made on): build it once, for all of them; one that must look another way on some hears the page shown with exp7.on(\'page\', f(pageId)). A box with like is its page\'s own version of that shared box, built and changed for that page alone. A group\'s brief is in it, and so are its images, for all its boxes, its states when it has them (a box names the one it is in, or none when it is in every one), and from when it was made by splitting a box (from.box, whose result and images still read); briefs has the pages\' briefs by page id. asks names what each box asks for now (give it to write_result); results names what is built, and a result whose ask is another one than the box\'s was built from an older brief. A box with by is a piece that box by draws. changes, beside them, gives for a built box the changes asked for since: those alone are to be made to what is built. errors, when a box is in it, is what failed in what is built for it when the composer ran it. circuit is true when the layout has a circuit of its own (read_circuit). sent, when there, is what he sent from the Exp7 app that is not done yet: box, and do: build, split or fix. working, when there, is which boxes an agent says it is working on now, with mine when that is you. seen names what you have seen of it: give it to wait_for_change. taken lists ids of boxes that are gone. A box that fails to read is left out and named in failed with why; the rest still read. rev names the file it was read from.',
     inputSchema: z.object({ layout: layoutId }),
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } }
-  }, T.read_layout);
+  }, async a => sawIt(await T.read_layout(a)));
 
   registerAppTool(server, 'list_sent', {
     title: 'What waits to be built',
@@ -72,6 +76,26 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     annotations: { readOnlyHint: true },
     _meta: { ui: { visibility: ['model'] } }
   }, async () => { const r = await layouts.sent(); if (!r.ok) return failed(r.why); return { content: [text(r.value.length ? JSON.stringify({ layouts: r.value }) : 'Nothing waits to be built.')], structuredContent: { layouts: r.value } as unknown as Record<string, unknown> }; });
+
+  registerAppTool(server, 'work_on', {
+    title: 'Say which box you are working on',
+    description: 'Marks the boxes of a layout you are working on now, in place of the ones you marked before, so that he sees it in his composer within a few seconds, wherever he has it open. Call it before you begin on a box. write_result and split_box take the mark of their box away themselves. With no boxes it says that you are working on nothing there any more. A mark is over by itself after ' + WORKING / 60000 + ' minutes: call it again when a box takes longer. It changes nothing else, and takes no box from anybody.',
+    inputSchema: z.object({ layout: layoutId, boxes: z.array(z.string()).max(G.MAX).describe('The ids of the boxes you are on: one, or those you make side by side. None when you stop.') }),
+    annotations: { destructiveHint: false, idempotentHint: true },
+    _meta: { ui: { visibility: ['model'] } }
+  }, async ({ layout, boxes }) => { const r = await layouts.work(layout, boxes); if (!r.ok) return failed(r.why); const working = r.value.working ?? []; return { content: [text(boxes.length ? 'He sees that you are on ' + boxes.join(', ') + '.' : 'Nothing of layout ' + layout + ' is marked as yours now.')], structuredContent: { working } }; });
+
+  registerAppTool(server, 'wait_for_change', {
+    title: 'Wait for what he changes',
+    description: 'Waits until he changed or sent something in a layout, or something you built there fails, and then says at once what it was (what) and gives the layout as it is now, as read_layout does, with a new seen. Your own work is no change. seen is the one of your last read_layout or wait_for_change of that layout. It waits for seconds, ' + LONGEST + ' at the most and when you leave it out; when nothing changed it says so, and you call it again with the same seen to go on. It looks every 3 seconds, and every 30 when GitHub has few calls left for this hour. When it can\'t look, it ends and says why.',
+    inputSchema: z.object({ layout: layoutId, seen: z.string().max(40), seconds: z.number().int().min(1).max(LONGEST).optional() }),
+    annotations: { readOnlyHint: true },
+    _meta: { ui: { visibility: ['model'] } }
+  }, async ({ layout, seen, seconds = LONGEST }, ctx) => {
+    const r = await waits.wait(layout, seen, seconds * 1000, ctx.mcpReq.signal); if (!r.ok) return failed(r.why);
+    if (!r.value) return { content: [text('Nothing changed in ' + seconds + ' seconds. Call it again with the same seen to go on waiting.')], structuredContent: { changed: false, seen } };
+    const { read, what } = r.value; return { content: [text('Changed in layout ' + layout + ': ' + (what ? what.join('; ') : 'what, is not known here any more') + '.\n' + JSON.stringify(read))], structuredContent: { changed: true, what, ...read } as unknown as Record<string, unknown> };
+  });
 
   registerAppTool(server, 'create_layout', {
     title: 'Make a layout',
@@ -113,7 +137,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
   }, async ({ layout, box, ask, kind, content }) => {
     const r = await layouts.writeResult(layout, box, ask, kind, content);
     const by = r.ok ? await layouts.undrawn(layout, box) : null;
-    return r.ok ? { content: [text('Box ' + box + ' of layout ' + layout + ' shows it now (' + r.value.file + ').' + (by ? ' Box ' + by + ' does not draw its pieces yet: write it so it takes them from exp7.pieces().' : ''))], structuredContent: r.value as unknown as Record<string, unknown> } : failed(r.why);
+    return r.ok ? { content: [text('Box ' + box + ' of layout ' + layout + ' shows it now (' + r.value.file + ').' + (by ? ' Box ' + by + ' does not draw its pieces yet: write it so it takes them from exp7.pieces().' : '') + (r.value.older ? ' What the box asks for changed since you read it: read the layout again, and build it by what it says now.' : ''))], structuredContent: r.value as unknown as Record<string, unknown> } : failed(r.why);
   });
 
   const part = z.object({ name: z.string(), x: z.number(), y: z.number(), w: z.number(), h: z.number(), brief: z.string(), every: z.boolean().optional().describe('When the group has states: it is there in every one of them.'), by: z.string().optional().describe('For a piece: the name of the box that draws it, one in this call on the same page, or the box itself when it stays.') });
@@ -156,7 +180,7 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     const put = (all: z.infer<typeof part>[]) => all.map(({ name, brief, every, by, x, y, w, h }) => ({ name, brief, every, by, box: { x, y, w, h } }));
     const r = await layouts.split(layout, box, put(boxes), (states || []).map(s => ({ name: s.name, brief: s.brief, of: s.of, boxes: put(s.boxes) })), first, stays);
     if (!r.ok) return failed(r.why); const by = r.value.read.layout.boxes, say = (ids: string[]) => ids.map(i => { const d = by.find(b => b.id === i)?.by; return i + (d ? ' (drawn by ' + d + ')' : ''); }).join(', ');
-    return readResult(r.value.read, 'Box ' + box + (stays ? ' stays, and beside it are now ' : ' is split into ') + (say(r.value.ids) || 'none in every state') + r.value.own.map(s => '; in ' + s.id + ' (' + s.name + ') ' + say(s.ids)).join('') + r.value.pages.map(p => '; on ' + p.page + ' (' + p.name + ') ' + say(p.ids)).join('') + '. Layout ' + layout + ':');
+    return sawIt(readResult(r.value.read, 'Box ' + box + (stays ? ' stays, and beside it are now ' : ' is split into ') + (say(r.value.ids) || 'none in every state') + r.value.own.map(s => '; in ' + s.id + ' (' + s.name + ') ' + say(s.ids)).join('') + r.value.pages.map(p => '; on ' + p.page + ' (' + p.name + ') ' + say(p.ids)).join('') + '. Layout ' + layout + ':'));
   });
 
   registerAppTool(server, 'finish_layout', {

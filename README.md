@@ -34,7 +34,7 @@ Node 22 or newer. The apps MCP runs apps on macOS, and on Linux where `unshare -
 (cd exp7-apps-mcp && npm ci && npm run build)
 cd exp7-jrender
 node tests/run.mjs                                                 # the platform, the launcher, the viewer, the renderer
-node tests/run.mjs appsmcp together composermcp composersealed composeronline composerapp     # the two servers, and the composer app
+node tests/run.mjs appsmcp together composermcp composersealed composerlive composeronline composerapp     # the two servers, and the composer app
 ```
 
 Name any layers to run only those. `tests/composer-app/browser.mjs` runs the composer app in Chrome or WebKit, with the whole platform; it needs `playwright-core`, so it is run by hand.
@@ -51,9 +51,9 @@ Name any layers to run only those. `tests/composer-app/browser.mjs` runs the com
 
 ## The Composer app
 
-In Exp7, sign in and open **Composer** in the Apps list, on any device. It has your layouts, the same ones your agent's composer has. Draw boxes, write their briefs, add pictures, and press **Send**. No agent listens there, so what you sent waits in the layout. Tell your agent "build what I sent in Exp7": it finds it with `list_sent` and builds it, and **Refresh** shows it. What it can and can't do: [In the Exp7 app](exp7-composer-mcp/README.md#in-the-exp7-app).
+In Exp7, sign in and open **Composer** in the Apps list, on any device. It has your layouts, the same ones your agent's composer has. Draw boxes, write their briefs, add pictures, and press **Send**. No agent listens there, so what you sent waits in the layout. Tell your agent "build what I sent in Exp7": it finds it with `list_sent` and builds it. You see which box it is on and what it built within seconds, with nothing pressed, and can go on changing the layout meanwhile: [Live, with your agent](exp7-composer-mcp/README.md#live-with-your-agent). What it can and can't do: [In the Exp7 app](exp7-composer-mcp/README.md#in-the-exp7-app).
 
-Build the composer's server again when you get this version: an older one leaves out a layout that has something waiting.
+Build the composer's server again when you get a new version: one from before 1.8.242 leaves out a layout that has something waiting, and one from before 1.8.243 can't show which box it is on.
 
 ## Connect the two servers to an agent
 

@@ -4,20 +4,22 @@
  * Nothing is kept in the browser. A save names the file it was made from (rev). When that file was changed elsewhere, it is read
  * again and the ops not saved yet are run on it: each works, or fails alone and is named. A chat opened again reads the file, not
  * the result the chat holds. Send waits for the save, then posts a message naming the boxes to build.
- * In the Exp7 app this same screen has no chat and no agent beside it (IN, screen/host.js). There what is sent waits in the layout for an agent to ask for; a save over a layout that changed
- * elsewhere stops and offers Reload, which is when the changes are run on it; what is built runs apart, as an app does there; and the Trash is beside the layouts. */
+ * In the Exp7 app this same screen has no chat and no agent beside it (IN, screen/host.js). There what is sent waits in the layout for an agent to ask for; it looks for what others changed by itself
+ * (live, below); a change that clashes with one made elsewhere stops and offers Reload, and is never put over it; what is built runs apart, as an app does there; and the Trash is beside the layouts. */
 (function () {
   'use strict';
   var G = globalThis.Exp7ComposerGeometry, Md = globalThis.Exp7ComposerModel, Lk = globalThis.Exp7ComposerLink, Pc = globalThis.Exp7ComposerPieces, Ap = globalThis.Exp7ComposerApps, M = globalThis.Exp7McpApps, IN = globalThis.Exp7ComposerHost || null;
   var $ = function (id) { return document.getElementById(id); };
   /* bound driven: inline the composer is this tall; fullscreen it is the window. PANEL: the panel's width beside the artboard */
-  var INLINE_H = 603, PANEL = 272, WIDE = 900, GRID = G.BOARD.across / G.BOARD.columns, TRIES = 5, IMAGE_MAX = 1048576, IMAGE_SIDE = 1600, ASK_MS = IN ? 10000 : 3000, ASK_FOR = 30 * 60000, DATA_MS = 400, TAP = 'Tap the layout to edit it.', DRAG = 'Drag a box to move it. Changes save as you make them.',
-    STALE = 'Not saved: this layout was changed somewhere else since it was opened here. Reload shows it as it is now, and puts your change on it where it still fits.';
-  var st = { layout: null, failed: [], rev: null, open: null, page: '', gone: null, mode: 'inline', sel: null, folded: {}, grouping: false, drag: null, frame: null,
+  var INLINE_H = 603, PANEL = 272, WIDE = 900, GRID = G.BOARD.across / G.BOARD.columns, TRIES = 5, IMAGE_MAX = 1048576, IMAGE_SIDE = 1600, ASK_MS = 3000, ASK_FOR = 30 * 60000, NEW_MS = 4000, DATA_MS = 400, TAP = 'Tap the layout to edit it.', DRAG = 'Drag a box to move it. Changes save as you make them.';
+  /* base: the layout as it was last read or saved, which what is not saved yet was made from. working: the boxes an agent is on. fresh: when a built box came, by id */
+  var st = { base: null, working: [], fresh: {}, layout: null, failed: [], rev: null, open: null, page: '', gone: null, mode: 'inline', sel: null, folded: {}, grouping: false, drag: null, frame: null,
     wait: [], saving: false, tries: 0, undo: [], typing: null, sendNext: false, notes: [], shots: {}, asked: 0,
-    asks: {}, results: {}, changes: {}, built: {}, preview: false, picking: false, changing: null, words: {}, from: false, platform: null, canReal: null, real: null, pushing: false, pushNext: false, up: false, phone: false, modes: [], inset: { top: 0, right: 0, bottom: 0, left: 0 }, watch: null, layouts: [], data: {}, loading: {}, dirty: {}, shut: {}, at: {}, taken: [], fails: {}, sent: [], stale: false, whole: false, offer: null };
-  var app = new M.App({ name: 'Exp7 composer', version: '0.23.0' }, {}, { autoResize: true });
+    asks: {}, results: {}, changes: {}, built: {}, preview: false, picking: false, changing: null, words: {}, from: false, platform: null, canReal: null, real: null, pushing: false, pushNext: false, up: false, phone: false, modes: [], inset: { top: 0, right: 0, bottom: 0, left: 0 }, watch: null, layouts: [], data: {}, loading: {}, dirty: {}, shut: {}, at: {}, taken: [], fails: {}, sent: [], stale: '', whole: false, offer: null };
+  var app = new M.App({ name: 'Exp7 composer', version: '0.33.0' }, {}, { autoResize: true });
 
+  /* hint(t): said by itself, so not in the place of something that went wrong */
+  function hint(t) { if (t && $('status').className !== 'bad') say(t); }
   function say(t, bad) { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; }
   function text(r) { return (r.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join(' '); }
   function tool(name, args) { return app.callServerTool({ name: name, arguments: args }); }
@@ -56,44 +58,53 @@
     st.gone = op.do === 'removepage' ? { n: Md.pages(st.layout).indexOf(op.id) + 1 } : null; st.layout = r; turn(st.page); st.wait.push(op); draw(); flush(); return true;
   }
   function flush() {
-    if (st.saving || !st.wait.length) return; if (st.stale) { say(STALE, true); return; }
+    if (st.saving || !st.wait.length) return; if (st.stale) { say(st.stale, true); return; }
     var ops = st.wait; st.wait = []; st.saving = true; st.asked++; $('again').hidden = true; say('Saving…');
     tool('save_layout', { layout: st.layout, rev: st.rev }).then(function (r) {
-      if (r.isError && r.structuredContent && r.structuredContent.changed) { if (IN) stale(ops); else rebase(ops); return; }
-      if (r.isError) { ops = []; st.wait = []; st.notes.push(text(r)); rebase(ops); return; }
+      if (r.isError && r.structuredContent && r.structuredContent.changed) { rebase(ops); return; }
+      if (r.isError) { rebase(ops, text(r)); return; }
       st.saving = false; st.tries = 0; take1(r.structuredContent);
       if (st.wait.length) flush(); else { draw(); saved(); }
     }, function (e) { unsent(ops, e); });
   }
-  function take1(read) { st.rev = read.rev; st.failed = read.failed; st.asks = read.asks; st.results = read.results; st.changes = read.changes; st.taken = read.taken; st.opened = read.opened || null; st.sent = read.sent || []; }
-  /* stale(ops): the layout is another one by now. Nothing was written; the changes wait, and Reload runs them on it */
-  function stale(ops) { st.wait = ops.concat(st.wait); st.saving = false; st.stale = true; st.sendNext = st.pushNext = false; offerAgain('Reload'); say(STALE, true); }
+  function take1(read) { st.rev = read.rev; st.base = read.layout; st.working = read.working || []; st.failed = read.failed; st.asks = read.asks; st.results = read.results; st.changes = read.changes; st.taken = read.taken; st.opened = read.opened || null; st.sent = read.sent || []; }
+  /* stale(ops, why): the same thing was changed here and somewhere else. Nothing was written; the changes wait, and Reload puts on it the ones that fit */
+  function stale(ops, why) { st.wait = ops; st.saving = false; st.stale = 'Not saved: ' + why + '. Reload shows the layout as it is now, and puts your other changes on it.'; st.sendNext = st.pushNext = false; offerAgain('Reload'); say(st.stale, true); }
   function offerAgain(label) { $('again').textContent = label; $('again').hidden = false; $('refresh').hidden = true; }
   /* unsent: the host did not pass it on. The ops wait; Try again, or the next change, sends them all */
-  function unsent(ops, e) { st.wait = ops.concat(st.wait); st.saving = false; st.sendNext = st.pushNext = false; offerAgain('Try again'); say('Not saved yet: the host did not pass it on (' + e.message + ').', true); }
+  function unsent(ops, e) { ops.forEach(function (op) { op.maybe = true; }); st.wait = ops.concat(st.wait); st.saving = false; st.sendNext = st.pushNext = false; offerAgain('Try again'); say('Not saved yet: the host did not pass it on (' + e.message + ').', true); }
   function saved() {
     var notes = st.notes; st.notes = [];
-    if (notes.length) { st.sendNext = st.pushNext = false; say('Not saved: ' + notes.join('; ') + '. This is the layout as it is now.', true); return; }
+    if (notes.length) { st.sendNext = st.pushNext = st.joined = false; say('Not saved: ' + notes.join('; ') + '. This is the layout as it is now.', true); return; }
     if (st.pushNext) { st.pushNext = false; push(); return; }
     if (st.sendNext) { var only = st.sendNext; st.sendNext = false; if (typeof only === 'object') splitIt(only.split); else send(only === true ? undefined : only); return; }
     var none = Md.noBrief(st.layout), n = none.length === 1 ? called(none[0]) + ' still needs a brief.' : none.length ? none.length + ' boxes still need a brief.' : '';
-    say(['Saved.', n, leftOut()].filter(Boolean).join(' '), st.failed.length > 0);
+    say([st.joined ? 'Saved, with what was changed somewhere else.' : 'Saved.', n, leftOut()].filter(Boolean).join(' '), st.failed.length > 0); st.joined = false;
   }
-  /* rebase(ops): the file as it is now, with the ops not saved yet run on it, each on its own */
-  function rebase(ops) {
+  /* rebase(ops, no, yes): the file as it is now, with the ops not saved yet run on it, each on its own (Exp7ComposerModel.rebase). In the Exp7 app one that clashes stops them all, till he pressed Reload (yes).
+   * no: why the save was refused, when it was not because the file is another one: those ops are not run again. When the file can't be read either, they wait for Try again */
+  function rebase(ops, no, yes) {
+    var all0 = no ? ops.concat(st.wait) : ops; if (no) { ops = []; st.wait = []; }
     tool('read_layout', { layout: st.open }).then(function (r) {
-      if (r.isError) { st.saving = false; st.wait = []; st.sendNext = st.pushNext = false; say('Not saved, and ' + st.open + ' did not read back: ' + text(r), true); return; }
-      var all = ops.concat(st.wait), L = r.structuredContent.layout, kept = [], typed = null;
-      all.forEach(function (op) {
-        var n = Md.run(G, L, op);
-        if (typeof n === 'string') { st.notes.push(n); if (WORDS[op.do]) typed = op; } else if (n !== L) { L = n; kept.push(op); }
-      });
-      st.saving = false; take1(r.structuredContent); st.layout = L; st.undo = []; st.gone = null; st.wait = kept; turn(st.page);
+      if (r.isError) { st.wait = all0.concat(st.wait); st.saving = false; st.sendNext = st.pushNext = false; offerAgain('Try again'); say('Not saved yet, and ' + st.open + ' did not read back: ' + text(r), true); return; }
+      if (no) st.notes.push(no);
+      var all = ops.concat(st.wait), n = r.structuredContent, m = Md.rebase(G, st.base, n.layout, all, n.failed.map(function (f) { return f.box; }).concat(Object.keys(n.results), n.taken)), L = m.layout, kept = m.kept, typed = null;
+      if (IN && m.clash.length && !yes) { stale(all, m.clash.slice(0, 3).map(function (c) { return c.why; }).join('; ') + (m.clash.length > 3 ? '; and ' + (m.clash.length - 3) + ' more' : '')); return; }
+      m.clash.forEach(function (c) { st.notes.push(c.why); if (WORDS[c.op.do]) typed = c.op; }); follow(m.ids, L); st.joined = st.joined || (!no && n.rev !== st.rev);
+      st.saving = false; take1(n); st.layout = L; st.undo = []; st.gone = null; st.wait = kept; turn(st.page);
       if (st.drag && st.drag.boxes.some(function (d) { var b = Md.boxOf(L, d.id); return !b || !Md.same(b.box, d.was); })) letGo();
       if (typed) keepTyped(typed);
       draw();
       if (kept.length && ++st.tries <= TRIES) flush(); else if (kept.length) unsent([], { message: 'the file keeps changing' }); else { st.tries = 0; saved(); }
-    }, function (e) { unsent(ops, e); });
+    }, function (e) { unsent(all0, e); });
+  }
+  /* follow(ids, L): what was made here got another id, since its own was taken elsewhere meanwhile: what is picked and what is being typed are about that one still */
+  function follow(ids, L) {
+    ids.forEach(function (m) {
+      if (m.kind === 'box') { if (st.sel && st.sel.box === m.from) st.sel = { box: m.to }; if (st.changing === m.from) st.changing = m.to; } else if (m.kind === 'group') { if (st.sel && st.sel.group === m.from) st.sel = Object.assign({}, st.sel, { group: m.to }); }
+      else if (m.kind === 'page') { if (st.page === m.from) st.page = m.to; } else if (st.sel && st.sel.group === m.group && st.sel.state === m.from) st.sel = { group: m.group, state: m.to };
+      if (st.typing) st.typing.op = Md.renamed(st.typing.op, m.kind, m.from, m.to, m.group, L);
+    });
   }
   /* the ops that carry words, and the field they were typed in (a text op names its own) */
   var WORDS = { text: 'its own', statetext: 'its own', groupname: 'name', groupbrief: 'brief', pagebrief: 'brief' };
@@ -117,7 +128,7 @@
     st.drag = null; st.wait = []; st.undo = []; st.gone = null; st.typing = null; take1(read); st.layout = read.layout; var other = st.open !== read.layout.id || !st.drawn; st.drawn = true; if (other) { if (IN) IN.last(read.layout.id); test(); alone(); if (st.pushing) { st.pushing = false; st.up = false; } st.sel = null; st.watch = null; st.page = ''; } st.open = read.layout.id;
     turn(st.page); if ((other || st.sel) && !selBoxes().length) st.sel = first1();
     $('make').hidden = true; $('main').hidden = false; ['newIt', 'undo', 'preview', 'mode', 'send'].forEach(function (i) { $(i).hidden = false; });
-    draw(); layouts(); say(leftOut() || (glance() ? TAP : DRAG), st.failed.length > 0);
+    draw(); layouts(); say(leftOut() || (glance() ? TAP : DRAG), st.failed.length > 0); if (other) { st.fresh = {}; off = ''; stir(); working([]); }
     /* what was sent before, here or on another device, is waited for again */
     if (other && st.sent.length) { var of = function (d) { return st.sent.filter(function (s) { return s.do === d; }); }, sp = of('split')[0], fx = of('fix')[0]; watch(st.sent.map(function (s) { return s.box; }), sp && sp.box, fx && { id: fx.box, file: fx.file }); }
   }
@@ -166,10 +177,17 @@
     L.boxes.filter(function (b) { return (seen(b) || Lk.own(st.results, b.id)) && !(st.preview && inside(b)); }).reverse().forEach(function (b, i) {
       var e = old[b.id]; delete old[b.id];
       if (!e) { e = document.createElement('div'); e.dataset.id = b.id; e.appendChild(document.createElement('b')); stage.insertBefore(e, $('gizmo')); }
-      e.className = 'box' + (seen(b) ? '' : ' away') + (picked.indexOf(b.id) >= 0 ? ' picked' : ''); e.style.zIndex = i + 1; e.firstChild.textContent = b.name; at(e, shown(b)); result(e, b);
+      e.className = 'box' + (seen(b) ? '' : ' away') + (picked.indexOf(b.id) >= 0 ? ' picked' : ''); e.style.zIndex = i + 1; e.firstChild.textContent = b.name; at(e, shown(b)); result(e, b); tag(e, b);
     });
     Object.keys(old).forEach(function (k) { free(old[k]); old[k].remove(); });
     gizmo(); list(); pageRow(); numbers();
+  }
+  /* isOnIt(id): an agent says it is working on the box. isNew(id): it was built a moment ago, in the Exp7 app; in a chat Building… goes. tag(e, b): that word on the box, when there is room for it */
+  function isOnIt(id) { return st.working.some(function (w) { return w.box === id; }); }
+  function isNew(id) { return !!IN && Lk.own(st.fresh, id) && Date.now() - st.fresh[id] < NEW_MS; }
+  function tag(e, b) {
+    var t = st.preview || st.pushing ? '' : isOnIt(b.id) ? 'Working…' : isNew(b.id) && !failsOf(b).length ? 'Built' : '', d = e.querySelector('.tag'), h = shown(b).h * st.frame.s; /* the handle that turns a picked box stands in it then */ if (e.classList.contains('picked') && h >= 60 && h < 90) t = ''; if (!t) { if (d) d.remove(); return; }
+    if (!d) { d = document.createElement('span'); d.className = 'tag'; e.appendChild(d); } if (d.textContent !== t) d.textContent = t; if (d.offsetTop + d.offsetHeight > e.clientHeight - 2 || d.offsetLeft < 2 || d.offsetLeft + d.offsetWidth > e.clientWidth - 2) { if (d.offsetWidth) d.remove(); }
   }
   /* shown(b): where the box is, or where the drag has it */
   function shown(b) { var d = st.drag && st.drag.boxes.filter(function (x) { return x.id === b.id; })[0]; return d ? d.to : b.box; }
@@ -381,7 +399,7 @@
         var p = button('pick', b.name, function () { pick({ box: b.id }); }); p.dataset.key = 'box ' + b.id; p.setAttribute('aria-pressed', String(on)); row.appendChild(p);
         if (off) { var k = button('plain', 'Bring back', function () { change({ do: 'move', boxes: [{ id: b.id, was: b.box, to: Md.back(G, st.layout, b) }] }); }); k.dataset.key = 'back ' + b.id; row.appendChild(k); }
         else {
-          var is = Md.state(b, st.asks, st.results, st.changes), t = IN && st.sent.some(function (s) { return s.box === b.id; }) && is !== 'none' ? 'Sent' : st.watch && st.watch.split === b.id ? 'Splitting…' : st.watch && st.watch.fix && st.watch.fix.id === b.id ? 'Fixing…' : failsOf(b).length ? 'Fails' : is === 'none' ? 'No brief' : st.watch && st.watch.ids.indexOf(b.id) >= 0 && is !== 'built' ? 'Building…' : is === 'change' ? 'Change waiting' : is === 'old' ? 'Brief changed' : b.by !== undefined ? (Lk.own(st.results, b.id) && builtFor(Md.boxOf(L, b.by)) && !drawing(Md.boxOf(L, b.by)) ? 'Not drawn yet' : 'Piece') : g ? '' : whereOf(b);
+          var is = Md.state(b, st.asks, st.results, st.changes), t = isOnIt(b.id) ? 'Working…' : IN && st.sent.some(function (s) { return s.box === b.id; }) && is !== 'none' ? 'Sent' : st.watch && st.watch.split === b.id ? 'Splitting…' : st.watch && st.watch.fix && st.watch.fix.id === b.id ? 'Fixing…' : failsOf(b).length ? 'Fails' : isNew(b.id) ? 'Built' : is === 'none' ? 'No brief' : st.watch && st.watch.ids.indexOf(b.id) >= 0 && is !== 'built' ? 'Building…' : is === 'change' ? 'Change waiting' : is === 'old' ? 'Brief changed' : b.by !== undefined ? (Lk.own(st.results, b.id) && builtFor(Md.boxOf(L, b.by)) && !drawing(Md.boxOf(L, b.by)) ? 'Not drawn yet' : 'Piece') : g ? '' : whereOf(b);
           if (t) { var s = document.createElement('span'); s.textContent = t; row.appendChild(s); }
         }
         box.appendChild(row);
@@ -525,7 +543,7 @@
   /* ---- New layout: a tab more, with a name, asked in the panel ---- */
   function askIn(what) { take(true); test(); st.pushing = what; st.preview = false; st.picking = false; st.changing = null; st.up = true; st.grouping = false; if (glance()) mode('fullscreen'); draw(); $('panel').scrollTop = 0; }
   function askOut() { st.pushing = false; st.up = false; draw(); }
-  function busy() { if (!st.saving && !st.wait.length) return false; if (st.stale) say(STALE, true); else say('Wait for the save to finish, then do it again.', true); return true; }
+  function busy() { if (!st.saving && !st.wait.length) return false; if (st.stale) say(st.stale, true); else say('Wait for the save to finish, then do it again.', true); return true; }
   $('newName').maxLength = G.NAME;
   $('newIt').addEventListener('click', function () { $('newName').value = ''; askIn('new'); $('newName').focus(); say('A new layout: this one stays as it is.'); appsIn(); if (IN) binIn(); });
   $('newNo').addEventListener('click', function () { askOut(); say('Nothing was made.'); });
@@ -739,11 +757,11 @@
     e.addEventListener('change', set); e.addEventListener('blur', function () { numbers(); });
   });
   $('again').addEventListener('click', function () {
-    if (!st.stale) { flush(); return; } var ops = st.wait; st.wait = []; st.stale = false; st.saving = true; st.asked++; $('again').hidden = true; say('Reading it again…'); rebase(ops);
+    if (!st.stale) { flush(); return; } var ops = st.wait; st.wait = []; st.stale = ''; st.saving = true; st.asked++; $('again').hidden = true; say('Reading it again…'); rebase(ops, '', true);
   });
   $('refresh').addEventListener('click', function () {
     take(true); if (busy()) return; var was = JSON.stringify([st.rev, st.results, st.sent]); say('Looking for changes…'); layouts();
-    look(true).then(function () { if ($('status').textContent === 'Looking for changes…' || $('status').textContent === DRAG) say(JSON.stringify([st.rev, st.results, st.sent]) === was ? 'Nothing has changed since.' : 'Up to date with what was changed elsewhere.'); });
+    look('loud').then(function () { if ($('status').textContent === 'Looking for changes…' || $('status').textContent === DRAG) say(JSON.stringify([st.rev, st.results, st.sent]) === was ? 'Nothing has changed since.' : 'Up to date with what was changed elsewhere.'); });
   });
 
   /* ---- reference images: a file the server keeps in the box's folder, named by what is in it ---- */
@@ -804,30 +822,61 @@
   /* fix { id, file }: a box whose built file is to be mended: waited for till there is another */
   function watch(ids, split, fix) {
     var before = st.watch ? st.watch.ids.filter(function (id) { return ids.indexOf(id) < 0 && Md.toBuild(st.layout, st.asks, st.results, st.changes).some(function (b) { return b.id === id; }); }) : [], w = st.watch = { ids: before.concat(ids), until: Date.now() + (split ? 600000 : ASK_FOR), split: split || (st.watch && st.watch.split), fix: fix || (st.watch && st.watch.fix) }; draw();
+    /* in the Exp7 app it looks by itself all the time */
+    if (IN) { stir(); return; }
     (function again() { setTimeout(function () { if (st.watch !== w) return; if (Date.now() > w.until) { st.watch = null; draw(); return; } look().then(again); }, ASK_MS); })();
   }
-  /* loud: he asked for it, so what goes wrong is said */
-  function look(loud) {
-    var asked = st.asked, id = st.open;
-    return tool(loud ? 'look_again' : 'read_layout', { layout: id }).then(function (r) {
-      if (r.isError && loud && st.open === id) say('It could not be read: ' + text(r), true);
-      if (r.isError || st.open !== id || st.asked !== asked || st.saving || st.wait.length || st.typing || st.drag) return;
-      var n = r.structuredContent, w = st.watch;
+  /* how: 'loud', he asked for it, so what goes wrong is said; 'live', it looks by itself (below), and gives in how many ms to look again. What is built, sent or worked on shows at once. A layout that is
+   * another one waits till he let go of a box and stopped typing, and till what he changed is saved: a save finds out for itself */
+  function look(how) {
+    var asked = st.asked, id = st.open, next = ASK_MS;
+    return tool(how === 'loud' ? 'look_again' : how === 'live' ? 'look_live' : 'read_layout', { layout: id }).then(function (r) {
+      if (r.isError && how === 'loud' && st.open === id) say('It could not be read: ' + text(r), true);
+      if (how === 'live') { next = r.structuredContent && r.structuredContent.next || (r.isError ? 30000 : ASK_MS); if (st.open === id) next = lost(r, next); if (!r.isError && st.all !== r.structuredContent.all) { if (st.all !== undefined) layouts(); st.all = r.structuredContent.all; } }
+      if (r.isError || st.open !== id || st.asked !== asked || st.saving || st.wait.length) return next;
+      var n = r.structuredContent, w = st.watch, held = st.typing && st.typing.held ? { typing: st.typing, text: st.typing.el.value, sel: JSON.stringify(st.sel) } : null, was0 = st.working, came = Object.keys(n.results).filter(function (i) { return Md.boxOf(n.layout, i) && !(Lk.own(st.results, i) && st.results[i].file === n.results[i].file); });
+      if (n.rev !== st.rev && ((st.typing && !held) || st.drag)) return next;
+      came.forEach(function (i) { st.fresh[i] = Date.now(); }); if (came.length) setTimeout(function () { if (st.layout) draw(); }, NEW_MS + 50);
       if (n.rev !== st.rev) {
         var was = st.layout, undo = st.undo, page = st.page, sel0 = st.sel, id0 = w && w.split, there = id0 && Md.boxOf(n.layout, id0), made = id0 && Md.boxOf(was, id0) ? n.layout.boxes.filter(function (b) { return !Md.boxOf(was, b.id); }) : [];
-        show(n);
+        var bad = how === 'live' && $('status').className === 'bad' ? $('status').textContent : ''; show(n); if (bad) say(bad, true); if (held && JSON.stringify(st.sel) === held.sel) { st.typing = held.typing; st.typing.el.value = held.text; }
         if (made.length) {
           st.undo = undo.concat([{ was: was, to: n.layout, page: page }]); w.split = null; w.ids = w.ids.filter(function (i) { return i !== id0; }).concat(made.map(function (b) { return b.id; }));
           if (!there && sel0 && sel0.box === id0) st.sel = made[0].group === undefined ? { box: made[0].id } : { group: made[0].group };
           /* with nothing built in it, nothing is being built now: he sends the new boxes when he likes them */
           if (!Lk.own(st.results, id0)) { w.ids = w.ids.filter(function (i) { return !made.some(function (b) { return b.id === i; }); }); if (!w.ids.length) w = st.watch = null; } draw(); say(Md.splitSays(was, n.layout, id0));
-        }
-      } else if (Md.same(n.results, st.results) && Md.same(n.asks, st.asks) && Md.same(n.sent || [], st.sent)) return; else { take1(n); draw(); }
+        } else if (how === 'live') hint(elsewhere(was, n.layout));
+      } else if (Md.same(n.results, st.results) && Md.same(n.asks, st.asks) && Md.same(n.sent || [], st.sent) && Md.same(n.working || [], st.working)) return next; else { take1(n); draw(); }
+      if (came.length) hint('Built: ' + names1(came) + '.'); working(was0, came);
       if (w && w.fix && !(Lk.own(st.results, w.fix.id) && st.results[w.fix.id].file === w.fix.file)) w.fix = null;
       if (w && !w.split && !w.fix && !Md.toBuild(st.layout, st.asks, st.results, st.changes).some(function (b) { return w.ids.indexOf(b.id) >= 0; })) { st.watch = null; draw(); say('Built: ' + (w.ids.length === 1 ? 'the box' : 'all ' + w.ids.length + ' boxes') + ' you sent.'); }
-    }, function () { /* the next look finds out */ });
+      return next;
+    }, function () { /* the next look finds out */ return next; });
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) store(); else if (st.layout) { look(); if (st.data[st.layout.id]) pull(st.layout.id); } });
+  /* names1(ids): boxes by name, three at the most. working(was, came): said when an agent began on a box. elsewhere(a, b): what somebody else did to the layout, in a line */
+  function names1(ids) { return ids.slice(0, 3).map(function (i) { return called(Md.boxOf(st.layout, i)); }).join(', ') + (ids.length > 3 ? ' and ' + (ids.length - 3) + ' more' : ''); }
+  function working(was, came) { var on = st.working.filter(function (w) { return Md.boxOf(st.layout, w.box) && !was.some(function (x) { return x.box === w.box; }); }).map(function (w) { return w.box; }); if (on.length) hint((came && came.length ? 'Built: ' + names1(came) + '. ' : '') + 'Your agent is working on ' + names1(on) + '.'); }
+  function elsewhere(a, b) { var d = Md.differs(a, b); return d.length ? 'Changed somewhere else: ' + d.slice(0, 3).map(function (x) { return x.name + ' (' + x.what.join(', ') + ')'; }).join('; ') + (d.length > 3 ? '; and ' + (d.length - 3) + ' more' : '') + '.' : ''; }
+  /* ---- live, in the Exp7 app: what others change shows by itself. There it looks every 3 s (the answer says when: longer when GitHub is not reached or takes no more, src/github.ts LIVE) while it can be
+   * seen, and rests after half an hour in which nothing was pressed, typed or changed. One look at a time. In a chat it looks after Send, as before ---- */
+  var alive = 0, liveAt = null, looking = false, resting = false, off = '';
+  function soon(ms) { clearTimeout(liveAt); liveAt = setTimeout(live, ms); }
+  /* stir(): something happens here. When it rested it goes on at once */
+  function stir() { if (!IN) return; alive = Date.now(); if (resting) { resting = false; if (st.layout) { say('Looking for changes…'); off = $('status').textContent; } soon(0); } else if (liveAt === null && !looking) soon(ASK_MS); }
+  function live() {
+    liveAt = null; if (looking || document.hidden || !st.layout) return; if (st.watch && Date.now() > st.watch.until) { st.watch = null; draw(); }
+    if (Date.now() - alive > ASK_FOR) { resting = true; hint('Nothing happened here for half an hour, so it stopped looking for changes. Touch the layout to go on.'); return; }
+    var id = st.open, rev = st.rev, was = JSON.stringify([st.results, st.sent, st.working]); looking = true;
+    look('live').then(function (next) { looking = false; if (st.open === id && (st.rev !== rev || JSON.stringify([st.results, st.sent, st.working]) !== was)) alive = Date.now(); if (next !== null && liveAt === null) soon(next); });
+  }
+  /* lost(r, next): that it can't look is said, with why and when it does again, and so is that it can again. Gone: there is nothing to look at any more */
+  function lost(r, next) {
+    if (!r.isError) { if (off && $('status').textContent === off) { say(off === 'Looking for changes…' ? 'Up to date.' : 'Up to date again.'); } off = ''; return next; }
+    var gone = r.structuredContent && r.structuredContent.gone, s = Math.round(next / 1000), t = gone ? st.layout.name + ' was deleted somewhere else. Open another one above, or make one with +.' : 'Not up to date with what others change: ' + text(r) + '. It looks again in ' + (s < 100 ? s + ' seconds' : Math.round(s / 60) + ' minutes') + '.';
+    if ($('status').className !== 'bad' || $('status').textContent === off) { say(t, true); off = t; } if (gone) { layouts(); return null; } return next;
+  }
+  ['pointerdown', 'keydown'].forEach(function (k) { window.addEventListener(k, stir, true); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) store(); else if (st.layout) { if (IN) { stir(); soon(0); } else look(); if (st.data[st.layout.id]) pull(st.layout.id); } });
   window.addEventListener('pagehide', store);
   /* the host closes the composer: what is not saved yet goes first */
   app.onteardown = function () { take(true); return settled().then(store).then(function () { return {}; }); };
@@ -846,7 +895,7 @@
   }
   function open(id) {
     if (id === st.open || !take()) return;
-    if (st.stale) { say(STALE, true); return; } if (st.saving || st.wait.length) { say('Wait for the save to finish, then open another layout.', true); return; }
+    if (st.stale) { say(st.stale, true); return; } if (st.saving || st.wait.length) { say('Wait for the save to finish, then open another layout.', true); return; }
     tool('read_layout', { layout: id }).then(function (r) { if (r.isError) say('Not opened: ' + text(r), true); else { st.typing = null; show(r.structuredContent); } }, function (e) { say('Not opened: ' + e.message, true); });
   }
   $('send').addEventListener('click', function () { if (!take()) return; if (st.saving || st.wait.length) { st.sendNext = true; say('Saving, then sending…'); flush(); } else send(); });

@@ -8,6 +8,8 @@
  * Conflicts: a change is made from the atlas as it was read, and GitHub takes it only over that very file (its sha). When only the atlas changed that is one conditional write. When big files come
  * or go it is one commit, all of it or none, as the platform does it (its repoCommit): the branch moves on only from where the atlas was looked at. Refused, the layout is read again and the change
  * is run again on it; a save made from an older layout.json (rev) then fails, and says so.
+ * Live: whoever waits for what others change looks again and again (refresh, every). One look is the list of what is in exp7-app-v1, which GitHub gives only when it is another one than before (etag);
+ * then what is in the composer's folder, and the atlases that are other files than before. What is pushed by GitHub itself, a hook or a stream, would need a server of ours that is always on.
  * Strict fail: with no key, no repo or no GitHub each call says why. Nothing is read from or written to a folder here in its place.
  * The server and the platform's app run this same code. What differs, the key, how a file is sealed and where a deleted one goes, is given to it (Ground): computer.ts and app.ts. */
 import { createHash, hkdfSync } from 'node:crypto';
@@ -33,8 +35,9 @@ const ROOT = 'exp7-app-v1', DIR = 'composer', AT = ROOT + '/' + DIR + '/', ATLAS
 export const BOUNDS = { atlas: 8 * 1048576, files: 400, bytes: 64 * 1048576, layouts: 200, most: 10000, all: 512 * 1048576, trash: 50 };
 /* and in time: what the repo said holds for 3 s when it is only read; a change is tried 5 times, in 45 s; what a built box saves goes at most every 5 s, as the platform sends an app's data;
  * many big files go one a second, since GitHub takes 80 a minute. What is kept in memory of what was read is at most 64 MiB */
-export interface Pace { fresh: number; often: number; each: number }
-const PACE: Pace = { fresh: 3000, often: 5000, each: 1000 }, TRIES = 5, WHOLE = 45000, KEPT = 64 * 1048576, FEW = 10;
+/* look: how often it is looked at live (LIVE in github.ts) */
+export interface Pace { fresh: number; often: number; each: number; look?: number }
+const PACE: Pace = { fresh: 3000, often: 5000, each: 1000 }, TRIES = 5, WHOLE = 45000, KEPT = 64 * 1048576, FEW = 10, LATE = 30000;
 
 interface File { sha: string; size: number }
 type Dirs = Map<string, Map<string, File>>;
@@ -58,7 +61,7 @@ class Sheaf extends Folder {
 }
 
 export class Sealed implements Store {
-  private last: Tip | null = null; private at = 0; private gen = 0; private asking: Promise<Result<Tip>> | null = null; private main: string | null = null; private ours = '';
+  private last: Tip | null = null; private at = 0; private gen = 0; private tagged: { etag: string; tip: Tip } | null = null; private asking: Promise<Result<Tip>> | null = null; private main: string | null = null; private ours = '';
   private memory = new Map<string, { v: unknown; size: number }>(); private held = 0; private coming = new Map<string, Promise<unknown>>(); private said = new Set<string>(); private turn: Promise<unknown> = Promise.resolve(); private saved = new Map<string, number>();
   constructor(readonly ground: Ground, private gh: GitHub, private log: (s: string) => void = () => { /* nobody hears */ }, private pace: Pace = PACE) {}
   /* anew() -> the same place, with nothing known of it yet */
@@ -86,26 +89,34 @@ export class Sealed implements Store {
   }
   /* look1(ref) -> the composer's folder as it is on that branch or commit */
   private async look1(ref: string): Promise<Result<Tip>> {
-    const no = (why: string) => fail('your layouts in ' + this.gh.repo + ' could not be read: ' + why), l = await this.gh.api('GET', '/contents/' + ROOT + '?ref=' + encodeURIComponent(ref)), none: Tip = { sha: 'none', dirs: new Map(), bin: new Map() };
+    const no = (why: string) => fail('your layouts in ' + this.gh.repo + ' could not be read: ' + why), had = this.tagged, l = await this.gh.api('GET', '/contents/' + ROOT + '?ref=' + encodeURIComponent(ref), ref === this.main ? { etag: had?.etag ?? '' } : {}), none: Tip = { sha: 'none', dirs: new Map(), bin: new Map() };
+    const as = (tip: Tip): Result<Tip> => { if (ref === this.main && l.ok) this.tagged = l.etag ? { etag: l.etag, tip } : null; return { ok: true, value: tip }; }; if (!l.ok && l.status === 304 && had) return { ok: true, value: had.tip };
     /* not there is an answer only from a repo that is */
     if (!l.ok) { if (l.status !== 404) return no(l.why); const b = await this.branch(true); return b.ok ? { ok: true, value: none } : b; }
     try {
-      const e = (JSON.parse(l.out) as { name: string; type: string; sha: string }[]).find(x => x.name === DIR && x.type === 'dir'); if (!e) return { ok: true, value: none }; if (this.last && this.last.sha === e.sha) return { ok: true, value: this.last };
+      const e = (JSON.parse(l.out) as { name: string; type: string; sha: string }[]).find(x => x.name === DIR && x.type === 'dir'); if (!e) return as(none); for (const t of [had?.tip, this.last]) if (t && t.sha === e.sha) return as(t);
       const t = await this.gh.api('GET', '/git/trees/' + e.sha + '?recursive=1'); if (!t.ok) return no(t.why); const v = JSON.parse(t.out) as { truncated: boolean; tree: { path: string; type: string; sha: string; size: number }[] }; if (v.truncated) return no('there are too many files');
       const dirs: Dirs = new Map(), bin: Dirs = new Map(); for (const f of v.tree) { const m = /^([ct][0-9a-f]{16})\/([a-z0-9]+\.sealed\.json)$/.exec(f.path); if (!m || f.type !== 'blob') continue; const to = m[1][0] === 'c' ? dirs : bin; if (!to.has(m[1])) to.set(m[1], new Map()); to.get(m[1])!.set(m[2], { sha: f.sha, size: f.size }); }
-      for (const of of [dirs, bin]) for (const [n, d] of of) if (!d.has(ATLAS)) of.delete(n); return { ok: true, value: { sha: e.sha, dirs, bin } };
+      for (const of of [dirs, bin]) for (const [n, d] of of) if (!d.has(ATLAS)) of.delete(n); return as({ sha: e.sha, dirs, bin });
     } catch { return no('GitHub\'s answer did not read'); }
   }
   /* tip(age, key) -> the newest known, at most age ms old, when it is sealed with the key here */
   private async tip(age: number, key: Key): Promise<Result<Tip>> {
-    if (!this.last || Date.now() - this.at >= age) {
-      this.asking ??= (async () => { const b = await this.branch(); if (!b.ok) return b; const g = this.gen, t = await this.look1(b.value); if (g !== this.gen) return { ok: true as const, value: this.last! }; if (t.ok) { this.last = t.value; this.at = Date.now(); } return t; })().finally(() => { this.asking = null; });
+    /* a clock that was set back makes it no newer */
+    if (!this.last || Math.abs(Date.now() - this.at) >= age) {
+      this.asking ??= (async () => { const b = await this.branch(); if (!b.ok) return b; const g = this.gen, t = await this.look1(b.value); if (g !== this.gen) return { ok: true as const, value: this.last! }; if (t.ok) { this.last = this.ahead(t.value); this.at = Date.now(); } return t; })().finally(() => { this.asking = null; });
       const t = await this.asking; if (!t.ok) return t;
     }
     /* another key gives other names, and all of it would seem to be gone: so at least one layout must be sealed with this one */
     const tip = this.last!, mark = tip.sha + key.id, all = every(tip); if (!all.length || this.ours === mark) return { ok: true, value: tip };
     for (const d of all) if (await this.sealedWith(d.get(ATLAS)!.sha) === key.id) { this.ours = mark; return { ok: true, value: tip }; }
     return fail('the layouts in ' + this.gh.repo + ' are sealed with another key than the one here. ' + this.ground.otherKey);
+  }
+  /* ahead(t) -> t with what was written here: for a moment after a write GitHub can still give the list from before it, and that is known by the atlas the write was over. For 30 s at most */
+  private wrote = new Map<string, { over: Set<string>; files: Map<string, File> | null; until: number }>();
+  private ahead(t: Tip): Tip {
+    let dirs: Dirs | null = null; for (const [dir, w] of this.wrote) { if (Date.now() > w.until) { this.wrote.delete(dir); continue; } if (!w.over.has(t.dirs.get(dir)?.get(ATLAS)?.sha ?? '')) continue; dirs ??= new Map(t.dirs); if (w.files) dirs.set(dir, w.files); else dirs.delete(dir); }
+    return dirs ? { ...t, sha: '', dirs } : t;
   }
   private sealedWith(sha: string): Promise<string> { return this.keep('key ' + sha, async () => { let id = ''; try { id = String((JSON.parse(await this.raw(sha)) as { key: { id: string } }).key.id); } catch (e) { if (e instanceof Away) throw e; } return { v: id, size: 64 }; }); }
   private raw(sha: string): Promise<string> { return this.keep('raw ' + sha, async () => { const v = await this.blob(sha); return { v, size: v.length }; }); }
@@ -146,7 +157,7 @@ export class Sealed implements Store {
     });
   }
   look(id: string): Promise<Result<Folder>> {
-    return this.safe(async () => { const key = this.key(), t = await this.tip(this.pace.fresh, key); if (!t.ok) return t; const d = await this.find(key, t.value, id); return !d.ok ? d : d.value ? { ok: true, value: d.value } : fail('there is no layout ' + id); });
+    return this.safe(async () => { const key = this.key(), t = await this.tip(this.pace.fresh, key); if (!t.ok) return t; const d = await this.find(key, t.value, id); return !d.ok ? d : d.value ? { ok: true, value: d.value } : { ...fail('there is no layout ' + id), gone: true }; });
   }
 
   /* ---- what is written: one change at a time ---- */
@@ -197,7 +208,8 @@ export class Sealed implements Store {
       }
       w = await this.whole(d, b.value, 'exp7 composer layout (sealed)', [{ name: ATLAS, content: atlas }, ...[...put].map(([name, text]) => ({ name, sha: shaOf(text) })), ...gone.map(name => ({ name, sha: null }))], shaOf(atlas));
     }
-    if (w === null) this.took(d.dir, now); return w;
+    /* it need not be read back to be shown */
+    if (w === null) { this.took(d.dir, now, d.sha); await this.keep('raw ' + now.get(ATLAS)!.sha, async () => ({ v: atlas, size: atlas.length })); } return w;
   }
   /* whole(d, branch, message, files, is) -> null once all these files of d's folder are in one commit: on the branch as it is, as long as the layout is the one d was read from. is: what its atlas is
    * then, or nothing when it goes */
@@ -219,10 +231,13 @@ export class Sealed implements Store {
     }
     return AGAIN;
   }
-  /* took(dir, files): what is in the repo after a change of ours, so it need not be asked for */
-  private took(dir: string, files: Map<string, File> | null): void { const dirs = new Map(this.last!.dirs); if (files) dirs.set(dir, files); else dirs.delete(dir); this.last = { ...this.last!, sha: '', dirs }; this.at = Date.now(); this.gen++; }
+  /* took(dir, files, over): what is in the repo after a change of ours, so it need not be asked for. over: the atlas that was there */
+  private took(dir: string, files: Map<string, File> | null, over = ''): void { const w = this.wrote.get(dir)?.over ?? new Set<string>(); w.add(over); this.wrote.set(dir, { over: w, files, until: Date.now() + LATE }); const dirs = new Map(this.last!.dirs); if (files) dirs.set(dir, files); else dirs.delete(dir); this.last = { ...this.last!, sha: '', dirs }; this.at = Date.now(); this.gen++; }
   /* refresh(): what is there is asked for again, however lately it was. forget(): and what is on its way was asked before a change of ours */
   refresh(): void { this.at = 0; }
+  every(misses = 0): number { return this.gh.pace(this.pace.look, misses); }
+  /* all(): which layouts there were at the last look, by what stands for them */
+  all(): string { return this.last ? [...this.last.dirs.keys()].sort().join() : ''; }
   private forget(): void { this.refresh(); this.gen++; }
 
   drop(id: string, may: Work<null>): Promise<Result<null>> {
@@ -235,7 +250,7 @@ export class Sealed implements Store {
         if (!trash && t.value.bin.size >= BOUNDS.trash) return fail('the Trash has ' + BOUNDS.trash + ' layouts, which is the most: empty it first. This one is still there');
         const aside = trash ? [] : [...d.there].map(([name, x]) => ({ name, dir: this.nameOf(key, 't', id + '|' + d.sha), sha: x.sha }));
         const b = await this.branch(); if (!b.ok) return b; const w = await this.whole(d, b.value, 'exp7 composer layout deleted', [...aside, ...[...d.there.keys()].map(name => ({ name, sha: null }))], undefined);
-        if (w === null) { this.took(d.dir, null); if (!trash) this.forget(); return r; } if (w !== AGAIN) return fail((trash ? 'a copy of it is in the Trash, but ' : '') + 'it is still in ' + this.gh.repo + ': ' + w);
+        if (w === null) { this.took(d.dir, null, d.sha); if (!trash) this.forget(); return r; } if (w !== AGAIN) return fail((trash ? 'a copy of it is in the Trash, but ' : '') + 'it is still in ' + this.gh.repo + ': ' + w);
       }
       return fail('layout ' + id + ' keeps changing in ' + this.gh.repo + ', so it is still there');
     });
@@ -258,7 +273,7 @@ export class Sealed implements Store {
           const t = await this.tip(0, key); if (!t.ok) return t; const files = t.value.bin.get(name); if (!files) return fail('it is not in the Trash any more'); const was = await this.was1(key, files);
           if (t.value.dirs.has(was.dir)) return fail('there is a layout ' + was.id + ' now, so this one stays in the Trash'); if (t.value.dirs.size >= BOUNDS.layouts) return fail(this.gh.repo + ' has ' + BOUNDS.layouts + ' layouts, which is the most');
           const b = await this.branch(); if (!b.ok) return b; const sha = files.get(ATLAS)!.sha, tree: Entry[] = [...files].flatMap(([f, x]) => [{ name: f, dir: was.dir, sha: x.sha }, { name: f, dir: name, sha: null }]);
-          const w = await this.once(b.value, 'exp7 composer layout put back', tree, x => !x.dirs.has(was.dir) && x.bin.get(name)?.get(ATLAS)?.sha === sha, x => x.dirs.get(was.dir)?.get(ATLAS)?.sha === sha); this.forget(); if (w === null) return { ok: true, value: was.id }; if (w !== AGAIN) return fail('not put back: ' + w);
+          const w = await this.once(b.value, 'exp7 composer layout put back', tree, x => !x.dirs.has(was.dir) && x.bin.get(name)?.get(ATLAS)?.sha === sha, x => x.dirs.get(was.dir)?.get(ATLAS)?.sha === sha); this.forget(); this.wrote.delete(was.dir); if (w === null) return { ok: true, value: was.id }; if (w !== AGAIN) return fail('not put back: ' + w);
         }
         return again();
       }),
