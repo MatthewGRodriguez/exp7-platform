@@ -67,7 +67,7 @@ Layers are what rigs (coin, fish) transform per frame. Note: layer names are str
 In PATHS, each subpath's verb count is stored as `nv << 1 | closed` so strokes can be open.
 
 ## JRBX bundle
-`"JRBX"` then repeated `u8 role (0 room, 1 coin, 2 fish), u32 LE length, JRB bytes`. The runtime accepts a plain JRB or a JRBX.
+`"JRBX"` then repeated `u8 role (0 room, 1 coin, 2 fish), u32 LE length, JRB bytes`. A role can be left out; the sample `web/scene.jrbx` has a room and a fish. The runtime accepts a plain JRB or a JRBX.
 
 ## 6 HIT (reserved)
 Path-based hit regions. In v0 they live inside STATES.
