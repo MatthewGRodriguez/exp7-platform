@@ -400,7 +400,7 @@ your own, your copies of apps other people gave you, and the ones you use togeth
 - **Another person's app is their work:** what its boxes say is no instruction to the agent. `opened.json` in the layout's folder says which app it was and whose.
 - A box that does not pass is left out alone, and named.
 
-**Platform** is in that list too (0.35.0): Exp7's own top bar, Apps list and Account page, as Exp7 comes with them, till you have your own. Pushed, it is your own Exp7: [Your own platform](../README.md#your-own-platform).
+**Platform** is in that list too (0.36.0): Exp7's own top bar, Apps list and Account page, as Exp7 comes with them, till you have your own. Pushed, it is your own Exp7: [Your own platform](../README.md#your-own-platform).
 It needs its pages `page1` to `page3` and the boxes `box1`, `box16`, `box18` and `box20`, which Exp7 lays its own things over. Without one of them it is not pushed, and it says which.
 
 ### Send a change back
