@@ -123,7 +123,7 @@ node dist/server.js --home ~/Exp7/apps-mcp --platform you/exp7-app-data --gh "$(
 1. Close the composer first, so nothing changes in the folder meanwhile.
 2. It names each layout: **imported, and read back the same** (every file was read out of the repo again, opened and compared byte for byte), **in the repo already, and the same**, or **NOT imported**, with why.
    A layout that is in the repo already is never written over. Run it again as often as you like: it goes on with what is missing. It ends with an error (exit code 1) when one was not imported.
-3. What it leaves: built files that newer ones replaced, finished app files (made again at any time), and files that are no part of a layout. It names those.
+3. What it leaves: built files that newer ones replaced, finished app files (made again at any time), and files that are no part of a layout. It says how many of the first and names the last.
 4. In your agent's config, put `"--home", "/Users/you/Exp7/apps-mcp"` where `"--dir", "/Users/you/Exp7/composer-layouts"` is, and start the agent again. For the online composer, run
    `mac/composer-online.sh install-repo …` (On your phone, below).
 5. **Keep the old folder until you are satisfied.** Nothing reads or changes it any more. To go back, put `--dir` and the folder in the config again: it is as it was on the day you moved, without what you
