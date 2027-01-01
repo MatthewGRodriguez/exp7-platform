@@ -21,6 +21,7 @@ An agent works with a pushed app through a server of its own beside this one, `e
 | `mac/composer-online.sh` | Keeps the online composer and its tunnel running on a Mac. |
 | `src/platform.ts` | Push app: a finished layout put in the person's app repo, through GitHub's own `gh`. |
 | `src/composer.ts` | The tools and the screen resource. |
+| `skills/` | Optional topic skills the agent can load on demand (MCP Skills). Not packed into the platform. |
 | `src/handlers.ts` | What the screen asks, and what it is answered: by a tool over MCP, or straight in the Exp7 app. |
 | `src/layouts.ts` | What is in a layout and what can be done to one, with the composer's own checks. |
 | `src/store.ts`, `src/local.ts` | Where layouts are kept: everything of a layout is read and written through it. What each file may be; and the folder on this computer, and its Trash. |
@@ -43,9 +44,15 @@ An agent works with a pushed app through a server of its own beside this one, `e
 | `build/build-screen.mjs` | Puts the screen, those functions and the MCP Apps SDK into one file, `dist/composer.html`. |
 
 Built with `@modelcontextprotocol/server` 2.6.0 (the 2026-07-28 MCP spec) and `@modelcontextprotocol/ext-apps` 2.2.0. It uses
-tools and resources only: no Roots, Sampling, Logging or HTTP+SSE. Claude Desktop runs it over stdio; the phone reaches it over
-Streamable HTTP ("On your phone"). It answers a host that opens the 2026-07-28 way
-(`server/discover`) and one that opens with a 2025-era `initialize`, since hosts today still send that.
+tools, resources and optional topic skills (`skills/`, listed with `skills/list`): no Roots, Sampling, Logging or HTTP+SSE.
+Claude Desktop runs it over stdio; the phone reaches it over Streamable HTTP ("On your phone"). It answers a host that opens
+the 2026-07-28 way (`server/discover`) and one that opens with a 2025-era `initialize`, since hosts today still send that.
+
+### Optional topic skills (0.35.0)
+
+Craft notes the agent can load when a box brief needs them, and skip otherwise. They are advice to learn from, not new structure
+in boxes or the platform. Today: `3d-characters`, for a brief that asks for a 3D person. The always-loaded composer instructions
+only point at the list; the skill text stays out of every turn until the agent reads it.
 
 ### Tools
 
