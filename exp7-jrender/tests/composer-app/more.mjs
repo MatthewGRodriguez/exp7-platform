@@ -48,7 +48,7 @@ async function device(name, opt = {}) {
     async again() { await p.evaluate(async () => { await composerLeave(5000); await composerMount(); }); me.f = await (await p.waitForSelector('.composerFrame')).contentFrame(); await me.f.waitForFunction(() => !document.getElementById('main').hidden); me.f = await inBrowser(me.f); },
     tool: (n, x) => p.evaluate(([n, x]) => CA.kept.at.tool(n, x), [n, x]), says: () => me.f.textContent('#status'),
     async said(re, ms = 15000) { try { await me.f.waitForFunction(s => new RegExp(s).test(document.getElementById('status').textContent), re.source, { timeout: ms }); return true; } catch { return false; } },
-    async press(sel) { const l = me.f.locator(sel).first(); await l.waitFor({ state: 'visible' }); if (opt.hasTouch) await l.tap(); else await l.click(); await wait(80); /* a box of the toolbar asks the composer, in a message */ },
+    async press(sel) { /* over these the composer has a button of its own */ const l = me.f.locator(/^#(fileSave|fileCopy|addImage)$/.test(sel) ? 'button.over[data-for="' + sel.slice(1) + '"]' : sel).first(); await l.waitFor({ state: 'visible' }); if (opt.hasTouch) await l.tap(); else await l.click(); await wait(80); /* a box of the toolbar asks the composer, in a message */ },
     /* where the tab is, and whether all of it is in sight in the row */
     tabIn: id => me.f.evaluate(id => { const t = document.getElementById('tabs').parentNode, x = t.querySelector('[data-id="' + id + '"]'), a = t.getBoundingClientRect(), r = x.getBoundingClientRect(); return r.left >= a.left - 1 && r.right <= a.right + 1; }, id) };
   all.push(me); return me;
