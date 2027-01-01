@@ -1,6 +1,6 @@
 {
   "name": "exp7-apps-mcp",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "description": "Your Exp7 apps for an agent on this computer: it asks an app what the app gives, and nothing is changed.",
   "type": "module",
