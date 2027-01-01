@@ -403,7 +403,7 @@ your own, your copies of apps other people gave you, and the ones you use togeth
 **Platform** is in that list too (0.36.0): Exp7's own top bar, Apps list and Account page, as Exp7 comes with them, till you have your own. Pushed, it is your own Exp7: [Your own platform](../README.md#your-own-platform).
 It needs its pages `page1` to `page3` and the boxes `box1`, `box16`, `box18` and `box20`, which Exp7 lays its own things over. Without one of them it is not pushed, and it says which.
 
-**Composer** is there as well (0.37.0): the composer's own screen. Pushed, its toolbar is yours: [Your own toolbar](#your-own-toolbar).
+**Composer** is there as well (0.37.0): the composer's own screen. Pushed, its toolbar and its bottom line are yours: [Your own composer](#your-own-composer).
 
 ### Send a change back
 
@@ -416,20 +416,22 @@ An app belongs to its owner, and only they can write it. Whoever uses it togethe
 - **Where it is:** the change in the sender's app repo (`exp7-app-v1/changes/SID.json`), the answers in the owner's (`SID.answers.json`). In a public repo anyone can read them, notes too. No brief, reference image or saved data is in them.
 - A copy of someone's app can't be sent back: its owner does not know who has one. The platform itself does not tell the owner that a change came; the composer does, when **+** is pressed.
 
-### Your own toolbar
+### Your own composer
 
-The toolbar is boxes of the layout `composer` (0.37.0): what comes with the composer is `screen/composer.exp7-app.json`, and what you pushed is `layouts/composer.json` in your app repo. It is the box `box8`, the bar, and every box of the first page whose middle is on it. The widest box, the tabs, gets the width that is left; the others keep their size and order, and are larger and closer on a phone (`screen/bar.js`).
+The toolbar (0.37.0) and the line at the bottom (0.38.0) are boxes of the layout `composer`: what comes with the composer is `screen/composer.exp7-app.json`, and what you pushed is `layouts/composer.json` in your app repo. The toolbar is the box `box8`, the bar, and every box of the first page whose middle is on it. The line is the box `status`, and every box whose middle is on that. The widest box, the tabs, gets the width that is left; the others keep their size and order, and are larger and closer on a phone (`screen/bar.js`).
 
 | Shared value | What it is |
 | --- | --- |
 | `composer.now` | What the composer says: `{ layouts: [{ id, name }], open, undo, preview, whole, way, drop }`. `way` is what the fullscreen button does now. `drop` is whether the open layout can be deleted, and is not there where that is not offered. Only the composer sets it. |
-| `composer.ask` | What a box asks: `{ n, do, id }`, with a new `n` each time. `do` is `open` (with the layout's `id`), `new`, `drop` (it asks first), `undo`, `preview`, `mode` or `send`. Anything else is not done. |
+| `composer.line` | What the line says, and its buttons now: `{ say, bad, buttons: [{ do, label, on, off }], dark, finger, live }`. `on` is there for a button that stays pressed in, `off` is while it is being done. `live` is true in the composer and not there in a picture of it. Only the composer sets it. |
+| `composer.ask` | What a box asks: `{ n, do, id }`, with a new `n` each time. `do` is `open` (with the layout's `id`), `new`, `drop` (it asks first), `undo`, `preview`, `mode` or `send`, or one of the line's buttons while it is there: `change`, `real`, `file`, `push`, `refresh`, `again`. Anything else is not done. |
 | `composer.away.ID` | `true` when box `ID` has nothing to show: it leaves its place to the tabs. |
+| `composer.tall.ID` | How high the line has to be for what box `ID` says, in pixels, from 34 to 120. |
 
-- The boxes run sealed, as every built box does. They get the names of your layouts and nothing in them. What they share is not saved.
+- The boxes run sealed, as every built box does. They get the names of your layouts, and what the composer says to you. A box that fails is said on a line of the composer's own. What they share is not saved.
 - In the layout itself, in Preview, the box Status line answers them, with made-up layouts.
 - Somebody else's composer, added as your copy, is not used as it came. Open it, change it and push it, and it is yours.
-- One that does not read, or has no bar, is said, and the one that comes with the composer is there.
+- One that does not read, or has no bar or line, is said, and the one that comes with the composer is there.
 
 ### What a built box does to the others
 

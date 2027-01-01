@@ -15,13 +15,13 @@ import type { Result } from './store.js';
 export interface Pushed { repo: string; file: string; name: string; was: 'new' | 'updated' | 'same'; public: boolean; boxes: string[]; left: string[]; older: string[]; uses: string[]; kinds: string[] }
 /* The app platform is Exp7's own screens (Matthew 2027-01-01: "we make the platform an app that doesn't show on the app list and still stored in the app-data"): the top bar, the Apps list and the
  * Account page. The platform lays its own things over some of its boxes, by their ids: where they have to be. Its platWhy asks the same. */
-/* The app composer is the composer's own screen (Matthew 2027-01-01), so far its toolbar: the boxes on the box8 of its first page (screen/bar.js). Neither is in the Apps list. */
+/* The app composer is the composer's own screen (Matthew 2027-01-01), so far its toolbar and the line at its bottom: the boxes on box8 and on status of its first page (screen/bar.js). Neither is in the Apps list. */
 export const SCREENS = 'platform', COMPOSER = 'composer';
 export type Original = (id: string) => string;
 const NEEDS: [string, string][] = [['box1', 'page2'], ['box20', 'page2'], ['box18', 'page3'], ['box16', 'page3']];
 export function screensWhy(text: string, id = SCREENS): string | null {
   const a = JSON.parse(text) as { pages?: string[]; boxes: { id: string; page?: string; kind: string }[] };
-  if (id === COMPOSER) return a.boxes.some(b => b.id === 'box8' && b.kind === 'html' && (b.page === undefined || b.page === a.pages?.[0])) ? null : 'nothing is built in a box box8, the bar its toolbar is on, on its first page';
+  if (id === COMPOSER) { for (const [id, what] of [['box8', 'the bar its toolbar is on'], ['status', 'the line at its bottom']]) if (!a.boxes.some(b => b.id === id && b.kind === 'html' && (b.page === undefined || b.page === a.pages?.[0]))) return 'nothing is built in a box ' + id + ', ' + what + ', on its first page'; return null; }
   for (const p of ['page1', 'page2', 'page3']) if (!a.pages?.includes(p)) return 'it has no page ' + p;
   for (const [b, p] of NEEDS) if (!a.boxes.some(x => x.id === b && x.page === p)) return 'nothing is built in a box ' + b + ' on ' + p; return null;
 }
@@ -95,7 +95,7 @@ export class Platform {
     const first: Found[] = (this.original ? [[SCREENS, 'Platform'], [COMPOSER, 'Composer']] : []).filter(([id]) => !mine.value.some(f => f.name === id + '.json')).map(([id, name]) => ({ id, app: id, name, how: 'original', repo: this.repo, sha: '' }));
     return { ok: true, value: { left, apps: [...first, ...own, ...joined].sort((a, b) => a.name.localeCompare(b.name)) } };
   }
-  /* toolbar() -> the app composer as this person pushed it, which the composer's screen takes its toolbar from, or null. A copy of another person's, as it came, is not used: the note beside it
+  /* toolbar() -> the app composer as this person pushed it, which the composer's screen takes its toolbar and the line at its bottom from, or null. A copy of another person's, as it came, is not used: the note beside it
    * says which file that was (is), and once this person changed it and pushed it, it is another one */
   async toolbar(): Promise<Result<Record<string, unknown> | null>> {
     const l = await this.folder('layouts'); if (!l.ok) return l; const f = l.value.find(x => x.name === COMPOSER + '.json'); if (!f) return { ok: true, value: null };
