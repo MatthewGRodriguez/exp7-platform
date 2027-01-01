@@ -49,7 +49,9 @@ command = "/opt/homebrew/bin/node"
 args = ["/full/path/exp7-apps-mcp/dist/server.js", "--home", "/Users/you/Exp7/apps-mcp", "--platform", "you/exp7-app-data", "--gh", "/opt/homebrew/bin/gh"]
 ```
 
-`--off budget` switches an app off, `--forget-key` takes the key away. Both hold from the next question on; an app that is already running with its data is ended within 5 minutes.
+The composer (`exp7-composer-mcp`) opens your layouts with the same key, from this same folder.
+
+`--off budget` switches an app off, `--forget-key` takes the key away, for the composer too. Both hold from the next question on; an app that is already running with its data is ended within 5 minutes.
 
 ## How it works
 

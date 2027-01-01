@@ -1,24 +1,20 @@
-/* Layouts on disk: one folder per layout, under the data folder the server was started with.
- *   DIR/<layout id>/layout.json   (exp7-composer-layout/1)
- *   DIR/<layout id>/<box id>/images/<name>   a box's reference images; a group's are under its id the same way
- *   DIR/<layout id>/<box id>/result.json     what was built for the box (exp7-composer-result/1), naming one file beside it,
- *                                            result-<what is in it>.<kind>
- *   DIR/<layout id>/<layout id>.exp7-app.json   the layout finished: one file the platform runs as an app
- *   DIR/<layout id>/data.json     what its built boxes share (exp7-composer-data/1), one value a key; only the screen reads it
- *   DIR/<layout id>/opened.json   the app it was opened from (exp7-composer-opened/1), when it was
- *   DIR/<layout id>/<box id>/errors.json     what failed in that file when the composer ran it (exp7-composer-errors/1)
+/* Layouts: what is in one, and everything done to one. Where they are kept is store.ts's: in the person's data repo, sealed, or in a folder on this computer. Either way a layout's files are
+ *   layout.json   (exp7-composer-layout/1)
+ *   <box id>/images/<name>   a box's reference images; a group's are under its id the same way
+ *   <box id>/result.json     what was built for the box (exp7-composer-result/1), naming one file beside it, result-<what is in it>.<kind>
+ *   <box id>/errors.json     what failed in that file when the composer ran it (exp7-composer-errors/1)
+ *   circuit.txt     the layout's own circuit, when it has one
+ *   data.json       what its built boxes share (exp7-composer-data/1), one value a key; only the screen reads it
+ *   opened.json     the app it was opened from (exp7-composer-opened/1), when it was
  * The fields follow the composer's view drafts (exp7-view-draft/6): a box is { id, name, box, depth } as a layer is, plus its
  * brief, and, when it has them, its group and its images. A layout with groups lists them. A layout with pages lists their ids, in
  * order, and each of its boxes names the one it is on; a layout without is one page.
  * A group or a page can have a brief of its own, for all its boxes together: a group's is in it, the pages' are in briefs, by page id. Runs and stages are left out. Every check is the composer's own (Exp7ComposerGeometry): boardWhy, boxWhy, depthWhy.
  * Strict fail and carry on: a box that fails is left out of what is read and named with why; the rest is read. A write that
- * fails changes nothing on disk. A write keeps each box the file holds that failed to read, as it is, and is refused when the
- * file is no longer the one its writer read (rev). Writes are atomic (a file beside the target, then a rename) and never leave the layout's
- * folder. */
-import fs from 'node:fs';
-import path from 'node:path';
-import { createHash, randomBytes } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+ * fails changes nothing. A write keeps each box the file holds that failed to read, as it is, and is refused when the
+ * file is no longer the one its writer read (rev). */
+import { createHash } from 'node:crypto';
+import { fail, type Folder, type Result, type Store } from './store.js';
 import { model, pieces, type Geometry, type Box, type Board, type Part, type State, apps } from './geometry.js';
 
 export const FORMAT = 'exp7-composer-layout/1';
@@ -37,7 +33,7 @@ export interface LayoutBox { id: string; name: string; box: Box; depth: number; 
 /* a group's states, one shown at a time: a box of the group is in one of them, or in every one */
 export interface GroupState { id: string; name: string; brief?: string }
 /* from: the box a group, or a box in a group, was made of by splitting it, which is not in the layout any more; its folder stays, with its reference images (named here) and what was built */
-/* images: reference images for all its boxes together, in DIR/<layout id>/<group id>/images */
+/* images: reference images for all its boxes together, in <group id>/images */
 export interface Group { id: string; name: string; brief?: string; images?: string[]; from?: From; states?: GroupState[] }
 export interface From { box: string; images?: string[] }
 export interface Layout { format: string; id: string; name: string; board: Board; boxes: LayoutBox[]; groups?: Group[]; pages?: string[]; briefs?: Record<string, string>; shape?: 'keep' }
@@ -92,10 +88,6 @@ function kindOf(bytes: Buffer): 'png' | 'jpg' | 'webp' | null {
     head.toString('latin1', 0, 4) === 'RIFF' && head.toString('latin1', 8, 12) === 'WEBP' ? 'webp' : null;
 }
 
-/* changed: the write was refused because the file is another one than its writer read */
-export type Result<T> = { ok: true; value: T } | { ok: false; why: string; changed?: true };
-const fail = (why: string): { ok: false; why: string } => ({ ok: false, why });
-
 /* exactKeys(o, want, may): o has every key of want, any of may, and no other */
 function exactKeys(o: unknown, want: string[], may: string[] = []): o is Record<string, unknown> {
   if (o === null || typeof o !== 'object' || Array.isArray(o)) return false;
@@ -104,14 +96,7 @@ function exactKeys(o: unknown, want: string[], may: string[] = []): o is Record<
 }
 
 export class Layouts {
-  readonly root: string;
-  /* trash: the program that puts a folder in the Trash (macOS 15 has this one); with another, it is given the same words */
-  constructor(readonly G: Geometry, dir: string, readonly trash = '/usr/bin/trash') {
-    /* the data folder must already be there: the server makes no folder of its own choosing */
-    const st = fs.statSync(dir, { throwIfNoEntry: false });
-    if (!st || !st.isDirectory()) throw new Error('the data folder ' + dir + ' is not a folder that exists');
-    this.root = fs.realpathSync(dir);
-  }
+  constructor(readonly G: Geometry, readonly store: Store) {}
 
   /* idWhy(id) -> null for a layout or box id the composer takes (IDS: a letter, then letters, digits or _, 40 at most) */
   idWhy(id: unknown, what: string): string | null {
@@ -121,14 +106,13 @@ export class Layouts {
     return typeof n === 'string' && n.trim().length > 0 && n.length <= this.G.NAME ? null : what + ' name is 1 to ' + this.G.NAME + ' characters';
   }
 
-  /* folder(id) -> the layout's folder, checked to be a real folder directly inside the data folder (no link out) */
-  private folder(id: string): Result<string> {
+  /* see(id, f) -> f of the layout as it is now. over(id, f): f changes it (store.ts) */
+  private async see<T>(id: string, f: (d: Folder) => Result<T> | Promise<Result<T>>): Promise<Result<T>> {
     const w = this.idWhy(id, 'a layout'); if (w) return fail(w);
-    const p = path.join(this.root, id), st = fs.lstatSync(p, { throwIfNoEntry: false });
-    if (!st) return fail('there is no layout ' + id);
-    if (st.isSymbolicLink() || !st.isDirectory()) return fail('layout ' + id + ' is not a plain folder in the data folder');
-    if (path.dirname(fs.realpathSync(p)) !== this.root) return fail('layout ' + id + ' is outside the data folder');
-    return { ok: true, value: p };
+    const d = await this.store.look(id); if (!d.ok) return d; try { return await f(d.value); } catch (e) { return fail((e as Error).message); }
+  }
+  private async over<T>(id: string, f: (d: Folder) => Result<T> | Promise<Result<T>>, often = false): Promise<Result<T>> {
+    const w = this.idWhy(id, 'a layout'); return w ? fail(w) : this.store.change(id, f, often);
   }
 
   /* groupsWhy(g) -> null when the layout's groups are a list of { id, name }, with a brief and the box it was made of (from) or without, each id once */
@@ -214,50 +198,45 @@ export class Layouts {
     return { ok: true, value: { layout: { format: FORMAT, id, name: x.name as string, board: x.board as Board, boxes, ...('groups' in x ? { groups: x.groups as Group[] } : {}), ...(pages ? { pages } : {}), ...('briefs' in x ? { briefs: x.briefs as Record<string, string> } : {}), ...('shape' in x ? { shape: 'keep' as const } : {}) }, failed, passed } };
   }
 
-  /* load(id) -> the layout's folder, its file as parsed JSON, and its rev */
-  private load(id: string): Result<{ folder: string; x: unknown; rev: string }> {
-    const f = this.folder(id); if (!f.ok) return f;
-    const file = path.join(f.value, 'layout.json'), st = fs.lstatSync(file, { throwIfNoEntry: false });
-    if (!st || !st.isFile()) return fail('layout ' + id + ' has no layout.json');
-    if (st.size > MAX_FILE) return fail('layout ' + id + '\'s layout.json is over ' + MAX_FILE + ' bytes');
-    try {
-      const bytes = fs.readFileSync(file);
-      return { ok: true, value: { folder: f.value, x: JSON.parse(bytes.toString('utf8')), rev: createHash('sha256').update(bytes).digest('hex') } };
-    } catch (e) { return fail('layout ' + id + '\'s layout.json is not JSON: ' + (e as Error).message); }
+  /* load(d) -> its layout.json as parsed JSON, and its rev */
+  private load(d: Folder): Result<{ x: unknown; rev: string }> {
+    const id = d.id, n = d.size('layout.json'); if (n === null) return fail('layout ' + id + ' has no layout.json');
+    if (n > MAX_FILE) return fail('layout ' + id + '\'s layout.json is over ' + MAX_FILE + ' bytes');
+    try { const text = d.text('layout.json'); return { ok: true, value: { x: JSON.parse(text), rev: createHash('sha256').update(text).digest('hex') } }; } catch (e) { return fail('layout ' + id + '\'s layout.json is not JSON: ' + (e as Error).message); }
   }
-  read(id: string): Result<Read> {
-    const l = this.load(id); if (!l.ok) return l;
-    const c = this.check(l.value.x, id); if (!c.ok) return c;
-    const asks: Record<string, string> = {}, changes: Record<string, string[]> = {}, all = this.results(l.value.folder), L = c.value.layout, errors: Record<string, string[]> = {};
+  read(id: string): Promise<Result<Read>> { return this.see(id, d => this.readIn(d)); }
+  private readIn(d: Folder): Result<Read> {
+    const l = this.load(d); if (!l.ok) return l;
+    const c = this.check(l.value.x, d.id); if (!c.ok) return c;
+    const asks: Record<string, string> = {}, changes: Record<string, string[]> = {}, all = this.results(d), L = c.value.layout, errors: Record<string, string[]> = {};
     const mine = new Set([...L.boxes.flatMap(b => [b.id, ...(b.from ? [b.from.box] : [])]), ...(L.groups || []).flatMap(g => g.from ? [g.from.box] : [])]), results = Object.fromEntries(Object.entries(all).filter(([k]) => mine.has(k)));
-    L.boxes.forEach(b => { const e = Object.hasOwn(results, b.id) ? this.errors(l.value.folder, b.id, results[b.id].file) : []; if (e.length) errors[b.id] = e; });
-    c.value.layout.boxes.forEach(b => { asks[b.id] = askOf(b, c.value.layout); const w = Object.hasOwn(results, b.id) ? waiting(b, c.value.layout, results[b.id].ask) : null; if (w) changes[b.id] = w; });
-    const own = this.circuit(id);
-    return { ok: true, value: { layout: c.value.layout, failed: c.value.failed, rev: l.value.rev, asks, results, changes, errors, taken: Object.keys(all).filter(k => !mine.has(k)), ...(own.ok && own.value ? { circuit: true as const } : {}), ...this.opened(l.value.folder) } };
+    L.boxes.forEach(b => { const e = Object.hasOwn(results, b.id) ? this.errors(d, b.id, results[b.id].file) : []; if (e.length) errors[b.id] = e; });
+    L.boxes.forEach(b => { asks[b.id] = askOf(b, L); const w = Object.hasOwn(results, b.id) ? waiting(b, L, results[b.id].ask) : null; if (w) changes[b.id] = w; });
+    const own = this.circuitIn(d);
+    return { ok: true, value: { layout: L, failed: c.value.failed, rev: l.value.rev, asks, results, changes, errors, taken: Object.keys(all).filter(k => !mine.has(k)), ...(own.ok && own.value ? { circuit: true as const } : {}), ...this.opened(d) } };
   }
-  /* circuit(id) -> the layout's own circuit, circuit.txt in its folder, or '' when it has none. writeCircuit: over it; an empty text takes it away */
-  circuit(id: string): Result<string> {
-    const f = this.folder(id); if (!f.ok) return f; const at = path.join(f.value, 'circuit.txt'), st = fs.lstatSync(at, { throwIfNoEntry: false });
-    if (!st) return { ok: true, value: '' }; if (!st.isFile() || st.size > 4 * MAX_CIRCUIT) return fail('the circuit of ' + id + ' is not a plain file of at most ' + MAX_CIRCUIT + ' characters');
-    const text = fs.readFileSync(at, 'utf8'); return text.length > MAX_CIRCUIT ? fail('the circuit of ' + id + ' is over ' + MAX_CIRCUIT + ' characters') : { ok: true, value: text.trim() ? text : '' };
+  /* circuit(id) -> the layout's own circuit, circuit.txt, or '' when it has none. writeCircuit: over it; an empty text takes it away */
+  circuit(id: string): Promise<Result<string>> { return this.see(id, d => this.circuitIn(d)); }
+  private circuitIn(d: Folder): Result<string> {
+    const n = d.size('circuit.txt'); if (n === null) return { ok: true, value: '' }; if (n > 4 * MAX_CIRCUIT) return fail('the circuit of ' + d.id + ' is not a plain file of at most ' + MAX_CIRCUIT + ' characters');
+    const text = d.text('circuit.txt'); return text.length > MAX_CIRCUIT ? fail('the circuit of ' + d.id + ' is over ' + MAX_CIRCUIT + ' characters') : { ok: true, value: text.trim() ? text : '' };
   }
-  writeCircuit(id: string, text: string): Result<null> {
-    const l = this.read(id); if (!l.ok) return l; const f = this.folder(id); if (!f.ok) return f; if (text.length > MAX_CIRCUIT) return fail('a circuit is at most ' + MAX_CIRCUIT + ' characters');
-    if (!text.trim()) { fs.rmSync(path.join(f.value, 'circuit.txt'), { force: true }); return { ok: true, value: null }; }
-    const w = atomicWrite(f.value, 'circuit.txt', text); return w ? fail(w) : { ok: true, value: null };
+  writeCircuit(id: string, text: string): Promise<Result<null>> { return this.over(id, d => { const l = this.readIn(d); return l.ok ? this.setCircuit(d, text) : l; }); }
+  private setCircuit(d: Folder, text: string): Result<null> {
+    if (text.length > MAX_CIRCUIT) return fail('a circuit is at most ' + MAX_CIRCUIT + ' characters'); if (!text.trim()) { d.remove('circuit.txt'); return { ok: true, value: null }; }
+    const w = d.put('circuit.txt', text); return w ? fail(w) : { ok: true, value: null };
   }
 
   /* write(layout, rev) -> the layout as read back; it must pass whole (no failed box) to be written, over the file that rev
    * names and no other: a screen that shows an older file can't write over what came after it. A box in the file that failed to
    * read is kept as it is, since no screen was shown it. */
-  write(x: unknown, rev: string): Result<Read> {
+  async write(x: unknown, rev: string): Promise<Result<Read>> {
     const id = x !== null && typeof x === 'object' ? (x as { id?: unknown }).id : undefined;
     if (typeof id !== 'string') return fail('a layout to save names its id');
-    const f = this.folder(id); if (!f.ok) return f;
-    return alone(f.value, () => this.writeNow(x, id, rev));
+    return this.over(id, d => this.writeIn(d, x, rev));
   }
-  private writeNow(x: unknown, id: string, rev: string): Result<Read> {
-    const now = this.load(id); if (!now.ok) return now;
+  private async writeIn(d: Folder, x: unknown, rev: string): Promise<Result<Read>> {
+    const id = d.id, now = this.load(d); if (!now.ok) return now;
     const c = this.check(x, id); if (!c.ok) return c;
     if (now.value.rev !== rev) return { ok: false, why: 'layout ' + id + ' was changed after it was shown here.', changed: true };
     if (c.value.failed.length) return fail('not saved: ' + c.value.failed.map(b => 'box ' + b.box + ': ' + b.why).join('; '));
@@ -267,43 +246,40 @@ export class Layouts {
     if (!back.ok || JSON.stringify(back.value.layout) !== JSON.stringify(c.value.layout)) return fail('not saved: a box that failed to read gets in the way of this layout');
     const text = JSON.stringify(whole, null, 2) + '\n';
     if (Buffer.byteLength(text) > MAX_FILE) return fail('not saved: the layout would be over ' + MAX_FILE + ' bytes');
-    const w = atomicWrite(now.value.folder, 'layout.json', text); if (w) return fail('not saved: ' + w);
-    this.alike(id, held.value.layout, c.value.layout); return this.read(id);
+    const w = d.put('layout.json', text); if (w) return fail('not saved: ' + w);
+    await this.alike(d, held.value.layout, c.value.layout); return this.readIn(d);
   }
   /* split(id, box, boxes, states, first, stays) -> the layout with what is in that box made boxes, pieces, states and pages (the model's split), and what each page got */
-  split(id: string, box: string, boxes: Part[], states: State[] = [], first?: string, stays = false): Result<{ read: Read; ids: string[]; pages: { page: string; name: string; ids: string[] }[]; own: { id: string; name: string; ids: string[] }[] }> {
-    const f = this.folder(id); if (!f.ok) return f;
-    return alone(f.value, () => {
-      const l = this.read(id); if (!l.ok) return l; const L = l.value.layout, b = L.boxes.find(x => x.id === box); if (!b) return fail('layout ' + id + ' has no box ' + box);
+  split(id: string, box: string, boxes: Part[], states: State[] = [], first?: string, stays = false): Promise<Result<{ read: Read; ids: string[]; pages: { page: string; name: string; ids: string[] }[]; own: { id: string; name: string; ids: string[] }[] }>> {
+    return this.over(id, async d => {
+      const l = this.readIn(d); if (!l.ok) return l; const L = l.value.layout, b = L.boxes.find(x => x.id === box); if (!b) return fail('layout ' + id + ' has no box ' + box);
       const M = model(), op = M.split(L, b, boxes, states, [...l.value.failed.map(x => x.box), ...Object.keys(l.value.results), ...l.value.taken], first, stays), next = M.run(this.G, L, op);
       if (typeof next === 'string') return fail('not split: ' + next);
-      const w = this.writeNow(next, id, l.value.rev); return w.ok ? { ok: true, value: { read: w.value, ids: op.boxes.map(x => x.id), pages: op.states.map(s => ({ page: s.page, name: s.group.name, ids: s.boxes.map(x => x.id) })), own: op.own.map(s => ({ id: s.id, name: s.name, ids: s.boxes.map(x => x.id) })) } } : w;
+      const w = await this.writeIn(d, next, l.value.rev); return w.ok ? { ok: true, value: { read: w.value, ids: op.boxes.map(x => x.id), pages: op.states.map(s => ({ page: s.page, name: s.group.name, ids: s.boxes.map(x => x.id) })), own: op.own.map(s => ({ id: s.id, name: s.name, ids: s.boxes.map(x => x.id) })) } } : w;
     });
   }
 
   /* create(id, name, box) -> a new layout folder holding a phone portrait artboard and one box (step 1 proves the host with
    * one box). An id already taken is refused: nothing is written over. */
-  create(id: string, name: string, first: LayoutBox): Result<Read> {
+  async create(id: string, name: string, first: LayoutBox): Promise<Result<Read>> {
     const w = this.idWhy(id, 'a layout') || this.nameWhy(name, 'a layout\'s'); if (w) return fail(w);
-    const p = path.join(this.root, id);
-    if (fs.lstatSync(p, { throwIfNoEntry: false })) return fail('layout ' + id + ' is already there');
-    const layout: Layout = { format: FORMAT, id, name, board: { w: this.G.BOARD.first.w, h: this.G.BOARD.first.h }, boxes: [first] };
-    const c = this.check(layout, id); if (!c.ok) return c;
-    if (c.value.failed.length) return fail('not made: ' + c.value.failed.map(b => 'box ' + b.box + ': ' + b.why).join('; '));
-    try { fs.mkdirSync(p); } catch (e) { return fail('layout ' + id + '\'s folder could not be made: ' + (e as Error).message); }
-    const aw = atomicWrite(p, 'layout.json', JSON.stringify(layout, null, 2) + '\n');
-    if (aw) { fs.rmSync(p, { recursive: true, force: true }); return fail('not made: ' + aw); }
-    return this.read(id);
+    return this.store.make(id, d => {
+      const layout: Layout = { format: FORMAT, id, name, board: { w: this.G.BOARD.first.w, h: this.G.BOARD.first.h }, boxes: [first] };
+      const c = this.check(layout, id); if (!c.ok) return c;
+      if (c.value.failed.length) return fail('not made: ' + c.value.failed.map(b => 'box ' + b.box + ': ' + b.why).join('; '));
+      const aw = d.put('layout.json', JSON.stringify(layout, null, 2) + '\n'); return aw ? fail('not made: ' + aw) : this.readIn(d);
+    });
   }
 
-  private opened(folder: string): { opened?: Opened } {
-    const at = path.join(folder, 'opened.json'), st = fs.lstatSync(at, { throwIfNoEntry: false }); if (!st || !st.isFile() || st.size > 4096) return {};
-    try { const { format, ...o } = JSON.parse(fs.readFileSync(at, 'utf8')) as Opened & { format: string }; return format === OPENED ? { opened: o } : {}; } catch { return {}; }
+  private opened(d: Folder): { opened?: Opened } {
+    const n = d.size('opened.json'); if (n === null || n > 4096) return {};
+    try { const { format, ...o } = JSON.parse(d.text('opened.json')) as Opened & { format: string }; return format === OPENED ? { opened: o } : {}; } catch { return {}; }
   }
+  private setOpened(d: Folder, o: Opened | undefined): string | null { return d.put('opened.json', JSON.stringify({ format: OPENED, ...o }) + '\n'); }
   /* open(text, from, taken) -> a new layout from an app of the platform (what app, above, writes): its pages, groups, states, circuit and boxes, each with what is built in it, and the pieces
    * taken out of the page of the box that draws them. An app has no brief, reference image or name of a group in it, so there are none; its shared data is not in it either. The layout has the
    * app's id, or the next that is free (not a layout here, and not in taken). left: the boxes that did not pass, each with why; the others are there */
-  open(text: string, from: Opened, taken: string[]): Result<{ read: Read; left: Failed[] }> {
+  async open(text: string, from: Opened, taken: string[]): Promise<Result<{ read: Read; left: Failed[] }>> {
     let x: Record<string, unknown>; try { x = JSON.parse(text) as Record<string, unknown>; } catch { return fail('the app\'s file is not JSON'); }
     if (Buffer.byteLength(text) > MAX_APP || !exactKeys(x, ['format', 'id', 'name', 'board', 'boxes'], ['pages', 'shape', 'groups', 'uses', 'kinds', 'circuit']) || x.format !== APP_FORMAT || !Array.isArray(x.boxes) || !Array.isArray(x.groups ?? []) || !['string', 'undefined'].includes(typeof x.circuit)) return fail('the app\'s file is not one this composer knows (' + APP_FORMAT + ')');
     const w = this.idWhy(x.id, 'an app'); if (w) return fail(w); const P = pieces(), left: Failed[] = [], made = new Map<string, { kind: Kind; content: string }>();
@@ -325,168 +301,159 @@ export class Layouts {
       levels[at].push({ ...rest, brief: '' });
     }
     const boxes = levels.flatMap((l, i) => l.map(b => ({ ...b, depth: levels.length - i }))); if (!boxes.length) return fail('no box of the app could be opened' + (left.length ? ': ' + left[0].why : ''));
-    const no = new Set([...taken, ...fs.readdirSync(this.root)].map(t => t.toLowerCase())); let id = x.id as string; for (let n = 2; no.has(id.toLowerCase()); n++) id = (x.id as string).slice(0, 36) + '_' + n;
+    const there = await this.store.ids(); if (!there.ok) return there; const no = new Set([...taken, ...there.value].map(t => t.toLowerCase())); let id = x.id as string; for (let n = 2; no.has(id.toLowerCase()); n++) id = (x.id as string).slice(0, 36) + '_' + n;
     const c = this.check({ format: FORMAT, id, name: x.name, board: x.board, boxes, ...(groups.length ? { groups } : {}), ...(x.pages ? { pages: x.pages } : {}), ...(x.shape ? { shape: x.shape } : {}) }, id); if (!c.ok) return fail('the app does not open as a layout: ' + c.why);
-    left.push(...c.value.failed); const L = c.value.layout, p = path.join(this.root, id); if (L.groups) { L.groups = L.groups.filter(g => L.boxes.some(b => b.group === g.id)); if (!L.groups.length) delete L.groups; }
+    left.push(...c.value.failed); const L = c.value.layout; if (L.groups) { L.groups = L.groups.filter(g => L.boxes.some(b => b.group === g.id)); if (!L.groups.length) delete L.groups; }
     if (!L.boxes.length) return fail('no box of the app could be opened: ' + left[0].why);
     const file = JSON.stringify(L, null, 2) + '\n'; if (Buffer.byteLength(file) > MAX_FILE) return fail('the layout would be over ' + MAX_FILE + ' bytes');
-    try { fs.mkdirSync(p); } catch (e) { return fail('layout ' + id + '\'s folder could not be made: ' + (e as Error).message); }
-    const gone = (why: string) => { fs.rmSync(p, { recursive: true, force: true }); return fail('not opened: ' + why); };
-    const aw = atomicWrite(p, 'layout.json', file) || atomicWrite(p, 'opened.json', JSON.stringify({ format: OPENED, ...from }) + '\n'); if (aw) return gone(aw);
-    if (x.circuit) { const r = this.writeCircuit(id, x.circuit as string); if (!r.ok) return gone(r.why); }
-    for (const b of L.boxes) { const m = made.get(b.id)!, r = this.writeResult(id, b.id, askOf(b, L), m.kind, m.content); if (!r.ok) left.push({ box: b.id, why: r.why }); }
-    const r = this.read(id); return r.ok ? { ok: true, value: { read: r.value, left } } : gone(r.why);
+    return this.store.make(id, async d => {
+      const not = (why: string) => fail('not opened: ' + why), bad = [...left], w = d.put('layout.json', file) || this.setOpened(d, from); if (w) return not(w);
+      if (x.circuit) { const r = this.setCircuit(d, x.circuit as string); if (!r.ok) return not(r.why); }
+      for (const b of L.boxes) { const m = made.get(b.id)!, r = this.setResult(d, b.id, askOf(b, L), m.kind, m.content); if (!r.ok) bad.push({ box: b.id, why: r.why }); }
+      const r = this.readIn(d); return r.ok ? { ok: true, value: { read: r.value, left: bad } } : not(r.why);
+    });
   }
 
   /* partly(id): not all of the change it was opened from is in it */
-  partly(id: string): Result<Read> { const f = this.folder(id); if (!f.ok) return f; const { opened } = this.opened(f.value), w = atomicWrite(f.value, 'opened.json', JSON.stringify({ format: OPENED, ...opened, part: true }) + '\n'); return w ? fail(w) : this.read(id); }
+  partly(id: string): Promise<Result<Read>> { return this.over(id, d => { const { opened } = this.opened(d), w = this.setOpened(d, { ...opened!, part: true }); return w ? fail(w) : this.readIn(d); }); }
   /* rebase(id, base): the owner's file a layout goes on from now */
-  rebase(id: string, base: string): void { const f = this.folder(id); if (!f.ok) return; const { opened } = this.opened(f.value); if (opened) atomicWrite(f.value, 'opened.json', JSON.stringify({ format: OPENED, ...opened, base }) + '\n'); }
+  rebase(id: string, base: string): Promise<Result<null>> { return this.over(id, d => { const { opened } = this.opened(d), w = opened ? this.setOpened(d, { ...opened, base }) : null; return w ? fail(w) : { ok: true, value: null }; }); }
   /* takeIn(id, from, name) -> layout id with what layout from has: its boxes, groups, pages, circuit and what is built. A box, group, state or page that was there keeps its brief, its name in
    * the composer and its reference images, which an app does not hold */
-  takeIn(id: string, from: string, name: string): Result<Read> {
-    const a = this.read(id); if (!a.ok) return a; const b = this.read(from); if (!b.ok) return b; const A = a.value.layout, B = b.value.layout, own = this.circuit(from); if (!own.ok) return own;
+  takeIn(id: string, from: string, name: string): Promise<Result<Read>> { return this.see(from, s => this.over(id, d => this.takeFrom(d, s, name))); }
+  private async takeFrom(d: Folder, s: Folder, name: string): Promise<Result<Read>> {
+    const id = d.id, a = this.readIn(d); if (!a.ok) return a; const b = this.readIn(s); if (!b.ok) return b; const A = a.value.layout, B = b.value.layout, own = this.circuitIn(s); if (!own.ok) return own;
     const only = (o: object | undefined, keys: string[]) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => keys.includes(k)));
     const boxes = B.boxes.map(({ images: _i, ...x }) => { const o = A.boxes.find(y => y.id === x.id); return { ...only(o, ['images', 'changes', 'from']), ...x, brief: x.brief || o?.brief || '' }; });
     const groups = B.groups?.map(({ images: _i, ...x }) => { const o = A.groups?.find(y => y.id === x.id); return { ...x, ...only(o, ['name', 'brief', 'images', 'from']), ...(x.states ? { states: x.states.map(s => ({ ...s, ...only(o?.states?.find(y => y.id === s.id), ['name', 'brief']) })) } : {}) }; });
     const briefs = Object.fromEntries(Object.entries({ ...A.briefs, ...B.briefs }).filter(([p]) => B.pages?.includes(p)));
-    const { briefs: _b, groups: _g, ...rest } = B, w = this.write({ ...rest, id, name, boxes, ...(groups ? { groups } : {}), ...(Object.keys(briefs).length ? { briefs } : {}) }, a.value.rev); if (!w.ok) return w;
-    const c = this.writeCircuit(id, own.value); if (!c.ok) return c;
-    for (const x of B.boxes) if (Object.hasOwn(b.value.results, x.id)) { const r = this.readResult(from, x.id); if (!r.ok) return r; const d = this.writeResult(id, x.id, w.value.asks[x.id], r.value.kind, r.value.content); if (!d.ok) return d; }
-    return this.read(id);
+    const { briefs: _b, groups: _g, ...rest } = B, w = await this.writeIn(d, { ...rest, id, name, boxes, ...(groups ? { groups } : {}), ...(Object.keys(briefs).length ? { briefs } : {}) }, a.value.rev); if (!w.ok) return w;
+    const c = this.setCircuit(d, own.value); if (!c.ok) return c;
+    for (const x of B.boxes) if (Object.hasOwn(b.value.results, x.id)) { const r = await this.resultIn(s, x.id); if (!r.ok) return r; const t = this.setResult(d, x.id, w.value.asks[x.id], r.value.kind, r.value.content); if (!t.ok) return t; }
+    return this.readIn(d);
   }
 
-  /* remove(id, rev) -> the layout beside it, read, once this one's whole folder is in the Trash of this computer: nothing is erased here. Only the
+  /* remove(id, rev) -> the layout beside it, read, once this one is gone, with all of it in the Trash of this computer. Only the
    * layout that was shown (rev) goes, and never the last one, since the screen always has one open */
-  remove(id: string, rev: string): Result<Read> {
-    const f = this.folder(id); if (!f.ok) return f;
-    return alone(f.value, () => {
-      const now = this.load(id); if (!now.ok) return now;
-      if (now.value.rev !== rev) return { ok: false, why: 'layout ' + id + ' was changed after it was shown here, so it is still there.', changed: true };
-      const all = this.list().map(l => l.id), i = all.indexOf(id), beside = all[i + 1] ?? all[i - 1]; if (beside === undefined) return fail('it is the only layout, so it stays');
-      const next = this.read(beside); if (!next.ok) return next;
-      if (!fs.existsSync(this.trash)) return fail('there is no ' + this.trash + ' here to put it in the Trash with (macOS 15 or later has it), so it is still there');
-      try { execFileSync(this.trash, ['-s', f.value], { timeout: TRASH_MS, stdio: ['ignore', 'ignore', 'pipe'] }); } catch (e) { const x = e as { stderr?: Buffer; message: string }; return fail('the Trash did not take it: ' + (String(x.stderr || '').trim() || x.message)); }
-      return fs.lstatSync(f.value, { throwIfNoEntry: false }) ? fail('the Trash did not take it: its folder is still there') : next;
-    });
+  async remove(id: string, rev: string): Promise<Result<Read>> {
+    const held = (d: Folder): Result<null> => { const now = this.load(d); return !now.ok ? now : now.value.rev !== rev ? { ok: false, why: 'layout ' + id + ' was changed after it was shown here, so it is still there.', changed: true } : { ok: true, value: null }; };
+    const may = await this.see(id, held); if (!may.ok) return may;
+    const l = await this.list(); if (!l.ok) return l; const all = l.value.map(x => x.id), i = all.indexOf(id), beside = all[i + 1] ?? all[i - 1]; if (beside === undefined) return fail('it is the only layout, so it stays');
+    const next = await this.read(beside); if (!next.ok) return next;
+    const gone = await this.store.drop(id, held); return gone.ok ? next : gone;
   }
 
-  /* alike(id, was, layout): a page's new version of a shared box begins with what is built in that one, its names for the boxes and groups that went with it now their versions'. What can't be copied is just not
+  /* alike(d, was, layout): a page's new version of a shared box begins with what is built in that one, its names for the boxes and groups that went with it now their versions'. What can't be copied is just not
    * built yet, and Send asks for it */
-  private alike(id: string, was: Layout, layout: Layout): void {
+  private async alike(d: Folder, was: Layout, layout: Layout): Promise<void> {
     const old = new Set(was.boxes.map(b => b.id)), fresh = layout.boxes.filter(b => b.like !== undefined && !old.has(b.id)); if (!fresh.length) return;
-    const l = this.read(id); if (!l.ok) return; const to = new Map<string, string>();
+    const l = this.readIn(d); if (!l.ok) return; const to = new Map<string, string>();
     for (const b of fresh) { const s = layout.boxes.find(x => x.id === b.like); to.set(b.like!, b.id); if (s?.group !== undefined && b.group !== undefined) to.set(s.group, b.group); }
     /* and with the same reference images, each in its own folder */
-    const same = (a: string, b: string, names: string[] | undefined) => (names || []).forEach(n => { const i = this.readImage(id, a, n), f = i.ok ? this.images(id, b, true) : i; if (i.ok && f.ok) atomicWrite((f as { value: string }).value, n, Buffer.from(i.value.data, 'base64')); });
-    const at = new Set<string>(); for (const b of fresh) { same(b.like!, b.id, b.images); const g = layout.boxes.find(x => x.id === b.like)?.group; if (g !== undefined && b.group !== undefined && !at.has(g)) { at.add(g); same(g, b.group, layout.groups?.find(x => x.id === g)?.images); } }
+    const same = async (a: string, b: string, names: string[] | undefined) => { for (const n of names || []) if (d.size(a + '/images/' + n) !== null) d.put(b + '/images/' + n, await d.bytes(a + '/images/' + n)); };
+    const at = new Set<string>(); for (const b of fresh) { await same(b.like!, b.id, b.images); const g = layout.boxes.find(x => x.id === b.like)?.group; if (g !== undefined && b.group !== undefined && !at.has(g)) { at.add(g); await same(g, b.group, layout.groups?.find(x => x.id === g)?.images); } }
     for (const b of fresh) {
-      if (Object.hasOwn(l.value.results, b.id)) continue; const r = Object.hasOwn(l.value.results, b.like!) ? this.readResult(id, b.like!) : null; if (!r || !r.ok || !r.value) continue;
+      if (Object.hasOwn(l.value.results, b.id)) continue; const r = Object.hasOwn(l.value.results, b.like!) ? await this.resultIn(d, b.like!) : null; if (!r || !r.ok) continue;
       const own = l.value.results[b.like!].ask === l.value.asks[b.like!] ? l.value.asks[b.id] : l.value.results[b.like!].ask;
-      this.writeResult(id, b.id, own, r.value.kind, r.value.kind === 'html' ? r.value.content.replace(/(['"`])([A-Za-z][A-Za-z0-9_]{0,39})\1/g, (m, q: string, n: string) => to.has(n) ? q + to.get(n)! + q : m) : r.value.content);
+      this.setResult(d, b.id, own, r.value.kind, r.value.kind === 'html' ? r.value.content.replace(/(['"`])([A-Za-z][A-Za-z0-9_]{0,39})\1/g, (m, q: string, n: string) => to.has(n) ? q + to.get(n)! + q : m) : r.value.content);
     }
   }
   /* list() -> every layout that reads, by id, with its name */
-  list(): { id: string; name: string }[] {
-    return fs.readdirSync(this.root).filter(n => this.G.IDS.test(n)).sort().flatMap(id => { const r = this.read(id); return r.ok ? [{ id, name: r.value.layout.name }] : []; });
+  async list(): Promise<Result<{ id: string; name: string }[]>> {
+    const ids = await this.store.ids(); if (!ids.ok) return ids;
+    const all = await Promise.all(ids.value.filter(n => this.G.IDS.test(n)).sort().map(async id => { const r = await this.read(id); return r.ok ? [{ id, name: r.value.layout.name }] : []; })); return { ok: true, value: all.flat() };
   }
 
-  /* results(folder) -> what is built, by box id; a result that does not read is not there */
-  private results(folder: string): Record<string, Built> {
+  /* results(d) -> what is built, by box id; a result that does not read is not there */
+  private results(d: Folder): Record<string, Built> {
     const out: Record<string, Built> = {};
-    for (const box of fs.readdirSync(folder).filter(n => this.G.IDS.test(n))) { const r = this.result(folder, box); if (r) out[box] = r; }
+    for (const n of d.files()) { const box = /^([^/]+)\/result\.json$/.exec(n)?.[1], r = box !== undefined && this.G.IDS.test(box) ? this.result(d, box) : null; if (r) out[box!] = r; }
     return out;
   }
-  private result(folder: string, box: string): Built | null {
-    const dir = path.join(folder, box), st = fs.lstatSync(dir, { throwIfNoEntry: false }), at = path.join(dir, 'result.json');
-    if (!st || !st.isDirectory()) return null;
-    const f = fs.lstatSync(at, { throwIfNoEntry: false }); if (!f || !f.isFile() || f.size > 4096) return null;
-    let x: unknown; try { x = JSON.parse(fs.readFileSync(at, 'utf8')); } catch { return null; }
+  private result(d: Folder, box: string): Built | null {
+    const at = box + '/result.json', n = d.size(at); if (n === null || n > 4096) return null;
+    let x: unknown; try { x = JSON.parse(d.text(at)); } catch { return null; }
     if (!exactKeys(x, ['format', 'file', 'ask']) || x.format !== RESULT_FORMAT || typeof x.file !== 'string' || !RESULT.test(x.file) || typeof x.ask !== 'string' || !ASK.test(x.ask)) return null;
-    const r = fs.lstatSync(path.join(dir, x.file), { throwIfNoEntry: false });
-    return r && r.isFile() && r.size <= MAX_RESULT ? { kind: x.file.slice(x.file.lastIndexOf('.') + 1) as Kind, file: x.file, ask: x.ask } : null;
+    const size = d.size(box + '/' + x.file); return size !== null && size <= MAX_RESULT ? { kind: x.file.slice(x.file.lastIndexOf('.') + 1) as Kind, file: x.file, ask: x.ask } : null;
   }
   /* writeResult(id, box, ask, kind, content) -> what is built for one box of the layout. It writes in that box's folder and nowhere
-   * else: the file first, then result.json naming it, so a reader sees the result before or the new one. Files of results
-   * before stay. */
-  writeResult(id: string, box: string, ask: string, kind: Kind, content: string): Result<Built> {
-    const l = this.read(id); if (!l.ok) return l;
+   * else: the file first, then result.json naming it, so a reader sees the result before or the new one */
+  writeResult(id: string, box: string, ask: string, kind: Kind, content: string): Promise<Result<Built>> { return this.over(id, d => this.setResult(d, box, ask, kind, content)); }
+  private setResult(d: Folder, box: string, ask: string, kind: Kind, content: string): Result<Built> {
+    const id = d.id, l = this.readIn(d); if (!l.ok) return l;
     const b = l.value.layout.boxes.find(x => x.id === box); if (!b) return fail('layout ' + id + ' has no box ' + box);
     if (b.by !== undefined && (kind !== 'html' || pieces().source(content) === null)) return fail('box ' + box + ' is a piece that box ' + b.by + ' draws, so its result is html: one <script> that calls exp7.piece({ look(c, w, h, t, o) { ... } }), and nothing beside it');
     if (!ASK.test(ask)) return fail('ask is the box\'s value in asks, from read_layout');
     const bytes = Buffer.from(content, kind === 'html' || kind === 'svg' ? 'utf8' : 'base64');
     if (bytes.length > MAX_RESULT) return fail('a result is at most ' + MAX_RESULT + ' bytes');
     if (kind === 'html' ? !/<[a-z!][^>]*>/i.test(content) : kind === 'svg' ? !/<svg[\s>]/i.test(content) : kindOf(bytes) !== kind) return fail('that is not ' + kind);
-    const f = this.boxFolder(id, box, [], true); if (!f.ok) return f;
-    const file = 'result-' + createHash('sha256').update(bytes).digest('hex').slice(0, 16) + '.' + kind;
-    const w = atomicWrite(f.value, file, bytes) || atomicWrite(f.value, 'result.json', JSON.stringify({ format: RESULT_FORMAT, file, ask }, null, 2) + '\n');
-    return w ? fail('not written: ' + w) : { ok: true, value: { kind, file, ask } };
+    const file = 'result-' + createHash('sha256').update(bytes).digest('hex').slice(0, 16) + '.' + kind, had = this.result(d, box);
+    const w = d.put(box + '/' + file, bytes) || d.put(box + '/result.json', JSON.stringify({ format: RESULT_FORMAT, file, ask }, null, 2) + '\n'); if (w) return fail('not written: ' + w);
+    if (had && had.file !== file) d.spare(box + '/' + had.file); return { ok: true, value: { kind, file, ask } };
   }
-  /* errors(folder, box, file) -> what failed in that built file. writeErrors: the composer's screen says so, for the file it ran; at most 5 texts of 300 characters */
-  private errors(folder: string, box: string, file: string): string[] {
-    const at = path.join(folder, box, 'errors.json'), st = fs.lstatSync(at, { throwIfNoEntry: false }); if (!st || !st.isFile() || st.size > 8192) return [];
-    let x: unknown; try { x = JSON.parse(fs.readFileSync(at, 'utf8')); } catch { return []; }
+  /* errors(d, box, file) -> what failed in that built file. writeErrors: the composer's screen says so, for the file it ran; at most 5 texts of 300 characters */
+  private errors(d: Folder, box: string, file: string): string[] {
+    const at = box + '/errors.json', n = d.size(at); if (n === null || n > 8192) return [];
+    let x: unknown; try { x = JSON.parse(d.text(at)); } catch { return []; }
     return exactKeys(x, ['format', 'file', 'errors']) && x.format === ERRORS && x.file === file && Array.isArray(x.errors) && x.errors.every(e => typeof e === 'string') ? (x.errors as string[]).slice(0, 5) : [];
   }
-  writeErrors(id: string, box: string, file: string, errors: string[]): Result<null> {
-    const l = this.read(id); if (!l.ok) return l; if (!l.value.layout.boxes.some(b => b.id === box) || l.value.results[box]?.file !== file) return fail('that is not what is built for box ' + box);
-    const f = this.boxFolder(id, box, [], false); if (!f.ok) return f;
-    const w = atomicWrite(f.value, 'errors.json', JSON.stringify({ format: ERRORS, file, errors: errors.slice(0, 5).map(e => e.slice(0, 300)) }, null, 2) + '\n'); return w ? fail(w) : { ok: true, value: null };
+  writeErrors(id: string, box: string, file: string, errors: string[]): Promise<Result<null>> {
+    return this.over(id, d => {
+      const l = this.readIn(d); if (!l.ok) return l; if (!l.value.layout.boxes.some(b => b.id === box) || l.value.results[box]?.file !== file) return fail('that is not what is built for box ' + box);
+      const w = d.put(box + '/errors.json', JSON.stringify({ format: ERRORS, file, errors: errors.slice(0, 5).map(e => e.slice(0, 300)) }, null, 2) + '\n'); return w ? fail(w) : { ok: true, value: null };
+    });
   }
   /* undrawn(id, box) -> the box that should draw this piece and has a page that does not draw its pieces, or null */
-  undrawn(id: string, box: string): string | null {
-    const l = this.read(id); if (!l.ok) return null; const by = l.value.layout.boxes.find(b => b.id === box)?.by; if (by === undefined) return null;
-    const h = this.readResult(id, by); return h.ok && h.value.kind === 'html' && pieces().draws(h.value.content) ? null : by;
+  async undrawn(id: string, box: string): Promise<string | null> {
+    const l = await this.read(id); if (!l.ok) return null; const by = l.value.layout.boxes.find(b => b.id === box)?.by; if (by === undefined) return null;
+    const h = await this.readResult(id, by); return h.ok && h.value.kind === 'html' && pieces().draws(h.value.content) ? null : by;
   }
-  readResult(id: string, box: string): Result<Built & { content: string }> {
-    const f = this.boxFolder(id, box, [], false); if (!f.ok) return f;
-    const r = this.result(path.dirname(f.value), box); if (!r) return fail('nothing is built for box ' + box);
-    return { ok: true, value: { ...r, content: fs.readFileSync(path.join(f.value, r.file), r.kind === 'html' || r.kind === 'svg' ? 'utf8' : 'base64') } };
+  readResult(id: string, box: string): Promise<Result<Built & { content: string }>> { return this.see(id, d => this.resultIn(d, box)); }
+  private async resultIn(d: Folder, box: string): Promise<Result<Built & { content: string }>> {
+    const w = this.idWhy(box, 'a box'), r = w ? null : this.result(d, box); if (!r) return fail(w || 'nothing is built for box ' + box);
+    return { ok: true, value: { ...r, content: (await d.bytes(box + '/' + r.file)).toString(r.kind === 'html' || r.kind === 'svg' ? 'utf8' : 'base64') } };
   }
 
-  /* data(folder) -> data.json's keys and values as they are, {} when there is none yet, or why it does not read */
-  private data(folder: string): Result<Record<string, unknown>> {
-    const at = path.join(folder, 'data.json'), st = fs.lstatSync(at, { throwIfNoEntry: false });
-    if (!st) return { ok: true, value: {} };
-    if (!st.isFile() || st.size > MAX_FILE_DATA) return fail('data.json is not a plain file of at most ' + MAX_FILE_DATA + ' bytes');
-    let x: unknown; try { x = JSON.parse(fs.readFileSync(at, 'utf8')); } catch (e) { return fail('data.json is not JSON: ' + (e as Error).message); }
+  /* data(d) -> data.json's keys and values as they are, {} when there is none yet, or why it does not read */
+  private data(d: Folder): Result<Record<string, unknown>> {
+    const n = d.size('data.json'); if (n === null) return { ok: true, value: {} };
+    if (n > MAX_FILE_DATA) return fail('data.json is not a plain file of at most ' + MAX_FILE_DATA + ' bytes');
+    let x: unknown; try { x = JSON.parse(d.text('data.json')); } catch (e) { return fail('data.json is not JSON: ' + (e as Error).message); }
     if (!exactKeys(x, ['format', 'data']) || x.format !== DATA_FORMAT || x.data === null || typeof x.data !== 'object' || Array.isArray(x.data)) return fail('data.json is not exactly { format: ' + DATA_FORMAT + ', data }');
     return { ok: true, value: x.data as Record<string, unknown> };
   }
-  readData(id: string): Result<Record<string, unknown>> {
-    const f = this.folder(id); if (!f.ok) return f; const d = this.data(f.value); if (!d.ok) return d;
+  readData(id: string): Promise<Result<Record<string, unknown>>> {
     /* a value under a name that can't be one is not given; it stays in the file */
-    return { ok: true, value: Object.fromEntries(Object.entries(d.value).filter(([k]) => KEY.test(k))) };
+    return this.see(id, d => { const v = this.data(d); return v.ok ? { ok: true, value: Object.fromEntries(Object.entries(v.value).filter(([k]) => KEY.test(k))) } : v; });
   }
-  /* writeData(id, set, gone) -> these keys set and those taken away, in the data as it is on disk now: every other key stays, so
+  /* writeData(id, set, gone) -> these keys set and those taken away, in the data as it is kept now: every other key stays, so
    * two composers open at once lose nothing of each other's but a key they both set (the later one is kept). A data.json that
    * does not read is not written over. */
-  writeData(id: string, set: Record<string, unknown>, gone: string[]): Result<null> {
-    const f = this.folder(id); if (!f.ok) return f;
-    return alone(f.value, () => this.writeDataNow(f.value, set, gone));
-  }
-  private writeDataNow(folder: string, set: Record<string, unknown>, gone: string[]): Result<null> {
-    const d = this.data(folder); if (!d.ok) return d;
+  writeData(id: string, set: Record<string, unknown>, gone: string[]): Promise<Result<null>> { return this.over(id, d => this.setData(d, set, gone), true); }
+  private setData(at: Folder, set: Record<string, unknown>, gone: string[]): Result<null> {
+    const d = this.data(at); if (!d.ok) return d;
     if (![...Object.keys(set), ...gone].every(k => KEY.test(k))) return fail('a shared value\'s name is a letter, then letters, digits, _ or ., 80 characters at most');
     const data = { ...d.value, ...set }; gone.forEach(k => { delete data[k]; });
     if (JSON.stringify(data).length > MAX_DATA) return fail('the shared data would be over ' + MAX_DATA + ' characters');
-    const w = atomicWrite(folder, 'data.json', JSON.stringify({ format: DATA_FORMAT, data }, null, 2) + '\n');
+    const w = at.put('data.json', JSON.stringify({ format: DATA_FORMAT, data }, null, 2) + '\n');
     return w ? fail(w) : { ok: true, value: null };
   }
 
-  /* finish(id) -> the layout as one file the platform runs as an app (exp7-layout-app/1), beside layout.json: its pages, and each box
+  /* finish(id) -> the layout as one file the platform runs as an app (exp7-layout-app/1), put on this computer: its pages, and each box
    * that has a result with what is built in it. No brief, reference image or shared data goes in it. left: the boxes with nothing
    * built; pieces: the ones that are in the page of the box that draws them; older: the ones built from a brief that has changed since */
-  finish(id: string): Result<{ file: string } & Finished> {
-    const a = this.app(id); if (!a.ok) return a; const { text, ...more } = a.value;
-    const f = this.folder(id); if (!f.ok) return f; const name = id + '.exp7-app.json', w = atomicWrite(f.value, name, text);
-    return w ? fail(w) : { ok: true, value: { file: path.join(f.value, name), ...more } };
+  async finish(id: string): Promise<Result<{ file: string } & Finished>> {
+    const a = await this.app(id); if (!a.ok) return a; const { text, ...more } = a.value;
+    const f = await this.store.out(id, id + '.exp7-app.json', text); return f.ok ? { ok: true, value: { file: f.value, ...more } } : f;
   }
   /* app(id) -> that file's text, and what is in it, with nothing written. uses: the other apps its boxes name (screen/apps.js) */
-  app(id: string): Result<{ text: string } & Finished> {
-    const l = this.read(id); if (!l.ok) return l; const { layout, asks, results } = l.value;
+  app(id: string): Promise<Result<{ text: string } & Finished>> { return this.see(id, d => this.appIn(d)); }
+  private async appIn(d: Folder): Promise<Result<{ text: string } & Finished>> {
+    const id = d.id, l = this.readIn(d); if (!l.ok) return l; const { layout, asks, results } = l.value;
+    await d.ready(layout.boxes.filter(b => Object.hasOwn(results, b.id)).map(b => b.id + '/' + results[b.id].file));
     const boxes: Record<string, unknown>[] = [], left: string[] = l.value.failed.map(f => f.box), older: string[] = [], inside: string[] = [], P = pieces();
-    const of = (b: LayoutBox) => { const r = Object.hasOwn(results, b.id) ? this.readResult(id, b.id) : null; return r && r.ok ? r.value : null; }, isPiece = (r: { kind: Kind; content: string } | null) => !!r && r.kind === 'html' && P.source(r.content) !== null;
+    const built = new Map<string, Built & { content: string }>(); for (const b of layout.boxes) { const r = Object.hasOwn(results, b.id) ? await this.resultIn(d, b.id) : null; if (r && r.ok) built.set(b.id, r.value); }
+    const of = (b: LayoutBox) => built.get(b.id) ?? null, isPiece = (r: { kind: Kind; content: string } | null) => !!r && r.kind === 'html' && P.source(r.content) !== null;
     for (const b of layout.boxes) {
       const r = of(b), h = b.by === undefined ? undefined : layout.boxes.find(x => x.id === b.by)!;
       if (!r) { left.push(b.id); continue; }
@@ -506,47 +473,37 @@ export class Layouts {
     const kinds = [...new Set(boxes.flatMap(b => b.kind === 'html' ? apps().kinds(b.content as string) : []))];
     if (kinds.length > apps().MOST) return fail('not finished: it works with ' + kinds.length + ' kinds of app, and ' + apps().MOST + ' is the most');
     if (uses.includes(id)) return fail('not finished: a box of ' + id + ' asks its own app with exp7.app: its boxes share data as they are'); if (uses.length > apps().MOST) return fail('not finished: it works with ' + uses.length + ' other apps, and ' + apps().MOST + ' is the most');
-    const own = this.circuit(id); if (!own.ok) return fail('not finished: ' + own.why);
+    const own = this.circuitIn(d); if (!own.ok) return fail('not finished: ' + own.why);
     const text = JSON.stringify({ format: APP_FORMAT, id, name: layout.name, board: layout.board, ...(layout.pages ? { pages: layout.pages } : {}), ...(layout.shape ? { shape: layout.shape } : {}), ...(stated.length ? { groups: stated } : {}), ...(uses.length ? { uses } : {}), ...(kinds.length ? { kinds } : {}), ...(own.value ? { circuit: own.value } : {}), boxes }, null, 1) + '\n';
     if (Buffer.byteLength(text) > MAX_APP) return fail('the app would be over ' + MAX_APP + ' bytes');
     return { ok: true, value: { text, boxes: boxes.map(b => b.id as string), pieces: inside, left, older, uses, kinds } };
   }
   /* ofKind(kind, not) -> the layouts that offer that kind by a name written out in a box (exp7.offer), but for one: what an app that names the kind may ask. One that does not read is left out alone */
-  ofKind(kind: string, not: string): { id: string; name: string }[] {
-    return this.list().filter(l => { if (l.id === not) return false; const r = this.read(l.id); return r.ok && Object.keys(r.value.results).some(b => { const c = this.readResult(l.id, b); return c.ok && c.value !== null && c.value.kind === 'html' && apps().gives(c.value.content).includes(kind); }); }).map(l => ({ id: l.id, name: l.name }));
+  async ofKind(kind: string, not: string): Promise<Result<{ id: string; name: string }[]>> {
+    const all = await this.list(); if (!all.ok) return all; const out: { id: string; name: string }[] = [];
+    for (const l of all.value) {
+      if (l.id === not) continue; const has = await this.see(l.id, async d => {
+        const r = this.readIn(d); if (!r.ok) return r; const html = Object.entries(r.value.results).filter(([, b]) => b.kind === 'html').map(([b, x]) => b + '/' + x.file); await d.ready(html);
+        for (const n of html) if (apps().gives((await d.bytes(n)).toString('utf8')).includes(kind)) return { ok: true, value: true }; return { ok: true, value: false };
+      }); if (has.ok && has.value) out.push({ id: l.id, name: l.name });
+    }
+    return { ok: true, value: out };
   }
 
-  /* images(id, box, make) -> the folder of a box's reference images, checked to be plain folders inside the layout's */
-  private images(id: string, box: string, make: boolean): Result<string> { return this.boxFolder(id, box, ['images'], make); }
-  private boxFolder(id: string, box: string, under: string[], make: boolean): Result<string> {
-    const f = this.folder(id); if (!f.ok) return f;
-    const w = this.idWhy(box, 'a box'); if (w) return fail(w);
-    let p = f.value;
-    for (const part of [box, ...under]) {
-      p = path.join(p, part);
-      let st = fs.lstatSync(p, { throwIfNoEntry: false });
-      if (!st && make) { try { fs.mkdirSync(p); } catch (e) { return fail('the folder of box ' + box + ' could not be made: ' + (e as Error).message); } st = fs.lstatSync(p); }
-      if (!st) return fail(box + ' has no ' + (under[0] || 'folder'));
-      if (st.isSymbolicLink() || !st.isDirectory()) return fail('the folder of box ' + box + ' is not a plain folder');
-    }
-    return { ok: true, value: p };
-  }
   /* addImage(id, box, bytes) -> the image's name. What it is comes from its bytes; the box lists it when the layout is saved */
-  addImage(id: string, box: string, bytes: Buffer): Result<string> {
-    const kind = kindOf(bytes);
+  async addImage(id: string, box: string, bytes: Buffer): Promise<Result<string>> {
+    const kind = kindOf(bytes), bw = this.idWhy(box, 'a box'); if (bw) return fail(bw);
     if (!kind) return fail('an image is a PNG, a JPEG or a WebP');
     if (bytes.length > MAX_IMAGE) return fail('an image is at most ' + MAX_IMAGE + ' bytes');
-    const f = this.images(id, box, true); if (!f.ok) return f;
-    const name = createHash('sha256').update(bytes).digest('hex').slice(0, 16) + '.' + kind, w = atomicWrite(f.value, name, bytes);
-    return w ? fail('not added: ' + w) : { ok: true, value: name };
+    const name = createHash('sha256').update(bytes).digest('hex').slice(0, 16) + '.' + kind;
+    return this.over(id, d => { const w = d.put(box + '/images/' + name, bytes); return w ? fail('not added: ' + w) : { ok: true, value: name }; });
   }
-  readImage(id: string, box: string, name: string): Result<{ data: string; mimeType: string; file: string }> {
-    if (!IMAGE.test(name)) return fail('that is not an image name');
-    const f = this.images(id, box, false); if (!f.ok) return f;
-    const file = path.join(f.value, name), st = fs.lstatSync(file, { throwIfNoEntry: false });
-    if (!st || !st.isFile()) return fail('box ' + box + ' has no image ' + name);
-    if (st.size > MAX_IMAGE) return fail('image ' + name + ' is over ' + MAX_IMAGE + ' bytes');
-    return { ok: true, value: { data: fs.readFileSync(file).toString('base64'), mimeType: MIME[name.slice(name.lastIndexOf('.') + 1)], file } };
+  async readImage(id: string, box: string, name: string): Promise<Result<{ data: string; mimeType: string; file: string }>> {
+    if (!IMAGE.test(name)) return fail('that is not an image name'); const bw = this.idWhy(box, 'a box'); if (bw) return fail(bw);
+    return this.see(id, async d => {
+      const at = box + '/images/' + name, n = d.size(at); if (n === null) return fail('box ' + box + ' has no image ' + name); if (n > MAX_IMAGE) return fail('image ' + name + ' is over ' + MAX_IMAGE + ' bytes');
+      return { ok: true, value: { data: (await d.bytes(at)).toString('base64'), mimeType: MIME[name.slice(name.lastIndexOf('.') + 1)], file: d.place(at) } };
+    });
   }
 }
 
@@ -562,40 +519,4 @@ function keepFailed(boxes: LayoutBox[], was: unknown[], read: unknown[]): Layout
     out.splice(Math.max(next ? at(next.id) : out.length, own + 1), 0, b);
   });
   return out as LayoutBox[];
-}
-
-/* alone(folder, f) -> f(), with no other composer in this layout: two run at once when a layout is open on the Mac and on the phone. The one
- * that makes .lock is in; the other waits, 2 s at most. A lock older than 10 s is of one that stopped halfway, and goes */
-const LOCK_MS = 2000, STALE_MS = 10000, TRASH_MS = 20000;
-function alone<T>(folder: string, f: () => Result<T>): Result<T> {
-  const lock = path.join(folder, '.lock'), until = Date.now() + LOCK_MS;
-  for (;;) {
-    try { fs.closeSync(fs.openSync(lock, 'wx', 0o600)); break; } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') return fail('not saved: ' + (e as Error).message);
-      const st = fs.lstatSync(lock, { throwIfNoEntry: false });
-      if (st && Date.now() - st.mtimeMs > STALE_MS) { fs.rmSync(lock, { force: true }); continue; }
-      if (Date.now() > until) return fail('not saved: another composer is saving this layout');
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
-    }
-  }
-  try { return f(); } finally { fs.rmSync(lock, { force: true }); }
-}
-
-/* atomicWrite(folder, name, what) -> null, or why it failed. The text or bytes goes to a new file in the same folder, is flushed, then
- * renamed over the target, so a reader sees the old file or the new one, never part of one. The temporary file is removed when
- * anything fails. */
-export function atomicWrite(folder: string, name: string, what: string | Buffer, mode = 0o644): string | null {
-  if (name !== path.basename(name) || name.startsWith('.')) return 'a file name is one plain name';
-  const tmp = path.join(folder, '.' + name + '.' + process.pid + '.' + randomBytes(6).toString('hex') + '.tmp');
-  let fd: number | null = null;
-  try {
-    fd = fs.openSync(tmp, 'wx', mode);
-    fs.writeFileSync(fd, what); fs.fsyncSync(fd); fs.closeSync(fd); fd = null;
-    fs.renameSync(tmp, path.join(folder, name));
-    return null;
-  } catch (e) {
-    if (fd !== null) fs.closeSync(fd);
-    fs.rmSync(tmp, { force: true });
-    return (e as Error).message;
-  }
 }

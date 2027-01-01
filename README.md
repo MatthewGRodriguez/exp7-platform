@@ -16,12 +16,12 @@ Small apps of your own, made with an AI agent. You draw an app as named boxes wi
 
 How they fit:
 
-1. The composer writes an app to `layouts/ID.json` in your data repo (`exp7-app-data`), with GitHub's own `gh`.
+1. The composer keeps your layouts in your data repo (`exp7-app-data`), sealed with the key of your apps, in `exp7-app-v1/composer/`. **Push app** writes an app to `layouts/ID.json` there, for anyone to read if the repo is public. Both go through GitHub's own `gh`.
 2. The launcher reads `exp7-platform/release.json` from this repo, branch `main`, without a key. It refuses a platform whose SHA-256 differs, and keeps the last one for when you are offline.
 3. The platform lists your apps and runs each one sealed off from the page, your GitHub key and the network. It sends their data, encrypted, to `exp7-app-v1/apps/layout_ID/atlas.sealed.json`.
 4. The apps MCP opens that backup on your computer, runs the app there out of sight, and passes on what the app answers.
 
-Both servers take the code they share with the platform out of its HTML file when they are built. So keep the folder names, and build them again after the platform changes.
+Both servers take the code they share with the platform out of its HTML file when they are built, and the composer uses the apps MCP's code for the key and the sealing. So keep the folder names, build both, and build them again after the platform changes.
 
 ## Build and test
 
@@ -32,7 +32,7 @@ Node 22 or newer. The apps MCP runs apps on macOS, and on Linux where `unshare -
 (cd exp7-apps-mcp && npm ci && npm run build)
 cd exp7-jrender
 node tests/run.mjs                                                 # the platform, the launcher, the viewer, the renderer
-node tests/run.mjs appsmcp together composermcp composeronline     # the two servers
+node tests/run.mjs appsmcp together composermcp composersealed composeronline     # the two servers
 ```
 
 Name any layers to run only those.
@@ -53,7 +53,7 @@ Both run on your computer over stdio, for any agent that can start a local MCP s
 ```json
 { "mcpServers": {
   "exp7-composer": { "command": "/path/to/node", "args": ["/path/to/repo/exp7-composer-mcp/dist/server.js",
-    "--dir", "/path/to/layouts", "--platform", "you/exp7-app-data", "--gh", "/path/to/gh"] },
+    "--home", "/path/to/apps-mcp", "--platform", "you/exp7-app-data", "--gh", "/path/to/gh"] },
   "exp7-apps": { "command": "/path/to/node", "args": ["/path/to/repo/exp7-apps-mcp/dist/server.js",
     "--home", "/path/to/apps-mcp", "--platform", "you/exp7-app-data", "--gh", "/path/to/gh"] } } }
 ```
@@ -63,7 +63,7 @@ Both run on your computer over stdio, for any agent that can start a local MCP s
 - **Grok Bot:** Add a custom connector, choose **This computer**: `node`'s full path as the command, the rest as arguments. It runs on your own Mac, so it works only while the Mac is awake and Grok Bot is running. Grok Bot doesn't draw MCP Apps screens, so the composer's screen doesn't show there. Its tools work, including those marked "Screen only". Tested 2026-12-31 with both servers: `list_apps`, `list_layouts`, `read_layout`, `create_layout`, `write_result` and `finish_layout`.
 - **Anything else:** the same command and arguments. The composer's screen needs an agent that supports MCP Apps; the apps MCP has no screen.
 
-The layouts folder must exist. `--home` is made for you. **No key goes in a config, a command or a chat.** An app is off until you switch it on, in a terminal:
+`--home` is one folder for both servers, made for you: your key is there. **No key goes in a config, a command or a chat.** An app is off until you switch it on, in a terminal:
 
 ```bash
 alias exp7-apps='node /path/to/repo/exp7-apps-mcp/dist/server.js --home /path/to/apps-mcp'
@@ -72,4 +72,6 @@ exp7-apps --on budget       # an agent may ask this app; add --changes to let it
 exp7-apps --status
 ```
 
-The key code is then in `key.json` in that folder, readable by your user alone. `--off budget` and `--forget-key` undo it. Each server's own README has the rest.
+The key code is then in `key.json` in that folder, readable by your user alone. `--off budget` and `--forget-key` undo it. The composer opens your layouts with the same key; without it, it says so and does nothing.
+
+Your layouts are still in a folder on your computer? The composer goes on working with it (`--dir FOLDER` in place of `--home FOLDER`) until you move them: [Move your layouts](exp7-composer-mcp/README.md#move-your-layouts-into-your-data-repo). Each server's own README has the rest.

@@ -37,9 +37,9 @@ export async function openBackup(lean: Lean, id: string, text: string, key: Key,
   return { savedAt: String(v.savedAt), device: String(v.device), shell: String(v.shell), data: v.atlas as Record<string, unknown> };
 }
 
-/* sealBackup(lean, id, data, key, shell) -> the sealed file's text and when it says it was made */
-export async function sealBackup(lean: Lean, id: string, data: unknown, key: Key, shell: string): Promise<{ text: string; savedAt: string }> {
-  const app = 'layout_' + id, savedAt = new Date().toISOString(), plain = lean.bytes(FMT, { format: FMT, app, savedAt, device: DEVICE, shell, atlas: data }); if (!plain) throw new Error('its data could not be written as a backup');
+/* sealBackup(lean, id, data, key, shell, app) -> the sealed file's text and when it says it was made. app: what it is sealed as, when that is no app's own data (the composer's layouts) */
+export async function sealBackup(lean: Lean, id: string, data: unknown, key: Key, shell: string, app = 'layout_' + id): Promise<{ text: string; savedAt: string }> {
+  const savedAt = new Date().toISOString(), plain = lean.bytes(FMT, { format: FMT, app, savedAt, device: DEVICE, shell, atlas: data }); if (!plain) throw new Error('its data could not be written as a backup');
   const z = gzipSync(plain), small = z.length < plain.length, iv = webcrypto.getRandomValues(new Uint8Array(12)), b64 = (u: Uint8Array) => Buffer.from(u).toString('base64');
   const h = { format: SEALED, app: 'userapp:' + app, key: { id: key.id }, cipher: { name: 'AES-GCM', iv: b64(iv) }, ...(small ? { z: 'gzip' } : {}) };
   const aad = new TextEncoder().encode([h.format, h.app, h.key.id, h.cipher.name, h.cipher.iv].concat(small ? ['gzip'] : []).join('|')), k = await webcrypto.subtle.importKey('raw', key.raw, 'AES-GCM', false, ['encrypt']);

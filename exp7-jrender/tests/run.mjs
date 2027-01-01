@@ -44,6 +44,7 @@ for (const layer of want) {
   else if (layer === 'composeronline') { const { layerComposerOnline } = await import('./layer-composer-online.mjs'); const c = await layerComposerOnline(); print(c); failed += c.failed().length; }
   else if (layer === 'together') { const { layerTogether } = await import('./layer-together.mjs'); const c = await layerTogether(); print(c); failed += c.failed().length; }
   else if (layer === 'appsmcp') { const { layerAppsMcp } = await import('./layer-apps-mcp.mjs'); const c = await layerAppsMcp(); print(c); failed += c.failed().length; }
+  else if (layer === 'composersealed') { const { layerComposerSealed } = await import('./layer-composer-sealed.mjs'); const c = await layerComposerSealed(); print(c); failed += c.failed().length; }
   else if (layer === 'composermcp') { const { layerComposerMcp } = await import('./layer-composer-mcp.mjs'); const c = await layerComposerMcp(); print(c); failed += c.failed().length; }
   else { console.log('Unknown layer ' + layer); failed++; }
 }

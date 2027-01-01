@@ -5,19 +5,14 @@
  * (Matthew 2026-12-31: yes to real data in the online composer), and then it goes to each screen that is signed in.
  * What is read goes to the screen (read_real, visibility ["app"]). The agent is given no more than its shape (shape): how many, how long, and names that are in the app's own code. */
 import fs from 'node:fs';
-import path from 'node:path';
-import { pathToFileURL, fileURLToPath } from 'node:url';
+import { BESIDE, beside } from './beside.js';
 
 export type Real = { ok: true; data: Record<string, unknown>; saved: string } | { ok: false; why: string; no?: 'none' | 'off' };
 export interface RealApps { data(id: string): Promise<Real>; end(): void }
-const BESIDE = fileURLToPath(new URL('../../exp7-apps-mcp/dist/', import.meta.url));
 
 /* realApps(home, platform, gh) -> what opens the apps' data; throws, saying what is missing. home: the folder of exp7-apps-mcp */
-export async function realApps(home: string, platform: string, gh: string, beside = BESIDE): Promise<RealApps> {
-  for (const n of ['apps.js', 'lean.js', 'repo.js', 'home.js']) if (!fs.existsSync(path.join(beside, n))) throw new Error('--apps needs exp7-apps-mcp beside this one, built: ' + path.join(beside, n) + ' is missing');
-  if (!fs.statSync(home, { throwIfNoEntry: false })?.isDirectory()) throw new Error('--apps is the --home folder of exp7-apps-mcp: ' + home + ' is not there');
-  const get = async (n: string) => await import(pathToFileURL(path.join(beside, n)).href) as Record<string, unknown>;
-  const { Apps } = await get('apps.js') as { Apps: new (l: unknown, r: unknown, h: unknown) => RealApps }, { Lean } = await get('lean.js') as { Lean: { load(): Promise<unknown> } }, { Repo } = await get('repo.js') as { Repo: new (n: string, gh: string) => unknown }, { Home } = await get('home.js') as { Home: new (d: string) => unknown };
+export async function realApps(home: string, platform: string, gh: string, at = BESIDE): Promise<RealApps> {
+  const { Apps, Lean, Repo, Home } = await beside('--apps', at); if (!fs.statSync(home, { throwIfNoEntry: false })?.isDirectory()) throw new Error('--apps is the --home folder of exp7-apps-mcp: ' + home + ' is not there');
   const a = new Apps(await Lean.load(), new Repo(platform, gh), new Home(home)); if (typeof a.data !== 'function') throw new Error('exp7-apps-mcp beside this one is older than 0.5.0: build it again'); return a;
 }
 
