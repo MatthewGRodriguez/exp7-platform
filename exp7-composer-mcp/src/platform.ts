@@ -12,16 +12,22 @@ import { type GitHub, REPO, shaOf } from './github.js';
 import { APP_FORMAT, MAX_APP, type Failed, type Layouts, type Opened, type Read } from './layouts.js';
 import type { Result } from './store.js';
 
-export interface Pushed { repo: string; file: string; name: string; was: 'new' | 'updated' | 'same'; public: boolean; boxes: string[]; left: string[]; older: string[]; uses: string[]; kinds: string[] }
+export interface Pushed { repo: string; file: string; name: string; was: 'new' | 'updated' | 'same'; public: boolean; boxes: string[]; left: string[]; older: string[]; uses: string[]; kinds: string[]; parts?: string[] }
 /* The app platform is Exp7's own screens (Matthew 2027-01-01: "we make the platform an app that doesn't show on the app list and still stored in the app-data"): the top bar, the Apps list and the
  * Account page. The platform lays its own things over some of its boxes, by their ids: where they have to be. Its platWhy asks the same. */
-/* The app composer is the composer's own screen (Matthew 2027-01-01), so far its toolbar and the line at its bottom: the boxes on box8 and on status of its first page (screen/bar.js). Neither is in the Apps list. */
+/* The app composer is the composer's own screen (Matthew 2027-01-01), so far the parts in PARTS, each the box of that id on its first page and what is on it (screen/bar.js). A part whose boxes do not name what the composer tells it is a picture, and the composer uses its own. Neither is in the Apps list. */
 export const SCREENS = 'platform', COMPOSER = 'composer';
+const PARTS: [string, string, string][] = [['box8', 'toolbar', 'composer.now'], ['status', 'bottom line', 'composer.line'], ['boxes', 'box list', 'composer.list']];
+/* partsOf(text) -> the parts a finished composer has boxes for, in words */
+export function partsOf(text: string): string[] {
+  const a = JSON.parse(text) as { pages?: string[]; boxes: { id: string; page?: string; all?: boolean; kind: string; content: string; box: { x: number; y: number; w: number; h: number } }[] }, on = a.boxes.filter(b => b.kind === 'html' && (b.page === undefined || b.page === a.pages?.[0] || b.all));
+  return PARTS.filter(([id, , told]) => { const r = on.find(b => b.id === id)?.box; return !!r && on.some(({ box: b, content, id: i }) => content.includes(told) && (i === id || (b.x + b.w / 2 >= r.x && b.x + b.w / 2 <= r.x + r.w && b.y + b.h / 2 >= r.y && b.y + b.h / 2 <= r.y + r.h))); }).map(p => p[1]);
+}
 export type Original = (id: string) => string;
 const NEEDS: [string, string][] = [['box1', 'page2'], ['box20', 'page2'], ['box18', 'page3'], ['box16', 'page3']];
 export function screensWhy(text: string, id = SCREENS): string | null {
   const a = JSON.parse(text) as { pages?: string[]; boxes: { id: string; page?: string; kind: string }[] };
-  if (id === COMPOSER) { for (const [id, what] of [['box8', 'the bar its toolbar is on'], ['status', 'the line at its bottom']]) if (!a.boxes.some(b => b.id === id && b.kind === 'html' && (b.page === undefined || b.page === a.pages?.[0]))) return 'nothing is built in a box ' + id + ', ' + what + ', on its first page'; return null; }
+  if (id === COMPOSER) return partsOf(text).length ? null : 'none of its parts (' + PARTS.map(p => p[1] + ', box ' + p[0]).join('; ') + ') is made of boxes that ask the composer';
   for (const p of ['page1', 'page2', 'page3']) if (!a.pages?.includes(p)) return 'it has no page ' + p;
   for (const [b, p] of NEEDS) if (!a.boxes.some(x => x.id === b && x.page === p)) return 'nothing is built in a box ' + b + ' on ' + p; return null;
 }
@@ -95,7 +101,7 @@ export class Platform {
     const first: Found[] = (this.original ? [[SCREENS, 'Platform'], [COMPOSER, 'Composer']] : []).filter(([id]) => !mine.value.some(f => f.name === id + '.json')).map(([id, name]) => ({ id, app: id, name, how: 'original', repo: this.repo, sha: '' }));
     return { ok: true, value: { left, apps: [...first, ...own, ...joined].sort((a, b) => a.name.localeCompare(b.name)) } };
   }
-  /* toolbar() -> the app composer as this person pushed it, which the composer's screen takes its toolbar and the line at its bottom from, or null. A copy of another person's, as it came, is not used: the note beside it
+  /* toolbar() -> the app composer as this person pushed it, which the composer's screen takes its parts from, or null. A copy of another person's, as it came, is not used: the note beside it
    * says which file that was (is), and once this person changed it and pushed it, it is another one */
   async toolbar(): Promise<Result<Record<string, unknown> | null>> {
     const l = await this.folder('layouts'); if (!l.ok) return l; const f = l.value.find(x => x.name === COMPOSER + '.json'); if (!f) return { ok: true, value: null };
@@ -177,7 +183,7 @@ export class Platform {
     const repo = await this.gh.api('GET', '', { jq: '[.default_branch, .private] | @json' }); if (!repo.ok) return no(repo.status === 404 ? 'there is no repo ' + this.repo + ' that this GitHub sign-in can see' : repo.why);
     const [branch, hidden] = JSON.parse(repo.out) as [string, boolean];
     const there = await this.gh.api('GET', '/contents/' + file + '?ref=' + encodeURIComponent(branch), { jq: '.sha' }); if (!there.ok && there.status !== 404) return no(there.why);
-    const done = (was: Pushed['was']): Result<Pushed> => ({ ok: true, value: { repo: this.repo, file, name, was, public: !hidden, boxes: f.value.boxes, left: f.value.left, older: f.value.older, uses: f.value.uses, kinds: f.value.kinds } });
+    const done = (was: Pushed['was']): Result<Pushed> => ({ ok: true, value: { repo: this.repo, file, name, was, public: !hidden, boxes: f.value.boxes, left: f.value.left, older: f.value.older, uses: f.value.uses, kinds: f.value.kinds, ...(id === COMPOSER ? { parts: partsOf(f.value.text) } : {}) } });
     if (there.ok && there.out === sha) return done('same');
     const put = await this.gh.put(file, text, 'exp7 layout ' + id, there.ok ? there.out : undefined, branch);
     return put.ok ? done(there.ok ? 'updated' : 'new') : no(put.changed ? put.why + ': push again' : put.why);
