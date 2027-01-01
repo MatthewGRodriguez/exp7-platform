@@ -6,7 +6,8 @@
  * - the screen is one file that loads nothing from outside itself;
  * - the server, over stdio, opens both ways a host can (a 2025-era initialize and a 2026-07-28 server/discover); it lists
  *   open_composer with its ui:// screen, read_layout for the agent, create_layout and save_layout for the screen only; it
- *   serves the screen as text/html;profile=mcp-app; it starts only with a data folder that exists;
+ *   serves the screen as text/html;profile=mcp-app; it starts only with a data folder that exists; it advertises optional
+ *   topic skills and serves skills/3d-characters/SKILL.md;
  * - layouts: made once and never over, saved only whole and only if the composer's checks pass (a refused save leaves the file
  *   byte for byte), written atomically (no file left beside it), never outside the data folder; a box that fails to read is
  *   left out and named, the rest read (strict fail and carry on);
@@ -132,7 +133,8 @@ export async function layerComposerMcp() {
     p.stdout.setEncoding('utf8'); p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); if (wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); } } });
     return { req: (method, params) => new Promise(r => { const i = ++id; wait.set(i, r); p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: i, method, params }) + '\n'); }), note: (method) => p.stdin.write(JSON.stringify({ jsonrpc: '2.0', method }) + '\n'), end: () => p.stdin.end() }; };
   const old = raw(), init = await old.req('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '1' } }); old.note('notifications/initialized');
-  C.ok('a 2025-era initialize is served', init.result && init.result.serverInfo.name === 'exp7-composer' && !!init.result.capabilities.tools && !init.result.capabilities.logging, JSON.stringify(init).slice(0, 300));
+  C.ok('a 2025-era initialize is served', init.result && init.result.serverInfo.name === 'exp7-composer' && init.result.serverInfo.version === '0.35.0' && !!init.result.capabilities.tools && !init.result.capabilities.logging, JSON.stringify(init).slice(0, 300));
+  C.ok('optional topic skills are advertised', !!init.result.capabilities.extensions && !!init.result.capabilities.extensions['io.modelcontextprotocol/skills'], JSON.stringify(init.result.capabilities).slice(0, 400));
   const tools = (await old.req('tools/list', {})).result.tools, tool = n => tools.find(t => t.name === n);
   C.ok('tools: open_composer, read_layout, list_sent, work_on, wait_for_change, read_image, write_result, split_box, read_result, finish_layout; list_layouts, create_layout, delete_layout, save_layout, save_errors, add_image, read_data, save_data, ask_exp7, read_app, apps_of_kind, write_circuit, read_circuit', tools.map(t => t.name).sort().join() === 'add_image,apps_of_kind,ask_exp7,create_layout,delete_layout,finish_layout,list_layouts,list_sent,open_composer,read_app,read_circuit,read_data,read_image,read_layout,read_result,save_data,save_errors,save_layout,split_box,wait_for_change,work_on,write_circuit,write_result', tools.map(t => t.name).join());
   C.ok('open_composer shows the ui:// screen', tool('open_composer')._meta.ui.resourceUri === 'ui://exp7-composer/composer.html');
@@ -140,6 +142,12 @@ export async function layerComposerMcp() {
     /exp7\.offer\(name, f, \{ says, takes, changes \}\)/.test(tool('write_result').description) && tool('read_image')._meta.ui.visibility.join() === 'model,app' && tool('add_image')._meta.ui.visibility.join() === 'app' && tool('list_layouts')._meta.ui.visibility.join() === 'app' && tool('read_data')._meta.ui.visibility.join() === 'app' && tool('save_data')._meta.ui.visibility.join() === 'app' && tool('write_result')._meta.ui.visibility.join() === 'model' && tool('split_box')._meta.ui.visibility.join() === 'model' && ['save_errors', 'delete_layout', 'ask_exp7', 'read_app'].every(n => tool(n)._meta.ui.visibility.join() === 'app') && tool('read_layout')._meta.ui.visibility.join() === 'model,app' && tool('create_layout')._meta.ui.visibility.join() === 'app' && tool('save_layout')._meta.ui.visibility.join() === 'app');
   const res = (await old.req('resources/read', { uri: 'ui://exp7-composer/composer.html' })).result.contents[0];
   C.ok('the screen is served as text/html;profile=mcp-app, byte for byte the built file, inline and fullscreen', res.mimeType === 'text/html;profile=mcp-app' && res.text === html && res._meta.ui.availableDisplayModes.join() === 'inline,fullscreen');
+  const skillList = await old.req('skills/list', {}), skillNames = (skillList.result?.skills || []).map(s => s.frontmatter?.name).sort();
+  C.ok('skills/list includes 3d-characters and no others yet', skillNames.join() === '3d-characters', JSON.stringify(skillList).slice(0, 500));
+  const skillFile = fs.readFileSync(path.join(MCP_DIR, 'skills/3d-characters/SKILL.md'), 'utf8');
+  const skillRes = (await old.req('resources/read', { uri: 'skill://3d-characters/SKILL.md' })).result.contents[0];
+  C.ok('3d-characters skill reads byte for byte, and says faces stayed weak', skillRes.text === skillFile && /Faces stayed weak/.test(skillRes.text) && /continuous body/.test(skillRes.text), String(skillRes?.text || skillRes).slice(0, 300));
+  C.ok('composer instructions point at optional skills without pasting them', /optional skills/.test(init.result.instructions) && !/Faces stayed weak/.test(init.result.instructions), String(init.result.instructions).slice(-200));
   old.end();
   const META = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 'test', version: '1' }, 'io.modelcontextprotocol/clientCapabilities': {} };
   const neu = raw(), disc = await neu.req('server/discover', { _meta: META }), tl2 = await neu.req('tools/list', { _meta: META });
