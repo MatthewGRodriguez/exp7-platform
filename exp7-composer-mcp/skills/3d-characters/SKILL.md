@@ -22,7 +22,7 @@ Claims below are from small exp7 with/without and mesh tests (WebGL boxes under 
 7. **Judge the final look from the exported page, not only Blender.** Page lighting can render colours much darker than the Blender preview (a face became a dark mask; a green jacket near-black). Fix lighting or exposure in the page until colours and brightness read right there. The same rule covers idle and keys.
 8. **Blender headless is a useful optional local tool** for a continuous mesh, armature and short idle, then a quantized GLB embedded in the box. Do not wire outside repos, paid services or online APIs.
 
-**Faces stayed weak.** Recess the eyeball and cover its rim with lids so it does not bulge; beyond that, faces are still not solved.
+**Faces.** Build from a few smooth, controlled forms and aim for appeal (clear big shapes, a friendly expression), not a detail-by-detail or pixel match to the reference—chasing the reference made faces stern or uncanny. For stylized eyes, carve them inward like a shallow bowl, put a flat circular iris/pupil disc sized to the opening (an oval disc stretches into wedges), and keep lids in front so they hold at 3/4 and side. A soft shadow under the nose makes it read from the front; check the side, where simple noses can vanish. Faces are still the hardest part (best so far 5/10).
 
 ## How to approach a box
 
