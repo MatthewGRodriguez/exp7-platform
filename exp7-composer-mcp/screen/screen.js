@@ -18,7 +18,7 @@
   var st = { focus: '', said: { t: 'Connecting to the host…', bad: false }, again: '', off: {}, dark: false, base: null, working: [], fresh: {}, layout: null, failed: [], rev: null, open: null, page: '', gone: null, mode: 'inline', sel: null, folded: {}, grouping: false, drag: null, frame: null,
     wait: [], saving: false, tries: 0, undo: [], typing: null, sendNext: false, notes: [], shots: {}, asked: 0,
     asks: {}, results: {}, changes: {}, built: {}, preview: false, picking: false, changing: null, words: {}, from: false, platform: null, canReal: null, real: null, pushing: false, pushNext: false, up: false, phone: false, modes: [], inset: { top: 0, right: 0, bottom: 0, left: 0 }, watch: null, layouts: [], data: {}, loading: {}, dirty: {}, shut: {}, at: {}, taken: [], fails: {}, sent: [], stale: '', whole: false, offer: null };
-  var app = new M.App({ name: 'Exp7 composer', version: '0.40.0' }, {}, { autoResize: true });
+  var app = new M.App({ name: 'Exp7 composer', version: '0.41.0' }, {}, { autoResize: true });
 
   /* ---- the panel's fields. The boxes of the panel show them (bar.js); here each is what it holds. What is set is told to its box; what the person does there comes back as the event it is ----
    * up: the field it is in. n: the number of the last word typed in it. items: what is in a list, each with press(), which is not told */
@@ -34,8 +34,8 @@
   Field.prototype.seen = function () { return !this.hidden && (!this.up || this.up.seen()); };
   Object.keys(Br.FIELDS).forEach(function (part) { Br.FIELDS[part].split(' ').forEach(function (x) { var a = x.split('>'), id = a[a.length - 1]; fields[id] = new Field(part, id, a.length > 1 ? fields[a[0]] : null); }); });
   ['stateField', 'allField', 'ownRow', 'hereRow', 'byField', 'fixField', 'changeIt', 'changeField', 'newField', 'appsField', 'binField', 'dropField', 'pushField', 'sendField', 'fileField', 'answerField'].forEach(function (id) { fields[id].v.hidden = true; });
-  ['boxName', 'by', 'brief', 'change', 'newName', 'appName', 'sendNote'].forEach(function (id) { fields[id].v.value = ''; }); ['every', 'allPages', 'appKeep'].forEach(function (id) { fields[id].v.checked = false; });
-  var WRITTEN = /^(boxName|brief|change|newName|appName|sendNote)$/;
+  ['boxName', 'by', 'brief', 'change', 'newName', 'appName', 'sendNote', 'nx', 'ny', 'nw', 'nh', 'nturn'].forEach(function (id) { fields[id].v.value = ''; }); fields.snap.v.checked = true; ['every', 'allPages', 'appKeep'].forEach(function (id) { fields[id].v.checked = false; });
+  var WRITTEN = /^(boxName|brief|change|newName|appName|sendNote|n[xywh]|nturn)$/;
 
   /* hint(t): said by itself, so not in the place of something that went wrong */
   function hint(t) { if (t && !st.said.bad) say(t); }
@@ -152,18 +152,20 @@
     if (other && st.sent.length) { var of = function (d) { return st.sent.filter(function (s) { return s.do === d; }); }, sp = of('split')[0], fx = of('fix')[0]; watch(st.sent.map(function (s) { return s.box; }), sp && sp.box, fx && { id: fx.box, file: fx.file }); }
   }
 
-  /* ---- what of this screen is boxes of the layout composer (bar.js): the toolbar, the line at the bottom, the box list and the panel. A part that the person's own has no boxes for is the one that comes with the composer. They are told how things are, and what they ask is done here: DO, a function for each thing
+  /* ---- what of this screen is boxes of the layout composer (bar.js): the toolbar, the line at the bottom, the box list, the panel and the marks on the artboard. A part that the person's own has no boxes for is the one that comes with the composer. They are told how things are, and what they ask is done here: DO, a function for each thing
    * they may ask ---- own: the person's own, as they pushed it, when they have one; given: the one that comes with the composer. mine: which of the two is there. data: what its boxes share, never saved */
-  var DO = {}, bar = { own: null, given: globalThis.Exp7ComposerToolbar, mine: false, asked: false, p: null, data: {}, told: {}, run: [], hold: 0, want: 0, shown: {} }, PARTS = Object.keys(Br.FIELDS), OVER = { addImage: 'images', fileSave: 'push', fileCopy: 'push' };
+  var DO = {}, bar = { own: null, given: globalThis.Exp7ComposerToolbar, mine: false, asked: false, p: null, data: {}, told: {}, grip: null, run: [], hold: 0, want: 0, shown: {} }, PARTS = Object.keys(Br.FIELDS), OVER = { addImage: 'images', fileSave: 'push', fileCopy: 'push' };
   function barPut(app) {
-    var given = Br.parts(bar.given), p = Object.assign({}, given, Br.parts(app)); bar.p = p; bar.run = []; bar.data = {}; st.focus = ''; bar.told = { 'composer.line': lineNow() }; if (st.layout) { bar.told['composer.now'] = barNow(); bar.told['composer.list'] = listNow(); } PARTS.forEach(function (k) { bar.told['composer.' + k] = partNow(k); }); mend('');
-    [['bar', 'bar'], ['foot', 'line'], ['list', 'lists']].concat(PARTS.map(function (k) { return [k, 'p_' + k]; })).forEach(function (k) {
-      var to = $(k[1]); free(to); to.textContent = '';
-      p[k[0]].boxes.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (b) { var m = document.createElement('iframe'); m.title = b.name; m.dataset.id = b.id; m.style.colorScheme = 'light'; var f = { b: b, el: m, row: k[0] }; bar.run.push(f); start(m, b.content, b.id, known(f), function () { to.appendChild(m); });
-        /* in the Exp7 app a box's code can't read what is pasted, but the page it is drawn on is this one's */
-        if (IN && PARTS.indexOf(k[0]) >= 0 && m.contentDocument) m.contentDocument.addEventListener('paste', pasted); });
-    });
-    barPlace();
+    var given = Br.parts(bar.given), p = Object.assign({}, given, Br.parts(app)); bar.run = []; bar.data = {}; st.focus = ''; bar.told = { 'composer.line': lineNow(), 'composer.board': boardNow() }; if (st.layout) { bar.told['composer.now'] = barNow(); bar.told['composer.list'] = listNow(); } PARTS.forEach(function (k) { bar.told['composer.' + k] = partNow(k); }); mend('');
+    bar.p = p; Object.keys(ROWS).forEach(rowPut); barPlace();
+  }
+  /* rowPut(k): the boxes of that part, begun in their place. An element that is moved on the page takes what runs in it down, so its part is begun again then */
+  var ROWS = { bar: 'bar', foot: 'line', list: 'lists', board: 'marks' }; PARTS.forEach(function (k) { ROWS[k] = 'p_' + k; });
+  function rowPut(k) {
+    var to = $(ROWS[k]); bar.run = bar.run.filter(function (f) { return f.row !== k; }); free(to); to.textContent = ''; if (fields[st.focus] && fields[st.focus].part === k) st.focus = '';
+    bar.p[k].boxes.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (b) { var m = document.createElement('iframe'); m.title = b.name; m.dataset.id = b.id; m.style.colorScheme = 'light'; var f = { b: b, el: m, row: k }; bar.run.push(f); start(m, b.content, b.id, known(f), function () { to.appendChild(m); });
+      /* in the Exp7 app a box's code can't read what is pasted, but the page it is drawn on is this one's */
+      if (IN && PARTS.indexOf(k) >= 0 && m.contentDocument) m.contentDocument.addEventListener('paste', pasted); });
   }
   /* known(f): what the box of f knows when it begins: what they share, and of what the composer tells only what its own code names, so a brief is given to no box that does not ask for it */
   function hears(f, key) { return String(f.b.content).indexOf(key) >= 0; }
@@ -180,7 +182,7 @@
     return { live: true, form: st.form && st.form.form === 'panel' ? 'panel' : 'tall', full: !!(st.form && st.form.full), stacked: !!(st.form && st.form.stacked), typing: !!(st.form && st.form.typing), dark: st.dark, finger: st.phone, fields: all };
   }
   /* partSeen(k): it is asked for now. What is picked makes way for what is asked */
-  function partSeen(k) { var any = function (l) { return l.some(function (id) { return !fields[id].hidden; }); }; return k === 'brief' ? !asking() : k === 'images' ? !asking() && any(['imageField', 'fixField', 'changeIt']) : k === 'change' ? any(['changeField']) : k === 'fresh' ? any(['newField']) : any(['pushField', 'fileField', 'dropField', 'answerField']); }
+  function partSeen(k) { var any = function (l) { return l.some(function (id) { return !fields[id].hidden; }); }; return k === 'brief' ? !asking() : k === 'images' ? !asking() && any(['imageField', 'fixField', 'changeIt']) : k === 'change' ? any(['changeField']) : k === 'fresh' ? any(['newField']) : k === 'position' ? !$('place').hidden : any(['pushField', 'fileField', 'dropField', 'answerField']); }
   function partTell(k) { if (!bar || !bar.p || bar.hold) return; told('composer.' + k, partNow(k)); if (bar.shown[k] !== partSeen(k)) barPlace(); }
   /* want(id, all): that field is to have the focus, and all in it picked; no id: none has it */
   function want(id, all) {
@@ -192,7 +194,9 @@
     bar.run.forEach(function (f) { if (bar.data['composer.away.' + f.b.id] === true) away[f.b.id] = true; var t = bar.data['composer.tall.' + f.b.id]; if (f.row === 'foot' && Number.isFinite(t)) tall = Math.max(tall, Math.min(Br.LINE.most, Math.ceil(t))); if (f.row === 'list') { high = Math.max(high, num('composer.tall.' + f.b.id)); least = Math.max(least, num('composer.least.' + f.b.id)); } });
     Object.assign($('lists').style, { height: (high || 216) + 'px', minHeight: st.form && st.form.form === 'panel' ? Math.min(least, 400) + 'px' : '' });
     $('barThis').hidden = !own; $('barThis').textContent = bar.mine ? 'Use the original' : 'Use my own'; $('line').style.height = tall + 'px';
-    var at = { bar: Br.bar(bar.p.bar, $('bar').clientWidth, 52, away, st.phone), foot: Br.foot(bar.p.foot, $('line').clientWidth, tall), list: Br.list(bar.p.list, $('lists').clientWidth) };
+    var at = { bar: Br.bar(bar.p.bar, $('bar').clientWidth, 52, away, st.phone), foot: Br.foot(bar.p.foot, $('line').clientWidth, tall), list: Br.list(bar.p.list, $('lists').clientWidth), board: Br.list(bar.p.board, $('marks').clientWidth) };
+    /* colors for what is drawn here on the artboard: only what is a color */
+    var look = bar.data['composer.look'] || {}; Object.keys(Br.LOOK).forEach(function (k) { var v = look[k], ok = typeof v === 'string' && v.length < 200 && window.CSS && CSS.supports('color', v), e = $('left'); if (ok) e.style.setProperty(Br.LOOK[k], v); else e.style.removeProperty(Br.LOOK[k]); });
     PARTS.forEach(function (k) {
       var on = bar.shown[k] = partSeen(k), e = $('p_' + k), t = 0, l = 0; bar.run.forEach(function (f) { if (f.row !== k) return; t = Math.max(t, num('composer.tall.' + f.b.id)); l = Math.max(l, num('composer.least.' + f.b.id)); });
       e.classList.toggle('off', !on); var fill = k === 'brief' && st.form && st.form.form === 'panel'; e.style.height = fill ? '' : (t || 200) + 'px'; e.style.minHeight = fill ? (l || 200) + 'px' : ''; at[k] = Br.list(bar.p[k], e.clientWidth);
@@ -223,7 +227,7 @@
   }
   function barSet(key, there, value, from) { bar.run.forEach(function (f) { var w = winOf(f.el); if (w) w.postMessage({ exp7: 'set', key: key, there: there, value: value, yours: f === from }, '*'); }); }
   function told(key, n, again) { if (!again && same(n, bar.told[key])) return; bar.told[key] = n; bar.run.forEach(function (f) { var w = winOf(f.el); if (w && hears(f, key)) w.postMessage({ exp7: 'set', key: key, there: true, value: n, yours: false }, '*'); }); }
-  function barTell() { told('composer.now', barNow()); told('composer.list', listNow()); PARTS.forEach(function (k) { told('composer.' + k, partNow(k)); }); barPlace(); }
+  function barTell() { told('composer.now', barNow()); told('composer.list', listNow()); told('composer.board', boardNow()); PARTS.forEach(function (k) { told('composer.' + k, partNow(k)); }); barPlace(); }
   function lineTell() { if (bar.p) told('composer.line', lineNow()); }
   /* mend(t): what a box of this screen failed at, on a line that is the composer's own, since the one at the bottom may be what failed */
   function mend(t) { $('mend').textContent = t; $('mend').hidden = !t; barPlace(); }
@@ -237,9 +241,9 @@
       /* what is asked is done and not kept: it can be a word that is typed, or a picture */
       post({ exp7: 'set', key: m.key, there: false, yours: true }); stir(); var a = m.value; if (a && typeof a === 'object' && Br.ASKS.indexOf(a.do) >= 0 && may(a.do)) DO[a.do](a.id, a);
     } else if (m.exp7 === 'set') {
-      var next = /^composer\.(now|line|list|focus|brief|images|change|fresh|push)$/.test(m.key) ? 'what the composer says of itself is not set by a box' : Lk.set(bar.data, m), bad = typeof next === 'string', there; if (bad) no(next); else bar.data = next;
+      var next = /^composer\.(now|line|list|focus|board|brief|images|change|fresh|push|position)$/.test(m.key) ? 'what the composer says of itself is not set by a box' : Lk.set(bar.data, m), bad = typeof next === 'string', there; if (bad) no(next); else bar.data = next;
       var now = known(from); there = typeof m.key === 'string' && Lk.own(now, m.key); barSet(m.key, there, there ? now[m.key] : undefined, from); if (bad) return true;
-      if (/^composer\.(away|tall|least|over)\./.test(m.key)) { barPlace(); if (st.layout && /^composer\.(tall|least)/.test(m.key) && !st.drag) draw(); }
+      if (/^composer\.((away|tall|least|over)\.|look$)/.test(m.key)) { barPlace(); if (st.layout && /^composer\.(tall|least)/.test(m.key) && !st.drag) draw(); }
     } else if (m.exp7 === 'send') bar.run.forEach(function (f) { if (f.b.id === m.to || (typeof m.to === 'string' && f.b.group === m.to)) winOf(f.el).postMessage({ exp7: 'got', name: m.name, value: m.value, from: from.b.id }, '*'); });
     else if (m.n !== undefined) post({ exp7: m.exp7 === 'look' ? 'lent' : 'answer', n: m.n, answer: { why: 'this box has only what the composer tells it' }, why: 'this box has only what the composer tells it' });
     return true;
@@ -256,6 +260,8 @@
   DO.tick = function (id, a) { var f = there(id); if (!f || f.v.checked === undefined) return; f.v.checked = a.on === true; f.fire('change'); told('composer.' + f.part, partNow(f.part), true); };
   /* bound driven: a field's text is at most 200,000 characters, as far as it has no shorter bound */
   DO.type = function (id, a) { var f = there(id); if (!f || f.v.value === undefined || typeof a.text !== 'string') return; f.v.value = a.text.slice(0, f.maxLength || 200000); if (Number.isFinite(a.n)) f.n = a.n; if (f.v.items) { f.fire('change'); told('composer.' + f.part, partNow(f.part), true); } else { f.fire('input'); partTell(f.part); } };
+  /* what is typed in a field is meant so: Enter was pressed, or it was left */
+  DO.done = function (id, a) { var f = there(id); if (!f || f.v.value === undefined) return; if (typeof a.text === 'string') f.v.value = a.text.slice(0, f.maxLength || 200000); if (Number.isFinite(a.n)) f.n = a.n; f.fire('change'); told('composer.' + f.part, partNow(f.part), true); };
   DO.in = function (id) { if (typeof id !== 'string' || !Lk.own(fields, id) || st.focus === id) return; st.focus = id; if (st.phone) draw(); };
   DO.out = function (id) { if (typeof id !== 'string' || !Lk.own(fields, id)) return; if (st.focus === id) st.focus = ''; fields[id].fire('blur'); if (st.phone) draw(); };
   /* an image pasted in a box of a chat, as the box read it. Bound driven: 8 MB; what is larger than an image may be is made smaller, as a file is */
@@ -287,7 +293,7 @@
     app0.style.transform = keys && v.offsetTop ? 'translateY(' + v.offsetTop + 'px)' : '';
     $('main').className = stacked ? 'stacked' : ''; $('main').style.flexDirection = sheet ? 'column' : '';
     /* a phone's artboard has the height to itself: the numbers and the order go under the brief, in the sheet or the panel */
-    if (inPanel !== ($('place').parentNode === $('panel'))) { if (inPanel) $('panel').appendChild($('place')); else $('left').insertBefore($('place'), $('openIt')); }
+    if (inPanel !== ($('place').parentNode === $('panel'))) { if (inPanel) $('panel').appendChild($('place')); else $('left').insertBefore($('place'), $('openIt')); if (bar.p) rowPut('position'); }
     $('place').hidden = !full || (inPanel && !selBoxes().length); $('sheetTop').hidden = !sheet; $('openIt').hidden = !look; 
     st.form = { form: sheet && !st.up && !typing ? 'pages' : sheet || stacked || inPanel ? 'tall' : 'panel', head: !sheet, full: full, typing: !!typing, stacked: stacked }; $('lists').classList.toggle('tall', st.form.form !== 'panel');
     if (sheet) { var b = selBox(), g = selGroup(); $('sheetAdd').hidden = st.pushing; $('sheetName').textContent = st.pushing ? { app: 'Push app', file: 'Finished file', new: 'New layout', drop: 'Delete layout', answer: 'A change' }[st.pushing] : b ? b.name : g ? g.name + (selState() ? ': ' + selState().name : ' (group)') : 'Page ' + (Md.pages(st.layout).indexOf(st.page) + 1); $('sheetIt').setAttribute('aria-expanded', String(st.up)); $('sheetIt').setAttribute('aria-label', $('sheetName').textContent + (st.up ? ': close' : ': name, brief and more')); $('sheetIcon').setAttribute('d', st.up ? 'M4 7l5 5 5-5' : 'M4 11l5-5 5 5'); }
@@ -313,17 +319,20 @@
     L.boxes.filter(function (b) { return (seen(b) || Lk.own(st.results, b.id)) && !(st.preview && inside(b)); }).reverse().forEach(function (b, i) {
       var e = old[b.id]; delete old[b.id];
       if (!e) { e = document.createElement('div'); e.dataset.id = b.id; e.appendChild(document.createElement('b')); stage.insertBefore(e, $('gizmo')); }
-      e.className = 'box' + (seen(b) ? '' : ' away') + (picked.indexOf(b.id) >= 0 ? ' picked' : ''); e.style.zIndex = i + 1; e.firstChild.textContent = b.name; at(e, shown(b)); result(e, b); tag(e, b);
+      e.className = 'box' + (seen(b) ? '' : ' away') + (picked.indexOf(b.id) >= 0 ? ' picked' : ''); e.style.zIndex = i + 1; e.firstChild.textContent = b.name; at(e, shown(b)); result(e, b);
     });
     Object.keys(old).forEach(function (k) { free(old[k]); old[k].remove(); });
     gizmo(); numbers();
   }
-  /* isOnIt(id): an agent says it is working on the box. isNew(id): it was built a moment ago, in the Exp7 app; in a chat Building… goes. tag(e, b): that word on the box, when there is room for it */
+  /* isOnIt(id): an agent says it is working on the box. isNew(id): it was built a moment ago, in the Exp7 app; in a chat Building… goes. mark(b): that word, for the box on the artboard */
   function isOnIt(id) { return st.working.some(function (w) { return w.box === id; }); }
   function isNew(id) { return !!IN && Lk.own(st.fresh, id) && Date.now() - st.fresh[id] < NEW_MS; }
-  function tag(e, b) {
-    var t = st.preview || st.pushing ? '' : isOnIt(b.id) ? 'Working…' : isNew(b.id) && !failsOf(b).length ? 'Built' : '', d = e.querySelector('.tag'), h = shown(b).h * st.frame.s; /* the handle that turns a picked box stands in it then */ if (e.classList.contains('picked') && h >= 60 && h < 90) t = ''; if (!t) { if (d) d.remove(); return; }
-    if (!d) { d = document.createElement('span'); d.className = 'tag'; e.appendChild(d); } if (d.textContent !== t) d.textContent = t; if (d.offsetTop + d.offsetHeight > e.clientHeight - 2 || d.offsetLeft < 2 || d.offsetLeft + d.offsetWidth > e.clientWidth - 2) { if (d.offsetWidth) d.remove(); }
+  function mark(b) { return st.preview || st.pushing ? '' : isOnIt(b.id) ? 'Working…' : isNew(b.id) && !failsOf(b).length ? 'Built' : ''; }
+  /* boardNow(): what is on the artboard, as the boxes that draw over it are told it (bar.js) */
+  function boardNow() {
+    var f = st.frame; if (!st.layout || !f) return { live: true, boxes: [], grip: null }; var a = G.boardRect(st.layout.board), on = st.preview || st.pushing || glance() ? [] : selBoxes().map(function (b) { return b.id; });
+    return { live: true, dark: st.dark, finger: st.phone, preview: st.preview, picking: st.picking, dragging: !!(st.drag && st.drag.going), sheet: { x: f.ox, y: f.oy, w: a[2] * f.s, h: a[3] * f.s }, grip: bar.grip,
+      boxes: here().filter(function (b) { return !(st.preview && inside(b)); }).reverse().map(function (b) { var x = shown(b); return { id: b.id, name: b.name, x: f.ox + x.x * f.s, y: f.oy + x.y * f.s, w: x.w * f.s, h: x.h * f.s, turn: x.turn || 0, built: Lk.own(st.results, b.id), picked: on.indexOf(b.id) >= 0, mark: mark(b) }; }) };
   }
   /* shown(b): where the box is, or where the drag has it */
   function shown(b) { var d = st.drag && st.drag.boxes.filter(function (x) { return x.id === b.id; })[0]; return d ? d.to : b.box; }
@@ -357,7 +366,7 @@
   /* result(e, b): what is built for the box, in it: drawn at the box's own size in artboard units and shrunk with the artboard. A page
    * runs in a frame of its own, with no way to the composer, its pieces in it. It stays while it and its pieces are the same files; a piece that is moved is told to it */
   function result(e, b) {
-    var r = Object.prototype.hasOwnProperty.call(st.results, b.id) ? st.results[b.id] : null, own = r && r.kind === 'html' ? Md.piecesOf(st.layout, b.id).filter(function (p) { return Lk.own(st.results, p.id); }) : [], key = r && [(st.real ? 'real ' + st.real.n + ' ' : '') + st.layout.id + '/' + b.id + '/' + r.file].concat(own.map(function (p) { return p.id + '/' + st.results[p.id].file; }).sort()).join(' '), d = e.querySelector('.result'), x = shown(b), edge = st.preview ? 0 : e.classList.contains('picked') ? 2 : 1;
+    var r = Object.prototype.hasOwnProperty.call(st.results, b.id) ? st.results[b.id] : null, own = r && r.kind === 'html' ? Md.piecesOf(st.layout, b.id).filter(function (p) { return Lk.own(st.results, p.id); }) : [], key = r && [(st.real ? 'real ' + st.real.n + ' ' : '') + st.layout.id + '/' + b.id + '/' + r.file].concat(own.map(function (p) { return p.id + '/' + st.results[p.id].file; }).sort()).join(' '), d = e.querySelector('.result'), x = shown(b), edge = st.preview ? 0 : 1;
     if (d && d.dataset.key !== key) { free(d); d.remove(); d = null; }
     /* a page starts with the shared data, so that is read first */
     if (r && r.kind === 'html' && !st.data[st.layout.id]) { pull(st.layout.id); return; }
@@ -505,13 +514,16 @@
   DO.real = function () { if (!st.real) return real(); test(); draw(); say('Test data again.'); };
   /* the picked box's handles: 4 corners, and a round one to turn it, inside its bottom edge (under it when the box is short) */
   function gizmo() {
-    var b = st.preview || st.pushing || glance() ? undefined : selBox(), g = $('gizmo'); g.hidden = !b; if (!b) return;
+    var b = st.preview || st.pushing || glance() ? undefined : selBox(), g = $('gizmo'); g.hidden = !b; bar.grip = null; if (!b) return;
     var x = shown(b), h = x.h * st.frame.s, up = h >= 60 ? -26 : 26 + Math.max(0, (st.phone ? 72 : 40) - h) / 2; at(g, x); g.style.zIndex = 1000;
     if (!g.children.length) ['0', '1', '2', '3', 'stem', 'turn'].forEach(function (k) { var i = document.createElement('i'); i.dataset.part = k; i.className = isNaN(k) ? k : 'corner'; g.appendChild(i); });
     /* round a small box they stand off it, so there is room between them to take hold of it */
     var min = st.phone ? 72 : 40, dx = Math.max(0, min - x.w * st.frame.s) / 2, dy = Math.max(0, min - h) / 2;
     [[0, 0], [100, 0], [100, 100], [0, 100]].forEach(function (p, k) { g.children[k].style.left = 'calc(' + p[0] + '% + ' + (p[0] ? dx : -dx) + 'px)'; g.children[k].style.top = 'calc(' + p[1] + '% + ' + (p[1] ? dy : -dy) + 'px)'; });
     Object.assign(g.children[4].style, { left: '50%', top: h + Math.min(0, up) + 'px', height: '26px' }); Object.assign(g.children[5].style, { left: '50%', top: h + up + 'px' });
+    /* for a finger a corner stands outside the box */
+    var out = st.phone ? 7 : 0, W = x.w * st.frame.s, c = function (n, sx, sy) { return { part: String(n), x: (sx ? W : 0) + (sx ? 1 : -1) * (dx + out), y: (sy ? h : 0) + (sy ? 1 : -1) * (dy + out), size: st.phone ? 16 : 12 }; };
+    bar.grip = { x: st.frame.ox + x.x * st.frame.s, y: st.frame.oy + x.y * st.frame.s, w: W, h: h, turn: x.turn || 0, handles: [c(0, 0, 0), c(1, 1, 0), c(2, 1, 1), c(3, 0, 1), { part: 'stem', x: W / 2, y: h + Math.min(0, up), size: 26 }, { part: 'turn', x: W / 2, y: h + up, size: st.phone ? 22 : 16 }] };
   }
   /* listNow(): the boxes of the page shown, and what can be done with the one picked, as the box list is told it (bar.js) */
   function listNow() {
@@ -766,7 +778,7 @@
   }
   function numbers() {
     var b = selBox(), x = b && shown(b);
-    ['x', 'y', 'w', 'h', 'turn'].forEach(function (k) { var e = $('n' + k); e.disabled = !b; if (document.activeElement !== e || st.drag) e.value = b ? String(x[k]) : ''; });
+    ['x', 'y', 'w', 'h', 'turn'].forEach(function (k) { var e = $('n' + k); e.disabled = !b; if (st.focus !== e.id || st.drag) e.value = b ? String(x[k]) : ''; });
     var any = selBoxes().length > 0; $('forward').disabled = $('backward').disabled = $('remove').disabled = !any; $('remove').textContent = any && selBoxes()[0].all ? 'Delete on every page' : selGroup() ? 'Delete group' : 'Delete box';
   }
 

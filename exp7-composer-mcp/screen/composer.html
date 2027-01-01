@@ -26,7 +26,6 @@
   input, textarea, select { width: 100%; border: 1px solid var(--edge); border-radius: 6px; background: var(--ground); }
   input, select { height: 34px; padding: 0 8px; } textarea { padding: 8px 10px; line-height: 19px; resize: none; }
   label, .label { font-size: 12px; line-height: 16px; color: var(--quiet); }
-  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   #app { display: flex; flex-direction: column; overflow: hidden; }
   /* the toolbar: boxes of the layout composer, run as built boxes are (bar.js). Nothing of it is drawn here */
   #bar { flex: none; height: 52px; position: relative; overflow: hidden; background: #0e1624; }
@@ -39,38 +38,28 @@
   #stage { position: relative; flex: 1; min-height: 0; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; }
   /* the artboard is white, as an app's is on the platform, and a built box shows what is under it where its page has no background */
   #beside { position: absolute; width: 1px; height: 1px; overflow: hidden; visibility: hidden; }
-  #board { position: absolute; background: #fff; box-shadow: 0 0 0 1px var(--edge); }
+  #board { position: absolute; background: var(--paper, #fff); box-shadow: 0 0 0 1px var(--edge); }
   .box { position: absolute; border: 1px solid var(--boxedge); background: var(--box); padding: 6px 8px; font-size: 12px; line-height: 16px; overflow: clip; cursor: grab; }
-  .box.picked { border: 2px solid var(--blue); padding: 5px 7px; background: var(--pick); color: var(--pickink); font-weight: 600; }
+  .box.picked { background: var(--pick); color: var(--pickink); font-weight: 600; }
   .dragging .box { cursor: grabbing; }
   .box > b { font-weight: inherit; }
   .box > .result { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; color-scheme: light; overflow: hidden; }
   .result > iframe, .result > img { display: block; width: 100%; height: 100%; border: 0; } .result > img { object-fit: contain; }
   /* as small as it is: a drop of rain is a few pixels wide */
   .box.full, .preview .box.full { padding: 0; } .box.full { background: none; } .box.full > b { display: none; }
-  /* a word on a box: an agent is working on it, or has just built it. Words alone, under the box's name, or in the corner over what is built; not in Preview, nor on a box it does not fit in whole */
-  .box > .tag { display: table; position: relative; z-index: 2; margin-top: 4px; white-space: nowrap; padding: 1px 7px; border-radius: 6px; background: var(--pick); color: var(--pickink); box-shadow: 0 0 0 1px var(--boxedge); font-size: 12px; line-height: 16px; font-weight: 600; pointer-events: none; }
-  .box.full > .tag { position: absolute; right: 8px; top: 8px; margin: 0; }
   /* on another page: out of sight at its own size, still running */
   .box.away { visibility: hidden; }
   /* Preview: the results alone, live; the boxes with none keep a thin outline */
   .preview .box { cursor: default; border: 0; padding: 7px 9px; background: transparent; color: var(--quiet); font-weight: 400; } .preview .box:not(.full) { outline: 1px dashed var(--edge); outline-offset: -1px; }
   .preview .box > .result { pointer-events: auto; }
-  #gizmo { position: absolute; pointer-events: none; }
-  #gizmo i { position: absolute; width: 12px; height: 12px; margin: -6px; border: 2px solid var(--blue); background: var(--ground); pointer-events: auto; }
-  #gizmo i.turn { width: 16px; height: 16px; margin: -8px; border-radius: 50%; cursor: grab; }
-  #gizmo i.stem { width: 2px; margin: 0 -1px; border: 0; background: var(--blue); pointer-events: none; }
-  #place { flex: none; padding: 14px 16px 16px; background: var(--ground); border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px; }
-  #numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .row { display: flex; align-items: center; justify-content: space-between; }
-  .row label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); }
-  .row input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
+  /* the handles, as they are taken hold of. What is seen of them, and every mark on the artboard, is drawn in #marks, which is boxes of the layout composer (bar.js) and hears nothing */
+  #gizmo { position: absolute; pointer-events: none; } #gizmo i { position: absolute; width: 16px; height: 16px; margin: -8px; pointer-events: auto; opacity: 0; } #gizmo i.turn { width: 20px; height: 20px; margin: -10px; border-radius: 50%; cursor: grab; } #gizmo i.stem { display: none; }
+  #marks { position: absolute; inset: 0; z-index: 1001; overflow: hidden; pointer-events: none; } #marks > iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; border: 0; pointer-events: none; }
+  #place { flex: none; background: var(--ground); border-top: 1px solid var(--rule); }
   #panel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--rule); }
   .stacked #panel { flex: none; border-left: 0; border-top: 1px solid var(--rule); }
   /* the box list with the pages under it: boxes of the layout composer (bar.js). It says how high it would be; beside the brief it gets no more than its part of the panel, and scrolls */
   #lists { flex: 0 1 auto; position: relative; max-height: 62%; overflow: hidden; } #lists > iframe { position: absolute; display: block; border: 0; } #lists.tall { flex: none; max-height: none; }
-  #allNote { color: var(--quiet); } #allField { gap: 2px; } #allField .row { flex-wrap: wrap; } #allField .row > button.plain { padding: 0; }
   /* the panel: boxes of the layout composer, a part each (bar.js). The brief gets the height that is left. One that is not asked for now is out of sight, and keeps its width, so it knows how high it would be */
   #edit { flex: 1 0 auto; min-height: 0; padding-bottom: 10px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; position: relative; } .part { flex: none; position: relative; overflow: hidden; } #p_brief { flex: 1 0 auto; }
   .part > iframe { position: absolute; left: 0; top: 0; display: block; border: 0; } .part.off { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; }
@@ -83,13 +72,12 @@
   /* on real data the artboard has a frame of its own, so a glance or a picture tells */
   #stage.real::after { content: "Real data"; position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 3px solid var(--bad); padding: 3px 8px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--bad); }
   /* Change this: in Preview a tap picks what to change; then the panel is about that alone */
-  .picking .box.full { cursor: pointer; } .picking .box.full::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 3px dashed var(--blue); box-shadow: inset 0 0 0 1px var(--ground), 0 0 0 1px var(--ground); } .picking .box > .result { pointer-events: none; }
+  .picking .box.full { cursor: pointer; } .picking .box > .result { pointer-events: none; }
   .phone.changing #place, .phone.changing #lists { display: none !important; }
   /* touch: a finger's sizes. 16px text, so iOS does not zoom into a field */
   .touch { font-size: 16px; line-height: 22px; }
   .touch button { height: 44px; } .touch input:not([type=checkbox]), .touch select { height: 44px; } .touch button.icon { width: 44px; }
   .touch #foot button { height: 44px; }
-  .touch label, .touch .label { font-size: 13px; } .touch .row label { font-size: 16px; min-height: 44px; } .touch .row input { width: 22px; height: 22px; }
   /* the corners stand outside the box, so a small box keeps its middle to be dragged by. Each takes a press well around it, on its outer sides */
   .touch #gizmo i.corner { width: 16px; height: 16px; } .touch #gizmo i.turn { width: 22px; height: 22px; margin: -11px; }
   .touch #gizmo i.corner::after, .touch #gizmo i.turn::after { content: ""; position: absolute; inset: -13px; }
@@ -97,7 +85,6 @@
   .touch #gizmo i.corner:nth-of-type(2) { margin: -15px 0 0 -1px; } .touch #gizmo i.corner:nth-of-type(2)::after { inset: -20px -20px 0 0; }
   .touch #gizmo i.corner:nth-of-type(3) { margin: -1px 0 0 -1px; } .touch #gizmo i.corner:nth-of-type(3)::after { inset: 0 -20px -20px 0; }
   .touch #gizmo i.corner:nth-of-type(4) { margin: -1px 0 0 -15px; } .touch #gizmo i.corner:nth-of-type(4)::after { inset: 0 0 -20px -20px; }
-  .touch #numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* in the chat a phone shows the layout, and a tap opens it: the chat's own scrolling takes quick drags there */
   .glance #stage { touch-action: pan-y; cursor: pointer; } .glance .box { cursor: pointer; } .glance #panel { display: none; } .glance #left { width: 100% !important; }
   #openIt { flex: none; margin: 12px; } .touch #openIt { height: 48px; }
@@ -111,8 +98,8 @@
   .sheet:not(.up) #panel > :not(#sheetTop):not(#lists), .sheet:not(.up) #place { display: none !important; }
   .sheet.up #edit { order: 1; } .sheet.up #place { order: 2; } .sheet.up #lists { order: 3; border-top: 1px solid var(--rule); }
   .sheet.up #sheetTop { border-bottom: 1px solid var(--rule); }
-  .sheet #place { border-top: 0; padding: 4px 14px 16px; }
-  .side #panel { overflow-y: auto; overscroll-behavior: contain; } .side #edit { flex: none; max-height: none; } .side #place { border-top: 0; padding: 4px 12px 16px; } .touch.touch .side #numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet #place { border-top: 0; }
+  .side #panel { overflow-y: auto; overscroll-behavior: contain; } .side #edit { flex: none; max-height: none; } .side #place { border-top: 0; }
   .typing #left, .typing #bar, .typing #foot, .typing #lists { display: none !important; }
 </style>
 </head>
@@ -126,18 +113,8 @@
   <div id="main" hidden>
     <div id="left">
       <div id="beside" aria-hidden="true" inert></div>
-      <div id="stage" tabindex="0" role="group" aria-label="Artboard. Arrow keys move the picked box."><div id="board"></div><div id="gizmo" hidden></div></div>
-      <div id="place" hidden>
-        <div id="numbers">
-          <div class="field"><label for="nx">Left</label><input id="nx" inputmode="decimal"></div>
-          <div class="field"><label for="ny">Top</label><input id="ny" inputmode="decimal"></div>
-          <div class="field"><label for="nw">Width</label><input id="nw" inputmode="decimal"></div>
-          <div class="field"><label for="nh">Height</label><input id="nh" inputmode="decimal"></div>
-          <div class="field"><label for="nturn">Turn</label><input id="nturn" inputmode="decimal"></div>
-        </div>
-        <div class="two"><button id="forward">Bring forward</button><button id="backward">Send backward</button></div>
-        <div class="row"><label><input id="snap" type="checkbox" checked>Snap to grid</label><button id="remove" class="bad">Delete box</button></div>
-      </div>
+      <div id="stage" tabindex="0" role="group" aria-label="Artboard. Arrow keys move the picked box."><div id="board"></div><div id="gizmo" hidden></div><div id="marks" aria-hidden="true"></div></div>
+      <div id="place" hidden><div id="p_position" class="part"></div></div>
       <button id="openIt" class="main" hidden>Open to edit</button>
     </div>
     <div id="panel">
