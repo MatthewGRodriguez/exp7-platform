@@ -1,14 +1,15 @@
 {
   "format": "exp7-platform-release/1",
-  "version": "1.8.251",
+  "version": "1.8.252",
   "file": "exp7-platform/exp7-platform-lean.html",
-  "sha256": "2a39eb5f8a758d29e54608729accde44fa7c93be577b12b8093981b87e0535a0",
+  "sha256": "6d92d15edad9a3374b740f115cd1c39a25c7e3b11d1ae4789a2125d39ec62e8b",
   "paused": {
     "file": "exp7-platform/exp7-paused-apps.json",
     "sha256": "108a0e444ff63bec3dba8ab4d6a0f459684fa02697c310616a1fa209dc21c0dd"
   },
   "minLauncherMajor": 1,
   "contains": {
+    "1.8.252": "The composer's position numbers and the marks on its artboard are made in the composer too (2027-01-01), language 15, no Rust change. Left, Top, Width, Height, Turn, the order, Snap to grid and Delete are the box Position and size of the layout composer (exp7-composer-mcp 0.41.0). The outline of what is picked, its handles and the words Working and Built are drawn by the box Artboard, laid over the artboard; it can set the artboard's colors. What is built, every press and every drag stay the composer's own, and the box is told where things are at each step. With this every part of the composer's screen is boxes of that layout. The launcher, the viewer and the paused file are unchanged.",
     "1.8.251": "The composer's panel is made in the composer too (2027-01-01), language 15, no Rust change. Name and brief, the reference images, Change this, New layout, Push app and what is asked beside it are boxes of the layout composer (exp7-composer-mcp 0.40.0), run as the toolbar's boxes are. What is typed stays the composer's: each word has a number, so an older answer is never put over a newer word. A box is told only what its own code names, so a brief goes to the box of the brief alone. Pushing, sending, answering and deleting take a press of the person's; no box does them by itself. Adding a file, saving and copying are pressed on a button the composer lays over the box's. The position numbers and the artboard are as they were. The launcher, the viewer and the paused file are unchanged.",
     "1.8.250": "The composer's box list is made in the composer too (2027-01-01), language 15, no Rust change. The list of boxes and groups, Add box, Group with and Split into boxes, and the pages under it are the box Box list of the layout composer (exp7-composer-mcp 0.39.0), run as the toolbar's boxes are. It is told names and marks, and no brief, picture or data. A composer of one's own that was pushed before a part was made this way goes on working: a part whose boxes do not listen to the composer is the one that comes with it. The rest of the composer's screen is as it was. The launcher, the viewer and the paused file are unchanged.",
     "1.8.249": "The composer's bottom line is made in the composer too (2027-01-01), language 15, no Rust change. What the line says and its buttons (Change this, My real data, Finished file, Push app, Refresh, Try again) are the box Status line of the layout composer (exp7-composer-mcp 0.38.0), run as the toolbar's boxes are; a long message gets the lines it needs. A box of the composer's own screen that fails is said on a line of the composer's own, and Use the original brings back what comes with it. The rest of the composer's screen is as it was. The launcher, the viewer and the paused file are unchanged.",

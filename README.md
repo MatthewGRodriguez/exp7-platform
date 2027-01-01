@@ -72,15 +72,15 @@ With screens of your own, the rest of the platform still comes from this repo an
 
 ## Your own composer
 
-The composer is made in the composer too, one part at a time. So far that is its toolbar (the tabs, the buttons and the bar behind them) the line at the bottom (what it says, and its buttons), the box list with the pages under it, and the panel (name, brief, images, Change this, New layout and Push app). They are boxes of a layout named `composer`, and the composer runs them as it runs any built box.
+The composer is made in the composer too, one part at a time. So far that is its toolbar (the tabs, the buttons and the bar behind them), the line at the bottom (what it says, and its buttons), the box list with the pages under it, and the panel (name, brief, images, Change this, New layout and Push app), the position numbers, and what is drawn over the artboard (the outline of what is picked, its handles, and the marks). They are boxes of a layout named `composer`, and the composer runs them as it runs any built box.
 
 1. In the composer, press **+** and open **Composer**. With a layout `composer` there already, that one opens.
-2. Change any box on the bar, or the boxes Status line, Box list, Name and brief, Reference images, Change this, New layout and Push app, or put another on one of them: brief it and press **Send**, or ask your agent. In Preview they work on made-up layouts.
+2. Change any box on the bar, or the boxes Status line, Box list, Name and brief, Reference images, Change this, New layout, Push app, Position and size and Artboard, or put another on one of them: brief it and press **Send**, or ask your agent. In Preview they work on made-up layouts.
 3. In Preview, press **Push app**. It is written to `layouts/composer.json` in your data repo, and the composer uses it from the next time it opens: in the chat, and in Exp7.
 
 **Use the original**, at the bottom right, brings back what comes with the composer till you open it again. That button is the composer's own, and so is the red line that says when a box fails, so a screen that fails can always be put away.
 
-The rest of that layout (the position numbers and the artboard) is a picture for now: changing it does not change the composer yet. What a box is told and may ask is in [Your own composer](exp7-composer-mcp/README.md#your-own-composer).
+Showing what is built and hearing the drags stay the composer's own, so a box can't take them away: Artboard draws what is seen of them, and can set the artboard's colors. What a box is told and may ask is in [Your own composer](exp7-composer-mcp/README.md#your-own-composer).
 
 ## Connect the two servers to an agent
 
