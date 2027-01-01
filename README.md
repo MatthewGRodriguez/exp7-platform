@@ -31,10 +31,11 @@ Node 22 or newer. The apps MCP runs apps on macOS, and on Linux where `unshare -
 (cd exp7-composer-mcp && npm ci && npm run build)
 (cd exp7-apps-mcp && npm ci && npm run build)
 cd exp7-jrender
-node tests/run.mjs static bounds screens rollback journeys states app demo lang userapps keep layouts launcher viewer paused perf idle chrome lower exec resident jfgpu codec host appsmcp together composermcp composeronline xform frames paints
+node tests/run.mjs                                                 # the platform, the launcher, the viewer, the renderer
+node tests/run.mjs appsmcp together composermcp composeronline     # the two servers
 ```
 
-With no names, `run.mjs` also runs `art`, `glyphs`, `views`, `journal` and `testpage`, which compare with files that are not in this repo, and fail.
+Name any layers to run only those.
 
 ## Release
 

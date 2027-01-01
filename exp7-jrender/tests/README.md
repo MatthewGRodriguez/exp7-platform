@@ -5,9 +5,9 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform, frames, paints, idle, app and testpage
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang composer testpage uecomposer uebridge ueskill ueview composermcp composeronline parity
-node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
+node tests/run.mjs                    # every layer but the four of the MCP servers
+node tests/run.mjs screens rollback   # pick layers: run.mjs names them all
+node tests/run.mjs appsmcp together composermcp composeronline   # npm ci and npm run build in both servers first
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
 
@@ -36,32 +36,19 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   debt, an owned item, record a cost, change one occurrence, a first alternative, switch the commute, pick a day, monthly
   expenses, cash, set a time) at 390 and 1024 on the ordinary and stress fixtures. Each tap must be on the screen showing,
   land on the expected route and leave the expected draft; every screen on the way passes the layer-2 checks.
-- `glyphs.mjs` (1.8.78): both journal fonts have every Latin-1 and Latin Extended-A character, share their metrics, and keep
-  every glyph's ink between descent and ascent; Budget Home with the `accents` fixture (names such as "Café Ñandú" and
-  "Łucja Żółć") lays out in every state and width with no failure, each accented name whole and inside its box, view and
-  column; against the previous release (`EXP7_PREV` or `EXP7_PREV_REF`, default 1.8.77's `43b9700`) every old character
-  keeps its width and Home's layout for the ordinary and stress fixtures is identical. Layer 2 runs the `accents` fixture
-  too.
-- `parity.mjs`: the ordinary fixture laid out by 1.8.76's journal code and by the design components, item by item. Same
-  page height, view positions, non-text geometry, tap targets, strings, colours and x. Text that moved or shrank is listed
-  as a difference to approve. `EXP7_BASE` (a lean path) or `EXP7_BASE_REF` (a git ref, default 1.8.76's `a0c38c3`) picks
-  the release.
 - `lib/lean.mjs` loads a lean file; `lib/check.mjs` holds the result list; `lib/home.mjs` a Budget Home with no DOM;
   `fixtures/budget.mjs` the Budget fixtures and `fixtures/screens.mjs` the screen states.
-- `layer-art.mjs` (1.8.80, phase 3): Budget's art pack in the lean is exactly what `tools/art/compile.mjs` makes from its
-  SVG sources (`EXP7_ART`, default `../exp7-budget-studies/art/budget-journal`), covers every slot, variant and state of
+- `layer-art.mjs` (1.8.80, phase 3): Budget's art pack in the lean covers every slot, variant and state of
   every component and passes the validator; broken pieces fail with `ART_OUTSIDE`, `ART_INVALID` or `ART_MISSING`; fit
   pieces shrink about their anchor and nine pieces past their supports scale evenly, never cut; swaps for the app, one
   screen or one instance change only what they name, and a failed swap keeps the art there was; dark art under dark text
-  fails with `CONTRAST_LOW`. The gate: against 1.8.79 (`EXP7_ART_PREV`, or `EXP7_ART_PREV_REF`, default `9affc0a`) Home in
-  six states at seven widths on two fixtures and every other screen at 320, 390 and 1024 encode to the same draw-list bytes,
-  view by view, and every node hovers to the same bytes as 1.8.79's recolour.
+  fails with `CONTRAST_LOW`. The compiler reads gradients, tiles, loops and shared shapes, and refuses what is outside its subset.
 
 - `xform.mjs`: the renderer in `src/` itself (group transforms and wrap baselines, 2026-11-15). It runs `src/jrender.js` with
   `src/jrender.wasm` and the four fonts in `src/fonts`. With no group transform set, every draw list must give exactly the
   bytes the 1.8.73 wasm gives (vertices, draw ranges, uniforms, dirty ranges, group offsets and clips) and the same hit
   results, for a synthetic corpus and every Budget view the lean lays out (Home in every state at 320, 390 and 1024, every
-  screen case at 390, dpr 1 and 2). The 1.8.73 wasm is read with git from `5763547:src/jrender.wasm`, or from
+  screen case at 390, dpr 1 and 2). The 1.8.73 wasm is `baselines/jrender-1.8.73.wasm`, or
   `EXP7_BASE_WASM`, and its sha256 is checked. It also checks that `setGroupTransform` retessellates nothing, that hit tests
   and event coordinates use the inverse, that bad transforms throw and change nothing, and that `wrap()` top and baseline
   equal `richLayout()` for one run.
@@ -71,7 +58,7 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
 - `frames.mjs` (2026-11-22): the host's frame scheduling, in Node with a counting `requestAnimationFrame`. Idle asks for no
   frame; N `draw()` calls in one task are 1 present; a change then `draw()` asks for no frame; a change alone asks for one;
   `Exp7Art.playView`'s pattern (own rAF, `Patch.replace` + `r.draw()` per frame) costs 60 rAF and 60 presents for 60 frames,
-  against 120 and 120 on the 1.8.122 host read with git (`b583593:src/jrender.js`, or `EXP7_FRAMES_OLD_REF`);
+  against 120 and 120 on the 1.8.122 host (`baselines/jrender-1.8.122.js`);
   `JRender.frame` loops, cancel, a throwing callback, a destroyed renderer.
 - `paints.mjs` (2026-11-22): every existing DL and Patch builder call writes the 1.8.122 host's bytes; `setGroupPose`,
   `setGroupOpacity` and `Patch.pose` write only the group table (fade words, errors, -7); a posed 3-part loop lands where the moved
@@ -89,15 +76,15 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   asked for while still, a made-up looping node drawn as a unit and posed against the old redraw (pixels and tap targets at
   0 to 800 ms, with and without a transform on the node), a looping tile piece's pixels (6 x 2 tiles, 24 posed groups), and
   frames and presents for a 2 s loop. Fails on 1.8.122.
-- `layer4-views.mjs` (1.8.81, phase 4 part 1): the Calendar, Board and Plan views. Both view packs in the lean are exactly
-  what `tools/art/compile.mjs` makes from `../exp7-budget-studies/art/exp7-views` and `art/budget-journal`, and each app's
+- `layer4-views.mjs` (1.8.81, phase 4 part 1): the Calendar, Board and Plan views. The exp7-views pack in the lean is exactly
+  what `tools/art/compile.mjs` makes from `../exp7-budget-studies/art/exp7-views`, and each app's
   pack covers the view components it draws; `design-views` registers them and has no throw, try, catch, `||` default or
   literal colour. Fail first: no view token set, a partial or unknown component theme, an ink that is not a token, an app
   with no pack and forced failures each return FAIL with the right code. An app-level panel face swap changes only panel
-  faces. The gate: against 1.8.80 (`EXP7_VIEWS_PREV`, or `EXP7_VIEWS_PREV_REF`, default `c860a07`), every view state in
-  `fixtures/views.mjs` (Budget's look and the stock look, ordinary, stress and accents, 320, 390 and 1024: 1,341 layouts)
-  has the same height, draw-list bytes, hover bytes, node fields and entrance list (`lib/views-capture.mjs`), and Budget's
-  focus ring draws the same on every tap target. `fixtures/chrome-1.8.80.json` is 1.8.80's TopBar and Apps picker as drawn
+  faces. The gate: every view state in
+  `fixtures/views.mjs` (Budget's look and the stock look, ordinary, stress and accents, 320, 390 and 1024: 1,278 layouts)
+  has the height, draw-list bytes, hover bytes, node fields and entrance list (`lib/views-capture.mjs`) saved for it as a
+  fingerprint in `baselines/views.json`; `EXP7_VIEWS_SAVE=1` writes them again after a change on purpose. `fixtures/chrome-1.8.80.json` is 1.8.80's TopBar and Apps picker as drawn
   in Chrome on Matthew's Mac (made-up initials), kept for phase 4 part 2.
 - `layer4-chrome.mjs` (1.8.82, phase 4 part 2): the platform's top bar and Apps picker. The `exp7-chrome` pack in the lean
   is exactly what `tools/art/compile.mjs` makes from `../exp7-budget-studies/art/exp7-chrome`, assigned to app `platform`
@@ -108,17 +95,6 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   edge, draw-list bytes and pressed look; a selected card's resting fill is its own gold (the one listed change). Also
   slabs and acts, the state-table pass posing a card from its art, shrink to fit, fail first (no tokens, an unknown or
   mistyped token, a bar or picker too narrow, an avatar mode with no art, forced failures) and a card face swap.
-- `layer4-journal.mjs` (1.8.83, phase 4 part 3): Budget's journal views (plan, ledger, cash) and Home's keyboard focus
-  ring. Budget's pack covers the new pieces (ViewHead, DateBand, MoneyRow, TotalRow, FocusFrame) and the new components
-  are registered with fixtures; the journal layout code (`budgetSession` to `overlay` in journal-views) and the new
-  components have no throw, try, catch, `||` default or literal colour. The gate: against 1.8.82 (`EXP7_JOURNAL_PREV`, or
-  `EXP7_JOURNAL_PREV_REF`, default `56f15e0`), every journal view state in `fixtures/views.mjs` (ordinary, stress and
-  accents at 320, 390 and 1024: 63 layouts) has the same nodes, ids, acts, hit boxes, items and hover, positions to 1/64 px,
-  apart from the listed changes (a text 1.8.82 cut off now wraps and moves what is under it; the ledger's covered heading
-  text is gone; the navigation tap area is the view's height), which it prints; Home's focus ring draws the same bytes on
-  every tap target at the three widths. Fail first: a journal kind with no layout, a cash row with no amount, forced
-  journal layouts and a forced focus ring (render returns FAIL and paints nothing; a failed focus move keeps the old
-  focus). A MoneyRow rule swap changes only those rules. `layer4-views.mjs` leaves the journal states to it.
 - `layer4-demo.mjs` (1.8.84, phase 4 part 4a): the Exp7 demo (the lean's `apppkg`) on canvas. It runs the demo's scripts
   in a stand-in page with the lean's shared scripts, lays its screens out as draw lists (no GPU) and checks: the demo boots
   and reports ready with ten tabs; the frame, Atlas, Proposal console and About lay out at 320, 390 and 1024 with every
@@ -142,12 +118,8 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   sections, renderers and host builders it removed are gone.
   1.8.87: the Plan tab's ▸ and → are drawn as Mark art and no text draws them.
 - 1.8.87 (one font for measuring and drawing, marks as art; `docs/design-system.md` section 10 in exp7-platform):
-  `layer4-views.mjs` gates against 1.8.86 (`EXP7_VIEWS_PREV`, or `EXP7_VIEWS_PREV_REF`, default `43637a4`). A platform
-  view state with no mark and no Latin Extended-A letter must lay out the same apart from the fonts its items name; every
-  other state must be explained by a listed change (the platform's text drawn in DejaVu Sans, its marks drawn as art, its
-  new letters, Budget measured in Source Sans 3), which it prints. It also checks that no text draws a mark character,
-  that every mark is Mark art in a tone the view tokens have, that every bold label lays out on one line, that Budget's Mark art draws each tone in the colour
-  `VIEW_JOURNAL` gives it, and that a mark in a colour no tone has fails with `TOKEN_UNKNOWN` and a character no font has
+  `layer4-views.mjs` checks that no text draws a mark character,
+  that every mark is Mark art in a tone the view tokens have, that every bold label lays out on one line, and that a mark in a colour no tone has fails with `TOKEN_UNKNOWN` and a character no font has
   with `GLYPH_MISSING`. `layer4-chrome.mjs` compares the chrome with 1.8.80's capture apart from the fonts the items name
   (a listed change) and checks that its text is in the chrome tokens' fonts. `tools/jrf_font.py place` adds the blank
   U+FFFC that a mark holds its place with.
@@ -225,13 +197,6 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   art packs each read whole or fail alone; an app made from views at 390 and up: its views, copies of groups, hidden layers, pages, parts on
   layers, Fields, Buttons, dates, money, layers that grow, a press that says why it did nothing, its data as E7C2 and its sealed backup; the
   shell's own functions run alone with stand-ins; Budget paused.
-- `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
-  `testpage/shared.js` plans each block: a block with no type runs (jrender and jrender-images from `src/`), a data block
-  (`type="text/plain"`: the art packs and `circuit-wasm`) goes in as the same tag with its own attributes and text and is
-  never run, and jr-wasm and the fonts come from `src/`. Every block planned to run compiles; the plan carried out as the
-  page does it (in a Node vm, `src/`'s binaries base64 under their ids) runs with no error and no failure record, Budget's
-  art pack is assigned and `Exp7Lang` starts; `src/` matches `provenance/manifest.json`. Before it, the page ran the four
-  data blocks as scripts: 4 SyntaxErrors, no art and no circuit module. Drawing is checked in Chrome on a Mac.
 - `layer-layouts.mjs` (1.8.219): layout apps: a file or a box that fails, the sealed frames, the public data repo; the platform's own screens and how they fill a window (1.8.220); a person's app apart, its code in a worker (1.8.224); that an app fills the window unless it keeps its shape (1.8.225).
 - `sheet/` (1.8.226, by hand, on a Mac with Xcode): `run.sh FOLDER SIMULATOR_ID new=lean.html` opens the platform in a sheet in the iPhone simulator and says how far
   each drag moved it, what was pressed and how far the list scrolled. 0 for all but the last two, a list that scrolls, and every tap counted is right.

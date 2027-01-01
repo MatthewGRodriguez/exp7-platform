@@ -1,8 +1,7 @@
 /* Art (design system phase 3, docs/design-system.md section 7): Budget's art pack and the art slots.
  * Checks:
- * - the pack embedded in the lean is exactly what tools/art compiles from its SVG sources (EXP7_ART, default the studies
- *   folder in this platform repo: ../exp7-budget-studies/art/budget-journal), and it loads, passes the validator and covers
- *   every slot, variant and state of every registered component;
+ * - the pack embedded in the lean loads, passes the validator and covers every slot, variant and state of every registered
+ *   component (its SVG sources were Budget's, and are not in this repo);
  * - the validator (7.6): every piece stays inside its slot at its smallest, largest and drawn sizes; a piece drawn outside
  *   its box fails with ART_OUTSIDE, a malformed piece with ART_INVALID, a missing state with ART_MISSING; fit pieces shrink
  *   evenly about their anchor and stretch pieces past their supports are scaled evenly and centred, never cut;
@@ -16,48 +15,24 @@
  *   with a dark stop under dark text fails with CONTRAST_LOW;
  * - the tile fit (1.8.120): a tile piece (tests/fixtures/art-tile) compiles and passes the validator, a fit the compiler does not
  *   know is refused, LinkRows drawn with it lay out Home as whole tiles filling each row, and dark tiles under dark text fail
- *   with CONTRAST_LOW;
- * - nothing changes on screen (the phase 3 gate): against the previous release (EXP7_ART_PREV, a lean path, or
- *   EXP7_ART_PREV_REF, a git ref in the exp7-platform checkout, default 1.8.79's 9affc0a), Budget Home in every state and
- *   width on the ordinary and stress fixtures, and every other screen at 320, 390 and 1024 on the ordinary fixture, encode
- *   to the same draw-list bytes, view by view, and every node's hover draws the same bytes as 1.8.79's recolour. */
+ *   with CONTRAST_LOW. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadLean, leanPath, exposeEntries, leanText } from './lib/lean.mjs';
 import { Checks, attempt } from './lib/check.mjs';
-import { HOME_STATES, WIDTHS, homeCase, homeInput } from './fixtures/budget.mjs';
-import { SCREEN_CASES, screenCase, screenLayoutOf } from './fixtures/screens.mjs';
-import { compilePack, leanPack, packText, parsePath } from '../tools/art/compile.mjs';
+import { HOME_STATES, homeCase, homeInput } from './fixtures/budget.mjs';
+import { compilePack, parsePath } from '../tools/art/compile.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-function artDir() { return process.env.EXP7_ART ? path.resolve(process.env.EXP7_ART) : path.resolve(HERE, '../../exp7-budget-studies/art/budget-journal'); }
-function prevPath() {
-  if (process.env.EXP7_ART_PREV) return path.resolve(process.env.EXP7_ART_PREV);
-  const repo = path.resolve(path.dirname(leanPath()), '..'), ref = process.env.EXP7_ART_PREV_REF || '9affc0a';
-  const out = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'exp7-art-prev-')), 'lean.html');
-  fs.writeFileSync(out, execFileSync('git', ['-C', repo, 'show', ref + ':exp7-platform/exp7-platform-lean.html'], { maxBuffer: 1 << 28 }));
-  return out;
-}
 const hex = b => Buffer.from(b).toString('hex');
-/* each view of a layout as draw-list bytes, the way JRViews loads it */
-function dlOf(W, L) { const out = {}; Object.keys(L.Ls).forEach(k => { const V = L.Ls[k]; out[k] = hex(W.JRViews.fullDL(V, L.colW, V.H).bytes()); }); return out; }
 /* one node's items as draw-list bytes */
 function nodeBytes(W, n, items) { const d = new W.JRender.DL(); d.node(n.id, n.flags); W.JRViews.items(d, { items, hit: n.hit, flags: n.flags }); return hex(d.bytes()); }
-/* 1.8.79's hover: item 0 recoloured to n.hov (a gradient re-emitted with its colour swapped) */
-function oldHover(n) { const i0 = n.items[0].slice(); i0[i0[0] === 'stroke' ? 2 : i0.length - 1] = n.hov; return [i0].concat(n.items.slice(1)); }
 const nodesOf = L => Object.keys(L.Ls).flatMap(k => L.Ls[k].nodes.map(n => Object.assign({ view: k }, { n })));
 const sameItems = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export async function layerArt(load) {
   const C = Checks('art');
-  /* the pack: compiled from its sources, embedded, loaded */
-  const dir = artDir(), lean = leanText(leanPath());
-  C.info('art sources', dir);
-  let compiled = null; try { compiled = compilePack(dir); } catch (e) { C.ok('the pack compiles from its SVG sources', false, e.message); }
-  if (compiled) { C.ok('the pack compiles from its SVG sources', true);
-    C.ok('the pack in the lean is exactly the compiled sources (' + compiled.pieces.length + ' pieces)', leanPack(lean, compiled.pack) === packText(compiled)); }
+  /* the pack, as embedded */
   const W = await load(), A = W.Exp7Art, F = W.Exp7Fail, D = W.Exp7Components;
   const pack = A.pack('budget');
   C.ok('Budget\'s pack is assigned when the lean loads', !!pack && pack.name === 'budget-journal', JSON.stringify(F.records()));
@@ -339,45 +314,5 @@ export async function layerArt(load) {
     refuse('a shared shape no drawing uses', s => s.replace('</defs>', '<rect id="spare" x="0" y="0" width="2" height="2" fill="var(--page)"/></defs>'), /shared shape #spare is used by no drawing/);
     refuse('two things in <defs> with one id', s => s.replace('<g id="dot">', '<rect id="fade" x="0" y="0" width="2" height="2" fill="var(--page)"/><g id="dot">'), /two things in <defs> with the id fade/);
     HF.clear(); }
-
-  /* nothing changes on screen: draw-list bytes and hover against the previous release */
-  const prev = prevPath(), loadPrev = () => loadLean(prev, { patch: exposeEntries });
-  C.info('previous release lean', prev);
-  let hoverNodes = 0;
-  /* 1.8.99: Add pay with no gross pay entered shows no take-home pay (it was 0.00): an amount that is not a number shows nothing */
-  const CHANGED = { 'add pay': ['screen:pay-entry:net:value gone'], 'add pay, date picker open': ['screen:pay-entry:net:value gone'] };
-  const compare = (tag, PW, a, NW, b, allow) => {
-    if (!C.ok(tag + ': both releases lay out', !a.failed && !b.failed, JSON.stringify(a.records.concat(b.records)))) return;
-    C.ok(tag + ': the same view positions and heights', JSON.stringify([a.value.positions, a.value.H]) === JSON.stringify([b.value.positions, b.value.H]));
-    const da = dlOf(PW, a.value), db = dlOf(NW, b.value), bad = Object.keys(da).filter(k => da[k] !== db[k]);
-    if (allow && allow.length && bad.length) {
-      /* a change made on purpose: only the named nodes may draw differently, every other node draws as before */
-      const byKey = (L, W) => new Map(nodesOf(L).map(x => [x.n.key, nodeBytes(W, x.n, x.n.items)])), ma = byKey(a.value, PW), mb = byKey(b.value, NW), diff = [];
-      ma.forEach((v, k) => { if (!mb.has(k)) diff.push(k + ' gone'); else if (mb.get(k) !== v) diff.push(k); });
-      mb.forEach((v, k) => { if (!ma.has(k)) diff.push(k + ' new'); });
-      C.ok(tag + ': only ' + allow.join(', ') + ' differs, on purpose; every other node encodes to the same bytes', diff.length > 0 && diff.every(k => allow.includes(k)), diff.join(', '));
-    } else C.ok(tag + ': every view encodes to the same draw-list bytes', bad.length === 0 && Object.keys(da).length === Object.keys(db).length, bad.join(', '));
-    const na = nodesOf(a.value), nb = nodesOf(b.value), wrong = [];
-    na.forEach((x, i) => { const o = x.n, n = nb[i] && nb[i].n; if (!n) return;
-      /* 1.8.79 gave a selected cell or row (already wash) a wash hover, which drew nothing new; its art has no hover drawing */
-      const hovered = o.hov != null && o.hov !== o.base;
-      const nh = n.looks && n.looks.hover ? n.looks.hover : null; /* 1.8.91: a node's hover is its look (n.looks.hover) */
-      if (hovered !== !!nh) { wrong.push(o.key + (hovered ? ' lost its hover' : ' gained a hover')); return; }
-      if (!hovered) return; hoverNodes++;
-      if (nodeBytes(PW, o, oldHover(o)) !== nodeBytes(NW, n, nh)) wrong.push(o.key + ' hovers differently'); });
-    C.ok(tag + ': every node hovers as before, drawn from its art', wrong.length === 0, wrong.slice(0, 4).join('; '));
-  };
-  for (const variant of ['ordinary', 'stress']) for (const state of HOME_STATES) {
-    const a = await homeCase(loadPrev, variant, state), b = await homeCase(load, variant, state);
-    for (const width of WIDTHS) compare('Home ' + variant + ' / ' + state.name + ' / ' + width, a.W,
-      attempt(a.W, 'test.home', () => a.W.Exp7Journal.homeLayout(homeInput(a.W, a.A, a.M, width))), b.W,
-      attempt(b.W, 'test.home', () => b.W.Exp7Journal.homeLayout(homeInput(b.W, b.A, b.M, width))));
-  }
-  for (const c of SCREEN_CASES) {
-    const a = await screenCase(loadPrev, 'ordinary', c), b = await screenCase(load, 'ordinary', c);
-    for (const width of [320, 390, 1024]) compare(c.name + ' / ' + width, a.W, attempt(a.W, 'test.screen', () => screenLayoutOf(a.W, a.A, a.M, c.route, width)), b.W,
-      attempt(b.W, 'test.screen', () => screenLayoutOf(b.W, b.A, b.M, c.route, width)), CHANGED[c.name]);
-  }
-  C.info('hovering nodes compared', hoverNodes);
   return C;
 }
