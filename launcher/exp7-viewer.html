@@ -398,8 +398,8 @@ const CONTENT=Object.freeze({
   ref:"main"
   /* optional: name:"Sunny hill", what the Opening screen calls it; path:"views/view1.json"; zoom:true turns on zoom and pan (platform 1.8.188 and later; an older platform ignores it) */
 });
-/* 1.8.199: the platform repo is a fork of Unreal Engine whose default branch is ue6-main (no main); CONTENT.ref stays the atlas repo's own */
-const PLATFORM=Object.freeze({owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"ue6-main",manifest:"exp7-platform/release.json"});
+/* 1.8.241: the platform repo's branch is main (ue6-main from 1.8.199 to 1.8.240); CONTENT.ref stays the atlas repo's own */
+const PLATFORM=Object.freeze({owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"main",manifest:"exp7-platform/release.json"});
 const MIN=[1,8,174],API="https://api.github.com",RAW="https://raw.githubusercontent.com",$=id=>document.getElementById(id);
 let busy=false;
 /* ---- the screens: page1 is Opening (and what went wrong), page2 the ground under what was shared ---- */

@@ -1,14 +1,15 @@
 {
   "format": "exp7-platform-release/1",
-  "version": "1.8.240",
+  "version": "1.8.241",
   "file": "exp7-platform/exp7-platform-lean.html",
-  "sha256": "328cd6a8a0086e8125cd8011a3caf4b0eacea3ec843988b946f33f26a8ed6d8f",
+  "sha256": "ea094805fe50de2a26dd8612f139d7a0ee622462977dba0477ad27d663d909b3",
   "paused": {
     "file": "exp7-platform/exp7-paused-apps.json",
     "sha256": "108a0e444ff63bec3dba8ab4d6a0f459684fa02697c310616a1fa209dc21c0dd"
   },
   "minLauncherMajor": 1,
   "contains": {
+    "1.8.241": "Read from main (2026-12-31), language 15, no Rust change. Matthew: \"rename the branch from ue6-main to main\". exp7-platform is a repo of its own now, no longer a fork of Unreal Engine, and its branch is main. The launcher and the viewer read the release from main, and the platform reads the paused apps' file there; that file is unchanged. A launcher or a viewer file saved before keeps reading ue6-main until it is replaced by the new one. Nothing on screen changes but the version.",
     "1.8.240": "Add a person to your app (2026-12-31), language 15, no Rust change. Matthew: \"adding a person to your app means you both can edit the same data\", and \"each person with the app can use their own agent\". Each writes to their own data repo and reads the other's; the app has a key of its own, given to each person alone. Changes to different things are all kept; when both change the same thing at once the later is kept and the other can be put back. The owner can take someone off, which changes the key. exp7-apps-mcp 0.4.0 does the same for each person's agent. People, on the Account page, is for this now; the invites of before are gone.",
     "1.8.239": "Share an app (2026-12-31), language 15, no Rust change. Matthew: \"sharing an app means they get their own copy of the app (own data)\". Share this app, on the Account page, copies an invite with no key and none of the data in it. Whoever pastes it in People gets the app in their own data repo, empty; pasted again it is brought up to date and their data stays. An app of their own of that name is never written over. Two people on the same data is the next step.",
     "1.8.238": "The account menu is a page of the platform's layout (2026-12-31), language 15, no Rust change. Matthew: the parts of the platform that were not in the layout should be. Page 3, Account: you and how syncing goes, the open app's backup, people, sign out, the GitHub key and how to get one, the version and debug info; and Needs you, under an open app, only while its backup needs an answer. The key and key code fields stay the shell's own, in no box. Gone: the retired Budget's data section, package trials, adding an app from a file, another data repo name, and Open offline, which opened none of a person's apps.",

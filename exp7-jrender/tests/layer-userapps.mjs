@@ -495,13 +495,13 @@ Break.Subscribe(Broken)
       /const b=\/\^userapp:press:\(\[0-9\]\{1,4\}\)\$\/\.exec\(a\);if\(b\)return userAppPress\(\+b\[1\]\);/.test(lsh2) && /function userAppPress\(i\)\{/.test(lsh2) && /const t=C\.pressArgs\(p,UA\.parts,texts\);/.test(lsh2)
       && /return userAppFire\(p\.fires,t\.args(,p\.label)?\)\}/.test(lsh2) && /onsubmit:\(\)=>\{if\(!Object\.prototype\.hasOwnProperty\.call\(p,"fires"\)\)return;/.test(lsh2)); }
 
-  /* 1.8.198 (Matthew 2026-12-20: "Point at ue6-main"): exp7-platform is now a fork of Unreal Engine whose default branch is
-   * ue6-main, with no main, so every launcher reads exp7-platform/release.json on ue6-main. The launchers sit beside the lean
+  /* 1.8.241 (Matthew 2026-12-31: "rename the branch from ue6-main to main"): every launcher reads exp7-platform/release.json on
+   * main; from 1.8.198 to 1.8.240 it was ue6-main. The launchers sit beside the lean
    * (../launcher), as in the platform repo. */
   { const ldir = leanDir ? leanDir.replace(/exp7-platform\/?$/, '') + 'launcher/' : null, srcs = {};
     for (const f of ['exp7-launcher.html']) {
       const t = ldir && existsSync(ldir + f) ? readFileSync(ldir + f, 'utf8') : '', m = /SRC=Object\.freeze\((\{[^}]*\})\)/.exec(t); srcs[f] = m ? JSON.parse(m[1]) : null; }
-    C.ok('1.8.198: each launcher reads its release from exp7-platform/release.json on ue6-main, and from nothing else', Object.values(srcs).every(v => v && JSON.stringify(v) === '{"owner":"MatthewGRodriguez","repo":"exp7-platform","ref":"ue6-main","path":"exp7-platform/release.json"}'), JSON.stringify(srcs));
+    C.ok('1.8.241: each launcher reads its release from exp7-platform/release.json on main, and from nothing else', Object.values(srcs).every(v => v && JSON.stringify(v) === '{"owner":"MatthewGRodriguez","repo":"exp7-platform","ref":"main","path":"exp7-platform/release.json"}'), JSON.stringify(srcs));
     }
 
   /* 1.8.199 (Matthew 2026-12-20: "Start gap 3"; the third gap the cash list made in the composer showed: parts stacked under the

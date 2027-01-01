@@ -4,7 +4,7 @@
  * runtime-factory, exp7-views, views-host, budget-flows, art-budget-journal, screens-budget, journal-views) move from
  * exp7-platform-lean.html into exp7-platform/exp7-paused-apps.json, which the lean names by its SHA-256 (and each package by its
  * own). art-exp7-views stays: it is the views' own art pack. The lean reads the file only when a paused app opens:
- * from this computer if it was kept, else from GitHub at ue6-main, keeping it only if its SHA-256
+ * from this computer if it was kept, else from GitHub at main, keeping it only if its SHA-256
  * is the named one, and runs Budget's scripts once, in their order. Strict fail and carry on: a file that cannot be read, is not that
  * one, or whose script does not run, fails what asked for it alone, saying why; nothing is hashed, read or run at start.
  * Checked on the lean's own text and on its shell functions run with stand-ins for fetch and IndexedDB [MOCK]. */
@@ -25,8 +25,8 @@ export async function layerPaused(load) {
   C.ok('the lean holds no apppkg or budgetpkg block, and nothing reads one by id', !own.some(b => b.id === 'apppkg' || b.id === 'budgetpkg') && !/getElementById\("(apppkg|budgetpkg)"\)/.test(lean));
   C.ok('the lean holds none of Budget\'s scripts or data (group B); the views\' art pack art-exp7-views stays', GB.every(n => !own.some(b => (b.key || b.id) === n)) && own.some(b => b.id === 'art-exp7-views'));
   const P = /const PAUSED_FILE=Object\.freeze\((\{[^}]*\})\);/.exec(sh), PF = P ? Function('return ' + P[1])() : null;
-  C.ok('the lean names the paused file: MatthewGRodriguez/exp7-platform at ue6-main, exp7-platform/exp7-paused-apps.json, its SHA-256 and each package\'s',
-    !!PF && PF.owner === 'MatthewGRodriguez' && PF.repo === 'exp7-platform' && PF.ref === 'ue6-main' && PF.path === 'exp7-platform/exp7-paused-apps.json' && ['sha256', 'apppkg', 'budgetpkg'].every(k => /^[0-9a-f]{64}$/.test(PF[k])), P && P[1]);
+  C.ok('the lean names the paused file: MatthewGRodriguez/exp7-platform at main, exp7-platform/exp7-paused-apps.json, its SHA-256 and each package\'s',
+    !!PF && PF.owner === 'MatthewGRodriguez' && PF.repo === 'exp7-platform' && PF.ref === 'main' && PF.path === 'exp7-platform/exp7-paused-apps.json' && ['sha256', 'apppkg', 'budgetpkg'].every(k => /^[0-9a-f]{64}$/.test(PF[k])), P && P[1]);
   const pf = pausedPath(file), text = fs.existsSync(pf) ? fs.readFileSync(pf) : null, J = text ? JSON.parse(text.toString('utf8')) : null;
   C.ok('the paused file next to the lean is the one it names (SHA-256 of its bytes)', !!text && !!PF && sha(text) === PF.sha256, text && sha(text));
   C.ok('it is exp7-paused-apps/1 with apppkg and budgetpkg, each with its SHA-256 (of the decoded bytes) as the lean names it',
@@ -96,10 +96,10 @@ export async function layerPaused(load) {
       (k, st, d) => env.recs.push(k + ':' + st + ':' + (typeof d === 'string' ? d : JSON.stringify(d))), M, atob, TextDecoder);
     return { f, env, M };
   };
-  const url = 'https://raw.githubusercontent.com/MatthewGRodriguez/exp7-platform/ue6-main/exp7-platform/exp7-paused-apps.json', ftext = text ? text.toString('utf8') : '';
+  const url = 'https://raw.githubusercontent.com/MatthewGRodriguez/exp7-platform/main/exp7-platform/exp7-paused-apps.json', ftext = text ? text.toString('utf8') : '';
   { const A = mk(PF, u => u === url ? { status: 200, text: ftext } : { status: 404, text: '' });
     const t1 = await A.f.builtinText(), b1 = await A.f.appHtml('budget'), t2 = await A.f.builtinText();
-    C.ok('first open: the file is read once from GitHub at ue6-main (no-store), kept on this computer under its SHA-256, the demo\'s page and Budget\'s come back, the fingerprint is ok',
+    C.ok('first open: the file is read once from GitHub at main (no-store), kept on this computer under its SHA-256, the demo\'s page and Budget\'s come back, the fingerprint is ok',
       t1 === app && b1 === bud && t2 === app && A.env.fetches.length === 1 && A.env.fetches[0][0] === url && A.env.fetches[0][1] === 'no-store' && A.env.kv.get('global|paused:' + PF.sha256) === ftext && A.M.builtinDigestOK === true && A.env.recs.join() === 'paused_run:pass:{"blocks":10},paused_read:pass:{"from":"GitHub"}', JSON.stringify([A.env.fetches, A.env.recs]));
     C.ok('...Budget\'s ten blocks go into the page once, in their order, as script elements with their own attributes and code, tagged data-exp7-paused, then marked as the shell\'s shared scripts',
       A.env.appended.length === 10 && A.env.appended.map(e => e.attrs['data-exp7-paused']).join() === GB.join() && A.env.appended.every((e, i) => e.tag === 'script' && e.textContent === J.blocks[i].code && Object.entries(Object.fromEntries([...J.blocks[i].attrs.matchAll(/([a-zA-Z0-9-]+)="([^"]*)"/g)].map(m => [m[1], m[2]]))).every(([k, v]) => e.attrs[k] === v)) && A.env.marks === 1, JSON.stringify(A.env.appended.map(e => e.attrs)));
@@ -114,12 +114,12 @@ export async function layerPaused(load) {
   { const other = ftext.replace('"note":"', '"note":"changed. ');
     const E = mk(PF, () => ({ status: 200, text: other }));
     const t = await E.f.builtinText(), b = await E.f.appHtml('budget');
-    C.ok('a file at ue6-main that is not the one this release names (a later release changed it) fails the paused app alone, saying why; nothing is kept; the fingerprint says MISMATCH',
-      t === null && b === null && E.M.builtinDigestOK === false && E.env.kv.size === 0 && E.env.appended.length === 0 && E.env.recs.length === 2 && E.env.recs.every(r => r === "paused_read:fail:the paused apps' file at ue6-main is not the one this release names (its SHA-256 differs)"), JSON.stringify(E.env.recs));
+    C.ok('a file at main that is not the one this release names (a later release changed it) fails the paused app alone, saying why; nothing is kept; the fingerprint says MISMATCH',
+      t === null && b === null && E.M.builtinDigestOK === false && E.env.kv.size === 0 && E.env.appended.length === 0 && E.env.recs.length === 2 && E.env.recs.every(r => r === "paused_read:fail:the paused apps' file at main is not the one this release names (its SHA-256 differs)"), JSON.stringify(E.env.recs));
     C.ok('...and a failed read is not remembered: each open tries again (two opens, two requests)', E.env.fetches.length === 2);
     const O = mk(PF, () => 'offline'), N = mk(PF, () => ({ status: 404, text: '' }));
     await O.f.builtinText(); await N.f.appHtml('budget');
-    C.ok('offline, or the file missing at ue6-main, fails the paused app saying so', O.env.recs.join() === "paused_read:fail:the paused apps' file could not be read (offline)" && N.env.recs.join() === "paused_read:fail:the paused apps' file could not be read (404)", JSON.stringify([O.env.recs, N.env.recs]));
+    C.ok('offline, or the file missing at main, fails the paused app saying so', O.env.recs.join() === "paused_read:fail:the paused apps' file could not be read (offline)" && N.env.recs.join() === "paused_read:fail:the paused apps' file could not be read (404)", JSON.stringify([O.env.recs, N.env.recs]));
     const bad = JSON.parse(ftext); bad.packages.budgetpkg.b64 = Buffer.from('<!doctype html><title>Budget</title>changed').toString('base64'); const badText = JSON.stringify(bad) + '\n';
     const pfBad = Object.assign({}, PF, { sha256: sha(Buffer.from(badText)) }), G = mk(pfBad, () => ({ status: 200, text: badText }));
     const gb = await G.f.appHtml('budget');

@@ -76,14 +76,14 @@ export async function layerViewer(load) {
   C.ok('until GitHub\'s reset time no API call is made at all, and it opens', o.calls.api === 0 && /platform v1\.8\.184/.test(o.written), JSON.stringify(o.calls));
   env = { store, now: T0 + 600000, api: () => 403, rawDown: true }; o = await open(src, env);
   C.ok('limited and raw files unreachable: the last verified platform in the cache opens', /platform v1\.8\.184/.test(o.written) && o.calls.api === 0, JSON.stringify({ calls: o.calls, status: o.status }));
-  /* 1.8.199: the platform is a fork of Unreal Engine whose default branch is ue6-main, with no main (GitHub answers 422 for a
-   * branch that is not there); the atlas repo's own ref stays main */
-  env = { store: new Map(), now: T0, api: u => /exp7-platform\/commits\/main$/.test(u) ? 422 : 200 }; o = await open(src, env);
+  /* 1.8.241: the platform's branch is main, and the viewer asks for no other (GitHub answers 422 for a branch that is not there,
+   * as for ue6-main here); the atlas repo's own ref stays main */
+  env = { store: new Map(), now: T0, api: u => /exp7-platform\/commits\/ue6-main$/.test(u) ? 422 : 200 }; o = await open(src, env);
   const pu = (o.calls.urls || []).filter(u => /exp7-platform\//.test(u)), cu = (o.calls.urls || []).filter(u => /exp7-app-data\//.test(u));
-  C.ok('1.8.199: the viewer looks up the platform\'s tip on ue6-main (a GitHub with no main), opens the checked platform, and the content\'s tip is still the atlas repo\'s main',
-    /platform v1\.8\.184/.test(o.written) && pu.length === 1 && /\/repos\/MatthewGRodriguez\/exp7-platform\/commits\/ue6-main$/.test(pu[0]) && cu.length === 1 && /\/commits\/main$/.test(cu[0]) && o.cfg && o.cfg.ref === 'main' && o.cfg.sha === TIP_C,
+  C.ok('1.8.241: the viewer looks up the platform\'s tip on main (a GitHub with no ue6-main), opens the checked platform, and the content\'s tip is still the atlas repo\'s main',
+    /platform v1\.8\.184/.test(o.written) && pu.length === 1 && /\/repos\/MatthewGRodriguez\/exp7-platform\/commits\/main$/.test(pu[0]) && cu.length === 1 && /\/commits\/main$/.test(cu[0]) && o.cfg && o.cfg.ref === 'main' && o.cfg.sha === TIP_C,
     JSON.stringify({ urls: o.calls.urls, status: o.status }));
-  C.ok('...its PLATFORM.ref is ue6-main and CONTENT.ref || "main" is kept for the atlas repo', /const PLATFORM=Object\.freeze\(\{owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"ue6-main",manifest:"exp7-platform\/release\.json"\}\);/.test(src)
+  C.ok('...its PLATFORM.ref is main and CONTENT.ref || "main" is kept for the atlas repo', /const PLATFORM=Object\.freeze\(\{owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"main",manifest:"exp7-platform\/release\.json"\}\);/.test(src)
     && /tipSha\(CONTENT\.owner,CONTENT\.repo,CONTENT\.ref\|\|"main",0\)/.test(src) && /ref:CONTENT\.ref\|\|"main"/.test(src));
   env = { store: new Map(), now: T0, api: () => 429 }; o = await open(src, env);
   C.ok('a 429 with nothing cached says the limit was reached and opens nothing', o.bad && /only so many an hour/.test(o.status) && !o.written, o.status);

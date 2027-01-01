@@ -65,7 +65,14 @@ The layout `viewer`, made in the composer: page 1 is Opening, with what went wro
 - The look is that layout's alone, not a theme. The boxes are the viewer file's own code, written in and not sealed, as the launcher's are and
   for the same reason (the Shortcuts app). No zoom buttons: `zoom` stays off unless `CONTENT` turns it on.
 
-## The platform's release: `ue6-main` (1.8.199)
+## The platform's release: `main` (1.8.241)
+
+Matthew, 2026-12-31, "rename the branch from ue6-main to main"; the repo is no longer a fork of Unreal Engine. From 1.8.241
+`PLATFORM.ref` is `main`. `CONTENT.ref` is unchanged, so what was shared before opens as it did. A viewer file saved before
+1.8.241 keeps reading `ue6-main` until it is replaced by the new one, with its own `CONTENT` copied over. That branch was deleted
+on 2027-01-01 (UTC), so such a file opens only the version it kept, where the browser keeps one (the Shortcuts app may not).
+
+## The platform's release: `ue6-main` (1.8.199 to 1.8.240; until 2026-12-31)
 
 The viewer reads the platform the way the launchers do: the tip of `PLATFORM.ref`, then `exp7-platform/release.json` and
 the lean at that commit, SHA-256 checked. exp7-platform is now a fork of Unreal Engine whose default branch is `ue6-main`
