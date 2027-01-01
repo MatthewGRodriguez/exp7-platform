@@ -4,7 +4,7 @@
 <script type="module">
 // Setup-only glue: load wasm + scene, init WebGPU, forward input/resize/visibility, submit the draw list wasm built. No scene logic here.
 const c = document.getElementById('c'), q = new URLSearchParams(location.search);
-const [{ instance }, jrb] = await Promise.all([WebAssembly.instantiateStreaming(fetch('jrender.wasm')), fetch(q.get('jrb') || 'scene.jrbx').then(r => r.arrayBuffer())]);
+const [{ instance }, jrb] = await Promise.all([WebAssembly.instantiateStreaming(fetch('../../src/jrender.wasm')), fetch(q.get('jrb') || 'scene.jrbx').then(r => r.arrayBuffer())]);
 const TS = window.__jrs || (q.has('t') ? (window.__jrs = {}) : null), T = TS ? (k) => { TS[k] ??= performance.now(); } : () => {}; // ?t: stage timestamps (no-op otherwise)
 T('instantiate');
 const x = instance.exports, bytes = (k) => { const p = x.jr_ptr(k), n = x.jr_len(k); return new Uint8Array(x.memory.buffer, p, n); };

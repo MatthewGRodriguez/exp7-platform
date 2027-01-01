@@ -2,6 +2,8 @@
 
 Small apps of your own, made with an AI agent. You draw an app as named boxes with briefs, the agent builds what goes in them, and it runs on your phone and computer. Its data is encrypted in a GitHub repo of yours.
 
+The code is released into the public domain under the [Unlicense](LICENSE). Parts made by others keep their own licences: the DejaVu Sans and Source Sans 3 fonts, whose licence texts are inside `exp7-platform/exp7-platform-lean.html` (the same fonts are in `exp7-jrender/src/fonts/`), and the npm packages the two servers download.
+
 ## The parts
 
 | Folder | What it is |

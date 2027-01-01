@@ -33,7 +33,7 @@ def b7(b):
         if v[i] in ILL: out.append(chr(0x100 + (ILL.index(v[i]) << 7) + v[i + 1])); i += 2
         else: out.append(chr(v[i])); i += 1
     return ''.join(out)
-wasm = open(os.path.join(R, 'web', 'jrender.wasm'), 'rb').read()
+wasm = open(os.path.join(os.path.dirname(R), 'src', 'jrender.wasm'), 'rb').read()
 wasm = ios_variant.mem_max(wasm, 512)  # memory budget: renderer high-water 94 pages (5.9 MB) in the 5 min soak incl. DPR 3; hard cap 32 MB
 jrb = open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(R, 'web', 'scene.jrbx'), 'rb').read()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

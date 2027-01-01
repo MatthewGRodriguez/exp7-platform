@@ -1,4 +1,6 @@
 runtime/target/
 pack/target/
+lang/target/
+target/
 node_modules/
 .DS_Store

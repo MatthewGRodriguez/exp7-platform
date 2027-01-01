@@ -242,27 +242,3 @@ the repo's root, beside `exp7-platform/` and `exp7-budget-studies/`). Exit code 
   moment. Needs both servers built, and python3.
 - `composer-app/browser.mjs` (1.8.242, by hand): the same in headless Chrome, or with `BROWSER=webkit` in Playwright's WebKit, with the whole platform, real pointers, touch and two devices: `node tests/composer-app/browser.mjs FOLDER` leaves pictures and a video of each
   device in `FOLDER`. `PLAYWRIGHT_CORE` and `CHROME` as for `gpu/run.mjs`. No address but the stand-in's is reached.
-- `layer-ue-composer.mjs` (2026-12-20, no Exp7 release): the composer's agent bridge as an Unreal MCP toolset,
-  `ue/Plugins/Exp7Composer`, for the UE6 fork. The plugin's composer version, draft formats, limits and names must be the
-  bridge script's; exactly six tools, no delete, every tool but Bridge taking the composer version; no Epic code in the
-  plugin. Its standard C++ core is built with `CXX` (default `c++`, `-fno-exceptions`, warnings as errors) and checked
-  against Node (SHA-256, ids, path parts, UTF-8) and against the real bridge script on one made-up folder: both answer the
-  same and see the same bytes. With `EXP7_UE_MCP` and `EXP7_UE_DRAFTS` (a throwaway folder set as
-  `exp7.Composer.DraftsFolder` in the editor) it also drives the tools through the UE6 editor's Unreal MCP server on
-  Matthew's Mac, the bridge script reading what Unreal wrote (`ue/Plugins/Exp7Composer/README.md`).
-- `layer-ue-bridge.mjs` (2026-12-21, no Exp7 release): the UE6 editor serves the composer's bridge on `127.0.0.1:47807`
-  (`Exp7BridgeServe.cpp`, standard C++, and `Exp7ComposerBridgeServer.*` on the engine's HTTP server). The code file is
-  made once with mode 0600 and the script's own is read as it is; a JSON corpus is read as Python reads it; a 59-request
-  script (Host and code checks, every route, limits, errors, CORS, OPTIONS; the script on a stand-in port, 47817, with
-  :47807 in Host and Origin mapped to it and back, so the editor keeps 47807) gets the same status, body and headers from
-  the core as from the bridge script, each on a fresh folder, and the folders end the same. With `EXP7_UE_BRIDGE=1` and
-  `EXP7_UE_DRAFTS` (a throwaway folder with no drafts that the editor serves) the same script goes to the editor.
-- `layer-ue-skill.mjs` (2026-12-21, no Exp7 release): the composer's setup prompt as an agent skill,
-  `ue/Plugins/Exp7Composer/skills/exp7-composer/SKILL.md`, kept as 1.8.222's lean gave it;
-  its prompt part is the composer's own, for the plugin's composer version, with no bridge script, naming only real tools
-  and the real console command. With `EXP7_UE_MCP` the editor publishes it (`AgentMarkdownSkills.Enabled` on).
-- `layer-ue-view.mjs` (2026-12-21, no Exp7 release): one composer view drawn by JRender through Unreal's renderer against
-  Chrome. `tools/ue/compare_views.mjs` reads PNGs (RGB and RGBA, every row filter) and judges made-up pictures rightly:
-  only edge differences match; a shape, line or dot only one picture has fails; a size difference fails. The editor's
-  Exp7 view tab and `ue/tools/chrome_view.html` draw the same captured view (today's composer opening screen), fonts,
-  black and size. With `EXP7_UE_VIEW_UE` and `EXP7_UE_VIEW_CHROME` (the two pictures from Matthew's Mac) the view matches.

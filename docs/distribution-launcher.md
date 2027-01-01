@@ -48,13 +48,13 @@ platform. How the screens look is that layout's alone, not a theme: the launcher
 
 ## Releases from `main` (1.8.241)
 
-Matthew, 2026-12-31, "rename the branch from ue6-main to main". `MatthewGRodriguez/exp7-platform` is a new repo of its own and no longer a fork of Unreal Engine; its default branch is `main`. From 1.8.241 the launcher reads `exp7-platform/release.json` on `main`, commit-pinned and checked against its SHA-256 as before, and the platform reads the paused apps' file there. Nothing else in the launcher changed.
+Matthew, 2026-12-31, "rename the branch from ue6-main to main". `MatthewGRodriguez/exp7-platform` is a new repo of its own; its default branch is `main`. From 1.8.241 the launcher reads `exp7-platform/release.json` on `main`, commit-pinned and checked against its SHA-256 as before, and the platform reads the paused apps' file there. Nothing else in the launcher changed.
 
 - **A launcher already installed** keeps reading `ue6-main` until it is replaced by the new file, and never reads another branch. That branch was deleted on 2027-01-01 (UTC) and stays deleted, so such a launcher says `release repo unavailable (422)` and offers the version it kept, if any. Replace it with the new file.
 
 ## Releases from `ue6-main` (1.8.198 to 1.8.240; until 2026-12-31)
 
-Matthew, 2026-12-20, "Point at ue6-main". `MatthewGRodriguez/exp7-platform` is now a fork of Unreal Engine whose default branch is `ue6-main`, with the Exp7 files at its root; it has no `main` branch. Until 1.8.198 every launcher (`exp7-launcher.html`, `budget-launcher.html`, `demo-launcher.html`) read the release from `main`, so after the move it could not get one: it says `Platform unavailable: release repo unavailable (404)`, and offers "Open last working platform" when it has one cached. From 1.8.198 each one reads `exp7-platform/release.json` on `ue6-main`, commit-pinned and checked against its SHA-256 as before. Nothing else in the launchers changed.
+Matthew, 2026-12-20, "Point at ue6-main". `MatthewGRodriguez/exp7-platform` now has the default branch `ue6-main`, with the Exp7 files at its root; it has no `main` branch. Until 1.8.198 every launcher (`exp7-launcher.html`, `budget-launcher.html`, `demo-launcher.html`) read the release from `main`, so after the move it could not get one: it says `Platform unavailable: release repo unavailable (404)`, and offers "Open last working platform" when it has one cached. From 1.8.198 each one reads `exp7-platform/release.json` on `ue6-main`, commit-pinned and checked against its SHA-256 as before. Nothing else in the launchers changed.
 
 - **A launcher already installed** keeps reading `main` until it is replaced by the new file: open the 1.8.198 launcher (or save it again where the old one was). Strict fail and carry on: an old launcher fails its fetch, says so and offers the release it cached, if any; it never reads another branch.
 - The viewer (`exp7-viewer.html`) reads the person's public atlas repo, not this one, so it is unchanged.
@@ -64,17 +64,15 @@ Matthew, 2026-12-20, "Point at ue6-main". `MatthewGRodriguez/exp7-platform` is n
 | File | Opens | Other apps reachable |
 |---|---|---|
 | `launcher/exp7-launcher.html` | Last app, with the app picker and Back to it | Yes. Its screens are from the composer (2026-12-29). |
-| `launcher/budget-launcher.html` | Budget (paused from 1.8.187: it closes the platform) | No |
-| `launcher/demo-launcher.html` | Demo (paused from 1.8.187: it closes the platform) | No |
 
 **Public Viewer (1.8.173):** [`launcher/exp7-viewer.html`](../launcher/exp7-viewer.html) — no GitHub key; content identifier only; live fetch from a public atlas repo. See [distribution-viewer.md](./distribution-viewer.md).
 
-- The dedicated launchers were generated from the universal launcher as it was before 2026-12-29 and differ from that only in the title, an About line, and the launch step.
+- The dedicated launchers (Budget and Demo, no longer in this repo) were generated from the universal launcher as it was before 2026-12-29 and differ from that only in the title, an About line, and the launch step.
 - A dedicated launcher sets `window.__exp7Launch = {app, only: true}` before it writes the platform. It refuses a platform older than 1.8.60, which could not honour the limit, and closes the page if the platform does not acknowledge it (`window.__exp7LaunchAck`).
 - The platform applies the limit where apps mount, so it holds for navigation routes and not only for visible buttons: the picker, the saved last app, app routes and direct mounts are refused and recorded as `app_boundary`.
 - Back still works inside the app (Budget: day, month, Home) and stops there.
 - Checked with the real launcher files and platform in a cloud browser; the release read from GitHub was a test double **[MOCK]**. Fetching the real release, and Safari, are **[OPEN]**.
-- These are two new files outside the two-file release rule. See [budget-direction.md](./budget-direction.md).
+- They were two new files outside the two-file release rule. See [budget-direction.md](./budget-direction.md).
 
 ## Register flow (historical fix on Grok Bot box) [MOCK / OPEN]
 
