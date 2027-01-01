@@ -50,8 +50,7 @@ platform. How the screens look is that layout's alone, not a theme: the launcher
 
 Matthew, 2026-12-31, "rename the branch from ue6-main to main". `MatthewGRodriguez/exp7-platform` is a new repo of its own and no longer a fork of Unreal Engine; its default branch is `main`. From 1.8.241 the launcher reads `exp7-platform/release.json` on `main`, commit-pinned and checked against its SHA-256 as before, and the platform reads the paused apps' file there. Nothing else in the launcher changed.
 
-- **A launcher already installed** keeps reading `ue6-main` until it is replaced by the new file, and never reads another branch. No release goes to `ue6-main` after 1.8.240: where that branch is kept, at commit `29d4e49`, such a launcher goes on opening 1.8.240. Where it is gone, it says `release repo unavailable (422)` and offers the version it kept, if any.
-- **Delete `ue6-main`** only when no launcher, viewer file or kept 1.8.240 that reads it is still in use.
+- **A launcher already installed** keeps reading `ue6-main` until it is replaced by the new file, and never reads another branch. That branch was deleted on 2027-01-01 (UTC) and stays deleted, so such a launcher says `release repo unavailable (422)` and offers the version it kept, if any. Replace it with the new file.
 
 ## Releases from `ue6-main` (1.8.198 to 1.8.240; until 2026-12-31)
 

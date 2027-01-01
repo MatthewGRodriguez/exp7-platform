@@ -69,8 +69,8 @@ The layout `viewer`, made in the composer: page 1 is Opening, with what went wro
 
 Matthew, 2026-12-31, "rename the branch from ue6-main to main"; the repo is no longer a fork of Unreal Engine. From 1.8.241
 `PLATFORM.ref` is `main`. `CONTENT.ref` is unchanged, so what was shared before opens as it did. A viewer file saved before
-1.8.241 keeps reading `ue6-main` until it is replaced by the new one, with its own `CONTENT` copied over: it opens 1.8.240 while
-that branch is kept; once it is gone, only the version it kept, where the browser keeps one (the Shortcuts app may not).
+1.8.241 keeps reading `ue6-main` until it is replaced by the new one, with its own `CONTENT` copied over. That branch was deleted
+on 2027-01-01 (UTC), so such a file opens only the version it kept, where the browser keeps one (the Shortcuts app may not).
 
 ## The platform's release: `ue6-main` (1.8.199 to 1.8.240; until 2026-12-31)
 
