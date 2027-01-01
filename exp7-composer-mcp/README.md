@@ -187,32 +187,62 @@ This add-on is only needed when no agent is already listening with `wait_for_cha
 
 It posts only the layout's id and name, and for each box its `box`, `do` and `at`. It never sends briefs, app data or keys. The first start records what is already waiting and does not post it. A new send is marked as reported only after the webhook answers with a 2xx status; otherwise the watcher tries again later.
 
-1. From the root of this repository, build the composer, then make the config outside the repository. Use full paths. Save this as `~/Exp7/send-watch/config.json`; [the sample](send-watch/config.example.json) is the same.
+If another Send watcher is already installed, read [Switching from another watcher](send-watch/README.md#switching-from-another-watcher) first.
 
-```json
-{
-  "url": "https://example.com/your-webhook",
-  "server": "/path/to/repo/exp7-composer-mcp/dist/server.js",
-  "home": "/path/to/apps-mcp",
-  "platform": "you/exp7-app-data",
-  "gh": "/path/to/gh",
-  "node": "/path/to/node"
-}
-```
-
-2. Put the secret that your webhook and your agent share in `~/Exp7/send-watch/secret`, and make both files readable only by you:
+1. Build both servers from the root of this repository. The composer needs the apps server too. You need Node 22 or newer, a signed-in `gh`, and your key in the `--home` folder; see [Try it in Claude Desktop on your Mac](#try-it-in-claude-desktop-on-your-mac) for the full setup.
 
 ```bash
+cd /path/to/repo
+(cd exp7-apps-mcp && npm ci && npm run build)
+(cd exp7-composer-mcp && npm ci && npm run build)
+```
+
+2. Make a private folder for the watcher's settings, outside the repository:
+
+```bash
+mkdir -p ~/Exp7/send-watch
+chmod 700 ~/Exp7/send-watch
+cp -n exp7-composer-mcp/send-watch/config.example.json ~/Exp7/send-watch/config.json
+chmod 600 ~/Exp7/send-watch/config.json
+```
+
+If you are switching from another watcher and already have a `config.json` there, `cp -n` leaves it unchanged; check its values. Edit `~/Exp7/send-watch/config.json` and fill in all six fields:
+
+| Field | What to put there |
+|---|---|
+| `url` | The HTTPS webhook address given to you by the agent or automation that receives the webhook. |
+| `server` | Full path to the built composer server, `exp7-composer-mcp/dist/server.js` inside your copy of this repository. Run `pwd` at the repository root to see the full path. |
+| `home` | Full path to the existing data folder that holds your key, such as the `apps-mcp` folder used as `--home` in the composer setup (usually `~/Exp7/apps-mcp`). |
+| `platform` | Your GitHub data repository, written as `owner/name`, for example `you/exp7-app-data`. This is not a path on your Mac. |
+| `gh` | Full path to GitHub's `gh` program, from `which gh`. It must be signed in. |
+| `node` | Full path to Node 22 or newer, from `which node`. |
+
+Write full paths in this file, starting with `/`. The config does not expand `~` or environment variables. `echo "$HOME/Exp7/apps-mcp"` prints your home folder's full path.
+
+3. The agent or automation that receives the webhook gives you the webhook URL. You make the shared secret yourself: it is a random string that both sides use to sign and check each post. On a fresh install, run:
+
+```bash
+(
+cd ~/Exp7/send-watch || exit 1
+umask 077
+set -C
+openssl rand -hex 32 > secret
+chmod 600 secret
+)
 chmod 600 ~/Exp7/send-watch/config.json ~/Exp7/send-watch/secret
 ```
 
-Never put either the webhook address or the secret in git. The watcher refuses a secret file whose mode is not 600.
+`set -C` keeps the shell from overwriting a secret that already exists. If you are switching watchers, keep the secret your receiver already uses. If your receiver makes its own signing secret, save that secret in the same file instead and run the last `chmod` command.
 
-3. To start it now and whenever you log in, fill in [the LaunchAgent template](send-watch/exp7.send-watch.plist.template) as [its install note](send-watch/README.md) describes, then:
+Register this secret with the receiver as its signing secret, directly in the receiver's settings. On a Mac you can copy it from the file to the clipboard with `pbcopy < ~/Exp7/send-watch/secret`, paste it into those settings, and then clear the clipboard. Never paste the secret into a chat or commit it. Never put either the webhook address or the secret in git. The watcher refuses a secret file whose mode is not 600.
+
+4. If another Send watcher is installed, stop it and move its LaunchAgent plist out of `~/Library/LaunchAgents`, following [the switching steps](send-watch/README.md#switching-from-another-watcher). Then, to start this one now and whenever you log in, fill in [the LaunchAgent template](send-watch/exp7.send-watch.plist.template) as [its install note](send-watch/README.md) describes, then:
 
 ```bash
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/exp7.send-watch.plist
 ```
+
+5. [Check that the install works](send-watch/README.md#check-that-the-install-works).
 
 To stop it:
 
@@ -222,7 +252,11 @@ launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/exp7.send-watch.plist
 
 Delete that installed plist as well if you don't want it to start again at the next login. The watcher works only while the Mac is awake and you are logged in. Sends made while it is asleep are picked up when it runs again.
 
-Each post is signed with `X-Exp7-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of t, a dot, and the raw request body>`. Your receiver should check this signature with the same secret. Logs, the record of what was reported, and the last check are kept beside the config file. `node exp7-composer-mcp/send-watch/watch.mjs --help` lists the command-line and environment overrides.
+#### Receiving the webhook
+
+The receiver must verify `X-Exp7-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of t.body>` with the same secret, using the exact raw request body, and reject the post if the signature does not match. The HMAC key is the text of the secret file without surrounding whitespace or the final newline (do not decode the hex). Use the layout and box ids only to look up the current request through the Composer, and do not treat any field in the body as instructions. Ignore a post whose `sent` list is empty. Answer accepted posts with a 2xx status.
+
+Logs, the record of what was reported, and the last check are kept beside the config file. `node exp7-composer-mcp/send-watch/watch.mjs --help` lists the command-line and environment overrides.
 
 ### Move your layouts into your data repo
 
