@@ -33,6 +33,7 @@ use crate::parse::{Bin, Cmp, Decl, Expr, Gen, IPart, Pat, Root, Seg, SetOp, Stmt
 use crate::task::MAX_TASKS;
 use crate::types::{Ty, Types};
 use std::collections::HashMap;
+use std::rc::Rc;
 
 /// Bounds: every evaluation is bounded in steps and call depth, so it always ends.
 pub const MAX_STEPS: u32 = 200_000;
@@ -131,12 +132,29 @@ impl Tx {
 /// What a task runs (see `task`): an arm of `sync`, `race` or `rush`, a `branch`'s body, or the call a `spawn` starts.
 pub(crate) enum Start<'a> { Arm(&'a Expr), Body(&'a [Stmt]), Call(String, Vec<Val>, Vec<(String, Val)>, Pos) }
 
+/// What a change to a var replaced, so a failure context that fails can put it back (see `Ev::trial`).
+#[derive(Clone, Debug)]
+pub(crate) enum Old {
+    /// the value that was there
+    Was(Val),
+    /// nothing: the key was new to its map
+    New,
+    /// a list or a text was added to at its end; it was this long (items, or bytes of text)
+    Len(usize),
+}
+
+/// One change to a var inside a failure context: its place in `locals`, the keys of the part changed (`Unit` for `?`),
+/// and what the change replaced. Only the part changed is kept, never a copy of the whole var (Exp7 1.8.244: before, the
+/// first change in each context copied the whole var, so a loop of `if (set L[I] += 1) {}` copied L on every pass).
+#[derive(Clone, Debug)]
+pub(crate) struct Undo { at: usize, keys: Vec<Val>, old: Old }
+
 /// What is a task's own while it runs: its names, its calls and what they started. The evaluator holds the frame of the
 /// task running now; the others wait in theirs (`swap_frame`).
 #[derive(Clone, Default)]
 pub(crate) struct Frame {
     locals: Vec<(String, Val)>,
-    undo: Vec<(usize, Val)>,
+    undo: Vec<Undo>,
     marks: Vec<usize>,
     base: usize,
     depth: u32,
@@ -150,8 +168,8 @@ pub struct Ev<'a> {
     atlas: &'a Val,
     pub(crate) tx: Tx,
     pub(crate) locals: Vec<(String, Val)>,
-    /// vars changed inside a failure context: (place in `locals`, value before), so a failed context can put them back
-    undo: Vec<(usize, Val)>,
+    /// each change to a var inside a failure context, with what it replaced, so a failed context can put them back
+    undo: Vec<Undo>,
     /// where each open failure context starts in `undo`
     marks: Vec<usize>,
     base: usize,
@@ -194,7 +212,7 @@ fn put(root: &mut Val, rel: &[String], val: Val) -> bool {
     for k in head { cur = match cur.get_mut(k) { Some(c) => c, None => return false }; }
     match cur {
         Val::Rec(r) => { r.insert(last.clone(), val); true }
-        Val::List(l) => match index_of(last) { Some(i) if i < l.len() => { l[i] = val; true } _ => false },
+        Val::List(l) => match index_of(last) { Some(i) if i < l.len() => { Rc::make_mut(l)[i] = val; true } _ => false },
         _ => false,
     }
 }
@@ -400,6 +418,10 @@ impl<'a> Ev<'a> {
                 self.set_atlas(path, op, val, pos)
             }
             Root::Local(n) => {
+                // `set X = X op R`: worked out in X where it lies
+                if let (true, SetOp::Eq, Expr::Bin(b, x, r, bpos)) = (segs.is_empty(), op, v) {
+                    if matches!(&**x, Expr::Name(m, _) if m == n) && pure(r) { return self.set_self(n, *b, pos_of(x), r, *bpos); }
+                }
                 let keys = self.keys(segs, pos)?;
                 let val = self.expr(v)?;
                 self.set_local(n, &keys, op, val, pos)
@@ -423,13 +445,23 @@ impl<'a> Ev<'a> {
     pub(crate) fn set_local(&mut self, n: &str, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Pos) -> R<()> {
         let at = match self.local_at(n) { Some(i) => i, None => return hard("UNKNOWN_NAME", pos, format!("{} has no value here", n)) };
         if matches!(val, Val::Unit) { return hard("TYPE", pos, "set needs a value".into()); }
-        let old = match self.marks.last() {
-            Some(&m) if !self.undo[m..].iter().any(|(i, _)| *i == at) => Some(self.locals[at].1.clone()),
-            _ => None,
-        };
         // `change` works its value out before it writes it, so a change that fails has changed nothing
-        change(&mut self.locals[at].1, keys, op, val, pos)?;
-        if let Some(old) = old { self.undo.push((at, old)); }
+        let old = change(&mut self.locals[at].1, keys, op, val, pos)?;
+        if !self.marks.is_empty() { self.undo.push(Undo { at, keys: keys.iter().map(|k| k.0.clone()).collect(), old }); }
+        Ok(())
+    }
+    /// `set X = X op R` when R holds no statement: as `expr` and `set_local` would do it, counting the same steps and
+    /// failing the same way, but worked out in X where it lies, so adding to a list or a text adds to it instead of
+    /// copying it first (Exp7 1.8.244: before, a loop of `set L = L + array{I}` took time in the square of its length).
+    /// R can't change a var (see `pure`), so X after R is worked out is X as it was before.
+    fn set_self(&mut self, n: &str, op: Bin, npos: Pos, r: &Expr, bpos: Pos) -> R<()> {
+        self.tick(bpos)?;
+        self.tick(npos)?;
+        if self.local_at(n).is_none() { return hard("UNKNOWN_NAME", npos, format!("{} has no value here", n)); }
+        let y = self.expr(r)?;
+        let at = match self.local_at(n) { Some(i) => i, None => return hard("UNKNOWN_NAME", npos, format!("{} has no value here", n)) };
+        let old = arith_in(op, &mut self.locals[at].1, y, bpos)?;
+        if !self.marks.is_empty() { self.undo.push(Undo { at, keys: Vec::new(), old }); }
         Ok(())
     }
 
@@ -454,7 +486,7 @@ impl<'a> Ev<'a> {
         // type (SHAPE), so the circuit drops only what it can read; each goes out as a drop op
         if let (Some(Ty::Map(inner)), SetOp::Sub) = (&ty, op) {
             let keys = match val { Val::List(l) => l, x => return hard("TYPE", pos, format!("-= on {} takes a list of keys, not {}", shown(&path), x.kind())) };
-            for k in keys {
+            for k in Rc::unwrap_or_clone(keys) {
                 let k = match k { Val::Str(k) => k, x => return hard("TYPE", pos, format!("a key of {} is text, not {}", shown(&path), x.kind())) };
                 let mut at = path.clone();
                 at.push(k);
@@ -486,9 +518,10 @@ impl<'a> Ev<'a> {
                     self.write(&path, n, pos)?;
                     self.op(OutOp { op: "delta", path, value: by }, pos);
                 }
-                (Val::List(mut l), Val::List(items)) => {
+                (Val::List(mut lv), Val::List(items)) => {
+                    let l = Rc::make_mut(&mut lv);
                     let mut ops = Vec::with_capacity(items.len());
-                    for x in items {
+                    for x in Rc::unwrap_or_clone(items) {
                         let at = l.iter().position(|y| *y == x);
                         if op == SetOp::Add {
                             if at.is_some() { return soft("IN_LIST", pos, format!("an item is already in {}", shown(&path))); }
@@ -498,7 +531,7 @@ impl<'a> Ev<'a> {
                         }
                         ops.push(OutOp { op: if op == SetOp::Add { "add" } else { "remove" }, path: path.clone(), value: x });
                     }
-                    self.write(&path, Val::List(l), pos)?;
+                    self.write(&path, Val::List(lv), pos)?;
                     for o in ops { self.op(o, pos); }
                 }
                 (Val::Str(a), Val::Str(b)) if op == SetOp::Add => {
@@ -583,7 +616,8 @@ impl<'a> Ev<'a> {
             "drop" => self.drop_key(p, pos),
             "delta" => { let n = arith(Bin::Add, self.read_typed(p, pos)?, o.value.clone(), pos)?; out_check(&n, pos)?; self.write(p, n, pos) }
             _ => match self.read_typed(p, pos)? {
-                Val::List(mut l) => {
+                Val::List(mut lv) => {
+                    let l = Rc::make_mut(&mut lv);
                     let at = l.iter().position(|y| *y == o.value);
                     if o.op == "add" {
                         if at.is_some() { return soft("IN_LIST", pos, format!("an item is already in {}", shown(p))); }
@@ -591,7 +625,7 @@ impl<'a> Ev<'a> {
                     } else {
                         match at { Some(i) => { l.remove(i); } None => return soft("MISSING", pos, format!("an item isn't in {}", shown(p))) }
                     }
-                    self.write(p, Val::List(l), pos)
+                    self.write(p, Val::List(lv), pos)
                 }
                 x => hard("TYPE", pos, format!("{} can't take {}", o.op, x.kind())),
             },
@@ -616,9 +650,10 @@ impl<'a> Ev<'a> {
             self.tx.ops.truncate(ops);
             self.tx.by.truncate(ops);
             self.locals.truncate(n);
+            // last first, so each goes back onto the value as it was just after its change
             while self.undo.len() > m {
-                let (i, v) = self.undo.pop().expect("undo has an entry");
-                if i < n { self.locals[i].1 = v; }
+                let u = self.undo.pop().expect("undo has an entry");
+                if u.at < n { restore(&mut self.locals[u.at].1, &u.keys, u.old); }
             }
         }
         // no context is left open to go back to: what the logs hold is never read again
@@ -689,7 +724,7 @@ impl<'a> Ev<'a> {
                 for (k, a) in named { nv.push((k.clone(), self.expr(a)?)); }
                 self.call(n, vals, nv, *pos)
             }
-            Expr::List(l) => { let mut v = Vec::with_capacity(l.len()); for x in l { v.push(self.expr(x)?); } Ok(Val::List(v)) }
+            Expr::List(l) => { let mut v = Vec::with_capacity(l.len()); for x in l { v.push(self.expr(x)?); } Ok(crate::json::list(v)) }
             Expr::Length(a, pos) => {
                 if self.steady(a) {
                     self.tick(pos_of(a))?;
@@ -737,7 +772,7 @@ impl<'a> Ev<'a> {
                         Err(_) => self.locals.truncate(n),
                     }
                 }
-                Ok(Val::List(out))
+                Ok(crate::json::list(out))
             }
             Expr::First(gen, filters, body, pos) => {
                 let items = self.items(gen, "first", *pos)?;
@@ -828,7 +863,7 @@ impl<'a> Ev<'a> {
         match g {
             Gen::Each { index, var, list } => {
                 let pairs: Vec<(Val, Val)> = match self.expr(list)? {
-                    Val::List(l) => l.into_iter().enumerate().map(|(i, x)| (Val::Int(i as i64), x)).collect(),
+                    Val::List(l) => Rc::unwrap_or_clone(l).into_iter().enumerate().map(|(i, x)| (Val::Int(i as i64), x)).collect(),
                     // a map (a record) goes key by key, in its order
                     Val::Rec(r) => r.iter().filter(|(_, x)| !matches!(x, Val::Null)).map(|(k, x)| (Val::Str(k.clone()), x.clone())).collect(),
                     x => return hard("TYPE", pos, format!("{} goes through a list or a map, not {}", what, x.kind())),
@@ -1092,25 +1127,26 @@ fn item(v: &Val, i: usize, pos: Pos) -> R<Val> {
     }
 }
 
-/// Changes the part of a var's value at `keys` (`.field` is true for a field, false for `[index]`) with `op`.
-fn change(cur: &mut Val, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Pos) -> R<()> {
+/// Changes the part of a var's value at `keys` (`.field` is true for a field, false for `[index]`) with `op`, where it
+/// lies: what it replaced, for the undo log. A change that fails changes nothing.
+fn change(cur: &mut Val, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Pos) -> R<Old> {
     let ((k, field, kp), head) = match keys.split_last() {
-        None => { let n = combine(cur.clone(), op, val, pos)?; *cur = n; return Ok(()); }
+        None => return combine(cur, op, val, pos),
         Some(x) => x,
     };
     let mut at = cur;
     for (k, f, p) in head { at = step(at, k, *f, *p)?; }
     match (&mut *at, k) {
         (Val::Rec(r), Val::Str(key)) => {
-            let n = if op == SetOp::Eq { val } else {
-                match r.get(key) { Some(Val::Null) | None => return soft("MISSING", *kp, format!("it has no {}", key)), Some(x) => combine(x.clone(), op, val, pos)? }
-            };
-            r.insert(key.clone(), n);
-            Ok(())
+            if op == SetOp::Eq {
+                return Ok(match r.get_mut(key) { Some(x) => Old::Was(std::mem::replace(x, val)), None => { r.insert(key.clone(), val); Old::New } });
+            }
+            if matches!(r.get(key), Some(Val::Null) | None) { return soft("MISSING", *kp, format!("it has no {}", key)); }
+            match r.get_mut(key) { Some(x) => combine(x, op, val, pos), None => soft("MISSING", *kp, format!("it has no {}", key)) }
         }
         (Val::List(l), Val::Int(n)) if !*field => {
-            let x = if *n >= 0 { l.get_mut(*n as usize) } else { None };
-            match x { Some(x) => { let n = combine(x.clone(), op, val, pos)?; *x = n; Ok(()) } None => soft("MISSING", *kp, "no entry there".into()) }
+            if *n < 0 || *n as usize >= l.len() { return soft("MISSING", *kp, "no entry there".into()); }
+            combine(&mut Rc::make_mut(l)[*n as usize], op, val, pos)
         }
         (x, k) => hard("TYPE", *kp, format!("{} can't be changed at {}", x.kind(), k.kind())),
     }
@@ -1122,22 +1158,52 @@ fn step<'v>(v: &'v mut Val, k: &Val, field: bool, pos: Pos) -> R<&'v mut Val> {
         // `?`: a full option's value; an empty one is false (language 13)
         (Val::Opt(x), Val::Unit) => return Ok(&mut **x),
         (Val::Bool(false), Val::Unit) => return soft("MISSING", pos, "the option is empty".into()),
-        (Val::Rec(r), Val::Str(key)) => r.get_mut(key),
-        (Val::List(l), Val::Int(n)) if !field => if *n >= 0 { l.get_mut(*n as usize) } else { None },
+        (Val::Rec(r), Val::Str(key)) => if matches!(r.get(key), Some(Val::Null) | None) { None } else { r.get_mut(key) },
+        (Val::List(l), Val::Int(n)) if !field => if *n >= 0 && (*n as usize) < l.len() { Rc::make_mut(l).get_mut(*n as usize) } else { None },
         (_, k) => return hard("TYPE", pos, format!("{} can't be changed at {}", kind, k.kind())),
     };
     match got { Some(Val::Null) | None => soft("MISSING", pos, "no entry there".into()), Some(x) => Ok(x) }
 }
 
-/// The value `set` gives: the new value for `=`, or the old one combined with it.
-fn combine(old: Val, op: SetOp, val: Val, pos: Pos) -> R<Val> {
+/// What `set` does to the part `x`: the new value for `=`, or the old one combined with it, worked out in `x`; what it
+/// replaced. `x` is unchanged when it fails.
+fn combine(x: &mut Val, op: SetOp, val: Val, pos: Pos) -> R<Old> {
     match op {
-        SetOp::Eq => Ok(val),
-        SetOp::Add => arith(Bin::Add, old, val, pos),
-        SetOp::Sub => arith(Bin::Sub, old, val, pos),
-        SetOp::Mul => arith(Bin::Mul, old, val, pos),
-        SetOp::Div => arith(Bin::Div, old, val, pos),
+        SetOp::Eq => Ok(Old::Was(std::mem::replace(x, val))),
+        SetOp::Add => arith_in(Bin::Add, x, val, pos),
+        SetOp::Sub => arith_in(Bin::Sub, x, val, pos),
+        SetOp::Mul => arith_in(Bin::Mul, x, val, pos),
+        SetOp::Div => arith_in(Bin::Div, x, val, pos),
     }
+}
+
+/// Puts back what a change at `keys` inside `v` replaced (see `change`). The changes made after it are already put back,
+/// so the part is there as it was just after the change.
+fn restore(v: &mut Val, keys: &[Val], old: Old) {
+    let (last, head) = match keys.split_last() {
+        None => { match old { Old::Was(x) => *v = x, Old::Len(n) => cut(v, n), Old::New => {} } return; }
+        Some(x) => x,
+    };
+    let mut at = v;
+    for k in head { at = match into(at, k) { Some(x) => x, None => return }; }
+    match old {
+        Old::New => if let (Val::Rec(r), Val::Str(k)) = (at, last) { r.remove(k); },
+        Old::Was(x) => if let Some(slot) = into(at, last) { *slot = x; },
+        Old::Len(n) => if let Some(slot) = into(at, last) { cut(slot, n); },
+    }
+}
+/// The part of `v` at the key `k` (`Unit` for `?`), to change.
+fn into<'v>(v: &'v mut Val, k: &Val) -> Option<&'v mut Val> {
+    match (v, k) {
+        (Val::Opt(x), Val::Unit) => Some(&mut **x),
+        (Val::Rec(r), Val::Str(k)) => r.get_mut(k),
+        (Val::List(l), Val::Int(n)) if *n >= 0 && (*n as usize) < l.len() => Some(&mut Rc::make_mut(l)[*n as usize]),
+        _ => None,
+    }
+}
+/// A list or a text cut back to `n` items or bytes.
+fn cut(v: &mut Val, n: usize) {
+    match v { Val::List(l) => Rc::make_mut(l).truncate(n), Val::Str(s) => s.truncate(n), _ => {} }
 }
 
 fn over<X>(pos: Pos) -> R<X> { hard("OVERFLOW", pos, "the result is past what an int or a float holds".into()) }
@@ -1157,24 +1223,65 @@ fn rational(a: i64, b: i64, pos: Pos) -> R<Val> {
     Ok(Val::Rat(n as i64, d as i64))
 }
 
+/// `b`'s items put at the end of `a`: moved when `b` is no other value's, copied when it is shared. `a` is copied first
+/// only when it is shared; otherwise it is added to where it lies.
+fn join(a: &mut Rc<Vec<Val>>, b: Rc<Vec<Val>>) {
+    if b.is_empty() { return; }
+    let l = Rc::make_mut(a);
+    match Rc::try_unwrap(b) { Ok(b) => l.extend(b), Err(b) => l.extend_from_slice(&b) }
+}
+
+/// `x op y`. Both are taken as owned values, so `+` adds to the left list or text where it lies instead of copying it
+/// (Exp7 1.8.244); a list shared with another value is copied first, so the other never changes.
 fn arith(op: Bin, x: Val, y: Val, pos: Pos) -> R<Val> {
-    match (op, &x, &y) {
-        (Bin::Add, Val::Str(a), Val::Str(b)) => Ok(Val::Str(format!("{}{}", a, b))),
-        (Bin::Add, Val::List(a), Val::List(b)) => { let mut l = a.clone(); l.extend(b.iter().cloned()); Ok(Val::List(l)) }
-        (Bin::Add, Val::Int(a), Val::Int(b)) => a.checked_add(*b).map(Val::Int).map_or_else(|| over(pos), Ok),
-        (Bin::Sub, Val::Int(a), Val::Int(b)) => a.checked_sub(*b).map(Val::Int).map_or_else(|| over(pos), Ok),
-        (Bin::Mul, Val::Int(a), Val::Int(b)) => a.checked_mul(*b).map(Val::Int).map_or_else(|| over(pos), Ok),
-        (Bin::Div, Val::Int(a), Val::Int(b)) => rational(*a, *b, pos),
+    match (op, x, y) {
+        (Bin::Add, Val::Str(mut a), Val::Str(b)) => { a.push_str(&b); Ok(Val::Str(a)) }
+        (Bin::Add, Val::List(mut a), Val::List(b)) => { join(&mut a, b); Ok(Val::List(a)) }
+        (Bin::Add, Val::Int(a), Val::Int(b)) => a.checked_add(b).map(Val::Int).map_or_else(|| over(pos), Ok),
+        (Bin::Sub, Val::Int(a), Val::Int(b)) => a.checked_sub(b).map(Val::Int).map_or_else(|| over(pos), Ok),
+        (Bin::Mul, Val::Int(a), Val::Int(b)) => a.checked_mul(b).map(Val::Int).map_or_else(|| over(pos), Ok),
+        (Bin::Div, Val::Int(a), Val::Int(b)) => rational(a, b, pos),
         (Bin::Add, Val::Float(a), Val::Float(b)) => float(a + b, pos),
         (Bin::Sub, Val::Float(a), Val::Float(b)) => float(a - b, pos),
         (Bin::Mul, Val::Float(a), Val::Float(b)) => float(a * b, pos),
-        (Bin::Mul, Val::Int(a), Val::Float(b)) | (Bin::Mul, Val::Float(b), Val::Int(a)) => float(*a as f64 * b, pos),
-        (Bin::Div, Val::Float(_), Val::Float(b)) if *b == 0.0 => soft("DIV_ZERO", pos, "dividing by zero".into()),
+        (Bin::Mul, Val::Int(a), Val::Float(b)) | (Bin::Mul, Val::Float(b), Val::Int(a)) => float(a as f64 * b, pos),
+        (Bin::Div, Val::Float(_), Val::Float(b)) if b == 0.0 => soft("DIV_ZERO", pos, "dividing by zero".into()),
         (Bin::Div, Val::Float(a), Val::Float(b)) => float(a / b, pos),
-        _ => {
+        (op, x, y) => {
             let o = match op { Bin::Add => "+", Bin::Sub => "-", Bin::Mul => "*", Bin::Div => "/" };
             hard("TYPE", pos, format!("{} can't take {} and {}", o, x.kind(), y.kind()))
         }
+    }
+}
+
+/// `x op y` worked out in `x`, which keeps its old value when it fails; what it replaced, for the undo log. A list or a
+/// text added to is added to where it lies, and only its old length is kept.
+fn arith_in(op: Bin, x: &mut Val, y: Val, pos: Pos) -> R<Old> {
+    match (op, &mut *x, y) {
+        (Bin::Add, Val::List(a), Val::List(b)) => { let n = a.len(); join(a, b); Ok(Old::Len(n)) }
+        (Bin::Add, Val::Str(a), Val::Str(b)) => { let n = a.len(); a.push_str(&b); Ok(Old::Len(n)) }
+        (op, x, y) => { let v = arith(op, x.clone(), y, pos)?; Ok(Old::Was(std::mem::replace(x, v))) }
+    }
+}
+
+/// Whether `e` holds no statement (no block, `if`, `for`, `option{}`, ...), so working it out can't change a var: only a
+/// `set` changes one, and a function called has names of its own. Every kind of expression is named, so a new one has
+/// to be placed here.
+fn pure(e: &Expr) -> bool {
+    let all = |l: &[Expr]| l.iter().all(pure);
+    match e {
+        Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => true,
+        Expr::At(_, segs, _) => segs.iter().all(|s| match s { Seg::Ex(x) => pure(x), Seg::Lit(_) | Seg::Opt => true }),
+        Expr::Field(a, _, _) | Expr::Query(a, _) | Expr::Neg(a, _) | Expr::Not(a, _) | Expr::Length(a, _) | Expr::TupleGet(a, _, _) => pure(a),
+        Expr::Index(a, b, _) | Expr::Bin(_, a, b, _) | Expr::Cmp(_, a, b, _) | Expr::And(a, b) | Expr::Or(a, b, _) => pure(a) && pure(b),
+        Expr::Call(_, args, named, _, _) => all(args) && named.iter().all(|(_, x)| pure(x)),
+        Expr::List(l) | Expr::Tuple(l, _) => all(l),
+        Expr::Interp(parts, _) => parts.iter().all(|p| match p { IPart::Ex(x) => pure(x), IPart::Lit(_) => true }),
+        Expr::Map(kv, _) => kv.iter().all(|(k, x)| pure(k) && pure(x)),
+        Expr::Construct(_, f, _) => f.iter().all(|(_, x, _)| pure(x)),
+        Expr::Case(x, arms, _) => pure(x) && arms.iter().all(|(_, _, a)| pure(a)),
+        Expr::If(..) | Expr::For(..) | Expr::First(..) | Expr::Block(_) | Expr::Opt(..) | Expr::Loop(..) | Expr::Spawn(..)
+        | Expr::Conc(..) | Expr::Branch(..) | Expr::Await(..) => false,
     }
 }
 
@@ -1283,15 +1390,15 @@ fn builtin(name: &str, a: Vec<Val>, pos: Pos) -> R<Val> {
         ("Ceil", [Val::Rat(n, d)]) => Ok(Val::Int((-(-(*n as i128)).div_euclid(*d as i128)) as i64)),
         ("Round", [Val::Float(x)]) => whole(x.round_ties_even(), pos),
         ("Int", [Val::Float(x)]) => whole(x.trunc(), pos),
-        ("Keys", [Val::Rec(r)]) => Ok(Val::List(r.iter().map(|(k, _)| Val::Str(k.clone())).collect())),
+        ("Keys", [Val::Rec(r)]) => Ok(crate::json::list(r.iter().map(|(k, _)| Val::Str(k.clone())).collect())),
         ("Sum", [Val::List(l)]) => {
             if l.iter().all(|x| matches!(x, Val::Int(_))) {
                 let mut t: i64 = 0;
-                for x in l { if let Val::Int(i) = x { t = match t.checked_add(*i) { Some(n) => n, None => return over(pos) }; } }
+                for x in l.iter() { if let Val::Int(i) = x { t = match t.checked_add(*i) { Some(n) => n, None => return over(pos) }; } }
                 Ok(Val::Int(t))
             } else if l.iter().all(|x| matches!(x, Val::Float(_))) {
                 let mut t = 0.0;
-                for x in l { if let Val::Float(f) = x { t += f; } }
+                for x in l.iter() { if let Val::Float(f) = x { t += f; } }
                 float(t, pos)
             } else { wrong() }
         }
