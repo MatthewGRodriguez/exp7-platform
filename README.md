@@ -85,4 +85,6 @@ exp7-apps --status
 
 The key code is then in `key.json` in that folder, readable by your user alone. `--off budget` and `--forget-key` undo it. The composer opens your layouts with the same key; without it, it says so and does nothing.
 
+[Optional: wake your agent when you press Send](exp7-composer-mcp/README.md#optional-wake-your-agent-when-you-press-send) describes an add-on for an agent that is not already listening.
+
 Your layouts are still in a folder on your computer? The composer goes on working with it (`--dir FOLDER` in place of `--home FOLDER`) until you move them: [Move your layouts](exp7-composer-mcp/README.md#move-your-layouts-into-your-data-repo). Each server's own README has the rest.

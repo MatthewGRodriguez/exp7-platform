@@ -2,3 +2,13 @@ node_modules/
 __pycache__/
 .DS_Store
 target/
+
+# Optional Send watcher: private settings and runtime files belong outside the repository.
+/exp7-composer-mcp/send-watch/config.json
+/exp7-composer-mcp/send-watch/secret
+/exp7-composer-mcp/send-watch/state.json
+/exp7-composer-mcp/send-watch/state.json.tmp
+/exp7-composer-mcp/send-watch/last-poll
+/exp7-composer-mcp/send-watch/*.log
+/exp7-composer-mcp/send-watch/*.log.1
+/exp7-composer-mcp/send-watch/*.plist

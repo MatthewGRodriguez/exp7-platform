@@ -1,5 +1,5 @@
 /* Runs the Exp7 design-system test layers (docs/design-system.md section 9) against an exp7-platform lean file.
- *   node tests/run.mjs [static|bounds|screens|rollback|journeys|art|xform|frames|paints|idle|views|chrome|demo|app|states|lang|userapps|perf|lower|exec|resident|keep|jfgpu|host|codec|viewer|paused|layouts|launcher ...]
+ *   node tests/run.mjs [static|bounds|screens|rollback|journeys|art|xform|frames|paints|idle|views|chrome|demo|app|states|lang|userapps|perf|lower|exec|resident|keep|jfgpu|host|codec|viewer|paused|layouts|launcher|sendwatch ...]
  *   (default: static bounds screens rollback journeys art xform frames paints idle views chrome demo app states lang userapps perf lower exec resident keep jfgpu host codec viewer paused layouts launcher)
  * EXP7_LEAN picks the lean file (default: ../exp7-platform/exp7-platform-lean.html, in this platform repo).
  * Exit code 1 when any check fails. */
@@ -47,6 +47,7 @@ for (const layer of want) {
   else if (layer === 'composersealed') { const { layerComposerSealed } = await import('./layer-composer-sealed.mjs'); const c = await layerComposerSealed(); print(c); failed += c.failed().length; }
   else if (layer === 'composerapp') { const { layerComposerApp } = await import('./layer-composer-app.mjs'); const c = await layerComposerApp(); print(c); failed += c.failed().length; }
   else if (layer === 'composerlive') { const { layerComposerLive } = await import('./layer-composer-live.mjs'); const c = await layerComposerLive(); print(c); failed += c.failed().length; }
+  else if (layer === 'sendwatch') { const { layerSendWatch } = await import('./layer-send-watch.mjs'); const c = await layerSendWatch(); print(c); failed += c.failed().length; }
   else if (layer === 'composermcp') { const { layerComposerMcp } = await import('./layer-composer-mcp.mjs'); const c = await layerComposerMcp(); print(c); failed += c.failed().length; }
   else { console.log('Unknown layer ' + layer); failed++; }
 }
