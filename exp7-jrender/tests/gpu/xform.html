@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>JRender group transform: running</title>
+<!-- GPU check for group transforms (needs WebGPU). From the repo root: python3 -m http.server 8000, then open
+     http://localhost:8000/tests/gpu/xform.html in Chrome or Safari. The title and the list say PASS or FAIL per check.
+     It draws with src/jrender.js and src/jrender.wasm, reads the canvas back and checks pixels. -->
+<style>body { font: 15px system-ui, sans-serif; margin: 16px } canvas { border: 1px solid #ccc; width: 160px; height: 160px } .f { color: #b00 }</style>
+<canvas id="c" width="160" height="160"></canvas>
+<ul id="out"></ul>
+<script src="../../src/jrender.js"></script>
+<script>
+(async () => {
+  const out = document.getElementById('out'), res = [];
+  const ok = (name, c, d) => { res.push(!!c); const li = document.createElement('li'); li.textContent = (c ? 'PASS ' : 'FAIL ') + name + (c ? '' : ' ' + (d || '')); if (!c) li.className = 'f'; out.appendChild(li); };
+  try {
+    const JR = window.JRender, wasm = await (await fetch('../../src/jrender.wasm')).arrayBuffer();
+    const r = await JR.Renderer.init({ canvas: document.getElementById('c'), wasm, clear: [1, 1, 1, 1], readback: true });
+    ok('adapter', true, ''); r.resize(160, 160, 1, 160, 160);
+    const s = r.createScene(160, 160), red = JR.rgba(255, 0, 0), blue = JR.rgba(0, 0, 255);
+    const d = new JR.DL();
+    d.group(7, 0, 0, 0, 120, 120); d.node(1).rect(10, 10, 40, 40, red); d.end();               // red square 10..50 in a 120 x 120 clip
+    d.group(8, 0, 0, 120, 160, 40); d.node(2, JR.NF.HIT).rect(60, 10, 40, 10, blue).hit(60, 10, 40, 10); d.end();             // blue bar 60..100 x 130..140
+    s.load(d); r.layout([{ scene: s, x: 0, y: 0, w: 160, h: 160 }]);
+    const px = async () => { const b = await r.read(); return (x, y) => { const i = (y * 160 + x) * 4; return [b[i], b[i + 1], b[i + 2]]; }; };
+    const isRed = p => p[0] > 200 && p[1] < 60 && p[2] < 60, isBlue = p => p[2] > 200 && p[0] < 60, isWhite = p => p[0] > 200 && p[1] > 200 && p[2] > 200;
+    let P = await px();
+    ok('identity: red at (30, 30)', isRed(P(30, 30)), P(30, 30)); ok('identity: white at (70, 70)', isWhite(P(70, 70)), P(70, 70)); ok('identity: blue at (80, 135)', isBlue(P(80, 135)), P(80, 135));
+    s.setGroupTransform(7, [2, 0, 0, 2], [0, 0]); P = await px();
+    ok('scale 2: red at (90, 90)', isRed(P(90, 90)), P(90, 90)); ok('scale 2: white at (15, 15)', isWhite(P(15, 15)), P(15, 15)); ok('scale 2: white at (105, 105)', isWhite(P(105, 105)), P(105, 105));
+    s.setGroupTransform(7, [4, 0, 0, 4], [0, 0]); P = await px();
+    ok('scale 4 is clipped by the group rect: red at (115, 115)', isRed(P(115, 115)), P(115, 115)); ok('scale 4 is clipped: white at (125, 100)', isWhite(P(125, 100)), P(125, 100));
+    s.setGroupTransform(7, [1, 0, 0, 1], [0, 0]);
+    s.setGroupTransform(8, [0, 1, -1, 0], [80, 15]); P = await px();                         // bar turned 90 degrees about its centre (80, 15): x 75..85, y 115..155 before the clip
+    ok('rotate 90: blue at (80, 150)', isBlue(P(80, 150)), P(80, 150)); ok('rotate 90: white at (65, 135)', isWhite(P(65, 135)), P(65, 135)); ok('rotate 90: clipped above the group (y < 120): white at (80, 117)', isWhite(P(80, 117)), P(80, 117));
+    ok('hit test follows the drawing: the rotated bar is hit at (80, 150) and not at (65, 135)', s.hit(80, 150) === 2 && s.hit(65, 135) === null, [s.hit(80, 150), s.hit(65, 135)]);
+    s.setGroupTransform(7, [1, 0, 0, 1], [0, 0]); s.setGroupTransform(8, [1, 0, 0, 1], [0, 0]); P = await px();
+    ok('back to identity: red at (30, 30), white at (70, 70), blue at (80, 135)', isRed(P(30, 30)) && isWhite(P(70, 70)) && isBlue(P(80, 135)));
+    // every 3rd pixel centre: a clearly red pixel is hit, a clearly white one is not (pixels touching an edge are mixed and skipped)
+    const agree = async (name) => { const Q = await px(); let n = 0, bad = []; for (let y = 1; y < 159; y += 3) for (let x = 1; x < 159; x += 3) { const p = Q(x, y), h = s.hit(x + 0.5, y + 0.5) === 3;
+        if (isRed(p)) { n++; if (!h) bad.push([x, y, 'red, no hit']); } else if (isWhite(p)) { n++; if (h) bad.push([x, y, 'white, hit']); } }
+      ok(name + ': hit() agrees with the GPU pixels at ' + n + ' pixel centres', bad.length === 0 && n > 2000, JSON.stringify(bad.slice(0, 6))); };
+    // projective groups: rotation on a group with a child group, the child's clip exact under it; skew; perspective by corners
+    { const d2 = new JR.DL(); d2.group(9, 0, 0, 0, 160, 160); d2.group(10, 0, 40, 40, 80, 80); d2.node(3, JR.NF.HIT).rect(-40, -40, 160, 160, red).hit(-40, -40, 160, 160); d2.end(); d2.end();
+      s.load(d2); const S = Math.SQRT1_2; s.setGroupTransform(9, [S, S, -S, S], [80, 80]); P = await px();
+      // the 80 x 80 clip turned 45 degrees about (80, 80): a diamond with half-diagonal 56.6
+      ok('rotated parent: red at the centre (80, 80) and at (80, 30)', isRed(P(80, 80)) && isRed(P(80, 30)), [P(80, 80), P(80, 30)]);
+      ok('rotated parent: the child clip is exact: white at (45, 45) (inside its bounds, outside the diamond)', isWhite(P(45, 45)), P(45, 45));
+      ok('rotated parent: hits agree with the pixels', s.hit(80, 30) === 3 && s.hit(45, 45) === null, [s.hit(80, 30), s.hit(45, 45)]); await agree('rotated parent');
+      s.setGroupTransform(9, [1, 0, 0.5, 1], [80, 80]); P = await px();
+      ok('skew: red at (100, 110), white at (30, 110) (inside the bounds, outside the parallelogram)', isRed(P(100, 110)) && isWhite(P(30, 110)), [P(100, 110), P(30, 110)]);
+      ok('skew: hits agree', s.hit(100, 110) === 3 && s.hit(30, 110) === null); await agree('skew');
+      s.setGroupTransform(9, [1, 0, 0, 1], [0, 0]);
+      const H = JR.quadMatrix([0, 0, 160, 160], [[40, 20], [120, 20], [150, 140], [10, 140]]); s.setGroupMatrix(9, H);
+      const pr = (x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [Math.round((H[0] * x + H[1] * y + H[2]) / w), Math.round((H[3] * x + H[4] * y + H[5]) / w)]; };
+      P = await px(); const c = pr(80, 80), e = pr(110, 110), o = pr(30, 80);
+      ok('perspective: red where content (80, 80) and (110, 110) land, white where (30, 80) (outside the child clip) lands', isRed(P(...c)) && isRed(P(...e)) && isWhite(P(...o)), [c, e, o, P(...c), P(...e), P(...o)]);
+      ok('perspective: hits agree', s.hit(...c) === 3 && s.hit(...o) === null); await agree('perspective');
+      s.setGroupMatrix(9, [1, 0, 0, 0, 1, 0, 0, 0, 1]); P = await px();
+      ok('identity matrix: the child clip is the plain rect again (red at (45, 45), white at (35, 80))', isRed(P(45, 45)) && isWhite(P(35, 80)), [P(45, 45), P(35, 80)]); }
+    const info = r.dev && r.dev.adapterInfo; ok('adapter: ' + (info ? [info.vendor, info.architecture, info.description].filter(Boolean).join(' ') : navigator.userAgent), true);
+  } catch (e) { ok('exception', false, e && e.stack || e); }
+  const pass = res.length > 0 && res.every(Boolean); document.title = 'JRender group transform: ' + (pass ? 'PASS' : 'FAIL'); document.body.dataset.result = pass ? 'PASS' : 'FAIL';
+})();
+</script>

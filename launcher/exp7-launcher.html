@@ -1,0 +1,455 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<!-- no frame here is a page from anywhere else: a box of the screens (srcdoc) can't go to another address -->
+<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
+<title>Exp7 Platform</title>
+<style>body{margin:0;min-height:100vh}#gate{position:relative;margin:0 auto;overflow:clip}#gate iframe{border:0;transform-origin:0 0;color-scheme:normal}.layoutBox{position:absolute;overflow:clip}
+#tok{position:absolute;z-index:99;box-sizing:border-box;margin:0;border:0;outline:0;background:transparent;font-family:system-ui,sans-serif;visibility:hidden}#err{font:16px system-ui,sans-serif;margin:1rem}</style></head>
+<body><p id="err" role="alert" hidden></p><main id="gate"><div id="board"></div>
+<input type="password" id="tok" aria-label="GitHub key" autocomplete="off" autocapitalize="off" spellcheck="false">
+</main><script type="application/json" id="screens">{"format":"exp7-layout-app/1","id":"launcher","name":"Launcher","board":{"w":9,"h":19.5},"pages":["page1","page2","page3"],"boxes":[{"id":"box1","name":"Launcher Specific Title","box":{"x":100,"y":200,"w":1000,"h":500,"turn":0},"depth":6,"page":"page1","kind":"html","content":"\u003c!doctype html>\n\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003ctitle>Title\u003c/title>\u003cstyle>\n/* 1rem is one unit of a 1000 x 500 box; one flat ground, so boxes side by side have no seam */\n:root{font-size:min(100vw/1000,100vh/500);color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}\nbody{margin:0;height:100vh;overflow:hidden;background:#0d1420;color:#f6f1e4;font:500 50rem/66rem system-ui,sans-serif;display:grid;place-content:center;justify-items:center;text-align:center}\nh1{margin:0;font:700 150rem/160rem Palatino,\"Palatino Linotype\",\"Book Antiqua\",Georgia,serif;letter-spacing:.03em;text-wrap:balance;overflow-wrap:anywhere}h1.long{font-size:104rem;line-height:116rem}\ni{width:220rem;height:6rem;margin-top:40rem;background:#cda95a}\n\u003c/style>\u003c/head>\u003cbody>\u003ch1 id=\"t\">\u003c/h1>\u003ci aria-hidden=\"true\">\u003c/i>\u003cscript>\n/* the launcher says which app it opens as launcher.app; until it does, this is the platform's own. It says it is there as\n * launcher.live, and is told the ground of these boxes, for the page around them */\nexp7.watch('launcher.live',v=>{if(v)exp7.set('launcher.ground',getComputedStyle(document.body).backgroundColor)});\nexp7.watch('launcher.app',a=>{const t=document.getElementById('t'),n=typeof a==='string'&&a?a:'Exp7 Platform';t.textContent=n;t.className=n.length>16?'long':''});\n\u003c/script>\u003c/body>\u003c/html>"},{"id":"key","name":"GitHub key","box":{"x":100,"y":800,"w":1000,"h":300,"turn":0},"depth":5,"page":"page1","kind":"html","content":"\u003c!doctype html>\n\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003ctitle>GitHub key\u003c/title>\u003cstyle>\n/* 1rem is one unit of a 1000 x 300 box; one flat ground, so boxes side by side have no seam */\n:root{font-size:min(100vw/1000,100vh/300);color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}\nbody{margin:0;height:100vh;overflow:hidden;background:#0d1420;color:#f6f1e4;font:500 50rem/66rem system-ui,sans-serif;display:grid;place-content:center;justify-items:center;text-align:center}\nbody{justify-items:start;text-align:left}b{font-weight:650;font-size:52rem;line-height:64rem}#f{width:1000rem;height:150rem;margin:16rem 0 10rem;padding:0 40rem;border:4rem solid #57698c;border-radius:28rem;background:#080d15;color:#9aa3b2;display:flex;align-items:center}small{font-size:44rem;line-height:56rem;color:#b9bfca}\n/* #f is only the frame: the launcher puts its own key field over it, and nothing typed there reaches this page */\n#f.on{border-color:#e8c878}\n\u003c/style>\u003c/head>\u003cbody>\u003cb>GitHub key\u003c/b>\u003cdiv id=\"f\">\u003cspan id=\"h\">Paste your key here\u003c/span>\u003c/div>\u003csmall id=\"s\" role=\"status\">\u003c/small>\u003cscript>\n/* the launcher's own field goes over #f: it is told where that is and how its text looks (launcher.field), and says only whether\n * anything is typed, whether the field is in use, and a line to show (launcher.typed, .focus, .say); never what is typed */\nconst f=document.getElementById('f'),h=document.getElementById('h'),s=document.getElementById('s');\nconst at=()=>{if(!exp7.get('launcher.live'))return;const r=f.getBoundingClientRect();if(!r.width)return;const c=getComputedStyle(document.body);exp7.set('launcher.field',{x:r.x,y:r.y,w:r.width,h:r.height,pad:44,size:parseFloat(c.fontSize),color:c.color})};\nexp7.watch('launcher.live',at);new ResizeObserver(at).observe(f);\nexp7.watch('launcher.typed',v=>{h.hidden=v===true});exp7.watch('launcher.focus',v=>{f.className=v===true?'on':''});\nexp7.watch('launcher.say',v=>{s.textContent=v||'The check starts by itself.'});\n\u003c/script>\u003c/body>\u003c/html>"},{"id":"create","name":"Create a key","box":{"x":100,"y":1150,"w":1000,"h":200,"turn":0},"depth":4,"page":"page1","kind":"html","content":"\u003c!doctype html>\n\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003ctitle>Create a key\u003c/title>\u003cstyle>\n/* 1rem is one unit of a 1000 x 200 box; one flat ground, so boxes side by side have no seam */\n:root{font-size:min(100vw/1000,100vh/200);color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}\nbody{margin:0;height:100vh;overflow:hidden;background:#0d1420;color:#f6f1e4;font:500 50rem/66rem system-ui,sans-serif;display:grid;place-content:center;justify-items:center;text-align:center}\nbutton{width:1000rem;height:136rem;padding:0 40rem;border:3rem solid #57698c;border-radius:28rem;background:#141f33;color:#f6f1e4;font:650 52rem/70rem system-ui,sans-serif;cursor:pointer}button:hover{border-color:#cda95a}:focus-visible{outline:6rem solid #f6f1e4;outline-offset:-12rem}\np{margin:0;font-size:44rem;line-height:60rem;color:#e3c77f}\n\u003c/style>\u003c/head>\u003cbody>\u003cbutton id=\"b\">Create a key\u003c/button>\u003cp id=\"p\" role=\"status\" hidden>Now paste the key you made in the box above.\u003c/p>\u003cscript>\n/* a press asks the launcher to open GitHub's page (launcher.create counts up); launcher.back is true once they are back */\nconst p=document.getElementById('p');exp7.watch('launcher.back',b=>{p.hidden=b!==true});\ndocument.getElementById('b').onclick=()=>exp7.set('launcher.create',(exp7.get('launcher.create')||0)+1);\n\u003c/script>\u003c/body>\u003c/html>"},{"id":"opening","name":"Opening","box":{"x":100,"y":900,"w":1000,"h":700,"turn":0},"depth":3,"page":"page2","kind":"html","content":"\u003c!doctype html>\n\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003ctitle>Opening\u003c/title>\u003cstyle>\n/* 1rem is one unit of a 1000 x 700 box; one flat ground, so boxes side by side have no seam */\n:root{font-size:min(100vw/1000,100vh/700);color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}\nbody{margin:0;height:100vh;overflow:hidden;background:#0d1420;color:#f6f1e4;font:500 50rem/66rem system-ui,sans-serif;display:grid;place-content:center;justify-items:center;text-align:center}\n#go{position:relative;width:560rem;height:140rem;margin-bottom:56rem}#go i{position:absolute;top:0;left:0;width:140rem;height:140rem;border:8rem solid #33476a;border-radius:30rem}#go i:nth-child(2){left:420rem}\n#go b{position:absolute;left:22rem;top:22rem;width:96rem;height:96rem;border-radius:20rem;background:#e8c878;box-shadow:inset 0 -11rem #b98f3f;animation:go 2.400s cubic-bezier(.6,0,.3,1) infinite alternate}@keyframes go{0%,18%{transform:none}82%,100%{transform:translateX(420rem)}}\n@media (prefers-reduced-motion:reduce){#go b{animation:glow 1.800s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}}\np{margin:0 0 36rem}ol{margin:0;padding:0;list-style:none;text-align:left}li{display:flex;gap:28rem;align-items:center;color:#8d97a8;line-height:80rem}li::before{content:\"\";width:26rem;height:26rem;border:5rem solid #57698c;border-radius:50%}\n.done{color:#b9bfca}.done::before{background:#57698c}.now{color:#f6f1e4;font-weight:650}.now::before{border-color:#cda95a;background:#cda95a}\n\u003c/style>\u003c/head>\u003cbody>\u003cdiv id=\"go\" aria-hidden=\"true\">\u003ci>\u003c/i>\u003ci>\u003c/i>\u003cb>\u003c/b>\u003c/div>\u003cp>Signed in as \u003cspan id=\"who\">\u003c/span>\u003c/p>\u003col id=\"l\">\u003cli>Getting the platform\u003c/li>\u003cli>Checking it\u003c/li>\u003cli>Opening it\u003c/li>\u003c/ol>\u003cscript>\n/* the launcher says who as launcher.name and where it is as launcher.step, 0 to 2; until it does, a made-up name and the steps in turn */\nconst l=[...document.querySelectorAll('li')],show=n=>l.forEach((e,i)=>{e.className=i\u003cn?'done':i===n?'now':'';if(i===n)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current')});let n=0,t=setInterval(()=>show(n=(n+1)%3),1800);show(0);\nexp7.watch('launcher.name',w=>{document.getElementById('who').textContent=w===undefined?'Matthew':w});exp7.watch('launcher.step',s=>{if(Number.isInteger(s)){clearInterval(t);show(s)}});\n\u003c/script>\u003c/body>\u003c/html>"},{"id":"problem","name":"What went wrong","box":{"x":100,"y":700,"w":1000,"h":600,"turn":0},"depth":2,"page":"page3","kind":"html","content":"\u003c!doctype html>\n\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003ctitle>What went wrong\u003c/title>\u003cstyle>\n/* 1rem is one unit of a 1000 x 600 box; one flat ground, so boxes side by side have no seam */\n:root{font-size:min(100vw/1000,100vh/600);color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}\nbody{margin:0;height:100vh;overflow:hidden;background:#0d1420;color:#f6f1e4;font:500 50rem/66rem system-ui,sans-serif;display:grid;place-content:center;justify-items:center;text-align:center}\nbutton{width:1000rem;height:150rem;padding:0 40rem;border:3rem solid #e3c77f;border-radius:28rem;background:#cda95a;color:#14110a;font:650 52rem/70rem system-ui,sans-serif;cursor:pointer}button:hover{background:#dab96d}:focus-visible{outline:6rem solid #f6f1e4;outline-offset:-12rem}\nh1{margin:0 0 20rem;font:700 92rem/106rem Palatino,\"Palatino Linotype\",\"Book Antiqua\",Georgia,serif;letter-spacing:.02em}p{margin:0 0 64rem;max-width:920rem;text-wrap:balance;color:#d9d3c3}\n\u003c/style>\u003c/head>\u003cbody>\u003ch1>Could not open\u003c/h1>\u003cp id=\"w\" role=\"alert\">\u003c/p>\u003cbutton id=\"a\">Try again\u003c/button>\u003cscript>\n/* the launcher says what went wrong as launcher.problem; until it does, a made-up one. Try again counts up launcher.again */\nexp7.watch('launcher.problem',w=>{document.getElementById('w').textContent=typeof w==='string'?w:\"GitHub can't be reached. Check your connection.\"});\ndocument.getElementById('a').onclick=()=>{exp7.set('launcher.again',(exp7.get('launcher.again')||0)+1);exp7.page('page2')};\n\u003c/script>\u003c/body>\u003c/html>"},{"id":"offline","name":"Open offline","box":{"x":100,"y":1400,"w":1000,"h":250,"turn":0},"depth":1,"page":"page3","kind":"html","content":"\u003c!doctype html>\n\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003ctitle>Open offline\u003c/title>\u003cstyle>\n/* 1rem is one unit of a 1000 x 250 box; one flat ground, so boxes side by side have no seam */\n:root{font-size:min(100vw/1000,100vh/250);color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}\nbody{margin:0;height:100vh;overflow:hidden;background:#0d1420;color:#f6f1e4;font:500 50rem/66rem system-ui,sans-serif;display:grid;place-content:center;justify-items:center;text-align:center}\nbutton{width:1000rem;height:136rem;padding:0 40rem;border:3rem solid #57698c;border-radius:28rem;background:#141f33;color:#f6f1e4;font:650 52rem/70rem system-ui,sans-serif;cursor:pointer}button:hover{border-color:#cda95a}:focus-visible{outline:6rem solid #f6f1e4;outline-offset:-12rem}\np{margin:14rem 0 0;font-size:44rem;line-height:58rem;color:#b9bfca}\n\u003c/style>\u003c/head>\u003cbody>\u003cbutton id=\"b\">\u003c/button>\u003cp id=\"p\">The last one that worked. No key needed.\u003c/p>\u003cscript>\n/* the version kept is launcher.kept, or null when there is none: then nothing is here. Until the launcher says, a made-up one */\nexp7.watch('launcher.kept',v=>{const none=v===null,b=document.getElementById('b');b.hidden=document.getElementById('p').hidden=none;b.textContent='Open version '+(v||'1.0.0')});\ndocument.getElementById('b').onclick=()=>exp7.set('launcher.open',(exp7.get('launcher.open')||0)+1);\n\u003c/script>\u003c/body>\u003c/html>"}]}</script><script>
+/* The screens are the layout launcher from the composer (launcher/screens/launcher.exp7-app.json), put here whole by
+   exp7-jrender/tools/pack_launcher.py with the platform's own code that runs a layout (layout-apps, word for word). Their boxes
+   are this file's own code and are written in, not sealed, because the Shortcuts app runs no script in a sealed one. The key's
+   field is this file's own and lies over the box "GitHub key": no box is given the key, and the tests refuse a box whose code
+   reaches outside itself. How the screens look is that layout's alone. */
+window.addEventListener("error",function(){var s=document.getElementById("err");if(s&&document.getElementById("gate")){s.hidden=false;s.textContent="Launcher error. Reload the page."}});
+(function(){"use strict";
+/* what runs a layout, kept off the window: the platform is written into this same window later */
+const RUN={Exp7Fail:{},Exp7Composer:{boardRect:b=>[0,0,1200,Math.round(120000*b.h/b.w)/100]}};
+(function(window,globalThis){
+/*exp7:layout-apps*/
+/* Exp7ComposerLink: how what is built in one box does things to other boxes. A built page runs sealed in a frame of its own; wrap
+ * puts globalThis.exp7 in it, and each call is a message to the composer, which does it or says why not. Nothing else gets out.
+ *   exp7.page(id)               show that page (in Preview only, from a box on the page shown)
+ *   exp7.show(group, state)     show that state of that group, whatever page it is on (in Preview only); its boxes hear it, and which it is when they start: exp7.on('state', f(state))
+ *   exp7.get(key), set(key, v)  the layout's shared data: one value a key, any JSON; set with no value takes the key away
+ *   exp7.watch(key, f)          f(value) now, and each time any box changes it
+ *   exp7.send(to, name, v)      to a box, or to every box of a group, on any page
+ *   exp7.on(name, f)            f(v, from) when a box sends that here
+ *   exp7.on('page', f)          f(id) with the page that is shown, when it starts and at each turn: for a box on every page, that looks another way on some
+ *   exp7.ask(what, x)           a promise of what Exp7 itself answers (planner.js), a schedule or a function of the app's own circuit: the answer, or { why } when there is none; it never fails
+ * One app with another (apps.js). The app that has the data gives, and the other one takes; it names it outright, exp7.app('todo'):
+ *   exp7.lend(key)              other apps may read that key of the shared data, and hear each change
+ *   exp7.offer(name, f)         other apps may ask for that: f(value, app) does it, and what it gives back, or a promise of it, is the answer
+ *   exp7.app(id).watch(key, f)  f(value) now, and at each change; f(undefined, why) when there is none to be had
+ *   exp7.app(id).ask(name, v)   a promise of the answer, or of { why }; it never fails
+ *   exp7.apps(kind).list()     a promise of [{ id, name }], the apps here that offer that kind, or of { why }; the kind is named outright, exp7.apps('score')
+ *   exp7.apps(kind).ask(id, v)  one of them is asked for that; a promise of the answer, or of { why }
+ *   exp7.box                    this box's id
+ * A page out of sight (on another page, in another state) stops painting: what it asks to do at the next frame (requestAnimationFrame) waits till it is seen.
+ * All else in it goes on, so it can be told what to show before it is shown.
+ * The shared data is the composer's, saved with the layout. Strict fail: a call that can't be done changes nothing, and a
+ * function of the page's that fails, fails alone. */
+(function (root) {
+  'use strict';
+  /* bound driven: a key is a name of at most 80 characters; the shared data of a layout is at most 1 MiB as JSON */
+  var KEY = /^[A-Za-z][A-Za-z0-9_.]{0,79}$/, MAX_DATA = 1048576;
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  /* runtime(start): runs in the built page, before anything of its own; it can use nothing from outside itself. A key this page
+   * has set and not heard back about (mine) keeps its own value till then, so an answer to an older set never undoes a newer one */
+  function runtime(start) {
+    var data = start.data, watch = {}, on = {}, mine = {}, asks = {}, asked = 0, offers = {}, looks = {}, looked = 0, has = Object.prototype.hasOwnProperty;
+    function copy(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+    function get(k) { return has.call(data, k) ? copy(data[k]) : undefined; }
+    function run(fs, args) { (fs || []).slice().forEach(function (f) { try { f.apply(null, args()); } catch (e) { console.error(e); } }); }
+    function put(k, there, v) {
+      if (there ? has.call(data, k) && JSON.stringify(data[k]) === JSON.stringify(v) : !has.call(data, k)) return;
+      if (there) data[k] = v; else delete data[k];
+      if (has.call(watch, k)) run(watch[k], function () { return [get(k)]; });
+    }
+    function say(m) { parent.postMessage(m, '*'); }
+    function listen(all, k, f) { if (!has.call(all, k)) all[k] = []; all[k].push(f); }
+    /* seen: whether it is in sight; later: what waits for that, by the number it was given (below 0, as the browser's own are above); gave: the browser's number since */
+    var seen = true, later = [], gave = {}, count = 0, tick = globalThis.requestAnimationFrame, untick = globalThis.cancelAnimationFrame;
+    if (typeof tick === 'function') {
+      globalThis.requestAnimationFrame = function (f) { if (seen) return tick.call(globalThis, f); later.push({ id: --count, f: f }); return count; };
+      globalThis.cancelAnimationFrame = function (id) { if (id < 0) { later = later.filter(function (x) { return x.id !== id; }); id = gave[id]; } if (id !== undefined) untick.call(globalThis, id); };
+    }
+    function sight(on) { seen = on; if (on) { var l = later; later = []; gave = {}; l.forEach(function (x) { gave[x.id] = tick.call(globalThis, x.f); }); } }
+    addEventListener('message', function (e) {
+      var m = e.data; if (e.source !== parent || !m) return;
+      if (m.exp7 === 'seen') sight(m.seen === true);
+      else if (m.exp7 === 'set') { if (m.yours) mine[m.key]--; if (!mine[m.key]) put(m.key, m.there, m.value); }
+      else if (m.exp7 === 'data') { Object.keys(data).concat(Object.keys(m.data)).forEach(function (k) { if (!mine[k]) put(k, has.call(m.data, k), m.data[k]); }); }
+      else if (m.exp7 === 'answer' && has.call(asks, m.n)) { var give = asks[m.n]; delete asks[m.n]; give(copy(m.answer)); }
+      else if (m.exp7 === 'lent' && has.call(looks, m.n)) run([looks[m.n]], function () { return [copy(m.value), m.why]; });
+      else if (m.exp7 === 'do') {
+        new Promise(function (ok) { if (!has.call(offers, m.name)) throw new Error('it offers no ' + m.name); ok(offers[m.name](copy(m.value), m.app)); })
+          .then(function (v) { say({ exp7: 'done', n: m.n, value: copy(v) }); }).then(null, function (e) { console.error(e); say({ exp7: 'done', n: m.n, why: 'it could not be done: ' + String(e && e.message || e) }); });
+      }
+      else if (m.exp7 === 'got' && has.call(on, m.name)) run(on[m.name], function () { return [copy(m.value), m.from]; });
+    });
+    function question(m, x) { return new Promise(function (ok) { try { m.value = copy(x); } catch (e) { return ok({ why: 'what is asked is JSON' }); } m.n = ++asked; asks[m.n] = ok; say(m); }); }
+    globalThis.exp7 = Object.freeze({
+      box: start.box,
+      page: function (id) { say({ exp7: 'page', page: id }); },
+      show: function (group, state) { say({ exp7: 'show', group: group, state: state }); },
+      get: get,
+      set: function (k, v) { k = String(k); v = copy(v); mine[k] = (mine[k] || 0) + 1; put(k, v !== undefined, v); say({ exp7: 'set', key: k, there: v !== undefined, value: v }); },
+      watch: function (k, f) { listen(watch, k, f); run([f], function () { return [get(k)]; }); },
+      send: function (to, name, v) { say({ exp7: 'send', to: to, name: name, value: copy(v) }); },
+      on: function (name, f) { listen(on, name, f); },
+      ask: function (what, x) { return question({ exp7: 'ask', what: String(what) }, x); },
+      lend: function (k) { say({ exp7: 'lend', key: String(k) }); },
+      offer: function (name, f) { offers[String(name)] = f; say({ exp7: 'offer', name: String(name) }); },
+      app: function (id) { id = String(id); return Object.freeze({
+        ask: function (name, v) { return question({ exp7: 'to', app: id, name: String(name) }, v); },
+        watch: function (k, f) { looks[++looked] = f; say({ exp7: 'look', app: id, key: String(k), n: looked }); }
+      }); },
+      apps: function (kind) { kind = String(kind); return Object.freeze({
+        list: function () { return question({ exp7: 'kind', kind: kind }); },
+        ask: function (id, v) { return question({ exp7: 'to', app: String(id), name: kind, kind: kind }, v); }
+      }); }
+    });
+    say({ exp7: 'hello' });
+  }
+  /* what a built page may load: what it holds itself, and nothing from anywhere else. (Where it runs must also refuse frames from
+   * elsewhere, or a page could go to another address: the platform does, and so does the composer's host) */
+  var CSP = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:">';
+  /* wrap(html, box, data) -> the page with that and exp7 in it, right after its doctype, so they are there before any script of the
+   * page's */
+  function wrap(html, box, data) {
+    var at = /^(\s|<!--[\s\S]*?-->)*<!doctype[^>]*>/i.exec(html), n = at ? at[0].length : 0;
+    /* the data can hold any text, <\/script> too: no < of it is written as one */
+    return html.slice(0, n) + CSP + '<script>(' + runtime.toString() + ')(' + JSON.stringify({ box: box, data: data }).replace(/</g, '\\u003c') + ')<\/script>' + html.slice(n);
+  }
+  /* set(data, m) -> the data with that done, or why not */
+  function set(data, m) {
+    if (typeof m.key !== 'string' || !KEY.test(m.key)) return 'a shared value\'s name is a letter, then letters, digits, _ or ., 80 characters at most';
+    var next = Object.assign({}, data); delete next[m.key]; if (m.there) next[m.key] = m.value;
+    var text; try { text = JSON.stringify(next); } catch (e) { return 'a shared value is JSON'; }
+    return text.length > MAX_DATA ? 'the shared data would be over 1 MB' : JSON.parse(text);
+  }
+  root.Exp7ComposerLink = Object.freeze({ wrap: wrap, set: set, own: own });
+})(globalThis);
+/* Exp7ComposerApps: one app working with another (exp7.offer, exp7.lend, exp7.app in link.js). An app owns its data: no other app reads or changes it but in the
+ * ways it gives. The owner runs, out of sight, beside the app that works with it, so its own code does each change and what it gives is as it is now.
+ *   uses(content) -> the ids of the apps that a built page names, as exp7.app('id'): these it may work with, and no others
+ *   kinds(content) -> the kinds of app that a built page names, as exp7.apps('score'): of any app that offers that by name, it may ask that, and nothing else
+ *   gives(content) -> what a built page offers by a name written out, as exp7.offer('score', ...): the kinds it is
+ *   desk(data, post) -> what one running app gives. data(): its shared data now; post(box, m): to the box of that id
+ *     .hear(box, m) -> true when the message was the desk's: a box offers to do something, lends a key, or has done what was asked
+ *     .ask(app, name, value) -> a promise of the answer of the box that offers it, or { why }
+ *     .look(key, f) f(value) now and at each change, or f(undefined, why) when the app does not lend it
+ *     .moved()      its data changed
+ *   reach(m, me, other, reply, list) -> true when the message asks for another app; other(id, kind): a promise of { desk } or { why }, kind when it is asked for as one of a kind;
+ *     list(kind): the apps of a kind, [{ id, name }], or { why }, or a promise of it
+ * The platform's lean file has this word for word (block layout-apps). Strict fail: what can't be done is answered with why, and changes nothing.
+ * Bound driven: 4 other apps at a time, 4 kinds, a question or an answer of at most 1 MiB as JSON, 5 seconds for an app to start giving and 10 to answer. */
+(function (root) {
+  'use strict';
+  var MAX = 1048576, MOST = 4, START = 5000, ANSWER = 10000, KEY = /^[A-Za-z][A-Za-z0-9_.]{0,79}$/;
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function found(re, content) { var m, out = []; while ((m = re.exec(content))) if (out.indexOf(m[2]) < 0) out.push(m[2]); return out; }
+  function uses(content) { return found(/exp7\s*\.\s*app\s*\(\s*(['"])([A-Za-z][A-Za-z0-9_]{0,39})\1\s*\)/g, content); }
+  function kinds(content) { return found(/exp7\s*\.\s*apps\s*\(\s*(['"])([A-Za-z][A-Za-z0-9_]{0,39})\1\s*\)/g, content); }
+  function gives(content) { return found(/exp7\s*\.\s*offer\s*\(\s*(['"])([A-Za-z][A-Za-z0-9_]{0,39})\1\s*,/g, content); }
+  function fits(v) { try { var t = JSON.stringify(v); return t === undefined || t.length <= MAX; } catch (e) { return false; } }
+  function named(k) { return typeof k === 'string' && KEY.test(k); }
+  function desk(data, post) {
+    var offers = Object.create(null), lent = Object.create(null), calls = Object.create(null), looks = [], count = 0, up = false;
+    setTimeout(function () { up = true; looks.forEach(tell); }, START);
+    /* tell(l): a look hears the value when it is another than it heard last; or why there is none, once */
+    function tell(l) {
+      if (lent[l.key]) { var v = own(data(), l.key) ? data()[l.key] : undefined, t = JSON.stringify([v]); if (t !== l.last) { l.last = t; l.f(v); } }
+      else if (up && l.last !== null) { l.last = null; l.f(undefined, 'it does not lend ' + l.key); }
+    }
+    function when(name) { return new Promise(function (ok) { var t0 = Date.now(); (function look() { if (offers[name] !== undefined || up || Date.now() - t0 > START) ok(offers[name]); else setTimeout(look, 25); })(); }); }
+    return {
+      hear: function (box, m) {
+        if (m.exp7 === 'offer') { if (named(m.name)) offers[m.name] = box; }
+        else if (m.exp7 === 'lend') { if (named(m.key)) { lent[m.key] = true; looks.forEach(tell); } }
+        else if (m.exp7 === 'done') { var c = calls[m.n]; if (c && c.box === box) { delete calls[m.n]; c.ok(m.why !== undefined ? { why: String(m.why) } : fits(m.value) ? m.value : { why: 'the answer is over 1 MB' }); } }
+        else return false;
+        return true;
+      },
+      ask: function (app, name, value) {
+        if (!named(name)) return Promise.resolve({ why: 'what is asked has a name' }); if (!fits(value)) return Promise.resolve({ why: 'what is asked is over 1 MB' });
+        return when(name).then(function (box) {
+          if (box === undefined) return { why: 'it offers no ' + name };
+          return new Promise(function (ok) { var n = ++count; calls[n] = { box: box, ok: ok }; setTimeout(function () { if (calls[n]) { delete calls[n]; ok({ why: 'it did not answer' }); } }, ANSWER); post(box, { exp7: 'do', n: n, name: name, value: value, app: app }); });
+        });
+      },
+      look: function (key, f) { if (!named(key)) return f(undefined, 'a key is a name'); var l = { key: key, f: f }; looks.push(l); tell(l); },
+      moved: function () { looks.forEach(tell); }
+    };
+  }
+  function reach(m, me, other, reply, list) {
+    if (m.exp7 === 'kind') {
+      Promise.resolve(list && named(m.kind) ? list(m.kind) : { why: 'nothing here reaches another app' }).then(null, function () { return { why: 'the apps could not be read' }; }).then(function (l) { reply({ exp7: 'answer', n: m.n, answer: l }); });
+      return true;
+    }
+    if (m.exp7 !== 'to' && m.exp7 !== 'look') return false;
+    var it = typeof m.app === 'string' ? m.app : ''; function no(why) { reply(m.exp7 === 'to' ? { exp7: 'answer', n: m.n, answer: { why: why } } : { exp7: 'lent', n: m.n, why: why }); }
+    /* one of a kind is asked for that kind only, whatever else it offers */
+    var kind = m.exp7 === 'to' && m.kind !== undefined ? String(m.kind) : undefined;
+    other(it, kind).then(function (o) {
+      if (o.why !== undefined) return no(o.why);
+      if (m.exp7 === 'look') return o.desk.look(m.key, function (v, why) { reply({ exp7: 'lent', n: m.n, value: v, why: why }); });
+      return o.desk.ask(me, kind === undefined ? m.name : kind, m.value).then(function (a) { reply({ exp7: 'answer', n: m.n, answer: a }); });
+    }).then(null, function () { no('it could not be reached'); });
+    return true;
+  }
+  root.Exp7ComposerApps = Object.freeze({ uses: uses, kinds: kinds, gives: gives, desk: desk, reach: reach, MOST: MOST });
+})(globalThis);
+/* Exp7LayoutApps (1.8.219, Matthew 2026-12-28: "it needs to save to the user public repo on the actual platform"): a layout made in
+ * the composer's MCP App, run as an app. The file (exp7-layout-app/1, the composer's finish_layout) is layouts/ID.json in the
+ * person's data repo: { format, id, name, board, pages?, shape?, groups?, uses?, kinds?, circuit?, boxes }, each box { id, name, box, depth, group?, page?, kind, content }.
+ * What is built in a box is a page of its own (html), a drawing or a picture. A page runs sealed in a frame (allow-scripts only) that
+ * can load nothing and go nowhere (the policy wrap puts in it, and this document's own frame-src 'none'); exp7 (above, the
+ * composer's screen/link.js word for word) is its one way out. The shared data is the app's data: the shell keeps it on this
+ * computer and sends it sealed to the data repo, as every app of the person's own.
+ * Strict fail and carry on: a file whose own fields fail is no app; a box that fails is left out alone, recorded. */
+(function (root) {
+  'use strict';
+  var F = root.Exp7Fail, C = root.Exp7Composer, Lk = root.Exp7ComposerLink, Ap = root.Exp7ComposerApps;
+  var FOLDER = 'layouts', FORMAT = 'exp7-layout-app/1', IDS = /^[A-Za-z][A-Za-z0-9_]{0,39}$/, KINDS = ['html', 'svg', 'png', 'jpg', 'webp'];
+  /* bound driven: a file is at most 8 MiB, one box's content 1 MiB as built (a picture is base64, a third more) */
+  var MAX_FILE = 8388608, MAX_CONTENT = 1398104, MAX_CIRCUIT = 262144;
+  function keys(o, want, may) { if (o === null || typeof o !== 'object' || Array.isArray(o)) return false; var k = Object.keys(o); return want.every(function (w) { return k.indexOf(w) >= 0; }) && k.every(function (x) { return want.indexOf(x) >= 0 || may.indexOf(x) >= 0; }); }
+  function named(n) { return typeof n === 'string' && n.trim().length > 0 && n.length <= C.NAME; }
+  function boxWhy(b, pages, seen, stated) {
+    if (!keys(b, ['id', 'name', 'box', 'depth', 'kind', 'content'], ['group', 'page', 'state', 'all', 'but'])) return 'a box is exactly { id, name, box, depth, kind, content }, and group, page, state, all and but when it has them';
+    if (typeof b.id !== 'string' || !IDS.test(b.id)) return 'its id is not one';
+    if (Object.prototype.hasOwnProperty.call(seen, b.id)) return 'there is another box ' + b.id;
+    if (!named(b.name)) return 'its name is not 1 to ' + C.NAME + ' characters';
+    if (pages ? pages.indexOf(b.page) < 0 : b.page !== undefined) return 'its page is not one of the app\'s';
+    if (b.all !== undefined && !(b.all === true && pages)) return 'it is on every page (all: true) of an app with pages, or all is not there';
+    if (b.but !== undefined && !(b.all === true && Array.isArray(b.but) && b.but.length > 0 && b.but.every(function (p, i) { return pages.indexOf(p) >= 0 && b.but.indexOf(p) === i; }))) return 'its but is not some of the app\'s pages, each once';
+    if (b.group !== undefined && (typeof b.group !== 'string' || !IDS.test(b.group))) return 'its group is not an id';
+    if (b.state !== undefined && !stated.some(function (g) { return g.id === b.group && g.states.indexOf(b.state) >= 0; })) return 'its state is not one of its group\'s';
+    if (!Number.isInteger(b.depth) || b.depth < 1) return 'its depth is not a whole number from 1';
+    if (KINDS.indexOf(b.kind) < 0 || typeof b.content !== 'string' || b.content.length > MAX_CONTENT) return 'what is built in it is not one of ' + KINDS.join(', ') + ' of at most 1 MiB';
+    if ((b.kind !== 'html' && b.kind !== 'svg') && !/^[A-Za-z0-9+/]+={0,2}$/.test(b.content)) return 'its picture is not base64';
+    return C.boxWhy(b.box);
+  }
+  /* read(id, v) -> { id, name, board, pages, boxes, left }, boxes front first, or FAIL (recorded in context layouts:ID) */
+  function read(id, v) {
+    return F.context('layouts:' + id, function () {
+      function no(why) { return F.with('DATA_MISSING', { app: id, detail: why }); }
+      if (!keys(v, ['format', 'id', 'name', 'board', 'boxes'], ['pages', 'shape', 'groups', 'uses', 'kinds', 'circuit'])) return no('a layout app is exactly { format, id, name, board, boxes }, and pages, shape, groups, uses, kinds and circuit when it has them');
+      if ('shape' in v && v.shape !== 'keep') return no('its shape is keep, or not there');
+      if (v.format !== FORMAT) return no('its format is not ' + FORMAT);
+      if (v.id !== id || !IDS.test(id)) return no('its id is not its file\'s name');
+      if (!named(v.name)) return no('its name is not 1 to ' + C.NAME + ' characters');
+      var w = C.boardWhy(v.board); if (w) return no('its artboard: ' + w);
+      var pages = v.pages; if (pages !== undefined && !(Array.isArray(pages) && pages.length > 0 && pages.length <= C.MAX && pages.every(function (p, i) { return typeof p === 'string' && IDS.test(p) && pages.indexOf(p) === i; }))) return no('its pages are not a list of page ids, each once');
+      /* the groups with states: { id, states }, one of these shown at a time, the first to begin with */
+      function each(a, min) { return Array.isArray(a) && a.length >= min && a.length <= C.MAX && a.every(function (s, i) { return typeof s === 'string' && IDS.test(s) && a.indexOf(s) === i; }); }
+      var stated = v.groups === undefined ? [] : v.groups; if (!Array.isArray(stated) || stated.length > C.MAX || !stated.every(function (g) { return keys(g, ['id', 'states'], []) && each([g.id], 1) && each(g.states, 2); }) || !each(stated.map(function (g) { return g.id; }), 0)) return no('its groups are not a list of { id, states }, each once, with 2 states or more');
+      /* the other apps it works with (1.8.231): what it may reach, and nothing else */
+      if (v.uses !== undefined && (!each(v.uses, 1) || v.uses.length > Ap.MOST || v.uses.indexOf(id) >= 0)) return no('the apps it uses are not a list of 1 to ' + Ap.MOST + ' other apps\' ids, each once');
+      /* the kinds of app it works with (1.8.233): any app of the person's that offers that by name may be asked it, and nothing else */
+      if (v.kinds !== undefined && (!each(v.kinds, 1) || v.kinds.length > Ap.MOST)) return no('the kinds of app it uses are not a list of 1 to ' + Ap.MOST + ' names, each once');
+      /* its own circuit (1.8.232): text; what in it is wrong is left out alone when it loads */
+      if (v.circuit !== undefined && (typeof v.circuit !== 'string' || !v.circuit.trim() || v.circuit.length > MAX_CIRCUIT)) return no('its circuit is not a text of at most ' + MAX_CIRCUIT + ' characters');
+      if (!Array.isArray(v.boxes) || v.boxes.length > C.MAX) return no('its boxes are not a list of at most ' + C.MAX);
+      var seen = {}, left = [], boxes = v.boxes.filter(function (b, i) {
+        var why = boxWhy(b, pages, seen, stated); if (why === null) { seen[b.id] = true; return true; }
+        var n = b && typeof b.id === 'string' ? b.id : '#' + (i + 1); left.push(n);
+        F.context('layouts:' + id + ':' + n, function () { return no('box ' + n + ' is left out: ' + why); }, function (f) { F.record(f); }); return false;
+      });
+      if (!boxes.length) return no('no box of it can be shown');
+      return { id: id, name: v.name, board: v.board, pages: pages || [''], boxes: boxes, left: left, keep: v.shape === 'keep', stated: stated, uses: v.uses || [], kinds: v.kinds || [], circuit: v.circuit };
+    }, function (f) { F.record(f); return F.FAIL; });
+  }
+  /* isOn(b, p): whether page p has box b: its own page, or every one (all: true, 1.8.236) but those in its but. Such a box is one box, that runs on while the pages turn */
+  function isOn(b, p) { return b.all === true ? (b.but || []).indexOf(p) < 0 : (b.page === undefined ? '' : b.page) === p; }
+  /* host(el, app, data, on) -> the app running in el, from its first page. on.changed(data): a box changed the shared data;
+   * on.said(line): a call that could not be done, and why; on.turned(page). Every box runs from the start and keeps running while
+   * another page is shown, but for painting (requestAnimationFrame waits till it is in sight). { page(id), page(), data(), take(data), fit(width), free() }
+   * A box is sealed: a frame of its own that can reach nothing here. The Shortcuts app's web view runs no script in any frame that
+   * loads something, sealed ones too (1.8.221). on.own true is for the screens this file ships itself, the platform's and the
+   * launcher's: they are this program's own code, so each is written into an empty frame, which runs there. Never for a person's
+   * app: on.apart is how one runs on the platform (Exp7Apart.run: its code in a worker, its page drawn in the frame). With neither, it is sealed.
+   * on.ask(what, x) -> the answer to exp7.ask, or a promise of it (1.8.230).
+   * on.other(id) -> a promise of { desk } of another app that runs beside this one, or { why } (1.8.231); its own is desk. on.other(id, kind): it is asked for as one of a kind.
+   * on.kind(kind) -> the apps of that kind, [{ id, name }], or { why } (1.8.233).
+   * on.unseen true: the app is beside another one, and none of it is in sight.
+   * on.quiet(): no box has run after 3 seconds, so nothing here runs them. */
+  function host(el, app, data, on) {
+    var doc = el.ownerDocument, win = doc.defaultView, a = C.boardRect(app.board), page = app.pages[0], frames = [], els = [], ran = false, state = {}, filled = null, asking = Promise.resolve(), gone = false;
+    var desk = Ap.desk(function () { return data; }, function (id, m) { frames.forEach(function (f) { if (f.b.id === id) post(f, m); }); });
+    /* which state each group with states is at; a box in another one is out of sight, and keeps running */
+    (app.stated || []).forEach(function (g) { state[g.id] = g.states[0]; });
+    function shows(b) { return on.unseen !== true && isOn(b, page) && (b.state === undefined || state[b.group] === b.state); }
+    el.textContent = '';
+    /* on.reel (1.8.238): the id of a box that covers its page's room. The page's other boxes, but those on every page and those behind it, scroll over it in a window too low for them */
+    var under = app.boxes.filter(function (b) { return b.id === on.reel; })[0], reel = null;
+    function reels(b) { return !!under && b !== under && b.all !== true && b.page === under.page && b.depth > under.depth; }
+    if (under) { reel = doc.createElement('div'); reel.className = 'layoutReel'; reel.appendChild(doc.createElement('div')); el.appendChild(reel); }
+    app.boxes.slice().reverse().forEach(function (b, i) {
+      var d = doc.createElement('div'), m; d.className = 'layoutBox'; d.dataset.id = b.id;
+      if (b.kind === 'html') { m = doc.createElement('iframe'); if (on.own !== true && !on.apart) { m.setAttribute('sandbox', 'allow-scripts'); m.srcdoc = Lk.wrap(b.content, b.id, data); } m.title = b.name; frames.push({ b: b, el: m }); }
+      else { m = doc.createElement('img'); m.alt = b.name; m.src = b.kind === 'svg' ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(b.content) : 'data:image/' + (b.kind === 'jpg' ? 'jpeg' : b.kind) + ';base64,' + b.content; }
+      d.style.zIndex = i + 1; d.appendChild(m); if (reels(b)) { reel.style.zIndex = i + 1; reel.appendChild(d); } else el.appendChild(d); els.push({ b: b, el: d });
+    });
+    var quiet = on.quiet && frames.length ? win.setTimeout(function () { if (!ran) on.quiet(); }, 3000) : null;
+    /* a box that comes in sight or goes out of it hears so, once it runs: out of sight it does not paint (1.8.229) */
+    function sight(f) { var is = shows(f.b); if (f.up && f.seen !== is) { f.seen = is; post(f, { exp7: 'seen', seen: is }); } }
+    function show() { if (reel) reel.style.visibility = on.unseen !== true && isOn(under, page) ? 'visible' : 'hidden'; els.forEach(function (x) { x.el.style.visibility = shows(x.b) ? 'visible' : 'hidden'; }); frames.forEach(sight); }
+    function turn(p) { if (app.pages.indexOf(p) < 0 || p === page) return; page = p; if (filled) filled(); show(); if (app.pages[0] !== '') frames.forEach(function (f) { if (f.up) told(f); }); on.turned(p); }
+    /* a box hears which page is shown, from when it runs: exp7.on('page', f) */
+    function told(f) { post(f, { exp7: 'got', name: 'page', value: page, from: f.b.id }); }
+    function post(f, m) { if (f.run) f.run.post(m); else if (!on.apart) f.el.contentWindow.postMessage(m, '*'); }
+    function hear(ev) { var from = frames.filter(function (f) { return f.el.contentWindow === ev.source; })[0]; if (from && !on.apart) said(from, ev.data); }
+    function said(from, m) {
+      if (!m || typeof m !== 'object' || typeof m.exp7 !== 'string') return;
+      function no(why) { on.said(from.b.name + ': ' + why + '.'); }
+      if (m.exp7 === 'hello') { ran = true; from.up = from.seen = true; post(from, { exp7: 'data', data: data }); sight(from); if (state[from.b.group] !== undefined) post(from, { exp7: 'got', name: 'state', value: state[from.b.group], from: from.b.id }); if (app.pages[0] !== '') told(from); }
+      else if (m.exp7 === 'set') {
+        var next = Lk.set(data, m), bad = typeof next === 'string', moved = !bad && JSON.stringify(next) !== JSON.stringify(data);
+        if (bad) no(next + ', so it was not set'); else data = next;
+        var there = typeof m.key === 'string' && Lk.own(data, m.key);
+        frames.forEach(function (f) { if (f === from || !bad) post(f, { exp7: 'set', key: m.key, there: there, value: there ? data[m.key] : undefined, yours: f === from }); });
+        if (moved) { on.changed(data); desk.moved(); }
+      } else if (m.exp7 === 'send') {
+        var to = frames.filter(function (f) { return f.b.id === m.to || (typeof m.to === 'string' && f.b.group === m.to); });
+        if (to.length) to.forEach(function (f) { post(f, { exp7: 'got', name: m.name, value: m.value, from: from.b.id }); }); else no('nothing here is ' + String(m.to) + ', so nothing was sent');
+      } else if (m.exp7 === 'show') {
+        var g = (app.stated || []).filter(function (g) { return g.id === m.group; })[0];
+        if (!g || g.states.indexOf(m.state) < 0) no(g ? 'there is no state ' + String(m.state) + ' of ' + g.id : 'there is no group with states ' + String(m.group));
+        else if (state[g.id] !== m.state) { state[g.id] = m.state; show(); frames.forEach(function (f) { if (f.b.group === g.id) post(f, { exp7: 'got', name: 'state', value: m.state, from: from.b.id }); }); }
+      } else if (m.exp7 === 'ask') {
+        /* one at a time, in the order asked; what a box asks of a host that answers nothing is answered so */
+        var n = m.n; asking = asking.then(function () { return on.ask ? on.ask(m.what, m.value) : { why: 'nothing here answers that' }; }).then(null, function () { return { why: 'it could not be answered' }; }).then(function (a) { if (!gone) post(from, { exp7: 'answer', n: n, answer: a }); });
+      } else if (desk.hear(from.b.id, m) || Ap.reach(m, app.id, function (id, kind) { return on.other ? on.other(id, kind) : Promise.resolve({ why: 'nothing here reaches another app' }); }, function (a) { if (!gone) post(from, a); }, on.kind)) {
+        /* done there */
+      } else if (m.exp7 === 'page') { if (app.pages.indexOf(m.page) < 0) no('there is no page ' + String(m.page)); else if (isOn(from.b, page)) turn(m.page); }
+    }
+    win.addEventListener('message', hear); show();
+    if (on.own === true) frames.forEach(function (f) { var o = f.el.contentDocument; o.open(); o.write(Lk.wrap(f.b.content, f.b.id, data)); o.close(); });
+    else if (on.apart) frames.forEach(function (f) { f.run = on.apart(f.el, f.b.content, f.b.id, data, { said: function (m) { said(f, m); }, failed: function (why) { on.said(f.b.name + ': ' + why + '.'); } }); });
+    var me = {
+      reel: reel,
+      page: function (p) { if (p !== undefined) turn(p); return page; },
+      data: function () { return data; },
+      desk: desk,
+      take: function (d) { data = d; desk.moved(); frames.forEach(function (f) { post(f, { exp7: 'data', data: data }); }); },
+      /* fit(w): the artboard w pixels wide; a box is drawn at its own size in artboard units and shrunk with it */
+      fit: function (w) {
+        var s = w / a[2]; el.style.width = w + 'px'; el.style.height = a[3] * s + 'px';
+        els.forEach(function (x) { var b = x.b.box; Object.assign(x.el.style, { left: b.x * s + 'px', top: b.y * s + 'px', width: b.w * s + 'px', height: b.h * s + 'px', transform: b.turn ? 'rotate(' + b.turn + 'deg)' : '' }); Object.assign(x.el.firstChild.style, { position: 'absolute', left: 0, top: 0, width: b.w + 'px', height: b.h + 'px', transform: 'scale(' + s + ')' }); });
+      },
+      /* fill(w, h, s, safe): the artboard as a window of w x h pixels, s pixels a unit: each edge of a box keeps its distance from
+       * the artboard's edge it is nearer to, so a box as wide as the artboard is as wide as the window. An edge on the artboard's own
+       * is on the window's; any other keeps clear of safe { top, right, bottom, left }, what a notch covers. squeeze: see below. -> each box's rect by id */
+      fill: function (w, h, s, safe, squeeze) {
+        var at = {}; /* a box on every page is as large as the page shown has its boxes, so it is placed again when the page turns */
+        if (!filled && app.boxes.some(function (b) { return b.all === true; })) filled = function () { me.fill.apply(null, filled.with); }; if (filled) filled.with = [w, h, s, safe, squeeze];
+        function edge(u, whole, size, near, far, s) { return u * 2 <= whole ? (u > 0 ? near : 0) + u * s : size - (u < whole ? far : 0) - (whole - u) * s; }
+        function across(b, s) { var l = edge(b.x, a[2], w, safe.left, safe.right, s), r = edge(b.x + b.w, a[2], w, safe.left, safe.right, s); return { left: l, width: Math.max(0, r - l) }; }
+        function kept(b) { var t = edge(b.y, a[3], h, safe.top, safe.bottom, s), e = edge(b.y + b.h, a[3], h, safe.top, safe.bottom, s); return Object.assign(across(b, s), { top: t, height: Math.max(0, e - t) }); }
+        /* squeeze (1.8.227, a person's app): in a window lower than the artboard, boxes one under another down the middle would run into each other
+         * or vanish by that rule. A page where they do has every box at its share of the height instead, and things a little smaller, 0.7 at the
+         * least; a page where they do not (a bar, what scrolls, a foot) stays as it is */
+        var part = h / (a[3] * s), small = s * Math.max(0.7, Math.sqrt(part)), tight = {};
+        function meet(p, q, r) { return p.left < q.left + q.width - r && q.left < p.left + p.width - r && p.top < q.top + q.height - r && q.top < p.top + p.height - r; }
+        function drawn(b) { return { left: b.x, top: b.y, width: b.w, height: b.h }; }
+        if (squeeze && part < 1) app.pages.forEach(function (n) {
+          var bs = els.map(function (x) { return x.b; }).filter(function (b) { return isOn(b, n); }), ps = bs.map(function (b) { return kept(b.box); });
+          tight[n] = bs.some(function (b, i) { return ps[i].height < b.box.h * s * part / 2 || bs.some(function (c, j) { return j < i && !(b.group !== undefined && b.group === c.group && b.state !== undefined && c.state !== undefined && b.state !== c.state) && !meet(drawn(b.box), drawn(c.box), 0.5) && meet(ps[i], ps[j], 0.5); }); });
+        });
+        if (reel) {
+          /* each keeps its place from the top, as drawn, and is no wider than 1.25 artboards, in the middle */
+          var u = kept(under.box), wide = Math.min(u.width - safe.left - safe.right, a[2] * s * 1.25), end = 0;
+          els.forEach(function (x) { var b = x.b.box; if (!reels(x.b)) return; var l = b.x * s, p = at[x.b.id] = { left: safe.left + (u.width - safe.left - safe.right - wide) / 2 + l, top: (b.y - under.box.y) * s, width: Math.max(0, wide - l - (a[2] - b.x - b.w) * s), height: b.h * s }; end = Math.max(end, p.top + p.height); });
+          Object.assign(reel.style, { left: u.left + 'px', top: u.top + 'px', width: u.width + 'px', height: u.height + 'px' });
+          Object.assign(reel.firstChild.style, { position: 'absolute', left: 0, top: end + 40 * s + safe.bottom + 'px', width: '1px', height: '1px' });
+        }
+        els.forEach(function (x) {
+          if (reels(x.b)) { var q = at[x.b.id]; Object.assign(x.el.style, { left: q.left + 'px', top: q.top + 'px', width: q.width + 'px', height: q.height + 'px' }); Object.assign(x.el.firstChild.style, { position: 'absolute', left: 0, top: 0, width: q.width / s + 'px', height: q.height / s + 'px', transform: 'scale(' + s + ')' }); return; }
+          var b = x.b.box, now = tight[isOn(x.b, page) ? page : x.b.page === undefined ? '' : x.b.page] ? small : s, p = at[x.b.id] = now === s ? kept(b) : Object.assign(across(b, now), { top: b.y * h / a[3], height: b.h * h / a[3] });
+          Object.assign(x.el.style, { left: p.left + 'px', top: p.top + 'px', width: p.width + 'px', height: p.height + 'px', transform: b.turn ? 'rotate(' + b.turn + 'deg)' : '' });
+          Object.assign(x.el.firstChild.style, { position: 'absolute', left: 0, top: 0, width: p.width / now + 'px', height: p.height / now + 'px', transform: 'scale(' + now + ')' });
+        });
+        return at;
+      },
+      free: function () { gone = true; win.clearTimeout(quiet); win.removeEventListener('message', hear); frames.forEach(function (f) { if (f.run) f.run.free(); }); el.textContent = ''; }
+    };
+    return me;
+  }
+  /* shownPages(app) -> the pages that have a box, in order */
+  function shownPages(app) { return app.pages.filter(function (p) { return app.boxes.some(function (b) { return isOn(b, p); }); }); }
+  /* gives(app) -> the kinds it is: what its boxes offer by a name written out */
+  function gives(app) { return app.boxes.reduce(function (l, b) { return b.kind === 'html' ? l.concat(Ap.gives(b.content)) : l; }, []); }
+  /* turns(app): its boxes turn its pages themselves (exp7.page), so it needs no numbers for them */
+  function turns(app) { return app.boxes.some(function (b) { return b.kind === 'html' && /exp7\s*\.\s*page\s*\(|exp7['"]?\s*:\s*['"]page['"]/.test(b.content); }); }
+  /* unit(board, w) -> the pixels a unit of the artboard is in a window w wide that the app fills: a device of that shape as tall as a phone (932)
+   * has that many across, at most 1280; a window at least so wide shows things that size, a narrower one all of the artboard's width */
+  function unit(board, w) { var a = C.boardRect(board); return Math.min(w, 1280, 932 * a[2] / a[3]) / a[2]; }
+  root.Exp7LayoutApps = Object.freeze({ FOLDER: FOLDER, FORMAT: FORMAT, IDS: IDS, MAX_FILE: MAX_FILE, read: read, host: host, shownPages: shownPages, gives: gives, turns: turns, unit: unit });
+})(typeof window !== 'undefined' ? window : globalThis);
+/*exp7:end*/
+})(RUN,RUN);
+const API="https://api.github.com",SRC=Object.freeze({"owner": "MatthewGRodriguez", "repo": "exp7-platform", "ref": "ue6-main", "path": "exp7-platform/release.json"}),APP="Exp7 Platform",$=id=>document.getElementById(id);let busy=false,deb=null;
+function idb(){return new Promise((res,rej)=>{const q=indexedDB.open("exp7-launcher",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function kv(op,k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("kv",op==="get"?"readonly":"readwrite"),s=t.objectStore("kv");let r;const q=op==="get"?s.get(k):s.put(v,k);q.onsuccess=()=>r=q.result;t.oncomplete=()=>{d.close();res(r)};t.onerror=()=>{d.close();rej(t.error)}})}
+async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("")}
+async function gh(path,opt){opt=opt||{};const h={Accept:opt.raw?"application/vnd.github.raw+json":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};if(opt.key)h.Authorization="Bearer "+opt.key;let r;try{r=await fetch(API+path,{headers:h,redirect:"error",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"})}catch{return{ok:false,status:0}}const t=await r.text();let d=null;try{d=opt.raw?t:JSON.parse(t)}catch{}return{ok:r.ok,status:r.status,data:d}}
+function badManifest(m){return!m||m.format!=="exp7-platform-release/1"||!/^\d+\.\d+\.\d+$/.test(m.version||"")||!/^[0-9a-f]{64}$/.test(m.sha256||"")||!/^[A-Za-z0-9._\/-]{1,200}\.html$/.test(m.file||"")||m.file.includes("..")||!(+m.minLauncherMajor<=1)}
+async function okBytes(t,sha){return typeof t==="string"&&/<!doctype html|<html/i.test(t.slice(0,4096))&&await sha256(t)===sha}
+// public, unauthenticated, commit-pinned release read (the key is never sent here)
+async function fetchRelease(){const base="/repos/"+SRC.owner+"/"+SRC.repo;
+ const c=await gh(base+"/commits/"+encodeURIComponent(SRC.ref));if(!c.ok)return{err:c.status===403||c.status===429?"GitHub allows only so many an hour. Try again in a while":"release repo unavailable ("+c.status+")",net:c.status===0};const commit=c.data&&c.data.sha;if(!/^[0-9a-f]{40}$/.test(commit||""))return{err:"bad commit"};
+ const mr=await gh(base+"/contents/"+SRC.path+"?ref="+commit,{raw:true});if(!mr.ok)return{err:"release.json not published yet ("+mr.status+")"};let m;try{m=JSON.parse(mr.data)}catch{return{err:"release.json invalid"}}if(badManifest(m))return{err:"release.json invalid"};
+ const cur=await kv("get","current").catch(()=>null);if(cur&&cur.sha256===m.sha256&&await okBytes(await kv("get","pkg:"+m.sha256),m.sha256))return{meta:cur};
+ const fr=await gh(base+"/contents/"+m.file+"?ref="+commit,{raw:true});if(!fr.ok)return{err:"platform file missing ("+fr.status+")"};await step(1);if(!await okBytes(fr.data,m.sha256))return{err:"the file is not the one its release names, so it was not used"};
+ const meta={version:m.version,sha256:m.sha256,commit,source:SRC.owner+"/"+SRC.repo,at:new Date().toISOString()};await kv("put","pkg:"+m.sha256,fr.data);if(cur&&cur.sha256!==m.sha256)await kv("put","previous",cur);await kv("put","current",meta);return{meta}}
+async function cached(){for(const w of["current","previous"]){const m=await kv("get",w).catch(()=>null);if(m){const t=await kv("get","pkg:"+m.sha256).catch(()=>null);if(await okBytes(t,m.sha256))return{meta:m,text:t}}}return null}
+// ===== the screens. page1 sign in, page2 opening, page3 what went wrong; this file says which, never a box
+const SIGN="page1",OPENING="page2",PROBLEM="page3",PHONE=430,view=JSON.parse($("screens").textContent),tok=$("tok");
+/* held: a key GitHub could not be asked about, kept in memory only while "Try again" is on screen */
+let host=null,want=SIGN,field=null,held=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function put(o){if(host)host.take(Object.assign({},host.data(),o))}
+function page(p){want=p;if(host)host.page(p);fit()}
+const say=t=>put({"launcher.say":t});
+function fit(){if(!host)return;const w=Math.min(document.documentElement.clientWidth,PHONE),s=w/1200;host.fit(w);
+ /* as high as what is on it, or the window: a short window scrolls */
+ const h=Math.max(...view.boxes.filter(b=>b.page===want).map(b=>b.box.y+b.box.h));$("gate").style.width=w+"px";$("gate").style.height=Math.max(innerHeight,(h+60)*s)+"px";$("board").style.position="absolute";
+ const b=view.boxes.find(b=>b.id==="key"),on=want===SIGN&&!!field;tok.style.visibility=on?"visible":"hidden";if(!on)return;
+ Object.assign(tok.style,{left:(b.box.x+field.x)*s+"px",top:(b.box.y+field.y)*s+"px",width:field.w*s+"px",height:field.h*s+"px",padding:"0 "+field.pad*s+"px",color:field.color,caretColor:field.color,
+  /* under 16 px an iPhone zooms the page when the field is pressed */fontSize:Math.max(16,field.size*s)+"px"})}
+const RGB=/^rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)$/;
+function goodField(f){return!!f&&["x","y","w","h","pad","size"].every(k=>typeof f[k]==="number"&&f[k]>=0&&f[k]<=1200)&&RGB.test(f.color)}
+/* a box changed what is shared: the buttons count up, and two boxes say how the page around them and the field look */
+let seen={};
+function changed(d){const n=k=>{const v=d["launcher."+k]||0,was=seen[k]||0;seen[k]=v;return v!==was};
+ if(RGB.test(d["launcher.ground"]))document.body.style.background=d["launcher.ground"];
+ if(goodField(d["launcher.field"])){const first=!field;field=d["launcher.field"];fit();if(first&&want===SIGN&&matchMedia("(hover:hover)").matches)tok.focus()}
+ if(n("create"))register();if(n("open"))openKept();if(n("again")){if(held)validate(held);else signIn()}}
+function start(){host=RUN.Exp7LayoutApps.host($("board"),view,{"launcher.live":true,"launcher.app":APP,"launcher.back":false,"launcher.kept":null,"launcher.name":"","launcher.step":0,"launcher.problem":"","launcher.say":"","launcher.typed":false,"launcher.focus":false},
+ {own:true,changed,said:t=>console.warn(t),turned:p=>{if(p!==want)host.page(want)}});fit();addEventListener("resize",fit)}
+function signIn(){held=null;say("");page(SIGN);tok.focus()}
+async function failed(text,key){held=key||null;put({"launcher.problem":text});page(PROBLEM);await showKept()}
+async function showKept(){const c=await cached();put({"launcher.kept":c?c.meta.version:null});return c}
+async function openKept(){const c=await cached();if(c)launch(c.text,c.meta,null);else put({"launcher.kept":null})}
+function launch(text,meta,key){held=null;tok.value="";if(host){host.free();host=null}const hand=key?{type:"exp7-launcher-handoff",key,release:meta.sha256}:null;key=null;document.open();document.write(text);document.close();if(hand){window.postMessage(hand,location.origin==="null"||location.protocol==="file:"?"*":location.origin);hand.key=null}}
+/* step(n): what the Opening box says is happening; a moment for it to be drawn, since checking and opening hold the page still */
+async function step(n){put({"launcher.step":n});await wait(40)}
+async function validate(k){if(busy)return;if(!k){k=tok.value.trim();if(!k)return}if(!/^\S{20,}$/.test(k)){say("That doesn't look like a complete key yet.");return}busy=true;held=null;tok.value="";put({"launcher.typed":false,"launcher.say":"Checking the key with GitHub"});
+ try{const u=await gh("/user",{key:k});
+ if(!u.ok)return await(u.status===401?failed("The key was not accepted. Check that you copied all of it, then paste it again."):u.status===0?failed("GitHub can't be reached. Check your connection.",k):failed("GitHub could not check the key ("+u.status+").",k));
+ // A key that can also write the software repo is allowed (one that can create the data repo usually can). The platform is read
+ // from the software repo without the key, pinned to a commit and checked against release.json's SHA-256, so the key never writes it.
+ clearPend();put({"launcher.back":false,"launcher.name":u.data.login,"launcher.step":0});page(OPENING);const r=await fetchRelease();
+ if(r.err){const c=await cached();if(c&&r.net)return launch(c.text,c.meta,k);return await failed(r.net?"GitHub can't be reached. Check your connection.":"The platform could not be downloaded: "+r.err+".",k)}
+ await step(1);const text=await kv("get","pkg:"+r.meta.sha256);if(!await okBytes(text,r.meta.sha256))return await failed("The platform kept on this device is damaged. Try again to download it.",k);await step(2);launch(text,r.meta,k)}
+ catch(e){await failed("The platform could not be opened ("+(e&&e.name||"error")+").",k)}
+ finally{busy=false}}
+function sched(ms){clearTimeout(deb);deb=setTimeout(()=>validate(),ms)}
+tok.addEventListener("input",()=>{put({"launcher.typed":tok.value!=="","launcher.say":""});sched(900)});tok.addEventListener("paste",()=>sched(150));tok.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sched(0)}});
+tok.addEventListener("focus",()=>put({"launcher.focus":true}));tok.addEventListener("blur",()=>put({"launcher.focus":false}));
+// Create a key = original Atlas sync setup: same-tab navigation to GitHub's prefilled fine-grained key page; Back returns here to paste.
+const PAT="https://github.com/settings/personal-access-tokens/new?name=Exp7%20data&description=Exp7%20personal%20data%20repo&expires_in=30&contents=write&administration=write",PEND="exp7LauncherSignInPending";
+function register(){try{sessionStorage.setItem(PEND,JSON.stringify({at:Date.now(),kind:"token"}))}catch{}say("Opening GitHub's key page");try{location.assign(PAT)}catch(e){failed("GitHub's key page could not be opened. On github.com it is under Settings, Developer settings, Fine-grained tokens.")}}
+function returned(){let p=null;try{p=JSON.parse(sessionStorage.getItem(PEND)||"null")}catch{}if(!p)return;put({"launcher.back":true,"launcher.say":""});tok.focus()}
+function clearPend(){try{sessionStorage.removeItem(PEND)}catch{}}
+addEventListener("pageshow",e=>{if(e.persisted&&host)returned()});
+start();returned();
+/* with no connection there is nothing to sign in to: straight to the last version that worked, when there is one */
+showKept().then(c=>{if(c&&navigator.onLine===false&&want===SIGN&&!busy)failed("This device is offline.")});
+})();
+</script></body></html>

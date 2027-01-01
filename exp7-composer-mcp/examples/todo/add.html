@@ -1,0 +1,13 @@
+<!doctype html><style>
+body{margin:0;font-family:system-ui,sans-serif;color:#14262e}.r{display:flex;gap:20px;margin-bottom:20px}
+input{flex:1;min-width:0;box-sizing:border-box;height:134px;border:0;border-radius:36px;background:#fff;padding:0 40px;font:inherit;font-size:50px;color:inherit}
+button{all:unset;box-sizing:border-box;cursor:pointer;min-height:134px;padding:0 40px;border-radius:67px;background:#fff;font-size:44px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.r:last-child button{flex:1;padding:0}button[aria-pressed=true]{background:#14262e;color:#fff}#go{background:#2b7a63;color:#fff;border-radius:36px}input:focus-visible,button:focus-visible{outline:6px solid #14262e;outline-offset:4px}</style>
+<div class="r"><input id="name" aria-label="Something to do" placeholder="Something to do" maxlength="80"><button id="go">Add</button></div>
+<div class="r" id="how"><button data-min="15">15 min</button><button data-min="30" aria-pressed="true">30 min</button><button data-min="60">1 h</button><button data-min="120">2 h</button></div>
+<script>
+const name = document.getElementById('name'), how = document.getElementById('how'); let min = 30;
+how.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; min = Number(b.dataset.min); how.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+function add() { const v = name.value.trim(); if (!v) return name.focus(); exp7.send('list', 'add', { name: v, min }); name.value = ''; }
+document.getElementById('go').addEventListener('click', add); name.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+</script>

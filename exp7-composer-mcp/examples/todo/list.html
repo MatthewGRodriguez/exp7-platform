@@ -1,0 +1,28 @@
+<!doctype html><style>
+html,body{margin:0;height:100%}body{font-family:system-ui,sans-serif;color:#14262e;overflow:hidden}
+#items{height:100%;box-sizing:border-box;overflow-y:auto;background:#fff;border-radius:44px;padding:20px 0}
+button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:140px;padding:20px 40px;display:flex;align-items:center;gap:34px;font-size:50px;font-weight:600;line-height:1.25}
+i{flex:none;width:64px;height:64px;box-sizing:border-box;border-radius:50%;border:6px solid #2b7a63}button[aria-pressed=true] i{background:#2b7a63;box-shadow:inset 0 0 0 10px #fff}
+span{flex:1;min-width:0;overflow-wrap:anywhere}small{flex:none;font-size:40px;font-weight:400;color:#5d727b}button[aria-pressed=true] span{color:#5d727b;font-weight:400;text-decoration:line-through}
+button:focus-visible{outline:6px solid #14262e;outline-offset:-10px;border-radius:30px}</style>
+<div id="items"></div>
+<script>
+/* This box owns the list. Other apps read it (lend), and change it only by asking for what is offered here. The things to do are made up. */
+const FIRST = [
+  { id: 'report', name: 'Write the report', min: 120, from: 9, to: 17, must: true }, { id: 'mail', name: 'Answer email', min: 30, from: 8, to: 17 },
+  { id: 'shop', name: 'Groceries', min: 45, must: true }, { id: 'cook', name: 'Cook dinner', min: 45, from: 17, to: 20, after: 'shop', must: true },
+  { id: 'wash', name: 'Start the laundry', min: 15, must: true }, { id: 'fold', name: 'Fold the laundry', min: 30, after: 'wash', must: true },
+  { id: 'run', name: 'Go for a run', min: 45, from: 16, to: 19 }, { id: 'read', name: 'Read', min: 60, from: 19, to: 22 }];
+if (!exp7.get('todo.items')) exp7.set('todo.items', FIRST.map(t => ({ ...t, done: false })));
+const items = document.getElementById('items'), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), long = n => (n >= 60 ? Math.floor(n / 60) + ' h ' : '') + (n % 60 ? n % 60 + ' min' : '');
+/* mark({ id, done }) and add({ name, min }): the only ways the list changes, for this app and any other */
+function mark(v) { const all = exp7.get('todo.items'), t = v && all.find(x => x.id === v.id); if (!t) throw new Error('there is no such thing to do'); t.done = v.done === true; exp7.set('todo.items', all); return { id: t.id, done: t.done }; }
+function add(v) {
+  const name = v && typeof v.name === 'string' ? v.name.trim() : '', all = exp7.get('todo.items');
+  if (!name || name.length > 80) throw new Error('its name is 1 to 80 letters'); if (![15, 30, 45, 60, 90, 120].includes(v.min)) throw new Error('its length is 15 minutes to 2 hours'); if (all.length >= 100) throw new Error('the list is full');
+  let n = 1; while (all.some(t => t.id === 'new' + n)) n++; all.push({ id: 'new' + n, name, min: v.min, done: false }); exp7.set('todo.items', all); return { id: 'new' + n };
+}
+exp7.lend('todo.items'); exp7.offer('mark', mark); exp7.offer('add', add); exp7.on('add', add);
+exp7.watch('todo.items', all => { items.innerHTML = (all || []).map(t => '<button data-id="' + esc(t.id) + '" aria-pressed="' + t.done + '"><i></i><span>' + esc(t.name) + '</span><small>' + long(t.min) + '</small></button>').join(''); });
+items.addEventListener('click', e => { const b = e.target.closest('button'); if (b) mark({ id: b.dataset.id, done: b.getAttribute('aria-pressed') !== 'true' }); });
+</script>

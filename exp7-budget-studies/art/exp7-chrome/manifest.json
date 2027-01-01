@@ -1,0 +1,227 @@
+{
+ "format": "exp7-art-manifest/1",
+ "pack": "exp7-chrome",
+ "version": 1,
+ "app": "platform",
+ "note": "The platform chrome: the top bar (back button, avatar disc) and the Apps picker (panel, app cards and a raised card's ground shadow), 1.8.80 as drawn in code, as SVG (phase 4, part 2). Edit a piece's SVG, then compile with exp7-jrender tools/art/compile.mjs.",
+ "pieces": [
+  {
+   "component": "TopBar",
+   "slot": "bar.face",
+   "file": "TopBar/bar.face.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 top bar and Apps picker as drawn by the HTML layout and the state-table pass (PlatformChromeJR, jrviews-ux-states)"
+   ]
+  },
+  {
+   "component": "ChromeButton",
+   "slot": "button.face",
+   "file": "ChromeButton/button.face.svg",
+   "fit": "nine",
+   "insets": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "supports": {
+    "w": [
+     6,
+     65536
+    ],
+    "h": [
+     6,
+     65536
+    ]
+   },
+   "variants": {
+    "back": {
+     "idle": "#back-idle",
+     "hover": "#back-hover",
+     "pressed": "#back-pressed"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 top bar and Apps picker as drawn by the HTML layout and the state-table pass (PlatformChromeJR, jrviews-ux-states)"
+   ]
+  },
+  {
+   "component": "Avatar",
+   "slot": "avatar.disc",
+   "file": "Avatar/avatar.disc.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "initials": {
+     "idle": "#initials-idle",
+     "hover": "#initials-hover"
+    },
+    "photo": {
+     "idle": "#photo-idle",
+     "hover": "#photo-hover"
+    },
+    "pending": {
+     "idle": "#pending-idle",
+     "hover": "#pending-hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 top bar and Apps picker as drawn by the HTML layout and the state-table pass (PlatformChromeJR, jrviews-ux-states)"
+   ]
+  },
+  {
+   "component": "AppsPanel",
+   "slot": "panel.face",
+   "file": "AppsPanel/panel.face.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 top bar and Apps picker as drawn by the HTML layout and the state-table pass (PlatformChromeJR, jrviews-ux-states)"
+   ]
+  },
+  {
+   "component": "AppCard",
+   "slot": "card.face",
+   "file": "AppCard/card.face.svg",
+   "fit": "nine",
+   "insets": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "supports": {
+    "w": [
+     6,
+     65536
+    ],
+    "h": [
+     6,
+     65536
+    ]
+   },
+   "variants": {
+    "idle": {
+     "idle": "#idle-idle",
+     "hover": "#idle-hover",
+     "pressed": "#idle-pressed"
+    },
+    "selected": {
+     "idle": "#selected-idle",
+     "hover": "#selected-hover",
+     "pressed": "#selected-pressed"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 top bar and Apps picker as drawn by the HTML layout and the state-table pass (PlatformChromeJR, jrviews-ux-states)"
+   ]
+  },
+  {
+   "component": "AppCard",
+   "slot": "card.ground",
+   "file": "AppCard/card.ground.svg",
+   "fit": "nine",
+   "insets": [
+    0,
+    4,
+    0,
+    4
+   ],
+   "supports": {
+    "w": [
+     8,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "room1": {
+     "idle": "#room1-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "room2": {
+     "idle": "#room2-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "room3": {
+     "idle": "#room3-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 top bar and Apps picker as drawn by the HTML layout and the state-table pass (PlatformChromeJR, jrviews-ux-states)"
+   ]
+  }
+ ]
+}

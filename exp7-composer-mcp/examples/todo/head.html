@@ -1,0 +1,8 @@
+<!doctype html><style>
+body{margin:0;font-family:system-ui,sans-serif;color:#14262e}h1{margin:0;font-size:104px;line-height:1.1;font-weight:700;letter-spacing:-2px}
+p{margin:14px 0 0;font-size:46px;line-height:1.35;color:#425a64}</style>
+<h1>To do</h1><p id="s" role="status"></p>
+<script>
+const s = document.getElementById('s'), long = n => (n >= 60 ? Math.floor(n / 60) + ' h ' : '') + (n % 60 ? n % 60 + ' min' : '');
+exp7.watch('todo.items', all => { const left = (all || []).filter(t => !t.done); s.textContent = left.length ? left.length + ' left, ' + long(left.reduce((n, t) => n + t.min, 0)).trim() + ' in all.' : 'All done.'; });
+</script>

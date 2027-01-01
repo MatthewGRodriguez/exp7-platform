@@ -1,0 +1,27 @@
+{
+  "name": "exp7-composer-mcp",
+  "version": "0.30.0",
+  "private": true,
+  "description": "The Exp7 composer as an MCP app: an artboard of named boxes, opened in the agent's own chat.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "exp7-composer-mcp": "dist/server.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node build/build-screen.mjs",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "jsdom": "31.3.0",
+    "typescript": "5.9.3"
+  }
+}

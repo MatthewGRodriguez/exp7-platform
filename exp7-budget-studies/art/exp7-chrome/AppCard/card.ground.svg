@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 3" width="40" height="3">
+  <g id="room1-idle">
+    <rect x="4" y="0" width="32" height="1" fill="#141e327b"/>
+  </g>
+  <g id="room2-idle">
+    <rect x="4" y="0" width="32" height="1" fill="#141e327b"/>
+    <rect x="4" y="1" width="32" height="1" fill="#141e324b"/>
+  </g>
+  <g id="room3-idle">
+    <rect x="4" y="0" width="32" height="1" fill="#141e327b"/>
+    <rect x="4" y="1" width="32" height="1" fill="#141e324b"/>
+    <rect x="4" y="2" width="32" height="1" fill="#141e3217"/>
+  </g>
+</svg>

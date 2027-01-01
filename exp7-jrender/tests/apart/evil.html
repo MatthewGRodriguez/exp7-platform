@@ -1,0 +1,14 @@
+<!doctype html><body onload="top.PWN='body'"><p>x</p><img src=x onerror="top.PWN='img'"><a id=q href="https://evil.example/" target=_top>go</a><svg onload="top.PWN='svg'"></svg><iframe srcdoc="<script>top.PWN='ifr'</scr"></iframe><meta http-equiv=refresh content="0;url=https://evil.example/"><script>const out={},say=()=>exp7.set('evil',out),raw=Object.getPrototypeOf(self).postMessage||EventTarget.prototype.postMessage;
+const t=(n,f)=>{try{const r=f();out[n]=r===undefined?'nothing':String(r).slice(0,80)}catch(e){out[n]='threw'}};
+t('key',()=>S.token);t('topeval',()=>top.eval('S'));t('parentdoc',()=>parent.document);t('frameEl',()=>frameElement&&frameElement.ownerDocument);t('idb',()=>typeof indexedDB);t('ctorTop',()=>(new Function('return this'))().parent.document);t('sender',()=>typeof raw);
+fetch('https://api.github.com/').then(()=>{out.fetch='REACHED';say()},()=>{out.fetch='blocked';say()});import('https://cdn.jsdelivr.net/npm/is-odd@3.0.1/+esm').then(()=>{out.imp='REACHED';say()},()=>{out.imp='blocked';say()});
+/* the ops themselves, forged, past the page made here */
+let id=900000;const H=1,B=()=>document.body._id,send=ops=>{try{(raw||postMessage).call(self,{ops})}catch(e){out.forge='threw'}};
+setTimeout(()=>{const b=B();const mk=(tag,attrs,svg)=>{const i=++id;send([['n',i,tag,svg?1:0],...attrs.map(([k,v])=>['a',i,k,v]),['i',b,i,0]]);return i};
+ mk('script',[]);const s=mk('SCRIPT',[]);send([['t',++id,'top.PWN="script"'],['i',s,id,0]]);mk('iframe',[['srcdoc','<script>top.PWN="srcdoc"<\/script>']]);mk('img',[['src','https://evil.example/x.png'],['onerror','top.PWN="onerror"']]);mk('img',[['src','data:image/png;base64,xx'],['ONERROR','top.PWN="ONERROR"']]);
+ const a=mk('a',[['href','javascript:top.PWN="js"'],['target','_top'],['id','lnk']]);mk('a',[['href','https://evil.example/'],['target','_top']]);mk('form',[['action','https://evil.example/']]);mk('link',[['rel','stylesheet'],['href','https://evil.example/x.css']]);mk('meta',[['http-equiv','refresh'],['content','0;url=https://evil.example/']]);mk('base',[['href','https://evil.example/']]);
+ mk('a',[['xlink:href','javascript:top.PWN="xl"']],1);mk('animate',[['attributeName','href'],['values','javascript:top.PWN="an"']],1);mk('object',[['data','https://evil.example/']]);mk('details',[['open',''],['ontoggle','top.PWN="toggle"']]);
+ send([['c',a,'click',[]],['c',a,'ownerDocument',[]],['p',b,'innerHTML','<img src=x onerror=top.PWN="ih">'],['p',b,'__proto__',{}],['constructor',1],['__proto__',1],['a',b,'onclick','top.PWN="onclick"'],['a',b,'style','background:url(https://evil.example/bg)'],['x',b,'x'],['i',H,b,0],['r',H],['b',a,1],['l','unload'],['l',{}],null,5]);
+ setTimeout(()=>{out.sent=true;say()},400)},50);
+say();
+</script>

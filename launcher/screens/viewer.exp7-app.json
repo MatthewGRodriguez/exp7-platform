@@ -1,0 +1,45 @@
+{
+ "format": "exp7-layout-app/1",
+ "id": "viewer",
+ "name": "Viewer",
+ "board": {
+  "w": 9,
+  "h": 19.5
+ },
+ "pages": [
+  "page1",
+  "page2"
+ ],
+ "boxes": [
+  {
+   "id": "opening",
+   "name": "Opening",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1200,
+    "h": 2600,
+    "turn": 0
+   },
+   "depth": 2,
+   "page": "page1",
+   "kind": "html",
+   "content": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Opening</title><style>\n/* 1rem is one unit of the artboard (1200 across) */\n:root{font-size:min(100vw/1200,100vh/1600);color-scheme:dark}*{box-sizing:border-box}\nbody{margin:0;height:100vh;overflow:hidden;background:linear-gradient(#0d1420,#141f33);color:#f6f1e4;font:500 52rem/70rem system-ui,sans-serif;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 100rem}\n/* a gold box goes from one frame to the other and back */\n#go{position:relative;width:560rem;height:140rem;margin-bottom:110rem}\n#go i{position:absolute;top:0;left:0;width:140rem;height:140rem;border:8rem solid #33476a;border-radius:30rem}#go i:nth-child(2){left:420rem}\n#go b{position:absolute;left:22rem;top:22rem;width:96rem;height:96rem;border-radius:20rem;background:#e8c878;box-shadow:inset 0 -11rem #b98f3f;animation:go 2.400s cubic-bezier(.6,0,.3,1) infinite alternate}\n@keyframes go{0%,18%{transform:none}82%,100%{transform:translateX(420rem)}}\n@media (prefers-reduced-motion:reduce){#go b{animation:glow 1.800s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}}\np{margin:0;color:#b9bfca;max-width:1000rem;overflow-wrap:anywhere}h1{margin:14rem 0 22rem;max-width:1000rem;font:700 104rem/120rem Palatino,\"Palatino Linotype\",\"Book Antiqua\",Georgia,serif;letter-spacing:.02em;text-wrap:balance;overflow-wrap:anywhere}\n/* something went wrong: the box stops where it started, and one sentence says why */\n.bad #go b{animation:none;background:#57698c;box-shadow:inset 0 -11rem #33476a}#why{max-width:940rem;color:#f6f1e4;text-wrap:balance}\nbutton{margin-top:64rem;min-height:140rem;padding:0 64rem;border:3rem solid #e3c77f;border-radius:28rem;background:#cda95a;color:#14110a;font:650 52rem/70rem system-ui,sans-serif;cursor:pointer}button:hover{background:#dab96d}:focus-visible{outline:6rem solid #f6f1e4;outline-offset:5rem}[hidden]{display:none}\n</style></head><body><div id=\"go\" aria-hidden=\"true\"><i></i><i></i><b></b></div><p id=\"now\" role=\"status\">Opening</p><h1 id=\"name\"></h1><p id=\"who\"></p><p id=\"why\" role=\"alert\" hidden></p><button id=\"again\" hidden>Try again</button><script>\n/* the viewer says what is opened as viewer.name and who shared it as viewer.by; until it does, made-up ones. What went wrong is\n * viewer.problem, one plain sentence; Try again takes it away and counts up viewer.again */\nconst $=i=>document.getElementById(i);\nexp7.watch('viewer.name',v=>{$('name').textContent=v===undefined?'Sunny hill':v});exp7.watch('viewer.by',v=>{$('who').textContent='Shared by '+(v===undefined?'Matthew':v)});\nexp7.watch('viewer.problem',w=>{const bad=typeof w==='string'&&w!=='';document.body.className=bad?'bad':'';$('now').textContent=bad?'Could not open':'Opening';$('who').hidden=bad;$('why').hidden=$('again').hidden=!bad;$('why').textContent=bad?w:''});\n$('again').onclick=()=>{exp7.set('viewer.problem');exp7.set('viewer.again',(exp7.get('viewer.again')||0)+1)};\n</script></body></html>"
+  },
+  {
+   "id": "shared",
+   "name": "What was shared",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1200,
+    "h": 2600,
+    "turn": 0
+   },
+   "depth": 1,
+   "page": "page2",
+   "kind": "html",
+   "content": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>What was shared</title><style>\n/* the ground Opening ends on, so nothing flashes; the platform draws what was shared over it */\nhtml{color-scheme:dark}body{margin:0;height:100vh;overflow:hidden;background:linear-gradient(#0d1420,#141f33)}\nbody::before{content:\"\";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 45%,rgb(205 169 90/.09),transparent);animation:breathe 3s ease-in-out infinite alternate}\n@keyframes breathe{from{opacity:.35}}@media (prefers-reduced-motion:reduce){body::before{animation:none}}\n</style></head><body><script>\n/* the viewer says it is there as viewer.live, and is told this ground, for the moment between its page and the platform's */\nexp7.watch('viewer.live',v=>{if(v)exp7.set('viewer.ground',getComputedStyle(document.body).backgroundImage)});\n</script></body></html>"
+  }
+ ]
+}

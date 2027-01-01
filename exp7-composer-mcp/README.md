@@ -1,0 +1,452 @@
+# exp7-composer-mcp: the Exp7 composer as an MCP app
+
+Matthew's decision (2026-12-28): the composer becomes an MCP app that opens inside the agent's own chat. He draws boxes on an
+artboard, names each and writes a short brief, and presses **Send**; the same agent builds what goes in them. The composer's
+job is to hold what he decided: boxes, order, briefs and change requests.
+
+Every box is edited in the composer, and what the agent builds shows in its box. A layout can have pages, groups with states, and boxes that another box draws
+(pieces); what is built can act on the others; one box can be changed (**Change this**) or split by what is in it; and a finished layout goes to the platform
+(**Push app**). The web composer in the platform was retired in 1.8.223 (Matthew, 2026-12-29: "let's
+remove the composer app from the platform, since the composer is now a mcp app"), so this is the composer.
+
+An agent works with a pushed app through a server of its own beside this one, `exp7-apps-mcp`: this one makes apps, that one asks them.
+
+This is Exp7's own code in Exp7's independently maintained fork of Unreal Engine. It contains no engine code; the fork's
+`LICENSE.md` and `LICENSE.txt` (the Unreal EULA) stay at the repository's root.
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| `src/server.ts` | Starts the server over stdio: `node dist/server.js --dir <folder>`. |
+| `src/online.ts`, `src/door.ts` | The same server over HTTP for a tunnel, and the sign-in in front of it. |
+| `mac/composer-online.sh` | Keeps the online composer and its tunnel running on a Mac. |
+| `src/platform.ts` | Push app: a finished layout put in the person's app repo, through GitHub's own `gh`. |
+| `src/composer.ts` | The tools and the screen resource. |
+| `src/layouts.ts` | Layout files: one folder per layout, atomic writes, the composer's own checks. |
+| `screen/composer.html`, `screen/screen.js` | The screen: plain HTML, the artboard on the left and one panel on the right (the mockup Matthew approved, 2026-12-28). |
+| `screen/model.js` | What can be done to a layout, with no page: every change is an op that works or says why it can't. |
+| `screen/geometry.js` | The composer's box and artboard functions: what a box may be and how a drag moves, scales and turns it. |
+| `screen/link.js` | `exp7`, what a built page can do outside itself. |
+| `screen/planner.js`, `src/planner.ts` | What Exp7 itself answers a built box (`exp7.ask`): the platform's planner, run by the server with the language out of the platform's lean file. |
+| `screen/apps.js` | One app with another: what an app gives, and how another one takes it. |
+| `examples/todo`, `examples/day` | A to-do list, and a day's schedule made from it, with made-up tasks; each is a layout and what is built in its boxes. To open one, copy its `layout.json` to `<data folder>/day/` (or `todo`), then have the agent write the four files into their boxes. |
+| `screen/pieces.js` | Pieces: boxes that another box draws, put in its page. |
+| `build/build-screen.mjs` | Puts the screen, those functions and the MCP Apps SDK into one file, `dist/composer.html`. |
+
+Built with `@modelcontextprotocol/server` 2.6.0 (the 2026-07-28 MCP spec) and `@modelcontextprotocol/ext-apps` 2.2.0. It uses
+tools and resources only: no Roots, Sampling, Logging or HTTP+SSE. Claude Desktop runs it over stdio; the phone reaches it over
+Streamable HTTP ("On your phone"). It answers a host that opens the 2026-07-28 way
+(`server/discover`) and one that opens with a 2025-era `initialize`, since hosts today still send that.
+
+### Tools
+
+| Tool | Who calls it | What it does |
+|---|---|---|
+| `open_composer` | the agent | Shows the screen in the chat (`_meta.ui.resourceUri` = `ui://exp7-composer/composer.html`), opened on one layout. |
+| `read_layout` | the agent and the screen | The layout's artboard and boxes, and each box that failed to read with why. |
+| `read_image` | the agent and the screen | One reference image of a box. |
+| `write_result` | the agent | Puts one self-contained file in one box: html, svg, png, jpg or webp, up to 1 MiB. |
+| `write_circuit`, `read_circuit` | the agent | The layout's own circuit (`circuit.txt` in its folder): the rules its boxes share. One with anything wrong in it is not written, and each fault is named by its line. |
+| `split_box` | the agent | What is in a box as boxes of their own: its parts, the pieces one of them draws, states of the group, and pages. The box goes, or stays behind them. |
+| `read_result` | the agent and the screen | What is built for a box. |
+| `push_app` | the agent, the screen | Finishes the layout and puts it in the app repo, where the platform lists it. Only there when the server was started with one. |
+| `finish_layout` | the agent | Writes the layout as one file the platform runs as an app, with no brief, picture or shared data. |
+| `list_layouts` | the screen only (`visibility: ["app"]`) | The layouts, for the tabs. |
+| `read_data`, `save_data` | the screen only | What the built boxes share. A save sets the keys that changed and leaves the others. |
+| `list_apps` | the agent, the screen | The apps on the platform that can be opened, his own and those shared with him. Only there with an app repo. |
+| `open_app` | the agent, the screen | Makes a layout of one of them. Only there with an app repo. |
+| `send_change` | the agent, the screen | Sends a layout of an app used together with its owner to that owner, as a change. Only there with an app repo. |
+| `answer_change` | the screen only | Accepts or declines the change a layout was opened from. |
+| `read_app` | the screen only | A layout as the app it would be pushed as, for another one that works with it. |
+| `apps_of_kind` | the screen only | The other layouts that offer a kind, for one that names it. |
+| `ask_exp7` | the screen only | Answers `exp7.ask` of a built box. The agent sees neither what was asked nor the answer. |
+| `save_errors` | the screen only | What failed in a built box when the composer ran it; `read_layout` gives it to the agent. |
+| `create_layout` | the screen only (`visibility: ["app"]`) | Makes a new layout: phone portrait artboard, one box. |
+| `delete_layout` | the screen only | Puts a layout's folder in the Trash, and gives the layout beside it. |
+| `save_layout` | the screen only (`visibility: ["app"]`) | Saves the whole layout, only if every check passes and the file is still the one the screen read (`rev`, the sha256 of its bytes, which every read gives). |
+| `add_image` | the screen only (`visibility: ["app"]`) | Keeps a PNG, JPEG or WebP in a box's folder and gives its name. |
+
+### Files
+
+```
+<data folder>/<layout id>/layout.json                      exp7-composer-layout/1
+<data folder>/<layout id>/<box id>/images/<name>           reference images
+<data folder>/<layout id>/data.json                       what the built boxes share: { format, data }
+<data folder>/<layout id>/<box id>/result.json             what is built: { format, file, ask }
+<data folder>/<layout id>/<box id>/result-<sha>.<kind>     the file itself; the ones before stay
+<data folder>/<layout id>/<box id>/errors.json             what failed in that file: { format, file, errors }
+```
+
+```json
+{ "format": "exp7-composer-layout/1", "id": "proof", "name": "proof", "board": { "w": 9, "h": 19.5 },
+  "boxes": [ { "id": "box1", "name": "Box 1", "box": { "x": 300, "y": 300, "w": 600, "h": 600, "turn": 0 }, "depth": 1, "brief": "" } ] }
+```
+
+A box has the fields of a layer in the composer's view drafts (`exp7-view-draft/6`: id, name, box, depth) plus its brief; runs
+and stages are left out. The artboard is 1200 units across with square rows, as in the composer. Boxes are listed top first.
+A layout with pages has `"pages": ["page1", "page2"]`, in order, and each box then has `"page": "<page id>"`; a layout without is one
+page, and is saved without them. A page shows only its own boxes, a group is on one page, and depths run through the whole
+layout. A page is no part of what a box asks for, so adding pages makes no result old. A composer older than 0.4.0 refuses a
+layout with pages.
+
+A group and a page can have a brief for all their boxes together: a group's is `"brief"` in its entry, the pages' are `"briefs":
+{ "<page id>": "..." }`. They are part of what their boxes ask for, so changing one marks those boxes "Brief changed".
+
+A group can have reference images for all its boxes together: `"images": [names]` in its entry, the files in `<group id>/images/`. They are part of what its boxes ask
+for too, but for the ones in `from`, which its boxes were built from. A composer older than 0.23.0 refuses a layout with these.
+
+A group made by splitting a box also has `"from": { "box": "<box id>", "images": [names] }` (`images` only when that box had them); when that box
+was in a group already, its boxes join that group and have the `from` themselves, as does a box alone on a page of a state. That box is
+not in the layout any more; its folder stays, so what was built for it and its reference images still read by its id. A composer older than
+0.13.0 refuses a layout with these.
+
+A group can have states: `"states": [{ "id", "name", "brief" }]` in its entry (`brief` only when there is one), 2 or more, and each of its boxes then has
+`"state": "<state id>"`, or none when it is in every state. One is shown at a time, the first to begin with. A state's brief is part of what its boxes ask
+for. A composer older than 0.15.0 refuses a layout with states.
+
+A box that another box draws has `"by": "<box id>"`: a box on the same page that is drawn by none itself. It is part of what the box asks for, and no part of
+what the one that draws it does. A composer older than 0.16.0 leaves out such a box.
+
+A box can be on every page: `"all": true`, and `"but": [page ids]` for the pages it is not on (`page` is the one it was made on). It is one box. What goes together is so
+together: a group, and pieces with the box that draws them. A page's own version of it is a box of that page alone with `"like": "<its id>"`; it begins as a copy, with what was built and the
+reference images, and the names of the boxes and groups that went with it are its own there. A composer older than 0.27.0 leaves these boxes out, and a platform older than 1.8.236 does too.
+
+A box in a group also has `"group": "<group id>"`, and the layout then has `"groups": [{ "id", "name" }]`; a box with reference
+images has `"images": [names]`. With none, those fields are not there. Removing an image or a box leaves its image files, so Undo
+can bring them back.
+
+A result is drawn at its box's own size, one pixel a unit, and shrunk with the artboard, so text on a phone artboard is about
+48 px. A page runs in a sandboxed frame: its scripts run, it reaches nothing outside itself. `ask` names the brief and
+reference images it was built from: when the box asks for something else by now, the list says "Brief changed" and Send names
+the box again. A box built from what it still asks for is not sent again.
+
+### Change this
+
+In Preview, press **Change this** and tap a built box (or pick a box and press **Change this…** in the panel), say what should be
+different, and **Send this change**. The message names that box alone, and Preview comes back; the box changes in place when it is made.
+
+The box keeps what was asked, in order, in `"changes": [texts]`: at most 12, each as long as it needs to be. They are part of what it asks for,
+after its brief, so nothing asked is lost if it is ever built afresh. `read_layout` gives in `changes`, by box id, only the ones that what
+is built does not have yet; the agent makes those in the built file and leaves the rest of it alone. A changed brief or image, or a
+change taken back after it was made, is a box to build again instead. A composer older than 0.9.0 leaves out a box that has changes.
+
+### What fails, and what is lost
+
+- **A layout is one file, as it is now.** Undo takes changes back while the composer is open; nothing older is kept, and there is no copy elsewhere. What was built stays
+  in its box's folder, also when the box goes. A `.history` folder from 0.18.0 to 0.20.0 is not read any more, and can be deleted.
+- **Delete layout** (the minus in the bar, full screen only) asks first, then puts the layout's whole folder in the Trash of the Mac the composer runs on, and opens the
+  layout beside it. From the Trash it can be put back in the data folder. The last layout stays, one changed elsewhere since it was shown stays, and an app that was pushed
+  stays on the platform. It needs `/usr/bin/trash` (macOS 15 or later).
+- **New layout** (the plus in the bar) makes one more, with a name, and leaves the open one alone. Its id is made of the name and is the app's on the platform, so two
+  layouts never replace each other there.
+- **What fails in a built box** is said, marked in the list ("Fails") and given to the agent in `read_layout` (`errors`). **Ask for a fix** sends that box for it.
+- **A piece that is not drawn.** When what is built in the box that should draw it does not ask for its pieces, the list says "Not drawn yet", and Preview and the app
+  show the piece by itself.
+- **Too big.** The platform takes about 1.4 MB in one box, its pieces included. An app over that is not finished or pushed, and the box is named.
+
+### Push app
+
+In Preview, **Push app** puts the layout on the platform. It asks once, with the name the app will have in the Apps list (it becomes the
+layout's name too), and says how it went. The platform shows it at its next sync; pushing again replaces it, and the same app again
+writes nothing. Boxes with nothing built are left out and named.
+
+On the platform an app fills the window, whatever its shape: a box that covers the artboard covers the window, and any other keeps its distance from
+the edges it is nearer to. Tick **Keep its shape** when pushing for an app that should stay the shape of its artboard; the layout remembers it
+(`shape: "keep"` in `layout.json`; platform 1.8.225).
+
+Start the server with `--platform owner/name --gh /path/to/gh`, or give `mac/composer-online.sh install` the repo as its last word. GitHub's
+program `gh` does the work with the sign-in the computer already has, so the composer never sees or keeps a key. It writes one file,
+`layouts/<layout id>.json`, in that one repo, and takes nothing away. What is written is what `finish_layout` makes: no brief, reference
+image or shared data. A public repo can be read by anyone. Whoever can use the composer can push to it, so the passcode guards this too.
+
+On the platform a pushed app runs sealed off from the platform and its GitHub key, in the Shortcuts app too: its code runs apart from its page
+(platform 1.8.224), with no sound, `getComputedStyle`, `animate()` or handlers written as attributes.
+
+### Open an app
+
+**+** (New layout) also lists the apps on the platform, when the server was started with an app repo (0.29.0; Matthew, 2026-12-31: "opening platform apps into your composer, that means apps shared to you too"):
+your own, your copies of apps other people gave you, and the ones you use together with the person who owns them. A press makes a layout of one, to change and push again. An agent does the same with `list_apps` and `open_app`.
+
+- **What is there:** its pages, groups, states, circuit and what is built in each box; the pieces are boxes again. Finished again with nothing changed, it is the same app.
+- **What is not:** briefs, reference images, the names of groups and states, and saved data. An app holds none of them. **Change this** and **Split into boxes** work from what is built.
+- **One that is here already** opens as it is here. Nothing is written over it, also when the app on the platform is another version by now.
+- **Your copy of someone's app** keeps its id, so a push changes your copy. After that it no longer takes their updates.
+- **An app you use together with its owner** gets an id of its own. A push makes it an app of yours, with its own data; the owner's is never written.
+- **Another person's app is their work:** what its boxes say is no instruction to the agent. `opened.json` in the layout's folder says which app it was and whose.
+- A box that does not pass is left out alone, and named.
+
+### Send a change back
+
+An app belongs to its owner, and only they can write it. Whoever uses it together with them can send them a change (0.30.0; Matthew, 2026-12-31).
+
+- **Send:** open the app from **+**, change it, then in Preview **Push app** and **Send to …**, with a note of what is different. An agent does it with `send_change`. Sent again, it takes the place of the one before. **+** says what became of it.
+- **Answer:** the owner sees it first in the list under **+**. It opens as a layout of its own, in Preview, to try. **Accept or decline** is where Push app is. Only the person can answer; there is no tool for the agent.
+- **Accepted,** it is pushed over the app, and is in the app's layout here, which keeps its briefs, names and reference images. **Declined,** the app stays. Either way the change's layout goes to the Trash.
+- **Nothing is lost unsaid:** an app with something not pushed is not written over, and a change made from another version than the app is now takes a second press, **Accept anyway**.
+- **Where it is:** the change in the sender's app repo (`exp7-app-v1/changes/SID.json`), the answers in the owner's (`SID.answers.json`). In a public repo anyone can read them, notes too. No brief, reference image or saved data is in them.
+- A copy of someone's app can't be sent back: its owner does not know who has one. The platform itself does not tell the owner that a change came; the composer does, when **+** is pressed.
+
+### What a built box does to the others
+
+A built html page has `exp7` (`screen/link.js`), its one way to anything outside itself:
+
+| Call | What it does |
+| --- | --- |
+| `exp7.page(id)` | Shows that page. In Preview only, and from a box on the page shown. |
+| `exp7.show(group, state)` | Shows that state of a group, from any box. In Preview only. Its boxes hear it, and which it is when they start: `exp7.on('state', f)`. |
+| `exp7.set(key, value)`, `exp7.get(key)` | Data every box of the layout shares: any JSON, at most 1 MiB in all. On the platform two people can change it at once (1.8.240): it is put together thing by thing, so each thing in a list has an `id` no one else would make. A key that begins with `my.` stays with each person. |
+| `exp7.watch(key, f)` | `f(value)` now, and each time any box changes it. |
+| `exp7.send(to, name, value)` | To a box, or every box of a group, on any page. |
+| `exp7.on(name, f)` | `f(value, from)` when a box sends that here. |
+| `exp7.ask('schedule', x)` | A promise of when each job happens (Schedules, below), or of `{ why }`. |
+| `exp7.ask('circuit', { call, with, atlas })` | A promise of `{ value }` from a function of the layout's own circuit (Circuits, below), or of `{ why }`. |
+| `exp7.lend(key)`, `exp7.offer(name, f, about)` | What this app gives others: a key they may read, and a thing they may ask for. `about` says what that is, for an agent (An agent and an app, below). |
+| `exp7.app(id).watch(key, f)`, `exp7.app(id).ask(name, v)` | What another app gives (One app with another, below). |
+| `exp7.apps(kind).list()`, `exp7.apps(kind).ask(id, v)` | The apps that offer that kind, and asking one of them for it (An app of a kind, below). |
+| `exp7.pieces()`, `exp7.piece(x)` | A box's pieces, and what a piece gives (Pieces, below). |
+
+**One app with another** (platform 1.8.231; Matthew's rule: one app owns each part of the data, the others change it only through what the owner shares, an app lists what it
+uses, and nobody is asked to allow it). The owner gives and the other takes:
+
+```js
+exp7.lend('todo.items'); exp7.offer('mark', ({ id, done }) => { /* check it, change it, or throw */ return { id, done }; });          // in To do
+exp7.app('todo').watch('todo.items', (items, why) => { ... }); const a = await exp7.app('todo').ask('mark', { id: 'run', done: true }); if (a.why) say(a.why);   // in My day
+```
+
+The owner runs out of sight beside the app that works with it, so its own code does each change, and its data is saved as when it is open. `finish_layout` lists the apps that the
+boxes name (`uses`, 4 at the most); any other is refused. An app beside another one reaches no third. On the platform an app that has no data on this computer yet is not started
+that way: open it once first, so a backup that is waiting is not written over.
+
+**An agent and an app.** An agent on the person's computer asks an app for the same things, through `exp7-apps-mcp`. It has only the offer's third argument to go by:
+
+```js
+exp7.offer('mark', f, { says: 'Marks one thing on the list as done or not. Gives back its id and what it is now.', changes: true,
+  takes: { type: 'object', properties: { id: { type: 'string', description: 'Its id, from items.' }, done: { type: 'boolean' } }, required: ['id', 'done'] } });
+```
+
+`says`: one or two sentences, 600 characters at most. `takes`: the one object it is asked with, as JSON Schema (`type`, `properties`, `required`, `items`, `enum`, `description`, `additionalProperties`, `minimum`, `maximum`,
+`minItems`, `maxItems`), or not there. `changes`: true when it changes the app's data. The platform leaves it alone, so an app with it runs on any version; one without it is still asked, by name. The agent that builds a box writes them (`write_result` says how), and
+nobody's data belongs in them, since a pushed app can be read by anyone.
+
+**An app of a kind** (platform 1.8.233). When any app that does a job will do, the box names the job and the person picks the app:
+
+```js
+exp7.offer('score', ({ things, budget }) => ({ scores: { run: { score: 0.7, says: 'more energy' } } }));                            // in any app that scores
+const l = await exp7.apps('score').list();                    // [{ id, name }], or { why }
+const a = await exp7.apps('score').ask(l[0].id, { things, budget });   // asks it for score, and nothing else it offers
+```
+
+The kind is named outright, and `finish_layout` lists it (`kinds`, 4 at the most). An app is of a kind when a box offers it by a name written out, so what goes in and comes out should be the same in all
+of a kind. One made later is in the list with no rebuild of the app that asks.
+
+**Schedules.** `exp7.ask('schedule', { slots, jobs, free, early, effort })` is the platform's own planner (`FindSchedule`, in `docs/circuit-language.md`), the same in
+the composer and on the platform (1.8.230). Time is whole slots; what a slot is, is the box's affair. `screen/planner.js` says what each field is. A small one:
+
+```js
+const a = await exp7.ask('schedule', { slots: 96, free: { me: [[32, 88, 1]] }, early: true, jobs: {
+  lunch: { length: 3, uses: { me: 1 }, windows: [[48, 56]] }, call: { length: 2, uses: { me: 1 }, pin: 44 }, read: { length: 4, uses: { me: 1 }, skip: 1 } } });
+if (a.why) say(a.why); else show(a.jobs);      // { lunch: { start: 48, end: 51, choice: 0 }, ... } or { skipped: true }
+```
+
+It is a search: when it finds none, that proves nothing, and it says which jobs had no place. Up to 200 jobs, 5000 slots, 16 choices of one job, 50 of `free`.
+
+**Circuits.** A layout can have one circuit (platform 1.8.232): the rules and sums its boxes share, in Exp7's own language (`docs/circuit-language.md`), in one place instead of in each
+box. The agent writes it with `write_circuit`; a box gives it what it should read and gets the answer:
+
+```js
+const a = await exp7.ask('circuit', { call: 'Forecast', with: { Start: 5000, Months: 12 }, atlas: exp7.get('plan') });
+if (a.why) say(a.why); else draw(a.value);
+```
+
+It changes nothing: keep an answer with `exp7.set`. `atlas` has the shape of the circuit's `atlas` struct, and an option field that is empty is a missing key. A pushed app holds its circuit,
+and the repo it goes to can be public. `exp7-jrender/tests/fixtures/app-circuit.txt` is a whole one: which choice of each item wins, a preferred one first, and what the months come to.
+
+Every built box runs from when the composer opens, and keeps running, out of sight, while another page or state is shown, but for painting:
+`requestAnimationFrame` waits till it is seen (platform 1.8.229). It starts
+afresh when it is built again or the composer opens again. The shared data is saved as it
+changes, in `data.json` in the layout's folder, and is there the next time. It can be someone's real data, so it stays on the
+computer: the agent has no tool that reads it, and it does not belong in this repository. Take the file away to start clean.
+This is for a layout while it is being built. On the platform, the same `exp7.set` must save to the user's own public repo (Matthew,
+2026-12-28), encrypted first, as the platform saves its user apps' data now (`exp7-app-v1/apps/<ID>/atlas.sealed.json`). That is
+platform 1.8.219: `finish_layout` writes `<layout id>.exp7-app.json` beside the layout, and Push app
+puts it in the data repo (`docs/circuit-language.md`, "Layout apps").
+A call that can't be done changes nothing, and the status line says why.
+
+### Split into boxes
+
+One press, and the agent decides by what is in the box (Matthew, 2026-12-29: "Split into boxes should now be able to based on the content make pieces and states too"):
+
+- a **box** for each part a person would point at (the score, a message);
+- a **piece** for each thing in a part that works only as one (the firefly, the rain), drawn by that part;
+- a **state** of the group for each stage a part goes through while the rest goes on (Level 2, with the boss a piece in it);
+- a **page** for each state that takes over (Game over).
+
+All of it is one `split_box`, and one Undo. A box that works only as a whole stays, with its brief and its id, behind what was taken off it, and can be split again later.
+In a group the new boxes join it, and a state it has already is found by its name.
+
+### Pieces
+
+Things that move and touch each other (the firefly, the pollen and the rain of a game) have to run as one, or what is in front trails what is behind. So the
+playing field stays one box, and they are **pieces** of it (Matthew, 2026-12-29: "Pieces is next"): boxes with a brief, a size and a look of their own that the field
+draws inside its page. The agent makes them when it is asked to split such a box (`split_box`, a part with `by`); **Drawn by**, in the panel, makes any box a piece of another on its
+page, or a box by itself again; and **Add box** with a piece picked adds one more. While he edits, a piece shows in its own box. In Preview, and on the platform, it
+is seen only where it is drawn. Moving or sizing one tells the box that draws it, which goes on running: rain drawn wider falls wider.
+
+What is built for a piece is one script and nothing beside it (`screen/pieces.js`):
+
+```html
+<script>
+exp7.piece({ look(c, w, h, t, o) { /* draw it round 0, 0, w wide and h high, at t seconds; o is the one drawn, or nothing in its own box */ } });
+</script>
+```
+
+The box that draws it has `exp7.pieces()`: `{ id, name, x, y, w, h, turn, state, def }` each, the front one first, with its middle in that box's own pixels and `def` the
+object its script gave; and `exp7.on('pieces', f)` when one is moved or sized. What else is in the object is between the two: how it starts, moves and is touched. A piece
+whose script fails is left out of the list. `finish_layout` puts the pieces in the page of the box that draws them, so the platform runs such an app as any other and needs
+nothing new for it.
+
+### Rules it keeps
+
+- **Strict fail and carry on.** A box that fails to read is left out and named with why; the other boxes read and show. A save
+  that fails writes nothing and says why. There is no default value, placeholder or repair. A save keeps each box that failed to
+  read in the file, in its place and as it was.
+- **The newest layout wins.** A chat opened again shows the layout as it is now, not as it was then. A save made from an older
+  file is run again on the file as it is now: each change works or is refused alone (the same box moved, or the same brief
+  written, on both sides), and words refused stay in their field. Two servers (the Mac's and the phone's) take turns at one
+  layout: each waits up to 2 s for the other, then says it did not save.
+- **The composer's own checks.** Boxes, artboards and depths are checked by `boxWhy`, `boardWhy` and `depthWhy` in
+  `screen/geometry.js`, and moved by its `moveBox` and `frameOf`.
+- **Bound driven.** At most 64 boxes, names 1 to 60 characters, briefs as long as they need to be (0.27.2), a layout file up to 1 MiB, 6 reference
+  images a box of up to 1 MiB each (the screen shrinks bigger ones to 1600 px), the composer 603 px tall inline.
+- **Files only.** The screen keeps nothing in the browser. Writes go to a file beside `layout.json` and are renamed over it, and
+  never leave the layout's folder. The server makes no data folder of its own: it starts only with `--dir` naming one that
+  exists.
+- **Made-up data only** in this repository.
+
+## Try it in Claude Desktop on your Mac
+
+You need Node 22 or newer (`node --version`) and the fork on your Mac with `exp7-composer-mcp/` in it.
+
+1. Install and build. `npm install` downloads the packages in `package.json` (the MCP SDK, zod, TypeScript and jsdom).
+
+   ```
+   cd <your exp7-platform folder>/exp7-composer-mcp
+   npm install
+   npm run build
+   ```
+
+2. Make a folder for layouts, for example:
+
+   ```
+   mkdir -p ~/Exp7/composer-layouts
+   ```
+
+3. Find node's full path with `which node`. Claude Desktop does not read your shell's PATH, so it needs the full path.
+
+4. In Claude Desktop, open Settings, then Developer, then Edit Config. Add this under `mcpServers` in
+   `claude_desktop_config.json` (keep any servers already there), with your own paths:
+
+   ```json
+   "exp7-composer": {
+     "command": "/full/path/to/node",
+     "args": ["/full/path/to/exp7-platform/exp7-composer-mcp/dist/server.js", "--dir", "/Users/<you>/Exp7/composer-layouts"]
+   }
+   ```
+
+5. Quit Claude Desktop fully and open it again.
+
+6. In a new chat, ask: "Open the Exp7 composer on layout proof."
+
+### What to check
+
+1. **Boxes.** Add box, name it, write a brief. Drag it, pull a corner, turn it by the round handle. Each change says "Saved."
+2. **Fullscreen.** Numbers, Bring forward, Send backward, Group with, Snap to grid (100 units) and Delete are there.
+3. **Off the artboard.** Drag a box right off it: the artboard keeps its size, and the list offers Bring back.
+4. **A reference image.** Add one from a file, or paste one. Ask the agent what it shows.
+5. **Send.** The message names the boxes to build, and the ones skipped for having no brief. The list says Building…, and each
+   result shows in its box when it is written, within a few seconds.
+6. **Preview** (the eye): the results alone, and they can be pressed. The tabs open your other layouts.
+7. **Pages** (the numbers under the list): plus adds an empty page, a number shows that page's boxes and no others, and minus
+   takes the page shown away with its boxes; Undo brings them back. Send covers every page.
+8. **Briefs for more than one box:** pick a group, or press the number of the page you are on, and write what its boxes do together.
+
+9. **Change this:** in Preview, press it, tap a built box, say what should be different. Only that box is sent.
+
+10. **Push app:** in Preview, press it, give the app its name, **Push to platform**. It is in Apps at the platform's next sync.
+
+11. **Split into boxes:** pick a box and press it. The agent looks at what is in the box (or at its brief, when nothing is built) and makes boxes,
+    pieces, states and pages of it, named, placed and briefed (`split_box`); what was built is built again in them. Undo takes it all back.
+
+12. **States** (under States, with a box or a group picked): plus adds one, a number shows it and picks it, for its name and a brief that says what it is
+    and when it shows, minus takes it away with its boxes. Add box puts a box in the state shown; **In every state** keeps a box in all of them. A built box
+    switches them with `exp7.show(group, state)`; try it in Preview.
+
+13. **On every page** (with a box or a group picked, in a layout with 2 pages or more): it is one box on all of them, so a change to it shows on each. **Change on this page only** gives the page
+    you are on its own version, and **Use the shared one** takes that away again; **Leave out here** takes it off this page, and **Bring back**, in the list, puts it back. What is built in it
+    hears which page is shown: `exp7.on('page', f)`.
+
+A built box shows what is behind it where its page has no background, on the artboard as on the platform; the artboard is white.
+
+Keys, with the artboard picked: arrows move a box, Delete deletes it, Cmd+Z undoes.
+
+## My real data
+
+Matthew, 2026-12-31: "further develop the platform / composer in a way where the composer can get the real data". The composer's own data is test data, and an app can fit
+it and not fit what is really there. In Preview, **My real data** runs what is built on the person's own data, as their app repo has it backed up; **Back to test data** ends it.
+
+- It is set up on this computer: `--apps` names the `--home` folder of `exp7-apps-mcp` (0.5.0, built, beside this one), with `--platform` and `--gh`. That server opens the backups, with the key its
+  owner typed there, and only of the apps its owner switched on there (`--on budget`). Without `--apps` there is no button.
+- **Only read.** What the pages change is kept in memory till real data ends, and saved nowhere: not here, not in the repo, whether or not an agent may change the app.
+- **On this computer, unless you say otherwise.** The online composer does not start with `--apps` alone. With `--online-real` too it has the button, and then your data goes over the internet, through your
+  tunnel and Claude, to each screen where the composer is open. Everyone who has the passcode can open it. The last argument of `mac/composer-online.sh install`, the folder of `exp7-apps-mcp`, turns it on; install again without it to turn it off.
+- It begins off each time, and ends with Preview, with another layout, and with Change this or Push app. While it is on, the artboard is framed and says Real data.
+- The code that runs is the composer's; the data is the real one. An app beside it (`exp7.app`) runs on its real data too; one that is switched off, or has no backup, is not run on test data in its place.
+- **The agent never gets the data.** `read_real` is for the screen alone. `read_shape` gives the agent how many there are of each thing and how long the texts are, and names a part only when that name is in
+  the app's own code. What fails on real data is told to the agent as its kind and line, without its words.
+
+```
+node dist/server.js --dir ~/Exp7/composer-layouts --platform you/exp7-app-data --gh /opt/homebrew/bin/gh --apps ~/Exp7/apps-mcp
+```
+
+## On your phone
+
+The composer still runs on your Mac and the layouts stay there; nothing goes to GitHub. A Cloudflare tunnel brings one address of your
+own domain to it, and Claude signs in with a passcode only you know. The Mac must be on, awake and logged in.
+
+```
+mac/composer-online.sh passcode        # type it yourself, 12 characters or more; it is not shown
+mac/composer-online.sh install https://composer.example.com/mcp <tunnel id> ~/Exp7/composer-layouts <owner>/<app repo>
+mac/composer-online.sh status
+```
+
+Then add the address as a custom connector on claude.ai, and type the passcode on the page that opens. It works in every Claude app
+on your account, the phone's too. `sign-out` ends every sign-in, `stop` takes the address down for good, `restart` is for after a
+new build.
+
+**What is open and what is shut.** Without a sign-in the address says only how to sign in. The sign-in is OAuth 2.1 with PKCE, as
+Claude asks of remote MCP servers, and hands its code only to Claude's own address. Five wrong passcodes from one address, or fifty
+from anywhere, shut it for 15 minutes (someone could keep it shut that way; those signed in stay in). An access token lasts an
+hour and is renewed; a sign-in not used for 60 days is over; five at most. Requests that come through the tunnel to the tools are taken
+only from Anthropic's published addresses. The server listens on the Mac itself, never on your network. The door folder,
+`~/Exp7/composer-online/door`, holds a scrypt hash of the passcode and hashes of the tokens, and only your user can read it. Whoever has
+the passcode can read and change every layout, so go on at the page only when you added the connector yourself, just then.
+
+**On the screen.** In the chat a phone shows the layout; tap it and it opens full screen to edit, since the chat's own scrolling takes quick
+drags. The handles are bigger and stand outside the box, and the rest is in a sheet under the artboard, or in a panel beside it
+where that leaves the artboard bigger. On a computer nothing is different.
+
+## Tests
+
+The tests live in exp7-jrender, as all Exp7 tests do: from the repository's root,
+
+```
+node exp7-jrender/tests/run.mjs composermcp composeronline
+```
+
+after `npm install` and `npm run build` here. They check that the box and artboard functions give what the platform's own copies
+give, that the server answers both ways of opening and lists its tools and screen, that saves are whole or not at all and
+stay in the data folder, and they run the built screen in jsdom against the real server through the SDK's own host side
+(`AppBridge`): make a layout, drag the box, save it, go fullscreen, and Send. jsdom has no layout engine and no real pointer, so
+the screen's size is given and the pointer events are synthetic. `composeronline` runs the server over HTTP: the whole sign-in, what is
+refused, renewing and signing out, and composers saving at the same moment. A real host is checked on your Mac.

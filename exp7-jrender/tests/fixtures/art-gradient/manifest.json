@@ -1,0 +1,16 @@
+{
+ "format": "exp7-art-manifest/1",
+ "pack": "gradient-test",
+ "version": 1,
+ "note": "A test pack for 1.8.119's gradients (layer art): not Budget's art, and in no lean.",
+ "pieces": [
+  { "component": "LinkRow", "slot": "link.background", "file": "LinkRow/link.background.svg", "fit": "stretch",
+    "supports": { "w": [1, 65536], "h": [1, 65536] },
+    "variants": { "plain": { "idle": "#plain-idle", "hover": "#plain-hover", "pressed": "=hover", "focus": "=idle" } },
+    "motion": { "loop": null, "transitions": "state-table" }, "references": ["test only"] },
+  { "component": "LinkRow", "slot": "link.chevron", "file": "LinkRow/link.chevron.svg", "fit": "fit",
+    "supports": { "w": [1, 12], "h": [1, 12] },
+    "variants": { "right": { "idle": "#right-idle", "hover": "=idle", "pressed": "=idle", "focus": "=idle" } },
+    "motion": { "loop": null, "transitions": "state-table" }, "references": ["test only"] }
+ ]
+}

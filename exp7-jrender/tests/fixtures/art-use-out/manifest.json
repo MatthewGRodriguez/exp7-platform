@@ -1,0 +1,12 @@
+{
+ "format": "exp7-art-manifest/1",
+ "pack": "use-test-out",
+ "version": 1,
+ "note": "A test pack for 1.8.122: art-use written out, which must compile to the same items (layer art): not Budget's art, and in no lean.",
+ "pieces": [
+  { "component": "LinkRow", "slot": "link.background", "file": "LinkRow/link.background.svg", "fit": "stretch",
+    "supports": { "w": [100, 2400], "h": [30, 200] },
+    "variants": { "plain": { "idle": "#plain-idle", "hover": "#plain-hover", "pressed": "=hover", "focus": "=idle" } },
+    "motion": { "loop": null, "transitions": "state-table" }, "references": ["test only"] }
+ ]
+}

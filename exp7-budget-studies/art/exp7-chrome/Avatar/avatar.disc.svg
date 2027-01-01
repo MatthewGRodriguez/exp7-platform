@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34" width="36" height="34">
+  <g id="initials-idle">
+    <rect x="0" y="0" width="36" height="34" rx="17" fill="#eef1f6"/>
+    <rect x="0.5" y="0.5" width="35" height="33" rx="16.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+  <g id="initials-hover">
+    <rect x="0" y="0" width="36" height="34" rx="17" fill="#e0e6f0"/>
+    <rect x="0.5" y="0.5" width="35" height="33" rx="16.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+  <g id="photo-idle">
+    <rect x="0" y="0" width="36" height="34" rx="17" fill="#f6f8fc"/>
+    <rect x="0.5" y="0.5" width="35" height="33" rx="16.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+  <g id="photo-hover">
+    <rect x="0" y="0" width="36" height="34" rx="17" fill="#e7edf6"/>
+    <rect x="0.5" y="0.5" width="35" height="33" rx="16.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+  <g id="pending-idle">
+    <rect x="0" y="0" width="36" height="34" rx="17" fill="#f6f8fc"/>
+    <rect x="0.5" y="0.5" width="35" height="33" rx="16.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+  <g id="pending-hover">
+    <rect x="0" y="0" width="36" height="34" rx="17" fill="#e7edf6"/>
+    <rect x="0.5" y="0.5" width="35" height="33" rx="16.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+</svg>

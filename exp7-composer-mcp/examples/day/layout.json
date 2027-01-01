@@ -1,0 +1,63 @@
+{
+ "format": "exp7-composer-layout/1",
+ "id": "day",
+ "name": "My day",
+ "board": {
+  "w": 9,
+  "h": 19.5
+ },
+ "boxes": [
+  {
+   "id": "head",
+   "name": "Plan",
+   "box": {
+    "x": 60,
+    "y": 40,
+    "w": 1080,
+    "h": 260,
+    "turn": 0
+   },
+   "depth": 4,
+   "brief": "The title My day, and under it one line that says how many things are planned, when the last one ends, and how many do not fit. This box makes the plan with Exp7's planner from what is left in the To do app (which owns it) and the day's own appointments, again whenever any of it or the start of the day changes. When there is no To do list to be had it says why and plans the rest."
+  },
+  {
+   "id": "agenda",
+   "name": "Agenda",
+   "box": {
+    "x": 60,
+    "y": 320,
+    "w": 1080,
+    "h": 1820,
+    "turn": 0
+   },
+   "depth": 3,
+   "brief": "The day in order: each task with its start, name and length, longer ones taller, and the free time between them. A press keeps a task at its time whatever else changes; another lets it move. What has no room is listed at the end. A thing from the To do app has a round mark: a press asks that app to mark it done, and it leaves the day."
+  },
+  {
+   "id": "changes",
+   "name": "What if",
+   "box": {
+    "x": 60,
+    "y": 2180,
+    "w": 1080,
+    "h": 400,
+    "turn": 0
+   },
+   "depth": 2,
+   "brief": "Buttons that change the day: add a made-up extra task or take it out, start 30 minutes later, start over. The day is planned again at each press."
+  },
+  {
+   "id": "back",
+   "name": "Background",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1200,
+    "h": 2600,
+    "turn": 0
+   },
+   "depth": 1,
+   "brief": "A calm, light, cool grey behind everything."
+  }
+ ]
+}

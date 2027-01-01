@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 30.5" width="44" height="30.5">
+  <g id="ctl-idle">
+    <rect x="0" y="0" width="44" height="30.5" rx="8" fill="#1c233312"/>
+  </g>
+  <g id="round-idle">
+    <rect x="0" y="0" width="44" height="30.5" rx="15" fill="#1c233312"/>
+  </g>
+  <g id="none-idle">
+  </g>
+</svg>

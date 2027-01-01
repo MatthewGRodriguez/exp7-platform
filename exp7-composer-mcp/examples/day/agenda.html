@@ -1,0 +1,31 @@
+<!doctype html><style>
+html,body{margin:0;height:100%}body{font-family:system-ui,sans-serif;color:#14262e;overflow:hidden}
+#day{height:100%;box-sizing:border-box;overflow-y:auto;background:#fff;border-radius:44px;padding:26px 0 40px}.r{display:flex;align-items:stretch;padding:9px 24px 9px 0}.t{width:250px;flex:none;text-align:right;padding:28px 30px 0 0;box-sizing:border-box;font-size:40px;color:#425a64;font-variant-numeric:tabular-nums}
+button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;border-radius:26px;background:#dcebe6;border-left:12px solid #2b7a63;padding:24px 28px;font-size:48px;line-height:1.25;font-weight:600}
+button.done{flex:none;width:140px;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center}button.done i{width:64px;height:64px;box-sizing:border-box;border-radius:50%;border:6px solid #2b7a63}.r i.no{flex:none;width:140px}#why{margin:0;padding:0 40px 16px;font-size:40px;color:#a02b1a}#why:empty{display:none}button small{display:block;font-size:38px;font-weight:400;color:#3a5550;margin-top:4px}button.set{background:#dfe6f5;border-color:#3b5fa8}button.set small{color:#3d4c6b}button:focus-visible{outline:6px solid #14262e;outline-offset:4px}
+.gap{padding:8px 0 8px 250px;font-size:38px;color:#5d727b}.out{margin:30px 30px 0;padding:28px 34px;border-radius:26px;background:#f7e7dc;font-size:42px;line-height:1.4;color:#6b3a17}</style>
+<div id="day"><p id="why" role="status"></p><div id="rows"></div></div>
+<script>
+/* the plan, in order. A press keeps a task at its time, whatever else changes; another press lets it move again. The round mark asks the To do app, whose task it is, to mark it done */
+const l = document.getElementById('rows'), why = document.getElementById('why'), time = n => ((n >> 2) + 11) % 12 + 1 + ':' + String(n % 4 * 15).padStart(2, '0') + (n >= 48 ? ' PM' : ' AM');
+const long = n => (n >= 4 ? (n >> 2) + ' h ' : '') + (n % 4 ? n % 4 * 15 + ' min' : ''), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+function draw() {
+  const plan = exp7.get('day.plan'), keep = exp7.get('day.keep') || {}; if (!plan) return;
+  const by = id => plan.tasks.find(t => t.id === id), rows = Object.entries(plan.at).sort((a, b) => a[1][0] - b[1][0]); let end = null, h = '';
+  for (const [id, [from, to]] of rows) {
+    const t = by(id); if (end !== null && from > end) h += '<div class="gap">' + long(from - end) + ' free</div>'; end = to;
+    const said = t.fixed ? 'always at this time' : keep[id] !== undefined ? 'kept at this time' : '';
+    h += '<div class="r"><div class="t">' + time(from) + '</div><button data-id="' + esc(id) + '" class="' + (said ? 'set' : '') + '" aria-pressed="' + !!said + '" style="padding-bottom:' + (24 + Math.min(8, to - from) * 7) + 'px">' + esc(t.name) + '<small>' + long(to - from) + (said ? ', ' + said : '') + '</small></button>'
+      + (t.todo ? '<button class="done" data-done="' + esc(id) + '" aria-label="' + esc(t.name) + ' is done"><i></i></button>' : '<i class="no"></i>') + '</div>';
+  }
+  if (plan.out.length) h += '<div class="out">No room today: ' + plan.out.map(by).filter(Boolean).map(t => esc(t.name)).join(', ') + '</div>';
+  l.innerHTML = h;
+}
+l.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; why.textContent = '';
+  if (b.dataset.done) { const a = await exp7.app('todo').ask('mark', { id: b.dataset.done, done: true }); if (a.why) why.textContent = 'Not marked done: ' + a.why + '.'; return; }
+  const plan = exp7.get('day.plan'), t = plan.tasks.find(x => x.id === b.dataset.id), keep = exp7.get('day.keep') || {}; if (!t || t.fixed) return;
+  if (keep[t.id] !== undefined) delete keep[t.id]; else keep[t.id] = plan.at[t.id][0]; exp7.set('day.keep', keep);
+});
+exp7.watch('day.plan', draw); exp7.watch('day.keep', draw);
+</script>

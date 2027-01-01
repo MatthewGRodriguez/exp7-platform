@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+  <g id="view-idle">
+    <rect x="0" y="0" width="40" height="40" rx="14" fill="var(--page)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="13.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+  </g>
+  <g id="view-C-idle">
+    <rect x="0" y="0" width="40" height="40" rx="14" fill="var(--page)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="13.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="view-M-idle">
+    <rect x="0" y="0" width="40" height="40" rx="14" fill="var(--page)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="13.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="view-L-idle">
+    <rect x="0" y="0" width="40" height="40" rx="14" fill="var(--page)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="13.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="pop-idle">
+    <rect x="0" y="0" width="40" height="40" rx="12" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="11.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="7.2" y="1" width="25.6" height="1" fill="#ffffffb3"/>
+  </g>
+  <g id="pop-C-idle">
+    <rect x="0" y="0" width="40" height="40" rx="12" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="11.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="7.2" y="1" width="25.6" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="pop-M-idle">
+    <rect x="0" y="0" width="40" height="40" rx="12" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="11.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="7.2" y="1" width="25.6" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="pop-L-idle">
+    <rect x="0" y="0" width="40" height="40" rx="12" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="11.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="7.2" y="1" width="25.6" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="cell-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="4.8" y="1" width="30.4" height="1" fill="#ffffffb3"/>
+  </g>
+  <g id="cell-C-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="4.8" y="1" width="30.4" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="cell-M-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="4.8" y="1" width="30.4" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="cell-L-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="4.8" y="1" width="30.4" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="section-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+  </g>
+  <g id="section-C-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="section-M-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="section-L-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="row-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+  </g>
+  <g id="row-C-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="row-M-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="row-L-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="detail-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--panelDetailLine)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+  </g>
+  <g id="detail-C-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--panelDetailLine)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskC)"/>
+  </g>
+  <g id="detail-M-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--panelDetailLine)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="detail-L-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--surface)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--panelDetailLine)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskL)"/>
+  </g>
+  <g id="row-paying-idle">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="var(--panelPayingFill)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+    <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
+    <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskM)"/>
+  </g>
+  <g id="note-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--notePlainFill)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--notePlainLine)" stroke-width="1"/>
+  </g>
+  <g id="note-ok-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--noteOkFill)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--noteOkLine)" stroke-width="1"/>
+  </g>
+  <g id="note-bad-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--noteBadFill)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--noteBadLine)" stroke-width="1"/>
+  </g>
+  <g id="note-warn-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--noteWarnFill)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--noteWarnLine)" stroke-width="1"/>
+  </g>
+</svg>

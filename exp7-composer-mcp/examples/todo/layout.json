@@ -1,0 +1,12 @@
+{
+ "format": "exp7-composer-layout/1",
+ "id": "todo",
+ "name": "To do",
+ "board": { "w": 9, "h": 19.5 },
+ "boxes": [
+  { "id": "add", "name": "Add", "box": { "x": 60, "y": 2180, "w": 1080, "h": 360, "turn": 0 }, "depth": 4, "brief": "A field for something new to do, how long it takes (15 minutes, 30, 1 hour, 2 hours) and Add. Other apps may add one too." },
+  { "id": "head", "name": "Title", "box": { "x": 60, "y": 40, "w": 1080, "h": 260, "turn": 0 }, "depth": 3, "brief": "The title To do, and under it how many are left and how long they take together." },
+  { "id": "list", "name": "List", "box": { "x": 60, "y": 320, "w": 1080, "h": 1820, "turn": 0 }, "depth": 2, "brief": "Everything to do, a row each: a round mark to press when it is done, its name, how long it takes. This box owns the list: other apps may read it, and may ask for one to be marked done or not. Made-up things to do." },
+  { "id": "back", "name": "Background", "box": { "x": 0, "y": 0, "w": 1200, "h": 2600, "turn": 0 }, "depth": 1, "brief": "A calm, light, cool grey behind everything." }
+ ]
+}

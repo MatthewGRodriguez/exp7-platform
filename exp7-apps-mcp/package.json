@@ -1,0 +1,26 @@
+{
+  "name": "exp7-apps-mcp",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Your Exp7 apps for an agent on this computer: it asks an app what the app gives, and nothing is changed.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "exp7-apps-mcp": "dist/server.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node build/build-lean.mjs",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "parse5": "8.1.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

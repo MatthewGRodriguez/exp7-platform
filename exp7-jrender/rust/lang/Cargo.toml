@@ -1,0 +1,17 @@
+[package]
+name = "exp7-circuit"
+version = "1.0.0"
+edition = "2021"
+description = "Exp7 circuit language: a Verse-like text language with failure built in (<decides>-style failable expressions, failure contexts, rollback). Parser, checker and evaluator; compiled to WebAssembly for the platform. No dependencies, no wasm-bindgen."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

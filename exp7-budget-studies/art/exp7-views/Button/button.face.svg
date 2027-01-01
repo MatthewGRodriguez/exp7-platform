@@ -1,0 +1,322 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 30" width="44" height="30">
+  <g id="ctl-plain-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="7.5" fill="none" stroke="var(--btnLine)" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="7.5" fill="none" stroke="var(--btnLine)" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnDisFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="7.5" fill="none" stroke="var(--btnDisLine)" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnDisHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="7.5" fill="none" stroke="var(--btnDisLine)" stroke-width="1"/>
+  </g>
+  <g id="ctl-plain-inv-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnInvFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-inv-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnInvHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-inv-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnInvDisFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-inv-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnInvDisHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-on-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnOnFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnOnLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-on-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnOnHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnOnLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-on-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnOnDisFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnOnDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-on-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnOnDisHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnOnDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-on-inv-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnOnInvFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnOnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-on-inv-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnOnInvHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnOnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-on-inv-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnOnInvDisFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnOnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-plain-on-inv-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnOnInvDisHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnOnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="7.5" fill="none" stroke="var(--btnPrimaryLine)" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="7.5" fill="none" stroke="var(--btnPrimaryLine)" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryDisFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="7.5" fill="none" stroke="var(--btnPrimaryDisLine)" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryDisHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="7.5" fill="none" stroke="var(--btnPrimaryDisLine)" stroke-width="1"/>
+  </g>
+  <g id="ctl-primary-inv-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryInvFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-inv-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryInvHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-inv-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryInvDisFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-inv-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryInvDisHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-on-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryOnFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryOnLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-on-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryOnHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryOnLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-on-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryOnDisFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryOnDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-on-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryOnDisHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryOnDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-on-inv-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryOnInvFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryOnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-on-inv-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryOnInvHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryOnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-on-inv-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryOnInvDisFill)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryOnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="ctl-primary-on-inv-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="8" fill="var(--btnPrimaryOnInvDisHov)"/>
+    <rect x="4" y="1" width="36" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="7.25" fill="none" stroke="var(--btnPrimaryOnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="14.5" fill="none" stroke="var(--btnLine)" stroke-width="1"/>
+  </g>
+  <g id="round-plain-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="14.5" fill="none" stroke="var(--btnLine)" stroke-width="1"/>
+  </g>
+  <g id="round-plain-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnDisFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="14.5" fill="none" stroke="var(--btnDisLine)" stroke-width="1"/>
+  </g>
+  <g id="round-plain-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnDisHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="14.5" fill="none" stroke="var(--btnDisLine)" stroke-width="1"/>
+  </g>
+  <g id="round-plain-inv-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnInvFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-inv-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnInvHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-inv-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnInvDisFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-inv-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnInvDisHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-on-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnOnFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnOnLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-on-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnOnHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnOnLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-on-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnOnDisFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnOnDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-on-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnOnDisHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnOnDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-on-inv-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnOnInvFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnOnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-on-inv-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnOnInvHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnOnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-on-inv-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnOnInvDisFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnOnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-plain-on-inv-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnOnInvDisHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff8c"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnOnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="14.5" fill="none" stroke="var(--btnPrimaryLine)" stroke-width="1"/>
+  </g>
+  <g id="round-primary-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="14.5" fill="none" stroke="var(--btnPrimaryLine)" stroke-width="1"/>
+  </g>
+  <g id="round-primary-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryDisFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="14.5" fill="none" stroke="var(--btnPrimaryDisLine)" stroke-width="1"/>
+  </g>
+  <g id="round-primary-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryDisHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.5" y="0.5" width="43" height="29" rx="14.5" fill="none" stroke="var(--btnPrimaryDisLine)" stroke-width="1"/>
+  </g>
+  <g id="round-primary-inv-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryInvFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-inv-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryInvHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-inv-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryInvDisFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-inv-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryInvDisHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-on-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryOnFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryOnLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-on-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryOnHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryOnLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-on-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryOnDisFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryOnDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-on-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryOnDisHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryOnDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-on-inv-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryOnInvFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryOnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-on-inv-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryOnInvHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryOnInvLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-on-inv-dis-idle">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryOnInvDisFill)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryOnInvDisLine)" stroke-width="1.5"/>
+  </g>
+  <g id="round-primary-on-inv-dis-hover">
+    <rect x="0" y="0" width="44" height="30" rx="15" fill="var(--btnPrimaryOnInvDisHov)"/>
+    <rect x="7.5" y="1" width="29" height="13.5" fill="#ffffff24"/>
+    <rect x="0.75" y="0.75" width="42.5" height="28.5" rx="14.25" fill="none" stroke="var(--btnPrimaryOnInvDisLine)" stroke-width="1.5"/>
+  </g>
+</svg>

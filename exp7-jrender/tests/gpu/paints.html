@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>JRender poses, frames and paints: running</title>
+<!-- GPU check for group opacity and pose, the shared frame scheduler, elliptical radial gradients and the tile paint (needs
+     WebGPU). From the repo root: python3 -m http.server 8000, then open http://localhost:8000/tests/gpu/paints.html in Chrome or
+     Safari. The title and the list say PASS or FAIL per check. It draws with src/jrender.js and src/jrender.wasm, reads the canvas
+     back and checks pixels, and counts requestAnimationFrame calls and presents. -->
+<style>body { font: 15px system-ui, sans-serif; margin: 16px } canvas { border: 1px solid #ccc; width: 200px; height: 200px } .f { color: #b00 }</style>
+<script>
+  // count every requestAnimationFrame call on the page (installed before the host loads)
+  window.RAF = 0; window.RAFS = []; { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => { window.RAF++; if (window.RAFS.length < 5) window.RAFS.push(Error().stack); return raf(f); }; }
+</script>
+<canvas id="c" width="200" height="200"></canvas>
+<ul id="out"></ul>
+<script src="../../src/jrender.js"></script>
+<script>
+(async () => {
+  const out = document.getElementById('out'), res = [];
+  const ok = (name, c, d) => { res.push(!!c); const li = document.createElement('li'); li.textContent = (c ? 'PASS ' : 'FAIL ') + name + (c ? '' : ' ' + (d || '')); if (!c) li.className = 'f'; out.appendChild(li); };
+  const info = (name, v) => { const li = document.createElement('li'); li.textContent = 'INFO ' + name + ': ' + v; out.appendChild(li); };
+  const wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
+  try {
+    const JR = window.JRender, wasm = await (await fetch('../../src/jrender.wasm')).arrayBuffer();
+    const r = await JR.Renderer.init({ canvas: document.getElementById('c'), wasm, clear: [1, 1, 1, 1], readback: true });
+    r.resize(200, 200, 1, 200, 200);
+    const s = r.createScene(200, 200), red = JR.rgba(255, 0, 0), blue = JR.rgba(0, 0, 255), ink = JR.rgba(0, 0, 0);
+    const d = new JR.DL();
+    d.group(7, 0, 0, 0, 100, 100); d.node(1).rect(10, 10, 30, 30, red); d.end();                       // red square 10..40
+    d.group(8, 0, 100, 0, 100, 100); d.node(2).rect(10, 10, 20, 20, blue); d.end();                     // blue square 110..130 (content 10..30 in a group at x 100)
+    d.node(3).rect(0, 100, 100, 100, JR.ellipse(50, 150, 45, 15, [[0, ink], [1, JR.rgba(255, 255, 255)]])); // ellipse rx 45, ry 15
+    d.node(4).tile(5, 5, 20, 20, q => q.rect(0, 0, 10, 10, ink));                                        // 5 x 5 black squares from (100, 100)
+    s.load(d); r.layout([{ scene: s, x: 0, y: 0, w: 200, h: 200 }]);
+    // the tile node starts at 0, 0: place it with a node transform
+    s.patch(new JR.Patch().xform(4, [1, 0, 0, 1, 100, 100]));
+    const px = async () => { const b = await r.read(); return (x, y) => { const i = (y * 200 + x) * 4; return [b[i], b[i + 1], b[i + 2]]; }; };
+    const near = (p, q, t = 12) => p.every((v, i) => Math.abs(v - q[i]) <= t);
+    let P = await px();
+    ok('loaded: red at (25, 25), blue at (120, 20)', near(P(25, 25), [255, 0, 0]) && near(P(120, 20), [0, 0, 255]), [P(25, 25), P(120, 20)]);
+    // opacity
+    s.setGroupOpacity(7, 0.5); P = await px();
+    ok('opacity 0.5 on white: (255, 128, 128) at (25, 25)', near(P(25, 25), [255, 128, 128], 4), P(25, 25));
+    s.setGroupOpacity(7, 0); P = await px(); ok('opacity 0: white at (25, 25)', near(P(25, 25), [255, 255, 255], 1), P(25, 25));
+    s.setGroupOpacity(7, 1); P = await px(); ok('opacity 1: exactly red again', near(P(25, 25), [255, 0, 0], 0), P(25, 25));
+    // pose: blue square scaled 2 about its centre (content 20, 20), moved by (40, 70): content 40..80 x 70..110, scene x 140..180, y 70..110,
+    // clipped by the group rect at y 100
+    s.setGroupPose(8, [2, 0, 0, 2], [20, 20], [40, 70], 1); P = await px();
+    ok('pose: blue at (160, 90) and (142, 72), white at (120, 20)', near(P(160, 90), [0, 0, 255]) && near(P(142, 72), [0, 0, 255]) && near(P(120, 20), [255, 255, 255]), [P(160, 90), P(142, 72), P(120, 20)]);
+    ok('pose clips at the group rect: white at (175, 104)', near(P(175, 104), [255, 255, 255], 3), P(175, 104));
+    s.setGroupPose(8, [1, 0, 0, 1], [0, 0], [0, 0], 1); P = await px(); ok('pose back to identity: blue at (120, 20)', near(P(120, 20), [0, 0, 255]), P(120, 20));
+    // ellipse: dark centre; along x at 0.8 rx is 80 % grey; along y at 0.8 ry is the same grey; along y at 1.5 ry it is white
+    const g = v => Math.round(255 * v);
+    ok('ellipse: centre dark', P(50, 150)[0] < 20, P(50, 150));
+    ok('ellipse: x at 0.8 rx and y at 0.8 ry give the same grey (about 204)', near(P(86, 150), [g(0.8), g(0.8), g(0.8)], 14) && near(P(50, 162), [g(0.8), g(0.8), g(0.8)], 14), [P(86, 150), P(50, 162)]);
+    ok('ellipse: y at 2 ry is white (a circle of radius 45 would be grey there)', near(P(50, 180), [255, 255, 255], 3), P(50, 180));
+    // tile: square (100 + 20 i .. 110 + 20 i)
+    let tiles = 0, gaps = 0; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { if (near(P(105 + 20 * i, 105 + 20 * j), [0, 0, 0], 2)) tiles++; if (near(P(115 + 20 * i, 115 + 20 * j), [255, 255, 255], 2)) gaps++; }
+    ok('tile: 25 black squares and 25 white gaps', tiles === 25 && gaps === 25, tiles + ' / ' + gaps);
+    // frames: idle, ten draw() calls, a loop of 30 poses with JRender.frame
+    await wait(100); let r0 = window.RAF; window.RAFS = []; await wait(500);
+    ok('idle for 500 ms: no requestAnimationFrame call', window.RAF === r0, window.RAF - r0); if (window.RAF !== r0) window.RAFS.forEach(t => info('who asked', t));
+    let st = JR.frameStats(), p0 = st.presents; r0 = window.RAF; for (let i = 0; i < 10; i++) r.draw(); await wait(0); await frame(); st = JR.frameStats();
+    ok('10 draw() calls in one task: 1 present and no frame asked for by the renderer', st.presents - p0 === 1 && window.RAF - r0 === 1, (st.presents - p0) + ' presents, ' + (window.RAF - r0 - 1) + ' renderer frames');
+    await wait(50); p0 = JR.frameStats().presents; r0 = window.RAF; let k = 0; const t0 = performance.now();
+    await new Promise(done => { const step = () => { s.setGroupPose(8, [1 + k / 60, 0, 0, 1 + k / 60], [20, 20], [k, k], 1 - k / 60); r.draw(); r.draw(); if (++k < 30) JR.frame(step); else done(); }; JR.frame(step); });
+    await wait(100); const loopRaf = window.RAF - r0, loopPres = JR.frameStats().presents - p0;
+    ok('a 30-frame pose loop: 30 requestAnimationFrame calls and 30 presents', loopRaf === 30 && loopPres === 30, loopRaf + ' rAF, ' + loopPres + ' presents');
+    info('30-frame pose loop', loopRaf + ' rAF, ' + loopPres + ' presents, ' + (performance.now() - t0).toFixed(0) + ' ms');
+    r0 = window.RAF; await wait(300); ok('idle after the loop', window.RAF === r0, window.RAF - r0);
+    const ai = r.dev && r.dev.adapterInfo; ok('adapter: ' + (ai ? [ai.vendor, ai.architecture, ai.description].filter(Boolean).join(' ') : navigator.userAgent), true);
+  } catch (e) { ok('exception', false, e && e.stack || e); }
+  const pass = res.length > 0 && res.every(Boolean); document.title = 'JRender poses, frames and paints: ' + (pass ? 'PASS' : 'FAIL'); document.body.dataset.result = pass ? 'PASS' : 'FAIL';
+})();
+</script>

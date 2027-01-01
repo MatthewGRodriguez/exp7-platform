@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="12" height="12">
+  <!-- the frame round a layer's live view in the Layers panel; inside it nothing is drawn, so the layer's art shows as it is -->
+  <g id="plain-idle">
+    <rect x="0.5" y="0.5" width="11" height="11" rx="2.5" fill="none" stroke="var(--line)" stroke-width="1"/>
+  </g>
+  <g id="picked-idle">
+    <rect x="1" y="1" width="10" height="10" rx="2" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<!doctype html><style>
+body{margin:0;font-family:system-ui,sans-serif;color:#14262e}h2{margin:0 0 18px;font-size:42px;font-weight:600;color:#425a64}
+div{display:flex;flex-wrap:wrap;gap:20px}button{all:unset;box-sizing:border-box;cursor:pointer;min-height:134px;padding:0 40px;border-radius:67px;background:#fff;font-size:44px;font-weight:600;display:flex;align-items:center}
+button[aria-pressed=true]{background:#14262e;color:#fff}button.late{background:#f2c14e}button.late[disabled]{opacity:.45}button:focus-visible{outline:6px solid #2b7a63;outline-offset:4px}</style>
+<h2>What if…</h2><div id="d"></div>
+<script>
+/* more to do, or a later start: the box above plans the day again */
+const d = document.getElementById('d'), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+function draw() {
+  const at = exp7.get('day.start');
+  d.innerHTML = (exp7.get('day.own') || []).filter(t => t.extra).map(t => '<button data-id="' + esc(t.id) + '" aria-pressed="' + (t.on === true) + '">' + esc(t.name) + '</button>').join('')
+    + '<button class="late" data-late="1"' + (at >= 40 ? ' disabled' : '') + '>30 min later</button><button data-again="1">Start over</button>';
+}
+d.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.hasAttribute('disabled')) return; const own = exp7.get('day.own'), keep = exp7.get('day.keep') || {};
+  if (b.dataset.id) { const t = own.find(x => x.id === b.dataset.id); t.on = !t.on; delete keep[t.id]; exp7.set('day.keep', keep); exp7.set('day.own', own); }
+  else if (b.dataset.late) exp7.set('day.start', exp7.get('day.start') + 2);
+  else { own.forEach(t => { t.on = !t.extra; }); exp7.set('day.plan'); exp7.set('day.keep', {}); exp7.set('day.start', 32); exp7.set('day.own', own); }
+});
+exp7.watch('day.own', draw); exp7.watch('day.start', draw);
+</script>

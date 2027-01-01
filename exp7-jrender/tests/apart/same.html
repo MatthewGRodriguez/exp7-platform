@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><title>Same</title><style>#sq{width:120px;height:40px}</style></head><body><div id="root"><h2>Head</h2><ul><li class="on" data-k="one">1</li><li data-k="two">2</li><li>3</li></ul><canvas></canvas><div id="sq"></div><input id="in" value="was"><select id="sel"><option>a<option value="b">B</select><input type="checkbox" id="chk"><template id="tpl"><p class="from">T</p></template><div id="last"></div></div><script>const later=1;var fromVar=2;</script><script>syntax error here(</script><script>/* runs in a built page, in a real page and apart: what it finds must be the same */
+const R={},T=(n,f)=>{try{const v=f();R[n]=v===undefined?'undefined':v}catch(e){R[n]='threw'}},$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const root=document.getElementById('root'),html=()=>root.innerHTML.replace(/ style=""/g,'');
+T('children',()=>[root.children.length,root.childNodes.length>0,root.firstElementChild.tagName,root.lastElementChild.id]);
+T('query',()=>[$$('li').length,$('li:nth-child(2)').textContent,$$('ul > li.on').length,$$('li:not(.on)').length,$$('[data-k]').length,$('[data-k="two"]').textContent,$$('li + li').length,$$('h2 ~ ul').length,$$('ul li:last-child, h2').length,$$('li:nth-child(odd)').length,$$('li:nth-child(2n)').length,!!$('#root ul').closest('div'),$('li').matches('ul li'),$$(':scope').length]);
+T('text',()=>{const p=document.createElement('p');p.textContent='a <b> & "c"';root.append(p,' tail');return html()});
+T('inner',()=>{const d=document.createElement('div');d.innerHTML='<p class="x y" data-a-b=\'1\'>Hi &amp; <b>bold</b><br>x</p><input value=5 disabled><svg viewBox="0 0 2 2"><path d="M0 0L2 2"/><g><circle r="1"/></g></svg>';root.append(d);return[d.children.length,d.querySelector('b').textContent,d.querySelector('p').dataset.aB,d.querySelector('path').namespaceURI,d.querySelector('g').children.length,d.querySelector('input').value,d.querySelector('input').disabled,d.innerHTML]});
+T('class',()=>{const e=document.createElement('i');e.classList.add('a','b');e.classList.toggle('a');e.classList.toggle('c',true);e.classList.replace('b','d');return[e.className,e.classList.contains('d'),e.classList.length]});
+T('style',()=>{const e=document.createElement('i');e.style.color='red';e.style.backgroundColor='blue';e.style.setProperty('--x','4px');const a=[e.style.color,e.style.getPropertyValue('--x')];e.style.color='';return a.concat([e.style.color,e.style.backgroundColor])});
+T('move',()=>{const u=$('ul'),a=u.children[0];u.append(a);u.insertBefore(u.children[1],u.children[0]);return $$('li').map(x=>x.textContent)});
+T('fragment',()=>{const f=document.createDocumentFragment();for(const x of'ab'){const s=document.createElement('s');s.textContent=x;f.append(s)}root.prepend(f);return[f.childNodes.length,root.firstChild.textContent]});
+T('clone',()=>{const t=document.getElementById('tpl').content.cloneNode(true);root.append(t);return[$$('.from').length,$('.from').textContent]});
+T('replace',()=>{const s=$('s');const n=document.createElement('u');n.textContent='new';s.replaceWith(n);return[$$('s').length,$('u').textContent,s.isConnected,n.isConnected]});
+T('adjacent',()=>{$('u').insertAdjacentHTML('afterend','<em>1</em><em>2</em>');return $$('em').map(e=>e.textContent)});
+T('attrs',()=>{const e=$('u');e.setAttribute('title','t');e.tabIndex=0;e.hidden=true;const a=[e.title,e.getAttribute('tabindex'),e.hasAttribute('hidden'),e.getAttribute('none')];e.hidden=false;return a.concat(e.hasAttribute('hidden'))});
+T('events',()=>{const log=[],u=$('ul'),l=u.children[0];u.addEventListener('ping',e=>log.push('u'+(e.target===l)+(e.currentTarget===u)));document.addEventListener('ping',()=>log.push('d'),true);window.addEventListener('ping',()=>log.push('w'));l.addEventListener('ping',e=>{log.push('l'+e.detail.n);e.preventDefault()},{once:true});const r=l.dispatchEvent(new CustomEvent('ping',{bubbles:true,cancelable:true,detail:{n:7}}));l.dispatchEvent(new CustomEvent('ping',{bubbles:false}));return[log,r]});
+T('click',()=>{const b=document.createElement('button');let n=0;b.onclick=()=>n++;root.append(b);b.click();b.click();return n});
+T('stop',()=>{let n=0;const u=$('ul'),l=u.children[0];l.addEventListener('z',e=>e.stopPropagation());u.addEventListener('z',()=>n++);l.dispatchEvent(new Event('z',{bubbles:true}));return n});
+T('fields',()=>{const i=$('#in'),s=$('#sel'),c=$('#chk');i.value='typed';s.value='b';c.checked=true;return[i.value,i.type,s.value,s.selectedIndex,s.options.length,c.checked,i.getAttribute('value')]});
+T('body',()=>[document.body.tagName,document.documentElement.tagName,document.title,document.body.contains(root),root.ownerDocument===document]);
+T('scope',()=>[typeof later,typeof window.fromVar,window===globalThis,window===self]);
+T('canvas',()=>{const c=$('canvas');c.width=20;c.height=10;const x=c.getContext('2d');x.fillStyle='#ff0000';x.fillRect(0,0,20,10);const o=document.createElement('canvas');o.width=o.height=4;o.getContext('2d').drawImage(c,0,0);return[c.width,c.height,[...o.getContext('2d').getImageData(1,1,1,1).data]]});
+T('measure',()=>[innerWidth,innerHeight,matchMedia('(min-width:500px)').matches,matchMedia('(orientation:portrait)').matches]);
+T('box',()=>{const r=document.getElementById('sq').getBoundingClientRect();return[r.width,r.height,document.getElementById('sq').offsetWidth]});
+T('storage',()=>localStorage.length);
+T('bad',()=>{$('li >');return 1});
+T('shared',()=>{exp7.set('k.a',{n:1});return[exp7.get('k.a'),exp7.get('seed'),exp7.box]});
+requestAnimationFrame(()=>setTimeout(()=>{exp7.set('result',R)},60));
+</script></body></html>

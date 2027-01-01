@@ -1,0 +1,47 @@
+# Which choice of each item wins, and what the months come to (made-up data only)
+choice := struct{key:string, amount:float, value:float, off:?logic, needs:[]string}
+item := struct{name:string, prefer:?string, choices:[]choice}
+flow := struct{of:string, key:string, amount:float, from:int, to:?int, once:?logic}
+atlas := struct{order:[]string, items:[string]item, flows:[]flow}
+pick := struct{key:string, why:string, score:float}
+
+# this app's own jmethod: what it is worth, less its share of the dearest one's cost
+Worth(Value:float, Amount:float, Top:float)<computes>:float =
+  Share:float = if (Top > 0.0, S := Amount / Top) then S * 100.0 else 0.0
+  Value / 8.0 - Share
+
+Met(Needs:[]string, Won:[string]pick)<computes><decides>:void =
+  Unmet := for (N : Needs, not Won[N]) { N }
+  Unmet.Length = 0
+
+Winner(I:item, Won:[string]pick)<computes><decides>:pick = {
+  var Top:float = 0.0
+  for (O : I.choices) { set Top = Max(Top, O.amount) }
+  var Best:?pick = false
+  for (O : I.choices, not O.off?, Met[O.needs, Won]) {
+    S := Worth(O.value, O.amount, Top)
+    if (I.prefer? = O.key) { set Best = option{pick{key := O.key, why := "preferred", score := S}} }
+    else if (B := Best?) { if (B.why <> "preferred", S > B.score) { set Best = option{pick{key := O.key, why := "score", score := S}} } }
+    else { set Best = option{pick{key := O.key, why := "score", score := S}} }
+  }
+  Best?
+}
+Picks()<reads><decides>:[string]pick = {
+  var Won:[string]pick = map{}
+  Items := Atlas.items
+  for (K : Atlas.order, I := Items[K]) { if (W := Winner[I, Won], set Won[K] = W) {} }
+  Won
+}
+Forecast(Start:float, Months:int)<reads><decides>:[]float = {
+  Won := Picks[]
+  var Each:[]float = for (M := 1..Months) { 0.0 }
+  for (F : Atlas.flows) {
+    if (W := Won[F.of], W.key = F.key) {
+      Last:int = if (F.once?) then F.from else if (T := F.to?) then T else Months - 1
+      for (M := F.from..Min(Last, Months - 1)) { if (set Each[M] += F.amount) {} }
+    }
+  }
+  var Cash:float = Start
+  for (E : Each) { set Cash += E
+    Cash }
+}

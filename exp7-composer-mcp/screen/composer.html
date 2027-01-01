@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exp7 composer</title>
+<!-- The composer's screen, step 2: every box of one layout, edited and saved through the server. The look is the mockup Matthew
+     approved on 2026-12-28 (artboard left, one panel right). build/build-screen.mjs puts the composer's own functions, the MCP
+     Apps SDK, model.js and screen.js into this one file, as plain scripts run in order. -->
+<style>
+  :root { color-scheme: light dark; font: 13px/18px system-ui, sans-serif;
+    --ground: light-dark(#ffffff, #1f2023); --desk: light-dark(#eceef1, #15161a); --ink: light-dark(#1c1d1f, #eceef1); --quiet: light-dark(#55585f, #a9adb5);
+    --rule: light-dark(#dcdee2, #3a3d43); --edge: light-dark(#a9adb5, #63676f); --box: light-dark(#f6f7f8, #2a2c31); --boxedge: light-dark(#80858e, #8a8f98);
+    --blue: light-dark(#1f5fbf, #7fb0f5); --onblue: light-dark(#ffffff, #10203a); --pick: light-dark(#e6eefa, #24344f); --pickink: light-dark(#174a96, #b9d3fa); --warn: light-dark(#8a4b00, #efb36a); --bad: light-dark(#a3261b, #ff9a8f); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); }
+  [hidden] { display: none !important; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { height: 34px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 6px; background: var(--ground); font-weight: 500; cursor: pointer; }
+  button:disabled { color: var(--quiet); opacity: .6; cursor: default; }
+  button.plain { border: 0; background: transparent; color: var(--blue); font-weight: 600; }
+  button.icon { width: 34px; padding: 0; border: 0; background: transparent; color: var(--quiet); display: flex; align-items: center; justify-content: center; }
+  button.main { border: 0; padding: 0 16px; background: var(--blue); color: var(--onblue); font-weight: 600; }
+  button.bad { border: 0; background: transparent; color: var(--bad); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  input, textarea, select { width: 100%; border: 1px solid var(--edge); border-radius: 6px; background: var(--ground); }
+  input, select { height: 34px; padding: 0 8px; } textarea { padding: 8px 10px; line-height: 19px; resize: none; }
+  label, .label { font-size: 12px; line-height: 16px; color: var(--quiet); }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  #app { display: flex; flex-direction: column; overflow: hidden; }
+  /* the toolbar: Matthew's reference image on box toolbar of layout composer (2026-12-28), in our own shapes; one look in light and
+     dark. A tab a layout, the open one lit with a gold mark hanging from the gold line */
+  #bar { flex: none; height: 52px; padding: 0 12px 0 0; display: flex; align-items: center; gap: 6px; background: linear-gradient(#0b111c, #0e1624); border-top: 3px solid #86703f; color-scheme: dark; --blue: #e3c77f; }
+  #tabs { flex: 1; min-width: 0; align-self: stretch; display: flex; overflow-x: auto; scrollbar-width: none; padding-left: 8px; }
+  #tabs button { position: relative; flex: none; height: 100%; padding: 6px 16px 0; border: 0; border-radius: 0; background: transparent; color: #c3b48c; font: 700 14px/18px Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif; letter-spacing: .09em; text-transform: uppercase; }
+  #tabs button:hover { color: #efe6cf; }
+  #tabs button[aria-current=true] { color: #f6f1e4; background: linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / .13)); }
+  #tabs button[aria-current=true]::before { content: ""; position: absolute; top: 0; left: 50%; width: 18px; height: 9px; margin-left: -9px; background: #d0ae62; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  #tabs button:focus-visible { outline-offset: -3px; }
+  #bar button.icon { color: #c3b48c; } #bar button.icon:hover, #bar button.icon[aria-pressed=true] { color: #f6f1e4; } #bar button.icon[aria-pressed=true] { background: rgb(255 255 255 / .13); }
+  #bar button.main { border: 1px solid #e3c77f; background: #cda95a; color: #14110a; margin-left: 4px; }
+  #make { flex: 1; padding: 16px 12px; }
+  #main { flex: 1; min-height: 0; display: flex; }
+  #main.stacked { flex-direction: column; overflow-y: auto; }
+  #left { flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--desk); }
+  /* clip, not hidden: what gets the focus in a shrunk page can't scroll the box or the stage out of place */
+  #stage { position: relative; flex: 1; min-height: 0; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; }
+  /* the artboard is white, as an app's is on the platform, and a built box shows what is under it where its page has no background */
+  #beside { position: absolute; width: 1px; height: 1px; overflow: hidden; visibility: hidden; }
+  #board { position: absolute; background: #fff; box-shadow: 0 0 0 1px var(--edge); }
+  .box { position: absolute; border: 1px solid var(--boxedge); background: var(--box); padding: 6px 8px; font-size: 12px; line-height: 16px; overflow: clip; cursor: grab; }
+  .box.picked { border: 2px solid var(--blue); padding: 5px 7px; background: var(--pick); color: var(--pickink); font-weight: 600; }
+  .dragging .box { cursor: grabbing; }
+  .box > b { font-weight: inherit; }
+  .box > .result { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; color-scheme: light; overflow: hidden; }
+  .result > iframe, .result > img { display: block; width: 100%; height: 100%; border: 0; } .result > img { object-fit: contain; }
+  /* as small as it is: a drop of rain is a few pixels wide */
+  .box.full, .preview .box.full { padding: 0; } .box.full { background: none; } .box.full > b { display: none; }
+  /* on another page: out of sight at its own size, still running */
+  .box.away { visibility: hidden; }
+  /* Preview: the results alone, live; the boxes with none keep a thin outline */
+  .preview .box { cursor: default; border: 0; padding: 7px 9px; background: transparent; color: var(--quiet); font-weight: 400; } .preview .box:not(.full) { outline: 1px dashed var(--edge); outline-offset: -1px; }
+  .preview .box > .result { pointer-events: auto; }
+  #gizmo { position: absolute; pointer-events: none; }
+  #gizmo i { position: absolute; width: 12px; height: 12px; margin: -6px; border: 2px solid var(--blue); background: var(--ground); pointer-events: auto; }
+  #gizmo i.turn { width: 16px; height: 16px; margin: -8px; border-radius: 50%; cursor: grab; }
+  #gizmo i.stem { width: 2px; margin: 0 -1px; border: 0; background: var(--blue); pointer-events: none; }
+  #place { flex: none; padding: 14px 16px 16px; background: var(--ground); border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px; }
+  #numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; }
+  .row label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); }
+  .row input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
+  #panel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--rule); }
+  .stacked #panel { flex: none; border-left: 0; border-top: 1px solid var(--rule); }
+  #head { flex: none; height: 42px; padding: 0 4px 0 14px; } #head span { font-weight: 600; }
+  #list { flex: 0 1 auto; min-height: 66px; max-height: 45%; overflow-y: auto; padding-bottom: 8px; }
+  .stacked #list { max-height: none; }
+  .item { display: flex; align-items: center; } .item.picked { background: var(--pick); }
+  .item > button.pick { flex: 1; min-width: 0; height: 33px; padding: 0 14px; border: 0; border-radius: 0; background: transparent; font-weight: 400; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item.in > button.pick { padding-left: 34px; } .item.picked > button.pick { color: var(--pickink); font-weight: 600; } .item.off > button.pick { color: var(--quiet); }
+  .item > button.fold { flex: none; width: 26px; height: 33px; padding: 0; border: 0; background: transparent; margin-left: 4px; } .item.group > button.pick { padding-left: 4px; font-weight: 500; }
+  .item > span { flex: none; padding-right: 14px; font-size: 12px; color: var(--warn); } .item > span.at { color: var(--quiet); max-width: 45%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .item.note > .gone { flex: 1; min-width: 0; color: var(--quiet); font-size: inherit; padding-right: 8px; } #allNote { color: var(--quiet); } #allField { gap: 2px; } #allField .row { flex-wrap: wrap; } #allField .row > button.plain { padding: 0; }
+  .item.note { min-height: 33px; padding-left: 14px; color: var(--quiet); }
+  /* the pages, as Matthew's box Box list of layout composer has them (2026-12-28): numbers, minus at the far left, plus at the far right */
+  #pageRow { flex: none; height: 42px; padding: 0 8px; display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--rule); }
+  #pageRow button { flex: none; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; } #pageRow > button { font-size: 19px; }
+  #pages { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; } #pages button:first-child { margin-left: auto; } #pages button:last-child { margin-right: auto; }
+  #pages button[aria-current] { background: var(--pick); color: var(--pickink); font-weight: 700; } #pageRow :focus-visible { outline-offset: -2px; }
+  /* a group's states, as the pages are: numbers, minus at the far left, plus at the far right */
+  #stateRow { height: 36px; display: flex; align-items: center; gap: 4px; border: 1px solid var(--rule); border-radius: 6px; } #stateRow button { flex: none; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; } #stateRow > button { font-size: 19px; }
+  #states { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; } #states button:first-child { margin-left: auto; } #states button:last-child { margin-right: auto; }
+  #states button[aria-current] { background: var(--pick); color: var(--pickink); font-weight: 700; } #stateRow :focus-visible { outline-offset: -2px; }
+  #groups { flex: none; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 8px; } #groups button { width: 100%; }
+  /* the fields keep the room they need; a long list scrolls */
+  #edit { flex: 1 0 auto; min-height: 0; padding: 12px 14px 14px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
+  #briefField { flex: 1; min-height: 90px; } #brief { flex: 1; min-height: 0; } .stacked #brief { flex: none; height: 120px; }
+  #none { color: var(--quiet); }
+  #images { display: flex; flex-wrap: wrap; gap: 8px; }
+  .shot { position: relative; width: 64px; height: 48px; border-radius: 6px; background: var(--desk); overflow: hidden; font-size: 11px; line-height: 13px; }
+  .full .shot { width: calc(50% - 4px); height: 88px; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot button { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .65); color: #fff; line-height: 22px; }
+  #addImage { width: 100%; }
+  #foot { flex: none; min-height: 34px; padding: 4px 12px; border-top: 1px solid var(--rule); display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--quiet); }
+  /* on real data the artboard has a frame of its own, so a glance or a picture tells */
+  #stage.real::after { content: "Real data"; position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 3px solid var(--bad); padding: 3px 8px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--bad); }
+  #status { flex: 1; min-width: 0; } #status.bad { color: var(--bad); } #foot button { height: 26px; }
+  /* Change this: in Preview a tap picks what to change; then the panel is about that alone */
+  .picking .box.full { cursor: pointer; } .picking .box.full::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 3px dashed var(--blue); box-shadow: inset 0 0 0 1px var(--ground), 0 0 0 1px var(--ground); } .picking .box > .result { pointer-events: none; }
+  #changeField { gap: 10px; } #change { height: 112px; } #changes { display: flex; flex-direction: column; } #changes:empty { display: none; }
+  #changes div { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule); } #changes span { flex: 1; min-width: 0; overflow-wrap: anywhere; } #changes small { font-size: inherit; color: var(--quiet); } #changes button { flex: none; padding: 0 4px; }
+  .phone #bar { gap: 0; padding-right: 8px; } .touch.touch .phone #bar .icon { width: 38px; padding: 0; }
+  .side #pushField .two, .side #dropField .two { display: flex; flex-direction: column-reverse; }
+  .changing #allField, .changing #stateField, .changing #nameField, .changing #briefField, .changing #imageField, .changing #changeIt, .changing #none, .changing #byField, .changing #fixField { display: none; }
+  #newField, #dropField { gap: 10px; } #appsField { gap: 6px; margin-top: 12px; } #appsNote { color: var(--quiet); overflow-wrap: anywhere; } #appsNote:empty { display: none; } #appsList { display: flex; flex-direction: column; gap: 6px; }
+  #app #appsList button { height: auto; min-height: 44px; padding: 6px 12px; text-align: left; white-space: normal; overflow-wrap: anywhere; } #appsList small { display: block; font-size: 12px; line-height: 16px; color: var(--quiet); } #dropWhat { overflow-wrap: anywhere; } #fixWhy { overflow-wrap: anywhere; }
+  .side #changeField .two { grid-template-columns: 1fr; display: flex; flex-direction: column-reverse; }
+  #pushField, #answerField { gap: 10px; } #sendField { gap: 6px; margin-top: 12px; } #answerWhat { overflow-wrap: anywhere; } #pushNote { color: var(--quiet); overflow-wrap: anywhere; }
+  .phone.changing #place, .phone.changing #list, .phone.changing #groups, .phone.changing #pageRow, .phone.changing #head { display: none !important; }
+  /* touch: a finger's sizes. 16px text, so iOS does not zoom into a field */
+  .touch { font-size: 16px; line-height: 22px; }
+  .touch button { height: 44px; } .touch input:not([type=checkbox]), .touch select { height: 44px; } .touch button.icon { width: 44px; }
+  .touch #bar { gap: 0; padding-right: 8px; } .touch #bar button.main { height: 38px; } .touch #tabs button { padding: 6px 12px 0; }
+  .touch #main #head { height: 48px; } .touch .item > button.pick, .touch .item > button.fold { height: 44px; } .touch .item > button.fold { width: 44px; } .touch .item.in > button.pick { padding-left: 52px; }
+  .touch #pageRow { height: 52px; } .touch #pageRow button { width: 44px; height: 44px; } .touch #stateRow { height: 48px; } .touch #stateRow button { width: 44px; height: 44px; } .touch #foot button { height: 44px; }
+  .touch label, .touch .label { font-size: 13px; } .touch .row label { font-size: 16px; min-height: 44px; } .touch .row input { width: 22px; height: 22px; } .touch .shot button { width: 32px; height: 32px; line-height: 32px; }
+  /* the corners stand outside the box, so a small box keeps its middle to be dragged by. Each takes a press well around it, on its outer sides */
+  .touch #gizmo i.corner { width: 16px; height: 16px; } .touch #gizmo i.turn { width: 22px; height: 22px; margin: -11px; }
+  .touch #gizmo i.corner::after, .touch #gizmo i.turn::after { content: ""; position: absolute; inset: -13px; }
+  .touch #gizmo i.corner:nth-of-type(1) { margin: -15px 0 0 -15px; } .touch #gizmo i.corner:nth-of-type(1)::after { inset: -20px 0 0 -20px; }
+  .touch #gizmo i.corner:nth-of-type(2) { margin: -15px 0 0 -1px; } .touch #gizmo i.corner:nth-of-type(2)::after { inset: -20px -20px 0 0; }
+  .touch #gizmo i.corner:nth-of-type(3) { margin: -1px 0 0 -1px; } .touch #gizmo i.corner:nth-of-type(3)::after { inset: 0 -20px -20px 0; }
+  .touch #gizmo i.corner:nth-of-type(4) { margin: -1px 0 0 -15px; } .touch #gizmo i.corner:nth-of-type(4)::after { inset: 0 0 -20px -20px; }
+  .touch #numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* in the chat a phone shows the layout, and a tap opens it: the chat's own scrolling takes quick drags there */
+  .glance #stage { touch-action: pan-y; cursor: pointer; } .glance .box { cursor: pointer; } .glance #panel { display: none; } .glance #left { width: 100% !important; }
+  #openIt { flex: none; margin: 12px; } .touch #openIt { height: 48px; }
+  /* full screen on a phone: the artboard, and under it a sheet with the rest */
+  .sheet #panel { flex: none; min-height: 0; border-left: 0; border-top: 1px solid var(--rule); box-shadow: 0 -2px 10px rgb(0 0 0 / .14); overflow-y: auto; overscroll-behavior: contain; }
+  .sheet #list { flex: none; max-height: none; min-height: 0; } .sheet #edit { flex: none; } .sheet #brief { flex: none; height: 132px; }
+  .sheet #left { flex: 1; width: 100% !important; }
+  #sheetTop { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 8px 4px 4px; background: var(--ground); position: sticky; top: 0; z-index: 2; }
+  #sheetTop > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; background: transparent; font-weight: 600; text-align: left; }
+  #sheetName { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .sheet:not(.up) #panel > :not(#sheetTop):not(#pageRow), .sheet:not(.up) #place { display: none !important; }
+  .sheet.up #edit { order: 1; } .sheet.up #place { order: 2; } .sheet.up #list { order: 3; border-top: 1px solid var(--rule); } .sheet.up #groups { order: 4; } .sheet.up #pageRow { order: 5; }
+  .sheet.up #sheetTop { border-bottom: 1px solid var(--rule); } .sheet #head { display: none; }
+  .sheet #place { border-top: 0; padding: 4px 14px 16px; }
+  .side #panel { overflow-y: auto; overscroll-behavior: contain; } .side #list, .side #edit { flex: none; max-height: none; } .side #brief { flex: none; height: 132px; } .side #place { border-top: 0; padding: 4px 12px 16px; } .touch.touch .side #numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* a long brief is seen more of: its field grows with it, and then scrolls */
+  .side #brief { field-sizing: content; height: auto; min-height: 132px; max-height: 420px; }
+  .typing #brief, .side.typing #brief { height: 104px; min-height: 0; field-sizing: fixed; }
+  .typing #left, .typing #bar, .typing #foot, .typing #list, .typing #pageRow, .typing #groups { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <div id="tabs" role="group" aria-label="Layouts"></div>
+    <button id="dropIt" class="icon" aria-label="Delete this layout" title="Delete this layout" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 9h12"/></svg></button>
+    <button id="newIt" class="icon" aria-label="New layout, or open an app" title="New layout, or open an app" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 3v12M3 9h12"/></svg></button>
+    <button id="undo" class="icon" aria-label="Undo" title="Undo" hidden disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4 3 7.5 6.5 11"/><path d="M3.5 7.5H11a3.5 3.5 0 0 1 0 7H8"/></svg></button>
+    <button id="preview" class="icon" aria-label="Preview" title="Preview" aria-pressed="false" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 9S4.2 4 9 4s7.500 5 7.500 5-2.700 5-7.500 5S1.500 9 1.500 9z"/><circle cx="9" cy="9" r="2.200"/></svg></button>
+    <button id="mode" class="icon" aria-label="Fullscreen" title="Fullscreen" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path id="modeIcon" d="M11 3h4v4M7 15H3v-4M15 3l-5 5M3 15l5-5"/></svg></button>
+    <button id="send" class="main" hidden>Send</button>
+  </div>
+  <div id="make" hidden>
+    <div id="makeWhy"></div>
+    <p><button id="makeIt">Make this layout</button></p>
+  </div>
+  <div id="main" hidden>
+    <div id="left">
+      <div id="beside" aria-hidden="true" inert></div>
+      <div id="stage" tabindex="0" role="group" aria-label="Artboard. Arrow keys move the picked box."><div id="board"></div><div id="gizmo" hidden></div></div>
+      <div id="place" hidden>
+        <div id="numbers">
+          <div class="field"><label for="nx">Left</label><input id="nx" inputmode="decimal"></div>
+          <div class="field"><label for="ny">Top</label><input id="ny" inputmode="decimal"></div>
+          <div class="field"><label for="nw">Width</label><input id="nw" inputmode="decimal"></div>
+          <div class="field"><label for="nh">Height</label><input id="nh" inputmode="decimal"></div>
+          <div class="field"><label for="nturn">Turn</label><input id="nturn" inputmode="decimal"></div>
+        </div>
+        <div class="two"><button id="forward">Bring forward</button><button id="backward">Send backward</button></div>
+        <div class="row"><label><input id="snap" type="checkbox" checked>Snap to grid</label><button id="remove" class="bad">Delete box</button></div>
+      </div>
+      <button id="openIt" class="main" hidden>Open to edit</button>
+    </div>
+    <div id="panel">
+      <div id="sheetTop" hidden><button id="sheetIt" aria-expanded="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="sheetIcon" d="M4 11l5-5 5 5"/></svg><span id="sheetName"></span></button><button id="sheetAdd" class="plain">Add box</button></div>
+      <div id="head" class="row"><span id="title">Boxes</span><button id="add" class="plain">Add box</button></div>
+      <div id="list"></div>
+      <div id="groups" hidden><button id="group">Group with…</button><button id="split" hidden>Split into boxes</button></div>
+      <div id="pageRow" role="group" aria-label="Pages"><button id="less" class="plain" aria-label="Remove this page" title="Remove this page">−</button><div id="pages"></div><button id="more" class="plain" aria-label="Add a page" title="Add a page">+</button></div>
+      <div id="edit">
+        <div id="none" hidden>Nothing is picked, so this brief is for the whole page: what its boxes are together, and what they do to each other or to another page.</div>
+        <div id="stateField" class="field" hidden><span class="label" id="stateLabel"></span>
+          <div id="stateRow" role="group" aria-labelledby="stateLabel"><button id="stateLess" class="plain" aria-label="Remove this state" title="Remove this state">−</button><div id="states"></div><button id="stateMore" class="plain" aria-label="Add a state" title="Add a state">+</button></div>
+          <div id="everyRow" class="row"><label><input id="every" type="checkbox">In every state</label></div>
+        </div>
+        <div id="allField" class="field" hidden>
+          <div id="allRow" class="row"><label><input id="allPages" type="checkbox"><span id="allLabel">On every page</span></label></div>
+          <div id="ownRow" class="row" hidden><span id="allNote"></span><button id="likeIt" class="plain">Use the shared one</button></div>
+          <div id="hereRow" class="row" hidden><button id="ownIt" class="plain">Change on this page only</button><button id="leaveIt" class="plain">Leave out here</button></div>
+        </div>
+        <div id="nameField" class="field"><label for="boxName">Name</label><input id="boxName"></div>
+        <div id="byField" class="field" hidden><label for="by">Drawn by</label><select id="by"></select></div>
+        <div id="briefField" class="field"><label id="briefLabel" for="brief">Brief</label><textarea id="brief"></textarea></div>
+        <div id="imageField" class="field"><div id="images"></div><button id="addImage">Add reference image</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+        <div id="fixField" class="field" hidden><div id="fixWhy" class="bad"></div><button id="fixIt">Ask for a fix</button></div>
+        <button id="changeIt" hidden>Change this…</button>
+        <div id="changeField" class="field" hidden>
+          <label id="changeLabel" for="change">What should be different?</label>
+          <textarea id="change"></textarea>
+          <div class="two"><button id="changeNo">Cancel</button><button id="changeGo" class="main">Send this change</button></div>
+          <div id="changes"></div>
+        </div>
+        <div id="newField" class="field" hidden>
+          <label for="newName">Name of the new layout</label>
+          <input id="newName">
+          <div class="two"><button id="newNo">Cancel</button><button id="newGo" class="main">Make it</button></div>
+          <div id="appsField" class="field" hidden><span class="label" id="appsLabel">Or open an app from the platform</span><div id="appsNote"></div><div id="appsList" role="group" aria-labelledby="appsLabel"></div></div>
+        </div>
+        <div id="dropField" class="field" hidden>
+          <span class="label">Delete this layout</span>
+          <div id="dropWhat"></div>
+          <div class="two"><button id="dropNo">Cancel</button><button id="dropGo" class="main">Move to Trash</button></div>
+        </div>
+        <div id="pushField" class="field" hidden>
+          <label for="appName">Name in your Apps list</label>
+          <input id="appName">
+          <div class="row"><label><input id="appKeep" type="checkbox">Keep its shape, not fill the window</label></div>
+          <div id="pushNote"></div>
+          <div class="two"><button id="pushNo">Cancel</button><button id="pushGo" class="main">Push to platform</button></div>
+          <div id="sendField" class="field" hidden><label id="sendLabel" for="sendNote"></label><input id="sendNote" maxlength="500" placeholder="What is different?"><button id="sendIt"></button></div>
+        </div>
+        <div id="answerField" class="field" hidden>
+          <span class="label" id="answerLabel"></span>
+          <div id="answerWhat"></div>
+          <div class="two"><button id="answerNo">Decline</button><button id="answerGo" class="main">Accept</button></div>
+          <button id="answerLater">Not now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="foot"><div id="status" role="status">Connecting to the host…</div><button id="changeThis" aria-pressed="false" hidden>Change this</button><button id="realThis" aria-pressed="false" hidden>My real data</button><button id="pushThis" hidden>Push app</button><button id="again" hidden>Try again</button></div>
+</div>
+<script>/*@GEOMETRY@*/</script>
+<script>/*@APPS@*/</script>
+<script>/*@MODEL@*/</script>
+<script>/*@LINK@*/
+/*@APPS2@*/</script>
+<script>/*@PIECES@*/</script>
+<script>/*@SCREEN@*/</script>
+</body>
+</html>
