@@ -42,19 +42,21 @@ Neck: keep the visible neck short. Measure from the bottom of the chin, where th
 
 **Anime faces: a projected 2D face often reads better than sculpted features.** In a blind 3-way test this beat both the guide alone and a build with sculpted nose, mouth and ears.
 
-Keep the 3D head smooth—no modelled eyes, nose or mouth—but give it a strong silhouette: skull mass, a cheek turn, a chin, and a jaw underside that separates chin from neck.
+Keep the 3D head smooth—no modelled eyes or mouth—but give it a strong silhouette: skull mass, a cheek turn, a chin, and a jaw underside that separates chin from neck. The nose is a drawn mark plus a small profile wedge (below), not a sculpted feature that reads from the front.
 
 Confirm any head sculpt actually reaches the final mesh. A sculpt left on a copy that never transfers is a common bug and leaves an egg head with no chin and a neck that looks too long.
 
 Draw eyes, brows, nose and mouth as crisp 2D shapes in the face fragment shader (anti-aliased signed-distance shapes) in a 2D face space. Map front-hemisphere points with a blend of head-local X and cylindrical azimuth around the face contour so features wrap the cheeks naturally.
 
-Adapt to view angle from the camera's yaw and pitch relative to the head: the far eye narrows and vanishes toward profile, the near eye narrows to a side-view shape, the nose shifts from a small front mark to an angled three-quarter line, and placement corrects when seen from above or below.
+Adapt to view angle from the camera's yaw and pitch relative to the head: the far eye narrows and vanishes toward profile, the near eye narrows to a side-view shape, the drawn nose stays short (see below), and placement corrects when seen from above or below.
 
 An optional slight flatten of the face toward the camera reduces close-up perspective distortion.
 
 Because the features sit on the face surface, bangs and hair cover them through normal depth and there is no eye clipping.
 
 Eyes: design the head first and size the eyes to fit it, about one eye width apart. Never widen or flatten the head to hit eye numbers. The iris is slightly taller than wide with a dark rim, a lid shadow under the upper lash, a lash that tapers from the inner corner outward, and highlights on the same side in both eyes.
+
+Nose on a projected face: keep the front nose a small drawn mark, a dot or short dash with a faint shadow beside it. In three-quarter view, keep the drawn nose short, a small angled hook or curve at the tip rather than a long line down the bridge. Toward profile, fade the drawn nose out gradually (gone by about 75°) and let the head outline show the nose. A drawn mark cannot change the outline, so give the smooth head a small nose in the profile outline: a narrow, low wedge on the midline at the drawn nose's height, rising from near eye level to a tip that reaches about the forehead line, then falling back to the face above the mouth. The face grid must be dense enough to hold the tip. Keep the simplified face normals so the wedge casts no shadow from the front. Check front, three-quarter and profile: the front stays a small mark, and the profile outline shows a small nose. Keep the nose at the same height in every view.
 
 Learned from rotejin's Chiwa-chan 3D production record (https://x.com/rotejin/status/2133590854665445515).
 
