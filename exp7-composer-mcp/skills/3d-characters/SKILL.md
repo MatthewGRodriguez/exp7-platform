@@ -78,6 +78,12 @@ Give each arm 3 helper bones around the elbow that share the bend, plus 2–3 fo
 
 Test bent and twisted poses (elbow 90° and 150°, wrist twisted 170°) and the breath loop on the evaluated mesh, and measure the arm's thinnest cross-section against rest with a plane slice.
 
+**Example-based shoulder weights (volumetric ARAP fit).** Optional knowledge to learn from when automatic bone-heat weights leak upper-arm influence onto the torso and armpit, so raising the arm pinches the deltoid, collapses the armpit, or pushes clothing into the body. Blind A/B preferred this over the heat weights alone (source: gznnk_, https://x.com/gznnk_/status/2139266349931315213). No required structure, files, or tools; it sets no style.
+
+Fill the upper body and arms with interior tetrahedra (Delaunay over surface verts plus interior points filtered by generalized winding number so nothing bridges the armpit air gap). Run volumetric as-rigid-as-possible (ARAP) for key arm poses (overhead ~170°, side 90°, forward 90°, across the body) with the torso core and distal arm pinned. Only in the shoulder / armpit / deltoid / upper chest / upper back band, least-squares fit non-negative, sum-to-1, sparse (≤4 bones per vertex) LBS weights to those targets with a surface Laplacian smoothness term, and blend into the original weights at the region boundary so the rest pose is unchanged. Free local tools: Blender Python plus numpy/scipy. Re-transfer garment weights from the nearest body face afterwards (same as Garment weights above).
+
+Checks: max single-edge weight jump in the shoulder ≤ ~0.30 (weak smoothing made clips and self-intersections worse); inverted tets and body self-intersections should drop in forward / side / cross poses; garment clips should drop or stay flat; confirm with zoomed shoulder / armpit renders, because differences are invisible at full-body distance. At ~170° overhead without clavicle rotation, LBS still keeps some armpit crease. On the test character (base → solved): forward jacket clips 18 → 3, tank clips 6 → 0; body self-intersections forward 4 → 0 and across-body 10 → 0; inverted tets down 35–58% across poses; forward shoulder minimum thickness 6.0 → 9.2 mm. Overhead traded slightly more self-intersection (62 → 70) for fewer inverted tets and jacket clips.
+
 ## How to approach a box
 
 1. Read the brief for age, build, pose or action, clothing, mood, and how large the character will appear. Turn vague words into visible features.
