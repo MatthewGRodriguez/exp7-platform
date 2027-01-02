@@ -30,6 +30,8 @@ Legs: crotch near half the height, soft tapered thighs, a gentle calf curve. Kee
 
 Settle the head before fitting facial details, and fit features to the head rather than reshaping it. Use ratios as checks to catch unintended changes, not as targets; do not resize a good silhouette just to hit a number.
 
+Neck: keep the visible neck short. Measure from the bottom of the chin, where the jaw underside overhangs the neck, to where the neck widens into the trapezius and shoulders. About 0.25–0.35 head lengths looked right for slim anime builds; builds with a proper chin that measured 0.39–0.44 read as long. Shorten it by lowering the whole head (chin, jaw and face together) toward the shoulders and letting the shoulders and trapezius rise a little toward the neck, rather than by shrinking the head. Keep the neck slim but not thread-like, about 0.32–0.38 head lengths wide. Check the chin underside on the final mesh: there should be a clean forward step in the side profile under the chin. Use these as checks, not targets.
+
 **Faces.** Sculpting first beat building from a few smooth forms in a blind pick: shape brow, cheekbones, nose bridge and tip, lips and a tapered jaw on a dense subdivided head (Blender Python grab, inflate, crease and smooth strokes work headless), then shrinkwrap a clean quad mesh onto it. Keep that mesh dense enough (about 192×128 on a head) or eye openings go jagged, apply the shrinkwrap and check it actually moved the mesh, and skip a baked normal map if it streaks. Measure before fixing (head width ratio, jaw taper, nose depth past the forehead). Add hair last as its own layer and confirm with and without hair that the face didn't change. Aim for appeal (clear big shapes, a friendly expression), not a pixel match to the reference—chasing the reference made faces stern or uncanny. For stylized eyes, carve them inward like a shallow bowl, put a flat circular iris/pupil disc sized to the opening (an oval disc stretches into wedges), and keep lids in front so they hold at 3/4 and side. A soft shadow under the nose helps it read from the front; check the side, where simple noses can vanish. Faces are still the hardest part.
 
 **Anime look.** When a brief asks for anime, keep the sculpt-first body and get the look from shading and drawn features, not from the mesh. This beat a build that already had plain cel shading and outlines in a blind pick (Jan 2027):
@@ -80,7 +82,7 @@ Test bent and twisted poses (elbow 90° and 150°, wrist twisted 170°) and the 
 - Acceptable front, thin fake side
 - Idle too small to see; head bob from chest lift or turn; colours that only look right in Blender
 - Cap-like hair; eyes as flat dots or bulging balls
-- Long thin neck and narrow shoulders dominating the full-body mismatch
+- Long thin neck and narrow shoulders dominating the full-body mismatch (use the Neck check under Anime body proportions)
 
 ## Check before calling it done
 
