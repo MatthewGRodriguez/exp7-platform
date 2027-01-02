@@ -18,7 +18,7 @@
   var st = { focus: '', said: { t: 'Connecting to the host…', bad: false }, again: '', off: {}, dark: false, base: null, working: [], fresh: {}, layout: null, failed: [], rev: null, open: null, page: '', gone: null, mode: 'inline', sel: null, folded: {}, grouping: false, drag: null, frame: null,
     wait: [], saving: false, tries: 0, undo: [], typing: null, sendNext: false, notes: [], shots: {}, asked: 0,
     asks: {}, results: {}, changes: {}, built: {}, preview: false, picking: false, changing: null, words: {}, from: false, platform: null, canReal: null, real: null, pushing: false, pushNext: false, up: false, phone: false, modes: [], inset: { top: 0, right: 0, bottom: 0, left: 0 }, watch: null, layouts: [], data: {}, loading: {}, dirty: {}, shut: {}, at: {}, taken: [], fails: {}, sent: [], stale: '', whole: false, offer: null };
-  var app = new M.App({ name: 'Exp7 composer', version: '0.41.0' }, {}, { autoResize: true });
+  var app = new M.App({ name: 'Exp7 composer', version: '0.42.0' }, {}, { autoResize: true });
 
   /* ---- the panel's fields. The boxes of the panel show them (bar.js); here each is what it holds. What is set is told to its box; what the person does there comes back as the event it is ----
    * up: the field it is in. n: the number of the last word typed in it. items: what is in a list, each with press(), which is not told */
