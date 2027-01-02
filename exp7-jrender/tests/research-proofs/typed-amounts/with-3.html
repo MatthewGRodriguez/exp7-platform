@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expenses</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+  }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    color: #1d1f23;
+    container-type: size;
+    container-name: box;
+  }
+  .app {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    gap: clamp(2px, 2cqmin, 14px);
+    padding: clamp(2px, 3cqmin, 20px);
+    font-size: clamp(6px, 4.2cqmin, 20px);
+    min-width: 0; min-height: 0;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.4em;
+    font-weight: 650;
+    line-height: 1.15;
+    flex: none;
+  }
+  .entry {
+    display: flex;
+    gap: 0.4em;
+    flex: none;
+    min-width: 0;
+  }
+  .entry input, .entry button {
+    font: inherit;
+    min-width: 0;
+    padding: 0.45em 0.6em;
+    border-radius: 0.4em;
+    border: 1px solid #c6cad2;
+    background: #fff;
+    color: inherit;
+  }
+  #name { flex: 2 1 0; }
+  #amount { flex: 1 1 0; text-align: right; }
+  #add {
+    flex: none;
+    background: #2657d6;
+    border-color: #2657d6;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #add:active { background: #1c44ab; }
+  input:focus-visible, button:focus-visible {
+    outline: 2px solid #2657d6; outline-offset: 1px;
+  }
+  input[aria-invalid="true"] { border-color: #c62828; }
+  #error {
+    flex: none;
+    margin: 0;
+    color: #b71c1c;
+    font-size: 0.85em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  #error:empty { display: none; }
+  #list {
+    list-style: none;
+    margin: 0; padding: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 0.5em;
+    border: 1px solid #e0e3e8;
+  }
+  #list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6em;
+    padding: 0.5em 0.7em;
+    border-bottom: 1px solid #eef0f3;
+    min-width: 0;
+  }
+  #list li:last-child { border-bottom: none; }
+  #list .n { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+  #list .a { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #list:empty::before {
+    content: "No expenses yet";
+    display: block;
+    padding: 0.7em;
+    color: #7a808b;
+  }
+  .totalrow {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.6em;
+    font-size: 1.15em;
+    font-weight: 650;
+    min-width: 0;
+  }
+  .totalrow span { white-space: nowrap; }
+  #total { font-variant-numeric: tabular-nums; }
+  .fit { display: inline-block; max-width: 100%; }
+</style>
+</head>
+<body>
+<main class="app">
+  <h1><span class="fit">Expenses</span></h1>
+  <form class="entry" id="form" novalidate>
+    <input id="name" type="text" placeholder="Expense" aria-label="Expense name" autocomplete="off" enterkeyhint="next">
+    <input id="amount" type="text" inputmode="decimal" placeholder="0.00" aria-label="Amount" autocomplete="off" enterkeyhint="done">
+    <button id="add" type="submit">Add</button>
+  </form>
+  <p id="error" role="alert" aria-live="assertive"></p>
+  <ul id="list" aria-label="Expenses added"></ul>
+  <div class="totalrow"><span class="fit">Total</span><span class="fit" id="total">0.00</span></div>
+</main>
+<script>
+(() => {
+  "use strict";
+  const nameEl = document.getElementById("name");
+  const amountEl = document.getElementById("amount");
+  const form = document.getElementById("form");
+  const listEl = document.getElementById("list");
+  const totalEl = document.getElementById("total");
+  const errorEl = document.getElementById("error");
+
+  // Money is kept in whole cents.
+  let totalCents = 0;
+
+  const fmt = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const showCents = (c) => fmt.format(c / 100);
+
+  // Reads a typed amount. Grouping commas, currency signs and spaces are taken out;
+  // what is left must be a valid amount, or it fails and says why (no fallback).
+  function readCents(text) {
+    const raw = text;
+    const cleaned = raw.replace(/[\s,\u00A0\u202F]/g, "").replace(/\p{Sc}/gu, "");
+    if (cleaned === "") {
+      return { error: raw.trim() === "" ? "Enter an amount." : "\u201C" + raw.trim() + "\u201D has no number in it." };
+    }
+    if (cleaned.startsWith("-")) return { error: "The amount can't be negative." };
+    const m = /^(\d*)(?:\.(\d*))?$/.exec(cleaned);
+    if (!m || (m[1] === "" && (m[2] === undefined || m[2] === ""))) {
+      return { error: "\u201C" + raw.trim() + "\u201D isn't a number." };
+    }
+    const whole = m[1] === "" ? "0" : m[1];
+    const frac = m[2] === undefined ? "" : m[2];
+    if (frac.length > 2) return { error: "Use at most two digits after the point." };
+    const cents = Number(whole) * 100 + Number((frac + "00").slice(0, 2));
+    if (!Number.isSafeInteger(cents)) return { error: "That amount is too large." };
+    if (cents === 0) return { error: "The amount must be more than zero." };
+    return { cents };
+  }
+
+  function fail(message, field) {
+    errorEl.textContent = message;
+    nameEl.removeAttribute("aria-invalid");
+    amountEl.removeAttribute("aria-invalid");
+    if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); }
+  }
+
+  function clearError() {
+    errorEl.textContent = "";
+    nameEl.removeAttribute("aria-invalid");
+    amountEl.removeAttribute("aria-invalid");
+  }
+
+  // Text shrinks to fit its space rather than being cut off.
+  function fitOne(el) {
+    el.style.fontSize = "";
+    const box = el.parentElement;
+    if (!box) return;
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    let guard = 40;
+    while (guard-- > 0 && size > 1 && (el.scrollWidth > el.clientWidth + 0.5 || box.scrollWidth > box.clientWidth + 0.5)) {
+      size *= 0.92;
+      el.style.fontSize = size + "px";
+    }
+  }
+  function fitAll() {
+    document.querySelectorAll(".fit, #list .n, #list .a").forEach(fitOne);
+  }
+
+  function add() {
+    const name = nameEl.value.trim();
+    const amount = readCents(amountEl.value);
+    if (name === "") { fail("Enter a name for the expense.", nameEl); return; }
+    if (amount.error) { fail(amount.error, amountEl); return; }
+    const next = totalCents + amount.cents;
+    if (!Number.isSafeInteger(next)) { fail("The total would be too large.", amountEl); return; }
+    clearError();
+
+    const li = document.createElement("li");
+    const n = document.createElement("span");
+    n.className = "n";
+    n.textContent = name;
+    const a = document.createElement("span");
+    a.className = "a";
+    a.textContent = showCents(amount.cents);
+    li.append(n, a);
+    listEl.append(li);
+    li.scrollIntoView({ block: "nearest" });
+
+    totalCents = next;
+    totalEl.textContent = showCents(totalCents);
+
+    nameEl.value = "";
+    amountEl.value = "";
+    nameEl.focus();
+    fitOne(n); fitOne(a); fitOne(totalEl);
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); add(); });
+  nameEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); amountEl.focus(); }
+  });
+  [nameEl, amountEl].forEach((el) => el.addEventListener("input", () => {
+    if (el.getAttribute("aria-invalid") === "true") clearError();
+  }));
+
+  new ResizeObserver(fitAll).observe(document.body);
+  totalEl.textContent = showCents(totalCents);
+  fitAll();
+})();
+</script>
+</body>
+</html>

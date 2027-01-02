@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expenses</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f5f6f8; color: #1d2330;
+    display: flex; flex-direction: column; overflow: hidden;
+    font-size: clamp(8px, 4vmin, 20px);
+  }
+  header, form, footer, #status { flex: 0 0 auto; padding: 0.6em 0.8em; }
+  header { background: #1d2330; color: #fff; }
+  h1 { margin: 0; font-size: 1.3em; font-weight: 600; }
+  form { display: flex; gap: 0.5em; background: #fff; border-bottom: 1px solid #dde1e8; min-width: 0; }
+  form input {
+    font: inherit; min-width: 0; padding: 0.45em 0.6em;
+    border: 1px solid #c5cbd6; border-radius: 0.4em; background: #fff; color: inherit;
+  }
+  #name { flex: 2 1 0; }
+  #amount { flex: 1 1 0; text-align: right; }
+  #add {
+    font: inherit; flex: 0 0 auto; padding: 0.45em 0.9em; border: 0; border-radius: 0.4em;
+    background: #2f6fed; color: #fff; font-weight: 600; cursor: pointer;
+  }
+  #add:active { background: #2457c0; }
+  #status { color: #b3261e; font-size: 0.85em; padding-top: 0; padding-bottom: 0; min-height: 0; }
+  #status:empty { display: none; }
+  #status:not(:empty) { padding-top: 0.4em; padding-bottom: 0.4em; background: #fdecea; }
+  main { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
+  #list { list-style: none; margin: 0; padding: 0; }
+  #list li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 0.8em;
+    padding: 0.55em 0.8em; border-bottom: 1px solid #e6e9ef; background: #fff;
+    white-space: nowrap; overflow: hidden;
+  }
+  #list li .amt { font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+  #list li .nm { flex: 0 1 auto; }
+  #empty { padding: 1em 0.8em; color: #6b7385; white-space: nowrap; overflow: hidden; }
+  footer {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 0.8em;
+    background: #fff; border-top: 1px solid #dde1e8; font-weight: 600; white-space: nowrap; overflow: hidden;
+  }
+  #total { font-size: 1.2em; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <header><h1 class="fit">Expenses</h1></header>
+  <form id="entry" autocomplete="off" novalidate>
+    <input id="name" type="text" placeholder="Expense" aria-label="Expense name">
+    <input id="amount" type="text" inputmode="decimal" placeholder="Amount" aria-label="Amount">
+    <button id="add" type="submit">Add</button>
+  </form>
+  <div id="status" role="alert" aria-live="assertive"></div>
+  <main>
+    <div id="empty" class="fit">No expenses yet</div>
+    <ul id="list"></ul>
+  </main>
+  <footer class="fit"><span>Total</span><span id="total">0.00</span></footer>
+<script>
+(function () {
+  "use strict";
+  var nameEl = document.getElementById("name");
+  var amountEl = document.getElementById("amount");
+  var form = document.getElementById("entry");
+  var listEl = document.getElementById("list");
+  var totalEl = document.getElementById("total");
+  var statusEl = document.getElementById("status");
+  var emptyEl = document.getElementById("empty");
+
+  var expenses = []; // { name, cents }
+
+  // Format whole cents as a plain amount with grouping commas.
+  function formatCents(cents) {
+    var neg = cents < 0;
+    var abs = Math.abs(cents);
+    var whole = Math.floor(abs / 100);
+    var frac = abs % 100;
+    var w = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + w + "." + (frac < 10 ? "0" : "") + frac;
+  }
+
+  // Read a typed amount: grouping commas, currency signs and spaces are taken out,
+  // what is left must be a valid number with at most two decimals, or it fails and says why.
+  function parseAmount(text) {
+    var cleaned = text.replace(/[\s,\u00a0\u202f]/g, "").replace(/\p{Sc}/gu, "");
+    if (cleaned === "") {
+      throw new Error(text.trim() === "" ? "Amount is empty." : "Amount \u201c" + text + "\u201d has no number in it.");
+    }
+    var m = /^([+-]?)(\d*)(?:\.(\d*))?$/.exec(cleaned);
+    if (!m || (m[2] === "" && (m[3] === undefined || m[3] === ""))) {
+      throw new Error("Amount \u201c" + text + "\u201d is not a number.");
+    }
+    var fracStr = m[3] || "";
+    if (fracStr.length > 2) {
+      throw new Error("Amount \u201c" + text + "\u201d has more than two decimal places.");
+    }
+    var wholeStr = m[2] || "0";
+    var cents = Number(wholeStr) * 100 + Number((fracStr + "00").slice(0, 2));
+    if (!Number.isSafeInteger(cents)) {
+      throw new Error("Amount \u201c" + text + "\u201d is too large.");
+    }
+    return m[1] === "-" ? -cents : cents;
+  }
+
+  // Shrink an element's text until it fits its box; nothing is cut off.
+  function fit(el) {
+    el.style.fontSize = "";
+    var size = parseFloat(getComputedStyle(el).fontSize);
+    var guard = 0;
+    while (el.scrollWidth > el.clientWidth + 0.5 && size > 1 && guard < 200) {
+      size = size * 0.92;
+      el.style.fontSize = size + "px";
+      guard++;
+    }
+  }
+
+  function fitAll() {
+    var els = document.querySelectorAll(".fit, #list li");
+    for (var i = 0; i < els.length; i++) fit(els[i]);
+  }
+
+  function showError(msg) { statusEl.textContent = msg; }
+  function clearError() { statusEl.textContent = ""; }
+
+  function render() {
+    listEl.textContent = "";
+    var total = 0;
+    for (var i = 0; i < expenses.length; i++) {
+      var e = expenses[i];
+      total += e.cents;
+      var li = document.createElement("li");
+      var nm = document.createElement("span");
+      nm.className = "nm";
+      nm.textContent = e.name;
+      var amt = document.createElement("span");
+      amt.className = "amt";
+      amt.textContent = formatCents(e.cents);
+      li.appendChild(nm);
+      li.appendChild(amt);
+      listEl.appendChild(li);
+    }
+    totalEl.textContent = formatCents(total);
+    emptyEl.style.display = expenses.length ? "none" : "";
+    fitAll();
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = nameEl.value.trim();
+    if (name === "") {
+      showError("Name is empty.");
+      nameEl.focus();
+      return;
+    }
+    var cents;
+    try {
+      cents = parseAmount(amountEl.value);
+    } catch (err) {
+      showError(err.message);
+      amountEl.focus();
+      return;
+    }
+    clearError();
+    expenses.push({ name: name, cents: cents });
+    nameEl.value = "";
+    amountEl.value = "";
+    nameEl.focus();
+    render();
+    var last = listEl.lastElementChild;
+    if (last) last.scrollIntoView({ block: "nearest" });
+  });
+
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(fitAll).observe(document.body);
+  } else {
+    showError("Resize watching is not available here; text fit is set once at load.");
+  }
+  render();
+})();
+</script>
+</body>
+</html>
