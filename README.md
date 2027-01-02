@@ -34,7 +34,7 @@ Node 22 or newer. The apps MCP runs apps on macOS, and on Linux where `unshare -
 (cd exp7-apps-mcp && npm ci && npm run build)
 cd exp7-jrender
 node tests/run.mjs                                                 # the platform, the launcher, the viewer, the renderer
-node tests/run.mjs appsmcp together composermcp research composersealed composerlive composeronline composerapp     # the two servers, and the composer app
+node tests/run.mjs appsmcp together composermcp research researchproof composersealed composerlive composeronline composerapp     # the two servers, and the composer app
 ```
 
 Name any layers to run only those. `tests/composer-app/browser.mjs` and `tests/composer-app/more.mjs` run the composer app, and `tests/composer-app/platform.mjs` a person's own platform screens, in Chrome or WebKit, with the whole platform; `tests/launcher-browser.mjs` runs the launcher. They need `playwright-core`, so they are run by hand.

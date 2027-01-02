@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; }
+  body {
+    background: #14161c; color: #f2f3f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  #box {
+    box-sizing: border-box; width: 100%; height: 100%;
+    container-type: size;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+    padding: 4cqmin;
+  }
+  #name {
+    font-size: clamp(8px, 7cqmin, 48px); font-weight: 600; text-align: center;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #streakWrap { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  #streak { font-size: clamp(16px, 36cqmin, 280px); font-weight: 800; font-variant-numeric: tabular-nums; }
+  #unit { font-size: clamp(6px, 4.5cqmin, 28px); opacity: .65; margin-top: 1.5cqmin; }
+  #days {
+    display: flex; width: 100%; gap: 1.2cqmin; justify-content: center;
+  }
+  .day {
+    flex: 1 1 0; min-width: 0; max-width: 12cqmin; aspect-ratio: 1 / 1.6;
+    border: none; border-radius: 1.6cqmin; padding: 0; margin: 0;
+    background: #2a2e38; color: #9aa0ab;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 1cqmin; box-sizing: border-box;
+    font: inherit; font-size: clamp(5px, 2.6cqmin, 16px);
+  }
+  .day[data-done="yes"] { background: #3ecf8e; color: #0c2a1d; }
+  .day.today { outline: .6cqmin solid #f2f3f5; outline-offset: .4cqmin; cursor: pointer; }
+  .day:not(.today) { cursor: default; }
+  #hint { font-size: clamp(6px, 3.6cqmin, 22px); opacity: .55; text-align: center; }
+</style>
+</head>
+<body>
+<div id="box">
+  <div id="name"></div>
+  <div id="streakWrap">
+    <div id="streak">0</div>
+    <div id="unit">day streak</div>
+  </div>
+  <div id="days"></div>
+  <div id="hint">Tap today to mark it</div>
+</div>
+<script>
+(function () {
+  const exp7 = globalThis.exp7;
+  const nameEl = document.getElementById('name');
+  const streakEl = document.getElementById('streak');
+  const unitEl = document.getElementById('unit');
+  const daysEl = document.getElementById('days');
+  const hintEl = document.getElementById('hint');
+
+  let habit = null;
+  let today = null;
+  let lastShown = null;
+
+  // Dates as UTC midnight so day steps never drift with daylight saving.
+  function parse(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
+  }
+  function fmt(t) {
+    const d = new Date(t);
+    const p = n => String(n).padStart(2, '0');
+    return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate());
+  }
+  const DAY = 86400000;
+  const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+  function doneSet() {
+    return new Set(habit && Array.isArray(habit.days) ? habit.days : []);
+  }
+
+  // Streak: consecutive done days ending today; if today is not done yet,
+  // the run ending yesterday still counts.
+  function streak(done) {
+    let t = parse(today);
+    if (!done.has(fmt(t))) t -= DAY;
+    let n = 0;
+    while (done.has(fmt(t))) { n++; t -= DAY; }
+    return n;
+  }
+
+  function render() {
+    if (!habit || typeof today !== 'string') return;
+    nameEl.textContent = habit.name == null ? '' : String(habit.name);
+    const done = doneSet();
+    const n = streak(done);
+    streakEl.textContent = String(n);
+    unitEl.textContent = 'day streak';
+    hintEl.textContent = done.has(today) ? 'Done today. Tap today to undo' : 'Tap today to mark it done';
+
+    const end = parse(today);
+    const frag = document.createDocumentFragment();
+    for (let i = 13; i >= 0; i--) {
+      const t = end - i * DAY;
+      const key = fmt(t);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'day' + (i === 0 ? ' today' : '');
+      b.dataset.day = key;
+      b.dataset.done = done.has(key) ? 'yes' : 'no';
+      b.textContent = LETTERS[new Date(t).getUTCDay()];
+      b.setAttribute('aria-label', key + (done.has(key) ? ', done' : ', not done'));
+      if (i === 0) {
+        b.setAttribute('aria-pressed', done.has(key) ? 'true' : 'false');
+        b.addEventListener('click', toggleToday);
+      } else {
+        b.tabIndex = -1;
+      }
+      frag.appendChild(b);
+    }
+    daysEl.replaceChildren(frag);
+
+    if (n !== lastShown) {
+      lastShown = n;
+      exp7.set('habit.shown', n);
+    }
+  }
+
+  function toggleToday() {
+    if (!habit || typeof today !== 'string') return;
+    const done = doneSet();
+    if (done.has(today)) done.delete(today); else done.add(today);
+    const days = Array.from(done).sort();
+    exp7.set('habit', Object.assign({}, habit, { days }));
+  }
+
+  exp7.watch('today', v => { today = v; render(); });
+  exp7.watch('habit', v => { habit = v; render(); });
+})();
+</script>
+</body>
+</html>

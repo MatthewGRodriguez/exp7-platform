@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #12161c; color: #eef2f6;
+    overflow: hidden;
+  }
+  #box {
+    box-sizing: border-box;
+    width: 100%; height: 100%;
+    container-type: size;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between;
+    padding: 6cqmin 4cqmin;
+  }
+  #name {
+    margin: 0; text-align: center; font-weight: 600;
+    font-size: clamp(10px, 7cqmin, 48px);
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #streakWrap { display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: center; }
+  #streak {
+    font-weight: 800; line-height: 1;
+    font-size: clamp(24px, 38cqmin, 320px);
+    font-variant-numeric: tabular-nums;
+  }
+  #unit { opacity: .65; font-size: clamp(8px, 4.5cqmin, 28px); margin-top: 1cqmin; }
+  #days {
+    display: grid; grid-template-columns: repeat(14, 1fr);
+    gap: 1.2cqmin; width: 100%;
+  }
+  .day {
+    display: flex; flex-direction: column; align-items: center; gap: .8cqmin;
+    background: none; border: 0; padding: 0; color: inherit; font: inherit;
+    min-width: 0;
+  }
+  .dot {
+    width: 100%; aspect-ratio: 1; border-radius: 50%;
+    background: #2a313b; box-sizing: border-box;
+  }
+  .day[data-done="yes"] .dot { background: #3ecf8e; }
+  .lbl { font-size: clamp(6px, 2.4cqmin, 14px); opacity: .55; }
+  .day.today .lbl { opacity: 1; font-weight: 700; }
+  .day.today { cursor: pointer; }
+  .day.today .dot { outline: .5cqmin solid #eef2f6; outline-offset: .4cqmin; }
+  .day.today:focus-visible .dot { outline-color: #7cc4ff; }
+  #hint { opacity: .5; font-size: clamp(7px, 3cqmin, 18px); margin-top: 2cqmin; text-align: center; }
+  #bottom { width: 100%; display: flex; flex-direction: column; align-items: center; }
+</style>
+</head>
+<body>
+<div id="box">
+  <h1 id="name"></h1>
+  <div id="streakWrap">
+    <div id="streak">0</div>
+    <div id="unit">day streak</div>
+  </div>
+  <div id="bottom">
+    <div id="days"></div>
+    <div id="hint">Tap today to mark it</div>
+  </div>
+</div>
+<script>
+(function () {
+  const exp7 = globalThis.exp7;
+  const elName = document.getElementById('name');
+  const elStreak = document.getElementById('streak');
+  const elUnit = document.getElementById('unit');
+  const elDays = document.getElementById('days');
+  const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+  let habit = null;
+  let today = null;
+  let lastShown = null;
+
+  function toMs(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
+  }
+  function fromMs(ms) {
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+  function addDays(s, n) { return fromMs(toMs(s) + n * 86400000); }
+
+  function streakOf(doneSet, t) {
+    let d = doneSet.has(t) ? t : addDays(t, -1);
+    let n = 0;
+    while (doneSet.has(d)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  function toggleToday() {
+    if (!habit || !today) return;
+    const days = Array.isArray(habit.days) ? habit.days.slice() : [];
+    const i = days.indexOf(today);
+    let next;
+    if (i >= 0) next = days.filter(d => d !== today);
+    else next = days.concat([today]).sort();
+    exp7.set('habit', Object.assign({}, habit, { days: next }));
+  }
+
+  function render() {
+    if (!habit || !today || !/^\d{4}-\d{2}-\d{2}$/.test(today)) return;
+    const doneSet = new Set(Array.isArray(habit.days) ? habit.days : []);
+    elName.textContent = habit.name == null ? '' : String(habit.name);
+
+    const n = streakOf(doneSet, today);
+    elStreak.textContent = String(n);
+    elUnit.textContent = n === 1 ? 'day streak' : 'day streak';
+    if (n !== lastShown) {
+      lastShown = n;
+      exp7.set('habit.shown', n);
+    }
+
+    elDays.textContent = '';
+    for (let k = 13; k >= 0; k--) {
+      const d = addDays(today, -k);
+      const isToday = k === 0;
+      const el = document.createElement(isToday ? 'button' : 'div');
+      el.className = 'day' + (isToday ? ' today' : '');
+      el.dataset.day = d;
+      el.dataset.done = doneSet.has(d) ? 'yes' : 'no';
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      const lbl = document.createElement('span');
+      lbl.className = 'lbl';
+      lbl.textContent = LETTERS[new Date(toMs(d)).getUTCDay()];
+      el.append(dot, lbl);
+      if (isToday) {
+        el.type = 'button';
+        el.setAttribute('aria-pressed', doneSet.has(d) ? 'true' : 'false');
+        el.setAttribute('aria-label', 'Today, ' + (doneSet.has(d) ? 'done' : 'not done'));
+        el.addEventListener('click', toggleToday);
+      } else {
+        el.setAttribute('aria-label', d + ', ' + (doneSet.has(d) ? 'done' : 'not done'));
+      }
+      elDays.appendChild(el);
+    }
+  }
+
+  exp7.watch('habit', v => { habit = v; render(); });
+  exp7.watch('today', v => { today = v; render(); });
+})();
+</script>
+</body>
+</html>
