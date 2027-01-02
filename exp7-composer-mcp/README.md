@@ -54,6 +54,16 @@ Craft notes the agent can load when a box brief needs them, and skip otherwise. 
 in boxes or the platform. Today: `3d-characters`, for a brief that asks for a 3D person. The always-loaded composer instructions
 only point at the list; the skill text stays out of every turn until the agent reads it.
 
+### Look for work already done (0.43.0)
+
+`find_prior_work` is an optional tool for the agent: before it builds a box in a field others have worked in (a kind of chart, a game's feel, drawing a character), it may look for what was already found. It looks in three places side by side, each on its own:
+
+- `exp7`: this repo's own findings, on this computer: the optional skills in `skills/` and the notes in [`docs/research/`](../docs/research/README.md). What Exp7's own tests showed comes first.
+- `openalex`: papers from [OpenAlex](https://openalex.org), with no key.
+- `github`: open projects from GitHub's repository search, through `gh`, when the server was started with `--gh`.
+
+A place that fails says why, and the others still answer; none stands in for another. Only the topic the agent gives leaves the computer, never a layout, a brief or anyone's data. 5 results a place at most, 600 characters of each, 10 seconds an answer. What it finds is advice to learn from: the agent copies no code or art, and a box still loads nothing from outside. Research rounds and what they showed are in [`docs/research/`](../docs/research/README.md), where the next agent finds them.
+
 ### Tools
 
 | Tool | Who calls it | What it does |
@@ -69,6 +79,7 @@ only point at the list; the skill text stays out of every turn until the agent r
 | `split_box` | the agent | What is in a box as boxes of their own: its parts, the pieces one of them draws, states of the group, and pages. The box goes, or stays behind them. |
 | `read_result` | the agent and the screen | What is built for a box. |
 | `push_app` | the agent, the screen | Finishes the layout and puts it in the app repo, where the platform lists it. Only there when the server was started with one. |
+| `find_prior_work` | the agent | Optional. What was already found on a topic: Exp7's own findings, papers (OpenAlex) and open projects (GitHub), each place on its own; one that fails says why and the rest still answer (0.43.0). |
 | `push_platform` | the agent | Puts the platform's file, as it is in this copy of the repo, in the person's own data repo (`engine/`), where the launcher finds it and asks whether to open it (0.42.0). With `back` it is taken out again. Only there when the server was started with an app repo. [The rest of it too](../README.md#the-rest-of-it-too). |
 | `finish_layout` | the agent | Writes the layout as one file the platform runs as an app, with no brief, picture or shared data. |
 | `list_layouts` | the screen only (`visibility: ["app"]`) | The layouts, for the tabs. |
@@ -713,7 +724,7 @@ where that leaves the artboard bigger. On a computer nothing is different.
 The tests live in exp7-jrender, as all Exp7 tests do: from the repository's root,
 
 ```
-node exp7-jrender/tests/run.mjs composermcp composersealed composerlive composeronline composerapp
+node exp7-jrender/tests/run.mjs composermcp research composersealed composerlive composeronline composerapp
 ```
 
 after `npm ci` and `npm run build` here and in `exp7-apps-mcp`. They check that the box and artboard functions give what the platform's own copies
