@@ -22,3 +22,4 @@ Suggested, until the owner says otherwise: a round every two weeks, and one afte
 |---|---|---|
 | 2027-01-02 | How agents find and learn from prior work; a first optional search (`find_prior_work`, composer 0.43.0) | [2027-01-02-finding-prior-work.md](2027-01-02-finding-prior-work.md) |
 | 2027-01-02 | Set structures in the repo that keep agents from looking further | [2027-01-02-set-structures-review.md](2027-01-02-set-structures-review.md) |
+| 2027-01-02 | Habit trackers and streaks: what a missed day should do | [2027-01-02-habit-trackers-streaks.md](2027-01-02-habit-trackers-streaks.md) |
