@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending breakdown</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f6f7f9; color: #1d2330;
+  }
+  #box {
+    box-sizing: border-box; width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    padding: 4%; gap: 2%;
+    container-type: size;
+  }
+  header { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; gap: 0.5em; min-width: 0; }
+  .fit { white-space: nowrap; overflow: hidden; min-width: 0; }
+  #title { font-weight: 700; font-size: clamp(6px, 7cqmin, 32px); }
+  #total { font-weight: 600; font-size: clamp(6px, 5cqmin, 24px); color: #5a6378; }
+  #rows { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2%; min-height: 0; }
+  .row {
+    flex: 1 1 0; min-height: 0; box-sizing: border-box;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 0.6em; align-items: center;
+    background: #fff; border-radius: 0.6em; padding: 0.4em 0.8em;
+    font-size: clamp(6px, 5cqmin, 22px);
+    box-shadow: 0 1px 2px rgba(0,0,0,.06);
+  }
+  .name { font-weight: 600; }
+  .dollars { color: #3b4252; text-align: right; }
+  .pct { font-weight: 700; text-align: right; min-width: 2.6em; }
+  .bar { grid-column: 1 / -1; align-self: stretch; min-height: 4px; max-height: 1.2em; position: relative; }
+  .bar .err { font-size: 0.7em; color: #b00020; white-space: nowrap; overflow: hidden; }
+  #status { flex: 0 0 auto; color: #b00020; font-size: clamp(6px, 3.5cqmin, 16px); }
+  #status:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="box">
+  <header>
+    <div id="title" class="fit">Spending</div>
+    <div id="total" class="fit"></div>
+  </header>
+  <div id="rows"></div>
+  <div id="status" class="fit"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  // ---- Numbers (independent of art) ----
+  var categories = [
+    { name: "Rent", dollars: 700 },
+    { name: "Groceries", dollars: 700 },
+    { name: "Transport", dollars: 700 },
+    { name: "Fun", dollars: 100 }
+  ];
+  var total = categories.reduce(function (s, c) { return s + c.dollars; }, 0);
+  var rows = categories.map(function (c) {
+    return { name: c.name, dollars: c.dollars, share: c.dollars / total, pct: Math.round(c.dollars / total * 100) };
+  });
+
+  function money(n) { return "$" + n.toLocaleString("en-US"); }
+
+  // ---- Art (swappable): a bar painter takes (element, share 0..1, row) ----
+  var colors = ["#4f7cff", "#2fb67c", "#f2a33a", "#d9558f", "#8a63d2"];
+  var defaultBarArt = function (el, share, row, index) {
+    el.innerHTML = "";
+    var track = document.createElement("div");
+    track.style.cssText = "position:absolute;inset:0;border-radius:999px;background:#e7eaf0;overflow:hidden";
+    var fill = document.createElement("div");
+    fill.style.cssText = "height:100%;border-radius:999px;background:" + colors[index % colors.length] + ";width:" + (share * 100) + "%";
+    track.appendChild(fill);
+    el.appendChild(track);
+  };
+  var barArt = defaultBarArt;
+
+  // ---- Build rows ----
+  var rowsEl = document.getElementById("rows");
+  var statusEl = document.getElementById("status");
+  document.getElementById("total").textContent = "Total " + money(total);
+
+  var barEls = [];
+  rows.forEach(function (r) {
+    var row = document.createElement("div");
+    row.className = "row";
+    row.setAttribute("data-category", r.name);
+    row.innerHTML =
+      '<div class="name fit"></div><div class="dollars fit"></div><div class="pct fit"></div><div class="bar" role="img"></div>';
+    row.querySelector(".name").textContent = r.name;
+    row.querySelector(".dollars").textContent = money(r.dollars);
+    row.querySelector(".pct").textContent = r.pct + "%";
+    var bar = row.querySelector(".bar");
+    bar.setAttribute("aria-label", r.name + " " + r.pct + " percent of total");
+    rowsEl.appendChild(row);
+    barEls.push(bar);
+  });
+
+  // Strict fail and carry on: a bar that can't be drawn says why; the rest keep working.
+  function paintBars() {
+    var failures = [];
+    barEls.forEach(function (bar, i) {
+      try {
+        barArt(bar, rows[i].share, rows[i], i);
+      } catch (e) {
+        var msg = "Bar for " + rows[i].name + " failed: " + (e && e.message ? e.message : String(e));
+        bar.innerHTML = "";
+        var err = document.createElement("div");
+        err.className = "err";
+        err.textContent = msg;
+        bar.appendChild(err);
+        failures.push(msg);
+        console.error(msg);
+      }
+    });
+    statusEl.textContent = failures.length ? failures.join(" | ") : "";
+    fitAll();
+  }
+
+  // ---- Shrink text to fit, never cut ----
+  function fitOne(el) {
+    el.style.fontSize = "";
+    var size = parseFloat(getComputedStyle(el).fontSize);
+    var guard = 60;
+    while (el.scrollWidth > el.clientWidth + 0.5 && size > 1 && guard-- > 0) {
+      size = size * Math.max(0.5, Math.min(0.95, el.clientWidth / el.scrollWidth));
+      el.style.fontSize = size + "px";
+    }
+  }
+  function fitAll() {
+    var els = document.querySelectorAll(".fit, .bar .err");
+    for (var i = 0; i < els.length; i++) fitOne(els[i]);
+  }
+
+  var pending = false;
+  function scheduleFit() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; fitAll(); });
+  }
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(scheduleFit).observe(document.getElementById("box"));
+  } else {
+    console.error("ResizeObserver missing: text fits once at load and will not refit on resize.");
+    statusEl.textContent = "ResizeObserver missing: text will not refit on resize.";
+  }
+
+  // ---- Public handle for swapping art (numbers untouched) ----
+  var api = {
+    rows: rows.map(function (r) { return { name: r.name, dollars: r.dollars, pct: r.pct }; }),
+    total: total,
+    setBarArt: function (fn) {
+      if (typeof fn !== "function") throw new TypeError("setBarArt needs a function (element, share, row, index)");
+      barArt = fn;
+      paintBars();
+    },
+    resetBarArt: function () { barArt = defaultBarArt; paintBars(); }
+  };
+  window.spendingBreakdown = api;
+
+  paintBars();
+})();
+</script>
+</body>
+</html>

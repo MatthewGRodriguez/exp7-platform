@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending breakdown</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f7f9; color: #1d2330; }
+  #box { box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 4%; gap: 2%; }
+  .head, .row, .fail { flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; }
+  .head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+  .head .fit { white-space: nowrap; }
+  .row { display: flex; flex-direction: column; justify-content: center; gap: 6%; }
+  .line { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5em; white-space: nowrap; }
+  .name { font-weight: 600; }
+  .dollars { color: #4a5262; margin-left: auto; }
+  .pct { font-weight: 700; min-width: 2.6em; text-align: right; }
+  .bar { position: relative; flex: 0 0 auto; height: 28%; min-height: 2px; border-radius: 999px; background: #e1e5ec; overflow: hidden; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; }
+  .fail { color: #a11; font-size: 12px; white-space: normal; }
+</style>
+</head>
+<body>
+<div id="box" role="list" aria-label="Spending breakdown"></div>
+<script>
+(function () {
+  "use strict";
+  const box = document.getElementById("box");
+
+  // ---- Data (numbers) --------------------------------------------------
+  const categories = [
+    { name: "Rent", dollars: 700 },
+    { name: "Groceries", dollars: 700 },
+    { name: "Transport", dollars: 700 },
+    { name: "Fun", dollars: 100 }
+  ];
+  const total = categories.reduce((s, c) => s + c.dollars, 0);
+  const rows = categories.map(c => {
+    const share = c.dollars / total;            // exact share, 0..1
+    return { name: c.name, dollars: c.dollars, share, pct: Math.round(share * 100) };
+  });
+
+  // ---- Art (swappable): draws a bar for a share; never touches numbers --
+  const art = {
+    colors: { Rent: "#4f6bed", Groceries: "#2fa37a", Transport: "#e39b2d", Fun: "#d4508a" },
+    bar(el, row) {
+      el.textContent = "";
+      const fill = document.createElement("div");
+      fill.className = "fill";
+      fill.style.width = (row.share * 100) + "%";
+      fill.style.background = this.colors[row.name] || "#6b7280";
+      el.appendChild(fill);
+    }
+  };
+
+  function fail(where, why) {
+    const el = document.createElement("div");
+    el.className = "fail";
+    el.setAttribute("role", "alert");
+    el.textContent = where + " failed: " + why;
+    box.appendChild(el);
+  }
+
+  const money = n => "$" + n.toLocaleString("en-US");
+
+  // ---- Build -----------------------------------------------------------
+  const head = document.createElement("div");
+  head.className = "head";
+  head.innerHTML = '<span class="fit">Spending</span><span class="fit"></span>';
+  head.lastChild.textContent = money(total);
+  box.appendChild(head);
+
+  const bars = [];
+  for (const r of rows) {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.setAttribute("role", "listitem");
+    row.dataset.category = r.name;
+    row.dataset.dollars = String(r.dollars);
+    const line = document.createElement("div");
+    line.className = "line fit";
+    const name = document.createElement("span"); name.className = "name"; name.textContent = r.name;
+    const dol = document.createElement("span"); dol.className = "dollars"; dol.textContent = money(r.dollars);
+    const pct = document.createElement("span"); pct.className = "pct"; pct.textContent = r.pct + "%";
+    line.append(name, dol, pct);
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.setAttribute("aria-hidden", "true");
+    row.append(line, bar);
+    box.appendChild(row);
+    bars.push([bar, r]);
+  }
+
+  // Art is drawn separately so a failing art never breaks the numbers.
+  for (const [el, r] of bars) {
+    try { art.bar(el, r); } catch (e) { el.remove(); fail("Bar for " + r.name, e && e.message || String(e)); }
+  }
+
+  // ---- Shrink text to fit (never cut off) -------------------------------
+  function fitOne(el) {
+    const parent = el.parentElement;
+    const availH = parent.clientHeight, availW = el.clientWidth || parent.clientWidth;
+    if (availH <= 0 || availW <= 0) return;
+    // start from a size tied to the row height, then shrink until it fits
+    let size = Math.max(1, Math.min(availH * (el.classList.contains("line") ? 0.42 : 0.6), 48));
+    el.style.fontSize = size + "px";
+    let guard = 0;
+    while (size > 1 && (el.scrollWidth > el.clientWidth + 0.5 || el.scrollHeight > availH + 0.5) && guard++ < 200) {
+      size *= 0.92;
+      el.style.fontSize = size + "px";
+    }
+  }
+  function fitAll() {
+    const els = box.querySelectorAll(".fit");
+    // one shared size per kind keeps rows uniform
+    let lineMin = Infinity;
+    els.forEach(el => { fitOne(el); if (el.classList.contains("line")) lineMin = Math.min(lineMin, parseFloat(el.style.fontSize)); });
+    if (isFinite(lineMin)) box.querySelectorAll(".line").forEach(el => { el.style.fontSize = lineMin + "px"; });
+  }
+
+  fitAll();
+  if (typeof ResizeObserver !== "function") {
+    fail("Resize fitting", "ResizeObserver is not available; text was fitted once at load size");
+  } else {
+    let pending = false;
+    new ResizeObserver(() => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; fitAll(); });
+    }).observe(box);
+  }
+
+  // Expose for swapping art without touching numbers.
+  globalThis.spendingBreakdown = {
+    rows: rows.map(r => Object.assign({}, r)),
+    setBarArt(fn) {
+      for (const [el, r] of bars) {
+        if (!el.isConnected) continue;
+        try { fn(el, Object.assign({}, r)); } catch (e) { fail("Bar art for " + r.name, e && e.message || String(e)); }
+      }
+    }
+  };
+})();
+</script>
+</body>
+</html>

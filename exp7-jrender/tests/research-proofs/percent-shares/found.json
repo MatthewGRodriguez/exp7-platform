@@ -1,0 +1,46 @@
+{
+  "topic": "percent shares add up to 100 rounding breakdown",
+  "found": {
+    "exp7": [
+      {
+        "title": "Percent shares that add up to 100",
+        "where": "docs/research/2027-01-02-percent-shares.md",
+        "file": "docs/research/2027-01-02-percent-shares.md",
+        "heading": "Percent shares that add up to 100",
+        "says": "Round 14, 2027-01-02, from the hourly research round. For any box that shows several shares of one total as whole percents side by side: spending by category, a pie or bar breakdown, votes."
+      },
+      {
+        "title": "What the prior work says",
+        "where": "docs/research/2027-01-02-percent-shares.md",
+        "file": "docs/research/2027-01-02-percent-shares.md",
+        "heading": "What the prior work says",
+        "says": "- **The largest remainder method fixes it.** It comes from sharing out seats in a parliament (Hamilton's method), and Wolfram's RoundedPercentageShare uses it: round every share down, then give the points still missing to 100 one each to the shares with the largest fractions, ties in list order. Each shown percent stays within 1 of its exact share, and they add up to 100."
+      },
+      {
+        "title": "How a finding gets in",
+        "where": "docs/research/README.md",
+        "file": "docs/research/README.md",
+        "heading": "How a finding gets in",
+        "says": "| Proof | Finding | Result | |---|---|---| | [percent-shares](../../exp7-jrender/tests/research-proofs/percent-shares/result.md) | Percent shares that add up to 100 | see result.md | | [typed-amounts](../../exp7-jrender/tests/research-proofs/typed-amounts/result.md) | Typed money amounts: take the formats people type | see result.md |"
+      },
+      {
+        "title": "Rounds",
+        "where": "docs/research/README.md",
+        "file": "docs/research/README.md",
+        "heading": "Rounds",
+        "says": "| Day | Subject | File | |---|---|---| | 2027-01-02 | How agents find and learn from prior work; a first optional search (`find_prior_work`, composer 0.43.0) | [2027-01-02-finding-prior-work.md](2027-01-02-finding-prior-work.md) | | 2027-01-02 | Set structures in the repo that keep agents from looking further | [2027-01-02-set-structures-review.md](2027-01-02-set-structures-review.md) | | 2027-01-02 | Typed money amounts: take the formats people type | [2027-01-02-typed-amounts.md](2027-01-02-typed-amounts.md) | | 2027-01-02 | Percent shares that add up to 100 | [2027-01-02-percent-shares.md]…"
+      },
+      {
+        "title": "What the prior work says",
+        "where": "docs/research/2027-01-02-percent-shares.md",
+        "file": "docs/research/2027-01-02-percent-shares.md",
+        "heading": "What the prior work says",
+        "says": "- **Rounding each share on its own often shows 99% or 101%, and people notice.** Three equal shares of $700 and one of $100 are 31.82% each and 4.55%; rounded one by one they show 32 + 32 + 32 + 5 = 101. Jon Peltier's \"Pie chart rounding in Excel\" (peltiertech.com) and a fix to the d3pie chart library (pull request 178) deal with exactly this."
+      }
+    ]
+  },
+  "failed": {
+    "github": "the composer was started without gh (--gh), so GitHub is not looked in",
+    "openalex": "it was not reached: fetch failed"
+  }
+}

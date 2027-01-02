@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending breakdown</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f5f2; color: #1d1d1f; }
+  #box { box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 4%; gap: 2%; }
+  #title { flex: 0 0 auto; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  #total { flex: 0 0 auto; color: #555; white-space: nowrap; overflow: hidden; }
+  #rows { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+  .row { display: flex; flex-direction: column; min-height: 0; flex: 1 1 0; justify-content: center; gap: 6%; }
+  .line { display: flex; align-items: baseline; white-space: nowrap; overflow: hidden; gap: 0.6em; }
+  .name { flex: 1 1 auto; font-weight: 600; overflow: hidden; }
+  .amt { flex: 0 0 auto; color: #444; font-variant-numeric: tabular-nums; }
+  .pct { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
+  .bar { position: relative; width: 100%; height: 28%; max-height: 1.2em; min-height: 2px; }
+  .err { color: #b00020; font-size: 0.8em; white-space: normal; }
+  .fit { font-size: var(--fs, 16px); }
+</style>
+</head>
+<body>
+<div id="box">
+  <div id="title" class="fit">Spending breakdown</div>
+  <div id="total" class="fit"></div>
+  <div id="rows"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  // The numbers. Nothing here knows how bars are drawn.
+  const categories = [
+    { name: "Rent", dollars: 700 },
+    { name: "Groceries", dollars: 700 },
+    { name: "Transport", dollars: 700 },
+    { name: "Fun", dollars: 100 }
+  ];
+
+  // Whole-number percents that add up to exactly 100: largest remainder
+  // (Hamilton) method. Round every share down, then give the missing
+  // points one each to the largest fractions, ties in list order.
+  function wholePercents(values) {
+    const total = values.reduce((a, b) => a + b, 0);
+    if (!(total > 0)) throw new Error("total is " + total + "; shares of it can't be worked out");
+    const exact = values.map(v => v * 100 / total);
+    const floors = exact.map(Math.floor);
+    let missing = 100 - floors.reduce((a, b) => a + b, 0);
+    const order = exact
+      .map((e, i) => ({ i, frac: e - Math.floor(e) }))
+      .sort((a, b) => (b.frac - a.frac) || (a.i - b.i));
+    for (let k = 0; k < order.length && missing > 0; k++, missing--) floors[order[k].i] += 1;
+    return { total, exact, whole: floors };
+  }
+
+  // Swappable art: a bar painter takes (element, share 0..1, index) and
+  // draws into the element. Replace exp7Breakdown.art.bar to draw bars
+  // another way; the numbers and .pct text are untouched.
+  const art = {
+    bar: function (el, share, i) {
+      const hues = ["#3a6ea5", "#5a9e6f", "#c98b2b", "#b0506a"];
+      el.style.background = "#e3e0d8";
+      el.style.borderRadius = "999px";
+      el.style.overflow = "hidden";
+      const fill = document.createElement("div");
+      fill.style.height = "100%";
+      fill.style.width = (share * 100) + "%";
+      fill.style.background = hues[i % hues.length];
+      fill.style.borderRadius = "inherit";
+      el.appendChild(fill);
+    }
+  };
+
+  const fmt = n => "$" + n.toLocaleString("en-US");
+  const rowsEl = document.getElementById("rows");
+  const totalEl = document.getElementById("total");
+  let shares = null;
+
+  // Fail and say why; the rest keeps working.
+  function showError(where, err) {
+    const e = document.createElement("div");
+    e.className = "err";
+    e.textContent = where + " failed: " + (err && err.message ? err.message : String(err));
+    return e;
+  }
+
+  function paintBars() {
+    rowsEl.querySelectorAll(".row").forEach((row, i) => {
+      const bar = row.querySelector(".bar");
+      bar.textContent = "";
+      bar.removeAttribute("style");
+      try {
+        if (typeof art.bar !== "function") throw new Error("art.bar is not a function");
+        art.bar(bar, shares.exact[i] / 100, i);
+      } catch (err) {
+        bar.appendChild(showError("bar for " + categories[i].name, err));
+      }
+    });
+  }
+
+  function build() {
+    rowsEl.textContent = "";
+    try {
+      shares = wholePercents(categories.map(c => c.dollars));
+    } catch (err) {
+      rowsEl.appendChild(showError("percent shares", err));
+      return;
+    }
+    totalEl.textContent = "Total " + fmt(shares.total);
+    categories.forEach((c, i) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.setAttribute("data-category", c.name);
+      const line = document.createElement("div");
+      line.className = "line fit";
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = c.name;
+      const amt = document.createElement("span");
+      amt.className = "amt";
+      amt.textContent = fmt(c.dollars);
+      const pct = document.createElement("span");
+      pct.className = "pct";
+      pct.textContent = shares.whole[i] + "%";
+      line.append(name, amt, pct);
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", c.name + " " + shares.whole[i] + " percent");
+      row.append(line, bar);
+      rowsEl.appendChild(row);
+    });
+    paintBars();
+  }
+
+  // Text shrinks to fit rather than being cut off: each .fit element gets
+  // the largest font size (bounded by its box) at which nothing overflows.
+  function fitAll() {
+    const box = document.getElementById("box");
+    const h = box.clientHeight, w = box.clientWidth;
+    const n = Math.max(categories.length, 1);
+    const start = Math.max(1, Math.min(w / 14, h / (n * 3.2 + 4)));
+    document.querySelectorAll(".fit").forEach(el => {
+      const isTitle = el.id === "title";
+      let fs = isTitle ? start * 1.4 : start;
+      el.style.setProperty("--fs", fs + "px");
+      let guard = 0;
+      while (fs > 1 && guard++ < 200 &&
+             (el.scrollWidth > el.clientWidth + 0.5 ||
+              [...el.children].some(c => c.scrollWidth > c.clientWidth + 0.5))) {
+        fs *= 0.92;
+        el.style.setProperty("--fs", fs + "px");
+      }
+    });
+    // Rows must fit vertically too.
+    let guard = 0;
+    while (box.scrollHeight > box.clientHeight + 0.5 && guard++ < 200) {
+      let any = false;
+      document.querySelectorAll(".fit").forEach(el => {
+        const fs = parseFloat(el.style.getPropertyValue("--fs")) || 16;
+        if (fs > 1) { el.style.setProperty("--fs", (fs * 0.92) + "px"); any = true; }
+      });
+      if (!any) break;
+    }
+  }
+
+  build();
+  fitAll();
+  new ResizeObserver(fitAll).observe(document.getElementById("box"));
+
+  globalThis.exp7Breakdown = {
+    art,
+    categories,
+    wholePercents,
+    repaintBars: paintBars
+  };
+})();
+</script>
+</body>
+</html>

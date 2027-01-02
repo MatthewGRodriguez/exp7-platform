@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending breakdown</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f7f9; color: #1c2230; }
+  #box { box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 4%; gap: 2%; container-type: size; }
+  #title { flex: 0 0 auto; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  #total { flex: 0 0 auto; color: #5a6275; white-space: nowrap; overflow: hidden; }
+  #rows { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 2%; }
+  .row { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 3%; align-items: center; background: #fff; border-radius: 10px; padding: 1% 4%; box-sizing: border-box; box-shadow: 0 1px 2px rgba(0,0,0,.06); overflow: hidden; }
+  .row > .name, .row > .amt, .row > .pct { white-space: nowrap; overflow: hidden; min-width: 0; }
+  .name { font-weight: 600; }
+  .amt { color: #5a6275; text-align: right; }
+  .pct { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { grid-column: 1 / -1; align-self: center; height: 40%; max-height: 18px; min-height: 2px; position: relative; }
+  .fail { color: #a11; background: #fde8e8; border-radius: 8px; padding: 2% 4%; white-space: normal; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="box">
+  <div id="title" class="fit">Spending breakdown</div>
+  <div id="total" class="fit"></div>
+  <div id="rows"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  // ---- Numbers (no art here) -------------------------------------------
+  var categories = [
+    { name: "Rent", dollars: 700 },
+    { name: "Groceries", dollars: 700 },
+    { name: "Transport", dollars: 700 },
+    { name: "Fun", dollars: 100 }
+  ];
+
+  // Whole-number percents that add up to 100: largest remainder method
+  // (round each share down, then hand the points still missing to the
+  // shares with the largest fractions, ties in list order).
+  function wholePercents(amounts) {
+    var total = 0;
+    for (var i = 0; i < amounts.length; i++) {
+      var a = amounts[i];
+      if (typeof a !== "number" || !isFinite(a) || a < 0) {
+        throw new Error("amount " + i + " is not a non-negative number: " + a);
+      }
+      total += a;
+    }
+    if (total <= 0) throw new Error("total is " + total + ", so there are no shares to show");
+    var exact = amounts.map(function (a) { return a * 100 / total; });
+    var floors = exact.map(Math.floor);
+    var missing = 100 - floors.reduce(function (s, f) { return s + f; }, 0);
+    var order = exact
+      .map(function (e, idx) { return { idx: idx, frac: e - Math.floor(e) }; })
+      .sort(function (x, y) { return (y.frac - x.frac) || (x.idx - y.idx); });
+    for (var k = 0; k < missing; k++) floors[order[k % order.length].idx] += 1;
+    return { total: total, exact: exact, pct: floors };
+  }
+
+  // ---- Art (swappable: draws a share, never computes one) ---------------
+  var art = {
+    bar: function (el, share) {
+      // share: 0..1. Draw however you like; numbers are already placed.
+      el.innerHTML = "";
+      el.style.background = "#e6e9ef";
+      el.style.borderRadius = "999px";
+      var fill = document.createElement("div");
+      fill.style.cssText = "position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#3d6fe0;width:" + (share * 100) + "%";
+      el.appendChild(fill);
+    }
+  };
+  // Let a host swap the art without touching the numbers.
+  var host = (typeof globalThis !== "undefined" && globalThis.exp7) || null;
+  if (host && typeof host === "object") {
+    host.spendingBreakdownArt = art;
+  }
+
+  // ---- Build ------------------------------------------------------------
+  var rowsEl = document.getElementById("rows");
+  var totalEl = document.getElementById("total");
+  var rows = [];
+
+  function failBox(where, err) {
+    var d = document.createElement("div");
+    d.className = "fail";
+    d.textContent = where + " failed: " + (err && err.message ? err.message : String(err));
+    return d;
+  }
+
+  function money(n) {
+    return "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+
+  var result = null;
+  try {
+    result = wholePercents(categories.map(function (c) { return c.dollars; }));
+    totalEl.textContent = "Total " + money(result.total);
+  } catch (err) {
+    rowsEl.appendChild(failBox("Percent shares", err));
+    totalEl.textContent = "";
+  }
+
+  if (result) {
+    categories.forEach(function (c, i) {
+      var row = document.createElement("div");
+      row.className = "row";
+      row.setAttribute("data-category", c.name);
+
+      var name = document.createElement("div");
+      name.className = "name fit";
+      name.textContent = c.name;
+
+      var amt = document.createElement("div");
+      amt.className = "amt fit";
+      amt.textContent = money(c.dollars);
+
+      var pct = document.createElement("div");
+      pct.className = "pct fit";
+      pct.textContent = result.pct[i] + "%";
+
+      var bar = document.createElement("div");
+      bar.className = "bar";
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", c.name + " " + result.pct[i] + " percent");
+
+      row.appendChild(name);
+      row.appendChild(amt);
+      row.appendChild(pct);
+      row.appendChild(bar);
+      rowsEl.appendChild(row);
+      rows.push({ bar: bar, share: result.exact[i] / 100 });
+    });
+  }
+
+  function drawArt() {
+    rows.forEach(function (r) {
+      try {
+        art.bar(r.bar, r.share);
+      } catch (err) {
+        r.bar.innerHTML = "";
+        r.bar.style.background = "none";
+        r.bar.appendChild(failBox("Bar art", err));
+      }
+    });
+  }
+
+  // ---- Fit: text shrinks to fit, never cut off --------------------------
+  function fitAll() {
+    var box = document.getElementById("box");
+    var h = box.clientHeight, w = box.clientWidth;
+    var n = Math.max(rows.length, 1);
+    var base = Math.max(1, Math.min(w / 14, h / (n * 2.6 + 4)));
+    var sizes = { title: base * 1.3, total: base * 0.8 };
+    document.getElementById("title").style.fontSize = sizes.title + "px";
+    totalEl.style.fontSize = sizes.total + "px";
+    var rowEls = rowsEl.querySelectorAll(".row");
+    for (var i = 0; i < rowEls.length; i++) {
+      var rowEl = rowEls[i];
+      rowEl.querySelector(".name").style.fontSize = base + "px";
+      rowEl.querySelector(".amt").style.fontSize = base * 0.85 + "px";
+      rowEl.querySelector(".pct").style.fontSize = base + "px";
+    }
+    var fits = document.querySelectorAll(".fit");
+    for (var j = 0; j < fits.length; j++) shrink(fits[j]);
+    // Rows too short for their text: shrink that row's text together.
+    for (var k = 0; k < rowEls.length; k++) {
+      var r = rowEls[k], guard = 0;
+      while (r.scrollHeight > r.clientHeight + 1 && guard++ < 60) {
+        var parts = r.querySelectorAll(".fit"), any = false;
+        for (var p = 0; p < parts.length; p++) {
+          var fs = parseFloat(parts[p].style.fontSize);
+          if (fs > 0.5) { parts[p].style.fontSize = (fs * 0.92) + "px"; any = true; }
+        }
+        if (!any) break;
+      }
+    }
+  }
+
+  function shrink(el) {
+    var fs = parseFloat(el.style.fontSize) || parseFloat(getComputedStyle(el).fontSize);
+    var guard = 0;
+    while (el.scrollWidth > el.clientWidth + 0.5 && fs > 0.5 && guard++ < 80) {
+      fs *= 0.92;
+      el.style.fontSize = fs + "px";
+    }
+  }
+
+  drawArt();
+  fitAll();
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(fitAll).observe(document.getElementById("box"));
+  } else {
+    window.addEventListener("resize", fitAll);
+  }
+})();
+</script>
+</body>
+</html>
