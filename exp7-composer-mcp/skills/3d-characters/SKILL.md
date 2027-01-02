@@ -13,7 +13,7 @@ Claims below are from small exp7 with/without and mesh tests (WebGL boxes under 
 
 ## What held up in exp7 boxes
 
-1. **One continuous body beats stacked primitives.** Separate spheres and cylinders leave gaps at joints and look like toys. A single smoothed mesh (for example Blender skin modifier) gave connected shoulders, a shaped torso, separate fingers and real side depth.
+1. **One continuous body beats stacked primitives, and sculpting every part first beat that in a blind pick.** Separate spheres and cylinders leave gaps at joints and look like toys. Start from a single smoothed mesh (for example Blender skin modifier, with clothes as continuous meshes too, not sleeve cylinders). Sculpt every part on a dense copy (torso, hands and fingers, clothing folds, eye sockets with thick lids, ears with helix, antihelix, tragus and lobe, hair as clumps with a part and a closed hairline), then shrinkwrap a lighter clean mesh onto each (about subsurf 2 over a subsurf 3 sculpt). Flatten strokes leave shelves on the torso; call bmesh normal_update() before flipping normals or irises render gray.
 2. **Build coarse to fine, and ask for detail explicitly.** Rough full body and proportions first, then main forms, then fingers, face features and hair clumps. Keep the triangle count small enough for a box.
 3. **Check front, about three-quarter, and side with a fixed camera.** A front view can look fine while the body is a thin slab. Review a bust crop too.
 4. **Each pass, fix the two things that look most fake first.** Then re-render under the same cameras.
