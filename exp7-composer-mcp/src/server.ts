@@ -33,6 +33,7 @@ import { makeServer } from './composer.js';
 import { Door, setPasscode, signOut } from './door.js';
 import { serveOnline } from './online.js';
 import { Platform } from './platform.js';
+import { pushEngine } from './engine.js';
 import { realApps, type RealApps } from './real.js';
 
 const log = (s: string) => process.stderr.write(new Date().toISOString() + ' exp7-composer-mcp: ' + s + '\n');
@@ -97,12 +98,15 @@ if (has('--online-real') && !(has('--online') && has('--apps'))) stop('--online-
 if (has('--apps') && !platform) stop('--apps needs --platform and --gh, the app repo the backups are in');
 const real: RealApps | null = has('--apps') ? await realApps(path.resolve(value('--apps') || stop('--apps names the --home folder of exp7-apps-mcp')), value('--platform')!, value('--gh')!).catch((e: Error) => stop(e.message)) : null;
 
+/* the copy of the Exp7 repo this runs from */
+const engine = gh && ((back: boolean) => pushEngine(gh, fileURLToPath(new URL('../../', import.meta.url)), back));
+
 if (has('--online')) {
   const at = value('--online'), port = Number(value('--port')), door = value('--door');
   const address = attempt(() => new URL(at || '')); if (address.protocol !== 'https:' || address.pathname === '/' || address.search || address.hash) stop('--online is the public https address with a path, such as https://composer.example.com/mcp');
   if (!Number.isInteger(port) || port < 1024 || port > 65535) stop('--port is a port from 1024 to 65535'); if (!door) stop('name the door folder with --door');
   if (!fs.existsSync(door)) stop('there is no passcode yet: run it with --set-passcode first');
   const inside = store instanceof Local ? path.relative(store.root, attempt(() => fs.realpathSync(path.resolve(door)))) : '..'; if (!inside.startsWith('..') && !path.isAbsolute(inside)) stop('the door folder can\'t be in the layouts\' folder');
-  const s = serveOnline(() => makeServer(G, layouts, screen, platform, real, true, skills), attempt(() => new Door(door, address.href, log)), address, port, log);
+  const s = serveOnline(() => makeServer(G, layouts, screen, platform, real, true, skills, engine), attempt(() => new Door(door, address.href, log)), address, port, log);
   s.on('error', e => stop(e.message)); s.on('listening', () => log('online at ' + address.href));
-} else serveStdio(() => makeServer(G, layouts, screen, platform, real, false, skills), { onerror: e => process.stderr.write('exp7-composer-mcp: ' + e.message + '\n') });
+} else serveStdio(() => makeServer(G, layouts, screen, platform, real, false, skills, engine), { onerror: e => process.stderr.write('exp7-composer-mcp: ' + e.message + '\n') });

@@ -1,5 +1,5 @@
 /* The composer's MCP server: its tools and its screen (one ui:// resource).
- * For the agent: open_composer (shows the screen), read_layout, list_sent, work_on, wait_for_change, read_image, write_result, write_circuit, read_circuit, split_box, read_result, finish_layout, push_app, list_apps, open_app, send_change, read_shape.
+ * For the agent: open_composer (shows the screen), read_layout, list_sent, work_on, wait_for_change, read_image, write_result, write_circuit, read_circuit, split_box, read_result, finish_layout, push_app, push_platform, list_apps, open_app, send_change, read_shape.
  * Only for the screen (visibility ["app"]): list_layouts, create_layout, delete_layout, save_layout, add_image,
  * answer_change, save_errors, read_data, save_data, read_screens, read_real, ask_exp7, read_app, apps_of_kind. What the built boxes share and ask is never given to the agent: it can hold someone's real data.
  */
@@ -11,12 +11,14 @@ import type { Geometry } from './parts.js';
 import { failed, readResult, screenTools, text, type Said } from './handlers.js';
 import { WORKING, type Layouts, type Read } from './layouts.js';
 import { MAX_NOTE, type Platform } from './platform.js';
+import type { Engine } from './engine.js';
+import type { Result } from './store.js';
 import { shape, type RealApps } from './real.js';
 import { ask, readCircuit } from './planner.js';
 import { LONGEST, waitsOf } from './wait.js';
 
 export const NAME = 'exp7-composer';
-export const VERSION = '0.41.0';
+export const VERSION = '0.42.0';
 export const SCREEN_URI = 'ui://exp7-composer/composer.html';
 
 export const INSTRUCTIONS = [
@@ -42,7 +44,7 @@ export const INSTRUCTIONS = [
   'When a brief needs craft this chat does not already cover (for example a 3D person), list this server\'s optional skills and read the matching one before you build that box; they are advice to learn from, not a required procedure or new structure.'
 ].join(' ');
 
-export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, platform: Platform | null = null, real: RealApps | null = null, online = false, skills: SkillCatalog | null = null): McpServer {
+export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, platform: Platform | null = null, real: RealApps | null = null, online = false, skills: SkillCatalog | null = null, engine: ((back: boolean) => Promise<Result<Engine>>) | null = null): McpServer {
   const server = new McpServer({ name: NAME, version: VERSION }, { instructions: INSTRUCTIONS, ...(skills ? { extensions: [skills] } : {}) }), T = screenTools({ G, layouts, platform, real, online, ask });
   const waits = waitsOf(layouts), sawIt = (r: Said): Said => { const s = r.structuredContent as unknown as Read | undefined; if (!r.isError && s?.layout && s.seen) waits.saw(s); return r; };
   const layoutId = z.string().describe('The layout\'s id: a letter, then letters, digits or _, 40 characters at most (for example proof).');
@@ -204,6 +206,18 @@ export function makeServer(G: Geometry, layouts: Layouts, screenHtml: string, pl
     annotations: { destructiveHint: false, idempotentHint: true, openWorldHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } }
   }, T.push_app);
+
+  if (platform && engine) registerAppTool(server, 'push_platform', {
+    title: 'Use a changed platform as one\'s own',
+    description: 'For a person who changed the platform itself and not only its screens: puts exp7-platform/exp7-platform-lean.html, as it is in the copy of the Exp7 repo this server runs from, in their own data repo (' + platform.repo + ', engine/), where the launcher finds it after the sign-in. It asks them on each device before it opens a new one, since it is given their GitHub key, and it can always go back to the original. From then on updates of the original do not reach them. With back it is taken out again, and the original opens. Raise SHELL_VERSION first, and run the tests. Only when they ask for it.',
+    inputSchema: z.object({ back: z.boolean().optional() }),
+    annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: true },
+    _meta: { ui: { visibility: ['model'] } }
+  }, async ({ back }) => {
+    const r = await engine(back === true); if (!r.ok) return failed('The platform was not ' + (back ? 'taken out' : 'pushed') + ': ' + r.why); const v = r.value;
+    return { content: [text(v.was === 'none' ? 'There is no platform of their own in ' + v.repo + ': the original opens.' : v.was === 'gone' ? 'The platform is taken out of ' + v.repo + '. At the next sign-in the original opens.'
+      : (v.was === 'same' ? 'Platform ' + v.version + ' is in ' + v.repo + ' already, as it is here.' : 'Platform ' + v.version + ' is in ' + v.repo + '. At the next sign-in the launcher asks whether to open it.') + (v.public ? ' That repo is public, so anyone can read it.' : ''))], structuredContent: v as unknown as Record<string, unknown> };
+  });
 
   if (platform) {
     registerAppTool(server, 'list_apps', {

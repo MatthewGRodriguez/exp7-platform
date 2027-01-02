@@ -9,7 +9,7 @@ The code is released into the public domain under the [Unlicense](LICENSE). Part
 | Folder | What it is |
 |---|---|
 | `exp7-platform/` | The platform: one HTML file that runs the apps, with the composer as one of them. `release.json` names its version and SHA-256. `exp7-paused-apps.json` holds two retired apps, read only if one is opened |
-| `launcher/` | `exp7-launcher.html` signs in, downloads the platform, checks it and opens it. `exp7-viewer.html` shows one shared view to anyone, with no account. `screens/` are their screens |
+| `launcher/` | `exp7-launcher.html` signs in, downloads the platform (your own, when you have one), checks it and opens it. `exp7-viewer.html` shows one shared view to anyone, with no account. `screens/` are their screens |
 | `exp7-composer-mcp/` | The composer: boxes and briefs, and **Push app**. An MCP app in the agent's chat, and the same screen and code as the app **Composer** in the platform |
 | `exp7-apps-mcp/` | An MCP server through which an agent asks your apps things, and changes the ones you allow |
 | `exp7-jrender/` | `src/` and `rust/`: JRender, the WebGPU renderer, and the circuit language. `tools/` packs them into the platform. `tests/`: all tests |
@@ -37,7 +37,7 @@ node tests/run.mjs                                                 # the platfor
 node tests/run.mjs appsmcp together composermcp composersealed composerlive composeronline composerapp     # the two servers, and the composer app
 ```
 
-Name any layers to run only those. `tests/composer-app/browser.mjs` and `tests/composer-app/more.mjs` run the composer app, and `tests/composer-app/platform.mjs` a person's own platform screens, in Chrome or WebKit, with the whole platform; they need `playwright-core`, so they are run by hand.
+Name any layers to run only those. `tests/composer-app/browser.mjs` and `tests/composer-app/more.mjs` run the composer app, and `tests/composer-app/platform.mjs` a person's own platform screens, in Chrome or WebKit, with the whole platform; `tests/launcher-browser.mjs` runs the launcher. They need `playwright-core`, so they are run by hand.
 
 ## Release
 
@@ -68,7 +68,17 @@ The top bar, the Apps list and the Account page are an app too, made in the comp
 
 To share yours, people paste `exp7-app:YOUR_LOGIN/exp7-app-data/platform` on their Account page, under **People**. Exp7 asks them first, and again each time yours changes and they take it. Screens run sealed, as any app, and can't read the GitHub key. But they can ask Exp7 to add a person to an app, delete an app or sign out, so use only those of someone you trust.
 
-With screens of your own, the rest of the platform still comes from this repo and is still updated. Changes to the original screens don't reach yours. Changing the rest of the platform takes a copy of this repo, and a launcher that names it.
+With screens of your own, the rest of the platform still comes from this repo and is still updated. Changes to the original screens don't reach yours. For the rest of the platform, read on.
+
+### The rest of it too
+
+The launcher is the same for everyone. After the sign-in it looks for a platform in your own data repo first, and opens the one from here when there is none.
+
+1. Ask your agent to change `exp7-platform/exp7-platform-lean.html` in the copy of this repo on your computer, the one the composer's server runs from. Have it raise `SHELL_VERSION` there and run the tests.
+2. Tell it to push your platform: the composer's tool `push_platform` puts the file and its release in `engine/` of your data repo. Anyone can read it there if that repo is public.
+3. At your next sign-in the launcher asks whether to open it, on each device, and again each time it changed, since it is given your GitHub key. **Use the original Exp7**, on the launcher's first page, goes back, also when yours does not start.
+
+Updates of the original stop reaching you then: have your agent bring them in (`git pull`, or merge), and push again. `push_platform` with `back` takes yours out for good. It takes the launcher from 1.8.253 or later; an older one opens the original only. Views you share are still opened with the original, by the viewer.
 
 ## Your own composer
 

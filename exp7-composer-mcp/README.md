@@ -69,6 +69,7 @@ only point at the list; the skill text stays out of every turn until the agent r
 | `split_box` | the agent | What is in a box as boxes of their own: its parts, the pieces one of them draws, states of the group, and pages. The box goes, or stays behind them. |
 | `read_result` | the agent and the screen | What is built for a box. |
 | `push_app` | the agent, the screen | Finishes the layout and puts it in the app repo, where the platform lists it. Only there when the server was started with one. |
+| `push_platform` | the agent | Puts the platform's file, as it is in this copy of the repo, in the person's own data repo (`engine/`), where the launcher finds it and asks whether to open it (0.42.0). With `back` it is taken out again. Only there when the server was started with an app repo. [The rest of it too](../README.md#the-rest-of-it-too). |
 | `finish_layout` | the agent | Writes the layout as one file the platform runs as an app, with no brief, picture or shared data. |
 | `list_layouts` | the screen only (`visibility: ["app"]`) | The layouts, for the tabs. |
 | `read_data`, `save_data` | the screen only | What the built boxes share. A save sets the keys that changed and leaves the others. |

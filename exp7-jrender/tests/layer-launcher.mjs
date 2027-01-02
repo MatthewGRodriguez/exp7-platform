@@ -12,7 +12,7 @@ import { reaches } from './lib/reaches.mjs';
 export async function layerLauncher(load, file) {
   const C = Checks('launcher'), dir = path.resolve(path.dirname(file), '../launcher'), t = fs.readFileSync(path.join(dir, 'exp7-launcher.html'), 'utf8'), lean = fs.readFileSync(file, 'utf8');
   const layout = JSON.parse(fs.readFileSync(path.join(dir, 'screens/launcher.exp7-app.json'), 'utf8')), w = await load(), A = w.Exp7LayoutApps, app = A.read('launcher', layout);
-  C.ok('the layout reads whole: three pages, six boxes', app !== w.Exp7Fail.FAIL && app.left.length === 0 && app.pages.join() === 'page1,page2,page3' && app.boxes.length === 6);
+  C.ok('the layout reads whole: four pages, nine boxes', app !== w.Exp7Fail.FAIL && app.left.length === 0 && app.pages.join() === 'page1,page2,page3,page4' && app.boxes.length === 9);
   const json = /<script type="application\/json" id="screens">([^<]*)<\/script>/.exec(t);
   C.ok('the launcher holds the composer\'s file, whole', !!json && JSON.stringify(JSON.parse(json[1])) === JSON.stringify(layout));
   const block = /<script data-exp7-shared="layout-apps">([\s\S]*?)<\/script>/.exec(lean)[1].trim(), at = t.indexOf('/*exp7:layout-apps*/\n'), end = t.indexOf('/*exp7:end*/');
@@ -23,16 +23,17 @@ export async function layerLauncher(load, file) {
   /* the code of each put, without the words in it */
   const puts = (js.match(/put\(\{[^;]*?\}\)/g) || []).map(p => p.replace(/tok\.value!==""/, 'true').replace(/"[^"]*"/g, '""'));
   C.ok('nothing given to the boxes is made from what is typed, but whether there is any', puts.length > 6 && puts.every(p => !/\bheld\b|\bk\b|\bkey\b|authorization/.test(p) && !/tok\.value/.test(p)), puts.join(' '));
-  const rel = js.slice(js.indexOf('async function fetchRelease('), js.indexOf('async function cached('));
+  const rel = js.slice(js.indexOf('async function fetchRelease('), js.indexOf('/* One\'s own Exp7')), own1 = js.slice(js.indexOf('async function fetchOwn('), js.indexOf('async function cached('));
   C.ok('the release is read without the key', rel.length > 500 && !/key/.test(rel.replace(/\/\/.*$/gm, '')));
+  C.ok('one\'s own Exp7 is read from one\'s own data repo alone, and is not fetched or opened before they said so', own1.length > 500 && /const at="\/repos\/"\+encodeURIComponent\(login\)\+"\/"\+OWN\.repo\+"\/contents\/"/.test(own1) && (own1.match(/gh\(/g) || []).length === (own1.match(/gh\(at\+/g) || []).length && own1.indexOf('if(!mine.ok)return{ask:true}') < own1.indexOf('gh(at+m.file') && own1.indexOf('gh(at+m.file') < own1.indexOf('okBytes(fr.data,m.sha256)'));
   C.ok('the key is let go when the platform opens, and when signing in starts again', /function launch\(text,meta,key\)\{held=null;tok\.value="";if\(host\)\{host\.free\(\);host=null\}/.test(js) && /function signIn\(\)\{held=null/.test(js));
   C.ok('no frame here is a page from anywhere else', t.indexOf('content="frame-src \'none\'"') > 0 && t.indexOf('content="frame-src \'none\'"') < t.indexOf('<script'));
   C.ok('the boxes load nothing', app.boxes.every(b => !/https?:|\bimport\b|localStorage/.test(b.content)));
   C.ok('and reach nothing outside themselves: they are written in, not sealed, for the Shortcuts app', /\{own:true,changed,/.test(js) && app.boxes.every(b => reaches(b.content) === null), app.boxes.map(b => reaches(b.content)).join());
   const css = (t.slice(t.indexOf('<style>'), t.indexOf('</style>')) + js).toLowerCase();
   C.ok('how they look is in them alone: the launcher has no colour of its own', !/#[0-9a-f]{6}\b/.test(css));
-  const used = new Set([...layout.boxes.map(b => b.content).join('\n').matchAll(/(?:get|set|watch)\('(launcher\.[a-z]+)'/g)].map(m => m[1])), told = ['ground', 'field', 'create', 'open', 'again'];
+  const used = new Set([...layout.boxes.map(b => b.content).join('\n').matchAll(/(?:get|set|watch)\('(launcher\.[a-z]+)'/g)].map(m => m[1])), told = ['ground', 'field', 'create', 'open', 'again', 'mine', 'swap', 'original'];
   C.ok('every value the boxes use is one the launcher sets or hears', [...used].every(k => js.includes('"' + k + '"') || told.includes(k.slice(9)) && js.includes('"' + k.slice(9) + '"')), [...used].join());
-  C.ok('every box page the launcher names is the layout\'s', /SIGN="page1",OPENING="page2",PROBLEM="page3"/.test(js) && app.boxes.find(b => b.id === 'key').page === 'page1' && app.boxes.find(b => b.id === 'opening').page === 'page2' && app.boxes.find(b => b.id === 'problem').page === 'page3');
+  C.ok('every box page the launcher names is the layout\'s', /SIGN="page1",OPENING="page2",PROBLEM="page3",ASK="page4"/.test(js) && app.boxes.find(b => b.id === 'ask').page === 'page4' && app.boxes.find(b => b.id === 'swap').page === 'page1' && app.boxes.find(b => b.id === 'back').page === 'page3' && app.boxes.find(b => b.id === 'key').page === 'page1' && app.boxes.find(b => b.id === 'opening').page === 'page2' && app.boxes.find(b => b.id === 'problem').page === 'page3');
   return C;
 }

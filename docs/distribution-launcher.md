@@ -14,7 +14,7 @@ Release format: `exp7-platform-release/1` with `version`, `file`, `sha256`, `min
 ## Launcher requirements [REQ]
 
 - One small HTML file; **embeds no platform**.  
-- Fixed source: owner / repo / `main` / `release.json` — no visible source config, file pickers, or manual manifest install in the happy path. (Branch `ue6-main` from 1.8.198 to 1.8.240; see below.)  
+- Fixed source of the original: owner / repo / `main` / `release.json`; since 1.8.253 one's own platform in one's own data repo comes before it (below) — no other source, no visible source config, file pickers, or manual manifest install in the happy path. (Branch `ue6-main` from 1.8.198 to 1.8.240; see below.)  
 - **Gate:** masked key box + Register only. Paste / Enter / typing pause triggers check.  
 - Fetch release **read-only without the key**, commit-pin, SHA-256 verify.  
 - Cache in IndexedDB: current + previous; offline last-working fallback.  
@@ -25,7 +25,7 @@ Release format: `exp7-platform-release/1` with `version`, `file`, `sha256`, `min
 ## The launcher's screens (2026-12-29)
 
 `launcher/exp7-launcher.html` shows the layout `launcher`, made in the composer: sign in (page 1), opening (page 2), what went wrong
-(page 3). Its file, `launcher/screens/launcher.exp7-app.json`, and the platform's own code that runs a layout are packed into the
+(page 3), and since 1.8.253 whether to open one's own (page 4). Its file, `launcher/screens/launcher.exp7-app.json`, and the platform's own code that runs a layout are packed into the
 launcher by `exp7-jrender/tools/pack_launcher.py` (run it after either changes; the `launcher` tests compare them). It still embeds no
 platform. How the screens look is that layout's alone, not a theme: the launcher has no colour of its own.
 
@@ -45,6 +45,21 @@ platform. How the screens look is that layout's alone, not a theme: the launcher
 - **Checked** in Chrome on a cloud machine with a stand-in GitHub and made-up keys: every page above, Create a key and Back, a damaged
   download, GitHub's hourly limit, no connection, opened from a file, a short window **[MOCK]**. Real GitHub, Safari and iPhone **[OPEN]**.
 - A saved launcher stays as it is until it is replaced by the new file. An old one keeps working.
+
+## One's own platform (1.8.253)
+
+Matthew, 2027-01-01: "the composer and platform itself is stored locally, except the launcher, but can be modified in whatever way". After the sign-in the launcher reads `engine/release.json` in `exp7-app-data` of whoever signed in, in the same format as the original's.
+
+- **None there** (404): the original opens, as before.
+- **New, or another SHA-256 than the one they said yes to:** page 4 asks, before the file is downloaded. It is given the GitHub key, so nothing opens it unasked. The yes is kept on the device, for that SHA-256 and that login.
+- **Going back:** "Use the original Exp7" on page 1, and on page 3 when something went wrong. It is kept on the device, and the same button goes to one's own again. It is in the launcher and not in the platform, since a platform that does not start can't offer it.
+- **Strict fail:** when GitHub can't say whether there is one, or the file is not the one its release names, it says so and opens nothing by itself.
+- **The key** goes along on these reads: the repo is that person's own and can be private. The original is still read without it.
+- **Kept:** one's own in IndexedDB beside the original's current and previous ones, never in their place. With no connection the one this device uses opens.
+- **What the boxes are told and say:** `launcher.own`, `{ version, used }` or null; `.mine`, `.original` and `.swap` count up when pressed. Boxes: Own or original (page 1), Back to the original (page 3), Open your own (page 4).
+- **Put there** by the composer's tool `push_platform` (`exp7-composer-mcp/src/engine.ts`), in one commit.
+- The viewer reads only the original.
+- **Checked** in Chrome with a stand-in GitHub and a made-up key: `exp7-jrender/tests/launcher-browser.mjs` **[MOCK]**. Real GitHub, Safari and the Shortcuts app **[OPEN]**.
 
 ## Releases from `main` (1.8.241)
 
