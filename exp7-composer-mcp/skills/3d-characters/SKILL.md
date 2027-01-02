@@ -27,8 +27,26 @@ Claims below are from small exp7 with/without and mesh tests (WebGL boxes under 
 **Anime look.** When a brief asks for anime, keep the sculpt-first body and get the look from shading and drawn features, not from the mesh. This beat a build that already had plain cel shading and outlines in a blind pick (Jan 2027):
 - One light just for the character, about 30-45 degrees to one side of the camera and 30-40 degrees up. Shade in two bands with a step about a pixel wide (smoothstep over fwidth), and give each material its own chosen shadow color, hue-shifted (warm for skin), instead of darkening toward gray.
 - Inverted-hull outlines that reuse the same mesh buffers, tinted a darker version of each surface color, thinner on the face, and switched off for eyes, lashes and brows.
-- Face: simplify the face normals so the sculpted nose, sockets and lips cast no small shadows, and use one clean face-shadow shape that follows the light. Draw the nose as a small mark and the mouth as a short line in the face shader. Build the eyes in layers (white, iris with a vertical gradient, pupil, two highlights) with lashes and brows as flat shapes.
+- Face: simplify the face normals so the sculpted nose, sockets and lips cast no small shadows, and use one clean face-shadow shape that follows the light. Draw the nose as a small mark and the mouth as a short line in the face shader. Build the eyes in layers (white, iris with a vertical gradient, pupil, two highlights) with lashes and brows as flat shapes. (Both that shader mark/line face and the projected 2D face below are possible; the projected face tested better in a blind 3-way pick.)
 - Check on the first render: eyes rendering solid black, the outline shell blowing up into huge shapes, and bangs covering the eyes all happened in testing.
+
+**Anime faces: a projected 2D face often reads better than sculpted features.** In a blind 3-way test this beat both the guide alone and a build with sculpted nose, mouth and ears.
+
+Keep the 3D head smooth—no modelled eyes, nose or mouth—but give it a strong silhouette: skull mass, a cheek turn, a chin, and a jaw underside that separates chin from neck.
+
+Confirm any head sculpt actually reaches the final mesh. A sculpt left on a copy that never transfers is a common bug and leaves an egg head with no chin and a neck that looks too long.
+
+Draw eyes, brows, nose and mouth as crisp 2D shapes in the face fragment shader (anti-aliased signed-distance shapes) in a 2D face space. Map front-hemisphere points with a blend of head-local X and cylindrical azimuth around the face contour so features wrap the cheeks naturally.
+
+Adapt to view angle from the camera's yaw and pitch relative to the head: the far eye narrows and vanishes toward profile, the near eye narrows to a side-view shape, the nose shifts from a small front mark to an angled three-quarter line, and placement corrects when seen from above or below.
+
+An optional slight flatten of the face toward the camera reduces close-up perspective distortion.
+
+Because the features sit on the face surface, bangs and hair cover them through normal depth and there is no eye clipping.
+
+Eyes: design the head first and size the eyes to fit it, about one eye width apart. Never widen or flatten the head to hit eye numbers. The iris is slightly taller than wide with a dark rim, a lid shadow under the upper lash, a lash that tapers from the inner corner outward, and highlights on the same side in both eyes.
+
+Learned from rotejin's Chiwa-chan 3D production record (https://x.com/rotejin/status/2133590854665445515).
 
 **Clothes without clipping.** Keep the sculpted body whole under the clothes: deleting skin that clothes hide left floating hands, a head with no neck and missing arm parts. Build each garment as a shell copied from the body: keep the faces the garment covers, push them out along the normals (about 13 mm for a coat, 6 mm for trousers, 4.5 mm for gloves, 11 mm for boots), push any point still closer than about 0.8 of that offset back outside the body, then give it a few millimetres of outward thickness. Fit outer layers over the layer beneath the same way (boots over trousers). Cover the shoulders fully and cut only a neck hole, because separately built collars next to cut-out necklines let skin show through. This beat both deleting the hidden skin and voxel-remeshing everything into one fused surface in blind picks (Jan 2027). After decimating, check that every mesh still has its armature modifier, or parts stop following the rig and the eyes slide into the hair. What still clips is usually a garment placed without regard for how it's worn, such as a scarf, so think through how each piece wraps and overlaps before modeling it.
 
