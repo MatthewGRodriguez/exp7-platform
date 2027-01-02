@@ -32,7 +32,14 @@ async function run(JSDOM, html, data, check) {
   let dom;
   try {
     dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://box.invalid/',
-      beforeParse(w) { Object.defineProperty(w, 'exp7', { value: Object.freeze(exp7) }); w.addEventListener('error', e => errors.push(e.message)); w.fetch = () => Promise.reject(new Error('no network in a box')); } });
+      beforeParse(w) { Object.defineProperty(w, 'exp7', { value: Object.freeze(exp7) }); w.addEventListener('error', e => errors.push(e.message)); w.fetch = () => Promise.reject(new Error('no network in a box'));
+        /* browser parts jsdom lacks, that a box may use to fit itself: they observe nothing here, since jsdom lays nothing out */
+        w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+        w.Element.prototype.scrollIntoView = function () {};
+        /* a canvas measures text as 0.6 em a character, the one use a box makes of it to fit text; it draws nothing */
+        w.HTMLCanvasElement.prototype.getContext = function (kind) { if (kind !== '2d') return null; const c = { font: '10px sans-serif', canvas: this, measureText: t => ({ width: String(t).length * 0.6 * (parseFloat(c.font.match(/([\d.]+)px/)?.[1]) || 10) }) };
+          for (const f of ['fillText', 'strokeText', 'fillRect', 'clearRect', 'strokeRect', 'beginPath', 'closePath', 'moveTo', 'lineTo', 'arc', 'fill', 'stroke', 'save', 'restore', 'scale', 'translate', 'rotate', 'setTransform']) c[f] = () => {}; return c; };
+        if (!w.matchMedia) w.matchMedia = q => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }); } });
   } catch (e) { return 'it did not load: ' + e.message; }
   const w = dom.window;
   /* settled: loaded, and SETTLE ms for frames and timers, within WAIT */

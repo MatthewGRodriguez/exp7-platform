@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expenses</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7; color: #1d2330;
+    container-type: size;
+  }
+  #app {
+    width: 100%; height: 100%;
+    display: grid;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 2cqmin; padding: 3cqmin;
+    min-width: 0; min-height: 0;
+  }
+  .card { background: #fff; border-radius: 2.5cqmin; box-shadow: 0 1px 3px rgba(0,0,0,.08); min-width: 0; min-height: 0; }
+  header { padding: 3cqmin; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2cqmin; }
+  .label { color: #5b6475; }
+  #total { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 2cqmin; padding: 2cqmin; }
+  input, button { font: inherit; min-width: 0; border-radius: 1.5cqmin; padding: 1.5cqmin 2cqmin; }
+  input { border: 1px solid #c9ced8; background: #fff; color: inherit; width: 100%; }
+  input:focus { outline: 2px solid #3b6ef5; outline-offset: 0; }
+  #amount { text-align: right; font-variant-numeric: tabular-nums; }
+  button { border: 0; background: #3b6ef5; color: #fff; font-weight: 600; cursor: pointer; }
+  button:active { background: #2c57c9; }
+  #error { color: #b3261e; padding: 0 1cqmin; min-height: 0; }
+  #error:empty { display: none; }
+  #list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+  #list li {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2cqmin;
+    padding: 2cqmin 3cqmin; border-bottom: 1px solid #eceef2; align-items: baseline;
+  }
+  #list li:last-child { border-bottom: 0; }
+  #list .amt { font-variant-numeric: tabular-nums; text-align: right; }
+  #list li.empty { display: block; color: #8a92a3; text-align: center; }
+  .fit { white-space: nowrap; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="card">
+    <span class="label fit" data-base="4.5">Total</span>
+    <span id="total" class="fit" data-base="7">0.00</span>
+  </header>
+  <form id="form" class="card" novalidate>
+    <input id="name" class="fit" data-base="4" type="text" placeholder="Expense" autocomplete="off" aria-label="Expense name">
+    <input id="amount" class="fit" data-base="4" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="Amount">
+    <button id="add" class="fit" data-base="4" type="submit">Add</button>
+  </form>
+  <div id="error" class="fit" data-base="3.5" role="alert"></div>
+  <ul id="list" class="card"></ul>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const nameEl = $("name"), amountEl = $("amount"), listEl = $("list"),
+        totalEl = $("total"), errorEl = $("error"), form = $("form");
+
+  // Amounts are kept as integer cents so the total is exact.
+  const expenses = [];
+  const AMOUNT_RE = /^\d+(?:\.\d{1,2})?$/;
+
+  const toCents = (text) => {
+    const [whole, frac = ""] = text.split(".");
+    const cents = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+    if (!Number.isSafeInteger(cents)) throw new Error("Amount is too large to add up exactly.");
+    return cents;
+  };
+  const fmt = (cents) => {
+    const whole = Math.floor(cents / 100).toLocaleString("en-US");
+    return whole + "." + String(cents % 100).padStart(2, "0");
+  };
+
+  // Shrink-to-fit: each .fit element starts at its base size (in % of the
+  // box's smaller side) and shrinks until its content is no longer cut off.
+  const fitOne = (el) => {
+    const minSide = Math.min(document.body.clientWidth, document.body.clientHeight);
+    let size = (parseFloat(el.dataset.base || "4") / 100) * minSide;
+    el.style.fontSize = size + "px";
+    const isInput = el.tagName === "INPUT";
+    const text = isInput ? (el.value || el.placeholder) : null;
+    let guard = 0;
+    while (size > 1 && guard++ < 60) {
+      let over;
+      if (isInput) {
+        over = measure(text, el) > el.clientWidth - padX(el);
+      } else {
+        over = el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1;
+      }
+      if (!over) break;
+      size *= 0.92;
+      el.style.fontSize = size + "px";
+    }
+  };
+  const canvas = document.createElement("canvas").getContext("2d");
+  const measure = (text, el) => {
+    const cs = getComputedStyle(el);
+    canvas.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    return canvas.measureText(text).width;
+  };
+  const padX = (el) => {
+    const cs = getComputedStyle(el);
+    return parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  };
+  const fitAll = () => document.querySelectorAll(".fit").forEach(fitOne);
+
+  const showError = (msg) => { errorEl.textContent = msg; fitOne(errorEl); };
+
+  const render = () => {
+    listEl.textContent = "";
+    if (expenses.length === 0) {
+      const li = document.createElement("li");
+      li.className = "empty fit"; li.dataset.base = "3.8";
+      li.textContent = "No expenses yet";
+      listEl.append(li);
+    }
+    for (const e of expenses) {
+      const li = document.createElement("li");
+      const n = document.createElement("span");
+      n.className = "nm fit"; n.dataset.base = "4"; n.textContent = e.name;
+      const a = document.createElement("span");
+      a.className = "amt fit"; a.dataset.base = "4"; a.textContent = fmt(e.cents);
+      li.append(n, a);
+      listEl.append(li);
+    }
+    const total = expenses.reduce((s, e) => s + e.cents, 0);
+    if (!Number.isSafeInteger(total)) {
+      showError("Total is too large to add up exactly.");
+      totalEl.textContent = "—";
+    } else {
+      totalEl.textContent = fmt(total);
+    }
+    fitAll();
+  };
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const name = nameEl.value.trim();
+    const amountText = amountEl.value.trim();
+    if (!name) { showError("Can't add: the expense needs a name."); nameEl.focus(); return; }
+    if (!AMOUNT_RE.test(amountText)) {
+      showError("Can't add: amount must be a number like 12 or 12.50 (up to 2 decimals, no sign or symbols).");
+      amountEl.focus(); return;
+    }
+    let cents;
+    try { cents = toCents(amountText); }
+    catch (err) { showError("Can't add: " + err.message); return; }
+    const total = expenses.reduce((s, e) => s + e.cents, 0) + cents;
+    if (!Number.isSafeInteger(total)) { showError("Can't add: the total would be too large to add up exactly."); return; }
+    expenses.push({ name, cents });
+    errorEl.textContent = "";
+    nameEl.value = ""; amountEl.value = "";
+    render();
+    listEl.scrollTop = listEl.scrollHeight;
+    nameEl.focus();
+  });
+
+  [nameEl, amountEl].forEach((el) => el.addEventListener("input", () => fitOne(el)));
+  new ResizeObserver(fitAll).observe(document.body);
+  render();
+})();
+</script>
+</body>
+</html>

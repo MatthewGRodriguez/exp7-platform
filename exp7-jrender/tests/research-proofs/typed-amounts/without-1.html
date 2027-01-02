@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expenses</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7; color: #1d1f23;
+    display: flex; flex-direction: column;
+    font-size: clamp(8px, 4vmin, 20px);
+  }
+  header, form, footer { flex: 0 0 auto; padding: 0.6em 0.8em; }
+  header { background: #2b5cd6; color: #fff; }
+  h1 { margin: 0; font-size: 1.3em; font-weight: 600; }
+  form { display: flex; gap: 0.5em; background: #fff; border-bottom: 1px solid #dde0e6; min-width: 0; }
+  input {
+    font: inherit; min-width: 0; padding: 0.45em 0.6em;
+    border: 1px solid #c3c8d2; border-radius: 0.4em; background: #fff; color: inherit;
+  }
+  #name { flex: 2 1 0; }
+  #amount { flex: 1 1 0; }
+  button {
+    font: inherit; flex: 0 0 auto; padding: 0.45em 0.9em; border: 0; border-radius: 0.4em;
+    background: #2b5cd6; color: #fff; font-weight: 600; cursor: pointer;
+  }
+  button:active { background: #1f47ab; }
+  #error {
+    flex: 0 0 auto; margin: 0; padding: 0 0.8em; color: #b3261e; font-size: 0.85em;
+    min-height: 0; white-space: nowrap; overflow: hidden;
+  }
+  #error:not(:empty) { padding: 0.35em 0.8em; background: #fdecea; }
+  main { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  #list { list-style: none; margin: 0; padding: 0; }
+  #list li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 0.8em;
+    padding: 0.55em 0.8em; border-bottom: 1px solid #e3e6eb; background: #fff;
+  }
+  .n, .a { white-space: nowrap; overflow: hidden; min-width: 0; }
+  .n { flex: 1 1 auto; }
+  .a { flex: 0 1 auto; font-variant-numeric: tabular-nums; text-align: right; }
+  #empty { padding: 1em 0.8em; color: #7a808c; text-align: center; white-space: nowrap; overflow: hidden; }
+  footer {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 0.8em;
+    background: #fff; border-top: 1px solid #dde0e6; font-weight: 600;
+  }
+  footer span { white-space: nowrap; overflow: hidden; min-width: 0; }
+  #total { font-size: 1.2em; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <header><h1 class="fit">Expenses</h1></header>
+  <form id="form" autocomplete="off">
+    <input id="name" type="text" placeholder="Expense" aria-label="Expense name">
+    <input id="amount" type="text" inputmode="decimal" placeholder="Amount" aria-label="Amount">
+    <button id="add" type="submit">Add</button>
+  </form>
+  <p id="error" class="fit" role="alert"></p>
+  <main>
+    <div id="empty" class="fit">No expenses yet</div>
+    <ul id="list"></ul>
+  </main>
+  <footer><span class="fit">Total</span><span id="total" class="fit">0.00</span></footer>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const nameEl = $("name"), amountEl = $("amount"), listEl = $("list");
+  const totalEl = $("total"), errorEl = $("error"), emptyEl = $("empty");
+
+  // Amounts kept as integer cents so the total never drifts.
+  const items = [];
+
+  const fmt = (cents) => {
+    const neg = cents < 0;
+    const abs = Math.abs(cents);
+    const whole = Math.floor(abs / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + whole + "." + String(abs % 100).padStart(2, "0");
+  };
+
+  // Strict parse: digits with at most two decimals. Anything else fails with a reason.
+  const parseCents = (text) => {
+    const t = text.trim();
+    if (t === "") throw new Error("Amount is empty.");
+    if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error('Amount "' + t + '" is not a number with up to two decimals.');
+    const [w, f = ""] = t.split(".");
+    const cents = Number(w) * 100 + Number(f.padEnd(2, "0"));
+    if (!Number.isSafeInteger(cents)) throw new Error("Amount is too large.");
+    return cents;
+  };
+
+  // Shrink text to fit its box instead of cutting it off.
+  const fit = (el) => {
+    el.style.fontSize = "";
+    if (el.clientWidth === 0) return;
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    let guard = 60;
+    while (el.scrollWidth > el.clientWidth && size > 1 && guard-- > 0) {
+      size = Math.max(1, size * Math.min(0.95, el.clientWidth / el.scrollWidth));
+      el.style.fontSize = size + "px";
+    }
+  };
+  const fitAll = () => document.querySelectorAll(".fit, .n, .a").forEach(fit);
+
+  const render = () => {
+    const total = items.reduce((s, it) => s + it.cents, 0);
+    if (!Number.isSafeInteger(total)) throw new Error("Total is too large.");
+    totalEl.textContent = fmt(total);
+    emptyEl.hidden = items.length > 0;
+    fitAll();
+  };
+
+  const addItem = (name, cents) => {
+    items.push({ name, cents });
+    const li = document.createElement("li");
+    const n = document.createElement("span"); n.className = "n"; n.textContent = name;
+    const a = document.createElement("span"); a.className = "a"; a.textContent = fmt(cents);
+    li.append(n, a);
+    listEl.append(li);
+    li.scrollIntoView({ block: "nearest" });
+  };
+
+  $("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    errorEl.textContent = "";
+    try {
+      const name = nameEl.value.trim();
+      if (name === "") throw new Error("Name is empty.");
+      const cents = parseCents(amountEl.value);
+      addItem(name, cents);
+      try { render(); }
+      catch (err) { items.pop(); listEl.lastElementChild.remove(); render(); throw err; }
+      nameEl.value = ""; amountEl.value = "";
+      nameEl.focus();
+    } catch (err) {
+      errorEl.textContent = "Not added: " + err.message;
+      fit(errorEl);
+    }
+  });
+
+  new ResizeObserver(fitAll).observe(document.body);
+  render();
+})();
+</script>
+</body>
+</html>

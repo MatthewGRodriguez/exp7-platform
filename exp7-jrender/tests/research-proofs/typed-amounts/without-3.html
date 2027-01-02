@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Expenses</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  html { font-size: clamp(1px, min(4.4vw, 3.2vh), 28px); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7; color: #1c1f24;
+    display: flex; flex-direction: column;
+  }
+  .fit { display: block; white-space: nowrap; overflow: hidden; min-width: 0; }
+  header {
+    flex: 0 0 auto; padding: 0.9rem 1rem 0.7rem;
+    background: #1f3a5f; color: #fff;
+  }
+  header .label { font-size: 0.8rem; opacity: 0.8; }
+  #total { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  form {
+    flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
+    gap: 0.5rem; padding: 0.7rem 1rem; background: #fff; border-bottom: 1px solid #dde1e6;
+  }
+  input, button { font: inherit; font-size: 1rem; min-width: 0; height: 2.4rem; border-radius: 0.4rem; }
+  input { border: 1px solid #c4cad2; padding: 0 0.5rem; background: #fff; color: inherit; width: 100%; }
+  input[aria-invalid="true"] { border-color: #b3261e; }
+  button { border: 0; padding: 0 0.9rem; background: #1f6feb; color: #fff; font-weight: 600; cursor: pointer; }
+  button:active { background: #1558c0; }
+  #error { flex: 0 0 auto; padding: 0 1rem; color: #b3261e; font-size: 0.85rem; min-height: 0; }
+  #error:not(:empty) { padding: 0.4rem 1rem; background: #fdecea; }
+  main { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  #list { list-style: none; margin: 0; padding: 0 1rem; }
+  #list li {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline;
+    padding: 0.6rem 0; border-bottom: 1px solid #e3e6ea; font-size: 1rem;
+  }
+  #list li .amt { font-variant-numeric: tabular-nums; font-weight: 600; max-width: 45vw; text-align: right; }
+  #empty { padding: 1rem; color: #6b7280; font-size: 0.9rem; }
+  #list:not(:empty) + #empty { display: none; }
+</style>
+</head>
+<body>
+  <header>
+    <span class="fit label">Total</span>
+    <span class="fit" id="total" aria-live="polite">0.00</span>
+  </header>
+  <form id="form" autocomplete="off" novalidate>
+    <input id="name" type="text" placeholder="Expense" aria-label="Expense name" enterkeyhint="next">
+    <input id="amount" type="text" inputmode="decimal" placeholder="0.00" aria-label="Amount" enterkeyhint="done">
+    <button id="add" type="submit"><span class="fit">Add</span></button>
+  </form>
+  <div id="error" class="fit" role="alert"></div>
+  <main>
+    <ul id="list"></ul>
+    <div id="empty" class="fit">No expenses yet.</div>
+  </main>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => {
+    const el = document.getElementById(id);
+    if (!el) throw new Error("Missing element #" + id);
+    return el;
+  };
+  const form = $("form"), nameIn = $("name"), amountIn = $("amount"),
+        list = $("list"), totalEl = $("total"), errorEl = $("error");
+
+  const showError = (msg) => { errorEl.textContent = msg; fitAll(); };
+  window.addEventListener("error", (e) => showError("Error: " + (e.message || "unknown")));
+  window.addEventListener("unhandledrejection", (e) => showError("Error: " + (e.reason && e.reason.message || e.reason)));
+
+  // Shrink text to fit its box (never cut off). Base size comes from CSS.
+  function fit(el) {
+    el.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    if (!(base > 0)) return;
+    let size = base;
+    for (let i = 0; i < 6; i++) {
+      const w = el.clientWidth, sw = el.scrollWidth;
+      if (w === 0 || sw <= w) break;
+      size = size * (w / sw) * 0.98;
+      el.style.fontSize = size + "px";
+    }
+  }
+  function fitAll() { document.querySelectorAll(".fit").forEach(fit); }
+  new ResizeObserver(fitAll).observe(document.body);
+
+  // Amounts kept in integer cents so the total never drifts.
+  let totalCents = 0;
+  const fmt = (cents) => {
+    const neg = cents < 0, a = Math.abs(cents);
+    const whole = Math.floor(a / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + whole + "." + String(a % 100).padStart(2, "0");
+  };
+  function parseCents(text) {
+    const s = text.trim().replace(/,/g, "");
+    if (s === "") throw new Error("Amount is empty.");
+    const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(s);
+    if (!m) throw new Error("Amount \"" + text.trim() + "\" is not a number with up to two decimals.");
+    const cents = Number(m[1]) * 100 + Number((m[2] || "").padEnd(2, "0"));
+    if (!Number.isSafeInteger(cents)) throw new Error("Amount is too large.");
+    if (cents === 0) throw new Error("Amount must be more than zero.");
+    return cents;
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    nameIn.removeAttribute("aria-invalid");
+    amountIn.removeAttribute("aria-invalid");
+    const name = nameIn.value.trim();
+    if (name === "") {
+      nameIn.setAttribute("aria-invalid", "true");
+      showError("Name is empty.");
+      nameIn.focus();
+      return;
+    }
+    let cents;
+    try { cents = parseCents(amountIn.value); }
+    catch (err) {
+      amountIn.setAttribute("aria-invalid", "true");
+      showError(err.message);
+      amountIn.focus();
+      return;
+    }
+    const next = totalCents + cents;
+    if (!Number.isSafeInteger(next)) { showError("Total would be too large."); return; }
+
+    const li = document.createElement("li");
+    const n = document.createElement("span"); n.className = "fit name"; n.textContent = name;
+    const a = document.createElement("span"); a.className = "fit amt"; a.textContent = fmt(cents);
+    li.append(n, a);
+    list.append(li);
+    totalCents = next;
+    totalEl.textContent = fmt(totalCents);
+
+    errorEl.textContent = "";
+    nameIn.value = ""; amountIn.value = "";
+    nameIn.focus();
+    fitAll();
+    li.scrollIntoView({ block: "nearest" });
+  });
+
+  fitAll();
+})();
+</script>
+</body>
+</html>
