@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending breakdown</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f7f9; color: #1b1f24; }
+  #box { box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 4%; gap: 2%; }
+  #head { flex: 0 0 12%; min-height: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 4%; }
+  #rows { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 2%; }
+  .row { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: 1fr 1fr; column-gap: 4%;
+         background: #fff; border-radius: 12px; padding: 2% 4%; box-sizing: border-box; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .name, .dollars, .pct { min-width: 0; min-height: 0; overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+  .name { font-weight: 600; }
+  .dollars { color: #57606a; justify-content: flex-end; }
+  .pct { font-weight: 700; justify-content: flex-end; }
+  .bar { grid-column: 1 / -1; min-height: 0; position: relative; display: flex; align-items: center; }
+  .title { font-weight: 700; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .total { color: #57606a; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .fail { color: #b42318; font-size: 12px; white-space: normal; }
+  /* default art: a track with a filled share */
+  .art-track { width: 100%; height: 40%; min-height: 2px; background: #e6e8eb; border-radius: 999px; overflow: hidden; }
+  .art-fill { height: 100%; background: #2f6feb; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="box">
+  <div id="head"><div class="title fit">Spending</div><div class="total fit" id="total"></div></div>
+  <div id="rows"></div>
+  <div id="errors"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var categories = [
+    { name: "Rent", dollars: 700 },
+    { name: "Groceries", dollars: 700 },
+    { name: "Transport", dollars: 700 },
+    { name: "Fun", dollars: 100 }
+  ];
+
+  function fail(where, why) {
+    var el = document.createElement("div");
+    el.className = "fail";
+    el.textContent = where + " failed: " + why;
+    document.getElementById("errors").appendChild(el);
+  }
+
+  // Numbers: independent of any art.
+  var total = categories.reduce(function (s, c) { return s + c.dollars; }, 0);
+  var rows = categories.map(function (c) {
+    var share = total > 0 ? c.dollars / total : NaN;
+    return { name: c.name, dollars: c.dollars, share: share, pct: Math.round(share * 100) };
+  });
+
+  // Art: swappable. Each art takes (barElement, share 0..1) and draws into it.
+  var arts = {
+    track: function (el, share) {
+      var track = document.createElement("div"); track.className = "art-track";
+      var fill = document.createElement("div"); fill.className = "art-fill";
+      fill.style.width = (share * 100) + "%";
+      track.appendChild(fill); el.appendChild(track);
+    }
+  };
+  var artName = "track";
+  function drawBars() {
+    var art = arts[artName];
+    document.querySelectorAll(".row").forEach(function (row, i) {
+      var bar = row.querySelector(".bar");
+      bar.textContent = "";
+      if (typeof art !== "function") { bar.appendChild(Object.assign(document.createElement("span"), { className: "fail", textContent: "art '" + artName + "' not found" })); return; }
+      try { art(bar, rows[i].share); }
+      catch (e) { bar.textContent = ""; bar.appendChild(Object.assign(document.createElement("span"), { className: "fail", textContent: "art failed: " + e.message })); }
+    });
+  }
+
+  var money = function (n) { return "$" + n.toLocaleString("en-US"); };
+  document.getElementById("total").textContent = "Total " + money(total);
+  var rowsEl = document.getElementById("rows");
+  rows.forEach(function (r) {
+    var row = document.createElement("div");
+    row.className = "row";
+    row.setAttribute("data-category", r.name);
+    row.innerHTML = '<div class="name fit"></div><div class="dollars fit"></div><div class="pct fit"></div><div class="bar"></div>';
+    row.querySelector(".name").textContent = r.name;
+    row.querySelector(".dollars").textContent = money(r.dollars);
+    row.querySelector(".pct").textContent = r.pct + "%";
+    rowsEl.appendChild(row);
+  });
+  drawBars();
+
+  // Shrink text to fit its bounds (never cut off).
+  function fitOne(el) {
+    var h = el.clientHeight, w = el.clientWidth;
+    if (!h || !w) return;
+    var lo = 1, hi = Math.max(1, h * 0.9), best = lo;
+    for (var i = 0; i < 18; i++) {
+      var mid = (lo + hi) / 2;
+      el.style.fontSize = mid + "px";
+      if (el.scrollWidth <= w && el.scrollHeight <= h) { best = mid; lo = mid; } else { hi = mid; }
+    }
+    el.style.fontSize = best + "px";
+  }
+  function fitAll() {
+    var els = document.querySelectorAll(".fit");
+    var rowEls = document.querySelectorAll(".row .fit");
+    els.forEach(fitOne);
+    // Keep row text the same size for a tidy list: use the smallest.
+    var min = Infinity;
+    rowEls.forEach(function (el) { min = Math.min(min, parseFloat(el.style.fontSize) || Infinity); });
+    if (isFinite(min)) rowEls.forEach(function (el) { el.style.fontSize = min + "px"; });
+  }
+  fitAll();
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(fitAll).observe(document.getElementById("box"));
+  } else {
+    fail("Refit on resize", "ResizeObserver is not available");
+  }
+
+  // Let the art be swapped from outside without touching the numbers.
+  var api = {
+    setArt: function (name, fn) { if (typeof fn === "function") arts[name] = fn; artName = name; drawBars(); },
+    rows: function () { return rows.map(function (r) { return Object.assign({}, r); }); }
+  };
+  window.spendingBreakdown = api;
+})();
+</script>
+</body>
+</html>

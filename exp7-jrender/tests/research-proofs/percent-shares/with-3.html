@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending breakdown</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: #f6f7f9; color: #1d2330; }
+  #box { box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 4%; gap: 2%; }
+  #title { flex: 0 0 auto; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  #total { flex: 0 0 auto; color: #5a6275; white-space: nowrap; overflow: hidden; }
+  #rows { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2%; min-height: 0; }
+  .row { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 6%; background: #fff; border-radius: 10px; padding: 0 4%; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .line { display: flex; align-items: baseline; gap: 0.6em; white-space: nowrap; overflow: hidden; }
+  .name { flex: 1 1 auto; font-weight: 600; overflow: hidden; }
+  .dollars { flex: 0 0 auto; color: #5a6275; }
+  .pct { flex: 0 0 auto; font-weight: 700; min-width: 3ch; text-align: right; }
+  .bar { position: relative; width: 100%; height: 22%; max-height: 14px; min-height: 3px; }
+  #errors { flex: 0 0 auto; color: #a1121a; white-space: pre-wrap; }
+  #errors:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="box">
+  <div id="title">Spending breakdown</div>
+  <div id="total"></div>
+  <div id="rows"></div>
+  <div id="errors" role="alert"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  // ---- Data ----
+  const categories = [
+    { name: "Rent", dollars: 700 },
+    { name: "Groceries", dollars: 700 },
+    { name: "Transport", dollars: 700 },
+    { name: "Fun", dollars: 100 }
+  ];
+
+  const errorsEl = document.getElementById("errors");
+  function fail(what, why) {
+    errorsEl.textContent += (errorsEl.textContent ? "\n" : "") + what + " failed: " + why;
+  }
+
+  // ---- Numbers: largest remainder method, whole percents that add to 100 ----
+  // Round every share down, then give the points still missing to 100 one each
+  // to the shares with the largest fractions, ties in list order.
+  function wholePercents(values) {
+    const total = values.reduce((a, b) => a + b, 0);
+    if (!(total > 0)) throw new Error("total is " + total + ", so shares cannot be taken");
+    const exact = values.map(v => v * 100 / total);
+    const floors = exact.map(Math.floor);
+    let missing = 100 - floors.reduce((a, b) => a + b, 0);
+    const order = exact
+      .map((x, i) => ({ i, frac: x - Math.floor(x) }))
+      .sort((a, b) => (b.frac - a.frac) || (a.i - b.i));
+    for (let k = 0; k < missing; k++) floors[order[k].i] += 1;
+    return { total, exact, percents: floors };
+  }
+
+  // ---- Art: swappable bar drawing. Gets only the share (0..1) and the bar element. ----
+  // Replace globalThis.spendingBarArt (or pass another function) to draw bars another way;
+  // the numbers are never touched by art.
+  const defaultBarArt = function (el, share, index) {
+    el.innerHTML = "";
+    el.style.background = "#e6e9ef";
+    el.style.borderRadius = "999px";
+    const fill = document.createElement("div");
+    fill.style.position = "absolute";
+    fill.style.left = "0"; fill.style.top = "0"; fill.style.bottom = "0";
+    fill.style.width = (share * 100) + "%";
+    fill.style.borderRadius = "999px";
+    fill.style.background = ["#3b6fe0", "#2aa876", "#e0953b", "#c04fd0"][index % 4];
+    el.appendChild(fill);
+  };
+
+  const fmtDollars = n => "$" + n.toLocaleString("en-US");
+
+  // ---- Build rows ----
+  const rowsEl = document.getElementById("rows");
+  const rowParts = [];
+  let result = null;
+  try {
+    result = wholePercents(categories.map(c => c.dollars));
+    document.getElementById("total").textContent = "Total " + fmtDollars(result.total);
+  } catch (e) {
+    fail("Percent shares", e.message);
+  }
+
+  categories.forEach((c, i) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.setAttribute("data-category", c.name);
+    const line = document.createElement("div");
+    line.className = "line";
+    const name = document.createElement("span"); name.className = "name"; name.textContent = c.name;
+    const dollars = document.createElement("span"); dollars.className = "dollars"; dollars.textContent = fmtDollars(c.dollars);
+    const pct = document.createElement("span"); pct.className = "pct";
+    line.append(name, dollars, pct);
+    const bar = document.createElement("div"); bar.className = "bar";
+    row.append(line, bar);
+    rowsEl.appendChild(row);
+    rowParts.push({ row, line, bar, pct });
+    if (result) pct.textContent = result.percents[i] + "%";
+  });
+
+  function drawBars() {
+    if (!result) return;
+    const art = typeof globalThis.spendingBarArt === "function" ? globalThis.spendingBarArt : defaultBarArt;
+    rowParts.forEach((p, i) => {
+      try { art(p.bar, result.exact[i] / 100, i); }
+      catch (e) { fail("Bar for " + categories[i].name, e.message); }
+    });
+  }
+  // Exposed so the art can be swapped at any time without touching the numbers.
+  globalThis.spendingBreakdown = {
+    percents: () => result ? result.percents.slice() : null,
+    setBarArt(fn) {
+      if (typeof fn !== "function") { fail("Swapping bar art", "art must be a function"); return; }
+      globalThis.spendingBarArt = fn; drawBars();
+    }
+  };
+
+  // ---- Fit: text shrinks to fit rather than being cut off ----
+  function fitText(el, maxPx) {
+    let size = maxPx;
+    el.style.fontSize = size + "px";
+    while (size > 1 && (el.scrollWidth > el.clientWidth + 0.5 || el.scrollHeight > el.clientHeight + 0.5)) {
+      size = Math.max(1, size * 0.92);
+      el.style.fontSize = size + "px";
+    }
+  }
+  function layout() {
+    const w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
+    const base = Math.max(1, Math.min(w / 18, h / 24));
+    document.getElementById("title").style.height = "";
+    fitText(document.getElementById("title"), base * 1.4);
+    fitText(document.getElementById("total"), base * 0.9);
+    errorsEl.style.fontSize = Math.max(1, base * 0.7) + "px";
+    rowParts.forEach(p => {
+      const rowH = p.row.clientHeight;
+      fitText(p.line, Math.max(1, Math.min(base, rowH * 0.45)));
+    });
+    drawBars();
+  }
+  layout();
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(layout).observe(document.getElementById("box"));
+  } else {
+    fail("Resize tracking", "ResizeObserver is not available; layout is sized once at load");
+  }
+})();
+</script>
+</body>
+</html>
