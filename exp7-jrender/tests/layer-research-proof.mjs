@@ -1,7 +1,7 @@
 /* Layer researchproof (Matthew 2027-01-02, on the research rounds: proof, "I'm not going to accept that pr without 2"): a research finding stays in docs/research only
  * when building with it changed the result for the better. Each proof is a folder of tests/research-proofs/:
  *   proof.mjs        decided before anything is built: finding (its file in docs/research), topic, criterion in words, and scenarios, each with the shared data
- *                    the box starts with and check({ shared, marks }) -> null, or why it failed
+ *                    the box starts with and check({ shared, doc }) -> null, or why it failed (doc: the page, once the box has settled)
  *   brief.md         the brief every build was made from, the same for all
  *   found.json       what find_prior_work gave for the topic, as the builds with the finding were given it
  *   without-N.html   built by agents who never saw the finding; with-N.html: by agents given found.json. The same number of each, 2 to 8
@@ -9,7 +9,7 @@
  * every scenario passes. What fails in one build or one scenario fails alone: the rest still run. The finding is kept when more builds with it pass than without it.
  * A proof whose finding was not kept stays, as the record of why its note is not in docs/research; the test checks that it still does not keep it.
  * Every note in docs/research but README.md and the two of round 1, which came before this rule, must be the finding of a proof that kept it.
- * Bounds: a build 1 MiB at most, 2 seconds a scenario, 20 proofs. */
+ * Bounds: a build 1 MiB at most, 2 seconds to load and 300 ms to settle a scenario, 20 proofs. */
 import { Checks } from './lib/check.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,10 +19,10 @@ import { MCP_DIR } from './layer-composer-mcp.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), PROOFS = path.join(HERE, 'research-proofs'), REPO = path.resolve(HERE, '../..');
 const BEFORE_PROOFS = ['README.md', '2027-01-02-finding-prior-work.md', '2027-01-02-set-structures-review.md'];
-const MOST_PROOFS = 20, BUILD = 1048576, WAIT = 2000, FEWEST = 2, MOST_BUILDS = 8;
+const MOST_PROOFS = 20, BUILD = 1048576, WAIT = 2000, SETTLE = 300, FEWEST = 2, MOST_BUILDS = 8;
 
-/* run(JSDOM, html, data) -> { shared, marks } once the box has settled, or { why } */
-async function run(JSDOM, html, data) {
+/* run(JSDOM, html, data, check) -> null when the check passes on the box once it has settled, or why not. check({ shared, doc }) sees the shared data and the page */
+async function run(JSDOM, html, data, check) {
   const shared = JSON.parse(JSON.stringify(data)), watch = {}, errors = [];
   const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
   const exp7 = { box: 'box1', get: k => copy(shared[k]),
@@ -33,15 +33,14 @@ async function run(JSDOM, html, data) {
   try {
     dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://box.invalid/',
       beforeParse(w) { Object.defineProperty(w, 'exp7', { value: Object.freeze(exp7) }); w.addEventListener('error', e => errors.push(e.message)); w.fetch = () => Promise.reject(new Error('no network in a box')); } });
-  } catch (e) { return { why: 'it did not load: ' + e.message }; }
-  const w = dom.window, end = Date.now() + WAIT;
-  await new Promise(ok => w.document.readyState === 'complete' ? ok() : w.addEventListener('load', ok));
-  /* settled: it has said what it shows, and a moment has passed for frames and timers */
-  while (Date.now() < end && shared['habit.shown'] === data['habit.shown']) await new Promise(ok => setTimeout(ok, 50));
-  await new Promise(ok => setTimeout(ok, 150));
-  const marks = {}; for (const el of w.document.querySelectorAll('[data-day]')) marks[el.getAttribute('data-day')] = el.getAttribute('data-done');
-  w.close();
-  return errors.length ? { why: 'it failed: ' + errors[0], shared, marks } : { shared, marks };
+  } catch (e) { return 'it did not load: ' + e.message; }
+  const w = dom.window;
+  /* settled: loaded, and SETTLE ms for frames and timers, within WAIT */
+  await Promise.race([new Promise(ok => w.document.readyState === 'complete' ? ok() : w.addEventListener('load', ok)), new Promise(ok => setTimeout(ok, WAIT))]);
+  await new Promise(ok => setTimeout(ok, SETTLE));
+  let why = errors.length ? 'it failed: ' + errors[0] : null;
+  if (!why) { try { why = check({ shared, doc: w.document }); } catch (e) { why = 'the check failed: ' + e.message; } }
+  w.close(); return why;
 }
 
 export async function layerResearchProof() {
@@ -50,13 +49,10 @@ export async function layerResearchProof() {
   let JSDOM; try { ({ JSDOM } = req('jsdom')); } catch { C.ok('jsdom is installed, in exp7-composer-mcp', false, 'run npm ci in ' + MCP_DIR); return C; }
   const names = fs.existsSync(PROOFS) ? fs.readdirSync(PROOFS, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort() : [];
   C.ok('there are proofs, ' + MOST_PROOFS + ' at most', names.length > 0 && names.length <= MOST_PROOFS, names.join());
-  /* the harness itself: two made-up boxes, one that keeps the count of days done and one that resets at a miss, on the habit scenarios; it must tell them apart */
-  { const box = rule => '<!doctype html><body><div id=r></div><script>const h=exp7.get("habit"),t=exp7.get("today"),done=new Set(h.days),day=n=>new Date(Date.parse(t+"T00:00:00Z")-n*864e5).toISOString().slice(0,10);'
-      + 'let n=0;' + rule + 'exp7.set("habit.shown",n);for(let i=13;i>=0;i--){const d=document.createElement("i");d.dataset.day=day(i);d.dataset.done=done.has(day(i))?"yes":"no";r.append(d);}</script>';
-    const keeps = box('n=[...done].filter(d=>d<=t).length;'), resets = box('for(let i=0;done.has(day(i));i++)n++;');
-    const habit = names.includes('habit-streaks') ? (await import(pathToFileURL(path.join(PROOFS, 'habit-streaks', 'proof.mjs')).href)).default : null;
-    if (habit) { const pass = async html => { for (const s of habit.scenarios) { const r = await run(JSDOM, html, s.data); if (r.why || s.check(r)) return false; } return true; };
-      C.ok('the harness passes a box that keeps the count of days done and fails one that resets at a miss', await pass(keeps) && !(await pass(resets))); } }
+  /* the harness itself: two made-up boxes, one that gets the check right and one that does not; it must tell them apart */
+  { const box = n => '<!doctype html><body><p id=out></p><script>exp7.set("shown",' + n + ');document.getElementById("out").textContent=String(' + n + ');</script>';
+    const check = ({ shared, doc }) => shared.shown === 3 && doc.getElementById('out').textContent === '3' ? null : 'shows ' + shared.shown;
+    C.ok('the harness passes a box that meets its check and fails one that does not', await run(JSDOM, box(3), {}, check) === null && await run(JSDOM, box(2), {}, check) !== null); }
   const kept = new Set();
   for (const name of names.slice(0, MOST_PROOFS)) {
     const dir = path.join(PROOFS, name), at = f => path.join(dir, f);
@@ -73,11 +69,7 @@ export async function layerResearchProof() {
     for (const [side, files] of [['without', without], ['with', withIt]]) for (const f of files) {
       const html = fs.readFileSync(at(f)); if (html.length > BUILD) { said.push(f + ': over 1 MiB'); continue; }
       const fails = [];
-      for (const s of P.scenarios) {
-        const r = await run(JSDOM, html.toString('utf8'), s.data); let why = r.why || null;
-        if (!why) { try { why = s.check(r); } catch (e) { why = 'the check failed: ' + e.message; } }
-        if (why) fails.push(s.name + ': ' + why);
-      }
+      for (const s of P.scenarios) { const why = await run(JSDOM, html.toString('utf8'), s.data, s.check); if (why) fails.push(s.name + ': ' + why); }
       if (!fails.length) passed[side]++; said.push(f + ': ' + (fails.length ? fails.join('; ') : 'passes'));
     }
     const keep = passed.with > passed.without, tally = passed.with + ' of ' + withIt.length + ' with the finding against ' + passed.without + ' of ' + without.length + ' without';

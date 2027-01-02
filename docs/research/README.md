@@ -18,13 +18,13 @@ A note with a finding for how boxes are built goes in only with a proof that it 
 
 1. Before anything is built: the brief (`brief.md`), the criterion and the scenarios that check it (`proof.mjs`), and what `find_prior_work` gives for the topic (`found.json`). Commit these first, so the check can't be fitted to the builds.
 2. The same brief built by agents on their own: some never see the finding (`without-N.html`), as many are given `found.json` (`with-N.html`). 2 to 8 of each.
-3. `node tests/run.mjs researchproof` runs every build on every scenario in jsdom, with nothing of the network. The note is kept when more builds with the finding pass than without it. A proof that did not keep its note stays, with a `result.md`, as the record of why the note is not here.
+3. `node tests/run.mjs researchproof` runs every build on every scenario in jsdom, with nothing of the network. The note is kept when more builds with the finding pass than without it. Only notes whose proof passes come to the repo (Matthew, 2027-01-02); one that fails, or makes no difference, stays out.
 
 The test also checks that every note here since round 1 has a proof that kept it.
 
 | Proof | Finding | Result |
 |---|---|---|
-| [habit-streaks](../../exp7-jrender/tests/research-proofs/habit-streaks/result.md) | Habit trackers and streaks: what a missed day should do | Dropped: 0 of 2 with it passed, 0 of 2 without |
+| [monthly-due-dates](../../exp7-jrender/tests/research-proofs/monthly-due-dates/result.md) | Monthly due dates on the 29th, 30th and 31st | see result.md |
 
 ## How often
 
@@ -36,3 +36,4 @@ Suggested, until the owner says otherwise: a round every two weeks, and one afte
 |---|---|---|
 | 2027-01-02 | How agents find and learn from prior work; a first optional search (`find_prior_work`, composer 0.43.0) | [2027-01-02-finding-prior-work.md](2027-01-02-finding-prior-work.md) |
 | 2027-01-02 | Set structures in the repo that keep agents from looking further | [2027-01-02-set-structures-review.md](2027-01-02-set-structures-review.md) |
+| 2027-01-02 | Monthly due dates on the 29th, 30th and 31st | [2027-01-02-monthly-due-dates.md](2027-01-02-monthly-due-dates.md) |
