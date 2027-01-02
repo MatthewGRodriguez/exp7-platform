@@ -35,6 +35,7 @@ import { serveOnline } from './online.js';
 import { Platform } from './platform.js';
 import { pushEngine } from './engine.js';
 import { realApps, type RealApps } from './real.js';
+import type { Reach } from './research.js';
 
 const log = (s: string) => process.stderr.write(new Date().toISOString() + ' exp7-composer-mcp: ' + s + '\n');
 function stop(why: string): never { process.stderr.write('exp7-composer-mcp: ' + why + '\n'); process.exit(1); }
@@ -91,6 +92,9 @@ const skillsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 if (!fs.existsSync(skillsDir)) stop(skillsDir + ' is missing: the composer\'s optional topic skills');
 const skills = await waits(loadSkills(skillsDir, { strict: true, onWarning: w => log('skills: ' + w.path + ': ' + w.message) }));
 if (!skills.entries.length) stop(skillsDir + ' has no skills');
+/* find_prior_work looks in the skills and in docs/research of this copy of the repo, and on the web: each fails alone when it can't (research.ts) */
+const repoRoot = fileURLToPath(new URL('../../', import.meta.url)), ghPath = value('--gh');
+const research: Reach = { folders: [skillsDir, path.join(repoRoot, 'docs', 'research')], root: repoRoot, fetch: globalThis.fetch, gh: ghPath && fs.statSync(ghPath, { throwIfNoEntry: false })?.isFile() ? ghPath : null };
 
 /* real data leaves this computer only when it is said outright: the online composer does not start with --apps alone */
 if (has('--apps') && has('--online') && !has('--online-real')) stop('--apps alone is for the composer on this computer. Online, real data goes to each screen that is signed in, over the internet: say so with --online-real');
@@ -107,6 +111,6 @@ if (has('--online')) {
   if (!Number.isInteger(port) || port < 1024 || port > 65535) stop('--port is a port from 1024 to 65535'); if (!door) stop('name the door folder with --door');
   if (!fs.existsSync(door)) stop('there is no passcode yet: run it with --set-passcode first');
   const inside = store instanceof Local ? path.relative(store.root, attempt(() => fs.realpathSync(path.resolve(door)))) : '..'; if (!inside.startsWith('..') && !path.isAbsolute(inside)) stop('the door folder can\'t be in the layouts\' folder');
-  const s = serveOnline(() => makeServer(G, layouts, screen, platform, real, true, skills, engine), attempt(() => new Door(door, address.href, log)), address, port, log);
+  const s = serveOnline(() => makeServer(G, layouts, screen, platform, real, true, skills, engine, research), attempt(() => new Door(door, address.href, log)), address, port, log);
   s.on('error', e => stop(e.message)); s.on('listening', () => log('online at ' + address.href));
-} else serveStdio(() => makeServer(G, layouts, screen, platform, real, false, skills, engine), { onerror: e => process.stderr.write('exp7-composer-mcp: ' + e.message + '\n') });
+} else serveStdio(() => makeServer(G, layouts, screen, platform, real, false, skills, engine, research), { onerror: e => process.stderr.write('exp7-composer-mcp: ' + e.message + '\n') });

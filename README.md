@@ -14,7 +14,7 @@ The code is released into the public domain under the [Unlicense](LICENSE). Part
 | `exp7-apps-mcp/` | An MCP server through which an agent asks your apps things, and changes the ones you allow |
 | `exp7-jrender/` | `src/` and `rust/`: JRender, the WebGPU renderer, and the circuit language. `tools/` packs them into the platform. `tests/`: all tests |
 | `exp7-budget-studies/art/` | Source art of the platform's look and of its views |
-| `docs/` | The circuit language, the design system, the launcher, the viewer |
+| `docs/` | The circuit language, the design system, the launcher, the viewer. `research/`: research rounds, what was tested and what came of it, which the composer's `find_prior_work` searches |
 
 How they fit:
 
@@ -34,7 +34,7 @@ Node 22 or newer. The apps MCP runs apps on macOS, and on Linux where `unshare -
 (cd exp7-apps-mcp && npm ci && npm run build)
 cd exp7-jrender
 node tests/run.mjs                                                 # the platform, the launcher, the viewer, the renderer
-node tests/run.mjs appsmcp together composermcp composersealed composerlive composeronline composerapp     # the two servers, and the composer app
+node tests/run.mjs appsmcp together composermcp research composersealed composerlive composeronline composerapp     # the two servers, and the composer app
 ```
 
 Name any layers to run only those. `tests/composer-app/browser.mjs` and `tests/composer-app/more.mjs` run the composer app, and `tests/composer-app/platform.mjs` a person's own platform screens, in Chrome or WebKit, with the whole platform; `tests/launcher-browser.mjs` runs the launcher. They need `playwright-core`, so they are run by hand.
