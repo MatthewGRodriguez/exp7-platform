@@ -19,6 +19,8 @@ These findings apply whether the body is sculpted or generated in code (for exam
 
 If you grow a body from code, consider blending the torso, head and limb shapes with smooth-min into one signed distance field and meshing it at load time (Surface Nets or marching cubes), instead of joining separate tubes. In a blind test this removed the shoulder and hip seams and cut pose self-intersection by over 98%, for about 0.6 KB more gzip. Skin it with up to 4 weights per vertex from distance to the bone segments; triplanar shading avoids UVs. Costs: meshing took about 235 ms vs 45 ms for joined primitives, so build each unique body once and clone it for crowds. A coarse grid (about 9.5 mm) fuses fingers, so mesh hands at a finer cell or add them as separate shapes. Optional and method-level only when choosing to build a body from code; no required structure or files.
 
+When several characters share the same proportions, grow each unique body once and share its geometry and rig across copies, giving each copy its own position, animation and colours.
+
 2. **Build coarse to fine, and ask for detail explicitly.** Rough full body and proportions first, then main forms, then fingers, face features and hair clumps. Keep the triangle count small enough for a box.
 3. **Check front, about three-quarter, and side with a fixed camera.** A front view can look fine while the body is a thin slab. Review a bust crop too.
 4. **Each pass, fix the two things that look most fake first.** Then re-render under the same cameras.
