@@ -1,0 +1,46 @@
+{
+  "topic": "typed money amount field commas currency sign",
+  "found": {
+    "exp7": [
+      {
+        "title": "What this means for a box in Exp7",
+        "where": "docs/research/2027-01-02-typed-amounts.md",
+        "file": "docs/research/2027-01-02-typed-amounts.md",
+        "heading": "What this means for a box in Exp7",
+        "says": "Advice to learn from, not a rule. Use a text field with `inputmode=\"decimal\"` (a phone still shows the number keys), take out grouping commas, currency signs and spaces, then read the number, and keep money in whole cents. This is not a fallback: what is left must still be a valid number, or the entry fails and says why."
+      },
+      {
+        "title": "Typed money amounts: take the formats people type",
+        "where": "docs/research/2027-01-02-typed-amounts.md",
+        "file": "docs/research/2027-01-02-typed-amounts.md",
+        "heading": "Typed money amounts: take the formats people type",
+        "says": "Round 11, 2027-01-02, from the hourly research round. For any box with a field where a person types an amount of money or another number (the Budget app, expenses, bills)."
+      },
+      {
+        "title": "What the prior work says",
+        "where": "docs/research/2027-01-02-typed-amounts.md",
+        "file": "docs/research/2027-01-02-typed-amounts.md",
+        "heading": "What the prior work says",
+        "says": "- **`<input type=\"number\">` loses what people type.** A browser empties a number field whose text has a comma or a currency sign, so \"1,200.50\" reads as nothing. The GOV.UK Design System stopped using it for this reason."
+      },
+      {
+        "title": "What the prior work says",
+        "where": "docs/research/2027-01-02-typed-amounts.md",
+        "file": "docs/research/2027-01-02-typed-amounts.md",
+        "heading": "What the prior work says",
+        "says": "- **Forgive the format, not the meaning.** Jenifer Tidwell's Forgiving Format pattern and Baymard Institute's guidance on restricting input characters: let people type in their own form, and read it; don't reject a comma or a currency sign."
+      },
+      {
+        "title": "How a finding gets in",
+        "where": "docs/research/README.md",
+        "file": "docs/research/README.md",
+        "heading": "How a finding gets in",
+        "says": "| Proof | Finding | Result | |---|---|---| | [typed-amounts](../../exp7-jrender/tests/research-proofs/typed-amounts/result.md) | Typed money amounts: take the formats people type | see result.md |"
+      }
+    ]
+  },
+  "failed": {
+    "github": "the composer was started without gh (--gh), so GitHub is not looked in",
+    "openalex": "it was not reached: fetch failed"
+  }
+}

@@ -24,6 +24,7 @@ The test also checks that every note here since round 1 has a proof that kept it
 
 | Proof | Finding | Result |
 |---|---|---|
+| [typed-amounts](../../exp7-jrender/tests/research-proofs/typed-amounts/result.md) | Typed money amounts: take the formats people type | see result.md |
 
 ## How often
 
@@ -35,3 +36,4 @@ Suggested, until the owner says otherwise: a round every two weeks, and one afte
 |---|---|---|
 | 2027-01-02 | How agents find and learn from prior work; a first optional search (`find_prior_work`, composer 0.43.0) | [2027-01-02-finding-prior-work.md](2027-01-02-finding-prior-work.md) |
 | 2027-01-02 | Set structures in the repo that keep agents from looking further | [2027-01-02-set-structures-review.md](2027-01-02-set-structures-review.md) |
+| 2027-01-02 | Typed money amounts: take the formats people type | [2027-01-02-typed-amounts.md](2027-01-02-typed-amounts.md) |
