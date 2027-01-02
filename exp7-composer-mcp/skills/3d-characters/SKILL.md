@@ -50,6 +50,14 @@ Learned from rotejin's Chiwa-chan 3D production record (https://x.com/rotejin/st
 
 **Clothes without clipping.** Keep the sculpted body whole under the clothes: deleting skin that clothes hide left floating hands, a head with no neck and missing arm parts. Build each garment as a shell copied from the body: keep the faces the garment covers, push them out along the normals (about 13 mm for a coat, 6 mm for trousers, 4.5 mm for gloves, 11 mm for boots), push any point still closer than about 0.8 of that offset back outside the body, then give it a few millimetres of outward thickness. Fit outer layers over the layer beneath the same way (boots over trousers). Cover the shoulders fully and cut only a neck hole, because separately built collars next to cut-out necklines let skin show through. This beat both deleting the hidden skin and voxel-remeshing everything into one fused surface in blind picks (Jan 2027). After decimating, check that every mesh still has its armature modifier, or parts stop following the rig and the eyes slide into the hair. What still clips is usually a garment placed without regard for how it's worn, such as a scarf, so think through how each piece wraps and overlaps before modeling it.
 
+Garments should copy the body's deformation: the same bone weights, and any body shape key (breathing, chest size) copied onto every garment. Otherwise idle breathing pushes the body through still clothes. If the page cannot play shape keys, breathe by scaling a chest bone whose children (neck, head) do not inherit the scale, so the head stays still.
+
+Fix clipping on the garment (inner side, slack, offset), never by shrinking or deleting the body. Check layers from the inside out: body, inner layer, outer layer.
+
+Give each arm 3 helper bones around the elbow that share the bend, plus 2–3 forearm bones that spread the wrist twist. Plain skinning pinched a 170-degree wrist twist to about 4% of the arm's thickness and clipped heavily at bent elbows; helper bones kept about 77% at the wrist and cut bent-arm clipping about 4–14 times. Raise the page's joint limit if needed.
+
+Test bent and twisted poses (elbow 90° and 150°, wrist twisted 170°) and the breath loop on the evaluated mesh, and measure the arm's thinnest cross-section against rest with a plane slice.
+
 ## How to approach a box
 
 1. Read the brief for age, build, pose or action, clothing, mood, and how large the character will appear. Turn vague words into visible features.
